@@ -16,6 +16,11 @@ package org.candlepin.model.activationkeys;
 
 import org.candlepin.model.AbstractHibernateCurator;
 import org.candlepin.model.Owner;
+import org.candlepin.model.activationkeys.ActivationKeyProjection.ActivationKeyRow;
+import org.candlepin.model.activationkeys.ActivationKeyProjection.AddOnRow;
+import org.candlepin.model.activationkeys.ActivationKeyProjection.ContentOverrideRow;
+import org.candlepin.model.activationkeys.ActivationKeyProjection.PoolRow;
+import org.candlepin.model.activationkeys.ActivationKeyProjection.ProductRow;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.hibernate.query.NativeQuery;
@@ -26,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 
 import javax.inject.Singleton;
 import javax.persistence.EntityManager;
@@ -43,9 +49,26 @@ public class ActivationKeyCurator extends AbstractHibernateCurator<ActivationKey
     }
 
     /**
-     * Retrieves the activation keys for the owner. If the provided key name is non-null and non-blank, then
-     * activation keys will be filtered based on that key name. If the provided {@link Owner} is null, then an
-     * empty list is returned. This method does not return null.
+     * Retrieves the activation keys for the given owner as detached model instances.
+     * See {@link #listDetachedByOwner(Owner, String)} for details.
+     *
+     * @param owner
+     *  the owner of the activation keys that should be returned
+     *
+     * @return the activation keys for the owner as detached model instances
+     */
+    public List<ActivationKey> listDetachedByOwner(Owner owner) {
+        return this.listDetachedByOwner(owner, null);
+    }
+
+    /**
+     * Retrieves the activation keys for the owner as detached model instances populated from
+     * typed JPQL projections. If the provided key name is non-null and non-blank, then
+     * activation keys will be filtered based on that key name. If the provided {@link Owner}
+     * is null, then an empty list is returned. This method does not return null.
+     *
+     * The returned entities are not managed by the persistence context and are intended for
+     * read-only use such as DTO translation; they must not be modified or persisted.
      *
      * @param owner
      *  the owner of the activation keys that should be returned
@@ -53,42 +76,101 @@ public class ActivationKeyCurator extends AbstractHibernateCurator<ActivationKey
      * @param keyName
      *  an optional parameter that will filter the activation keys based on the name
      *
-     * @return the activation keys for the owner
+     * @return the activation keys for the owner as detached model instances
      */
-    public List<ActivationKey> listByOwner(Owner owner, String keyName) {
+    public List<ActivationKey> listDetachedByOwner(Owner owner, String keyName) {
         if (owner == null) {
             return Collections.emptyList();
         }
 
         boolean hasKeyName = keyName != null && !keyName.isBlank();
-        String nameCondition = "";
-        if (hasKeyName) {
-            nameCondition = " AND a.name = :name";
+        String nameCondition = hasKeyName ? " AND a.name = :name" : "";
+
+        // Impl note: building the models from typed projections avoids hydrating managed
+        // entities (and Hibernate keeping dirty-check snapshots of them) while still
+        // preventing the N + 1 problem during DTO translation. Each collection is fetched
+        // in its own query to keep the row count linear rather than producing a cartesian
+        // product of the collections joined in a single query.
+
+        String keyQuery = "SELECT a.id, a.name, a.description, a.created, a.updated, a.serviceLevel, " +
+            "a.autoAttach, a.usage, a.role, a.releaseVer " +
+            "FROM ActivationKey a WHERE a.owner = :owner" + nameCondition;
+
+        ActivationKeyProjection projection = new ActivationKeyProjection(owner,
+            this.runProjectionQuery(keyQuery, ActivationKeyRow::fromRow, owner, keyName, hasKeyName));
+
+        if (projection.isEmpty()) {
+            return Collections.emptyList();
         }
 
-        // Eagerly fetch collections to avoid an N + 1 problem during DTO translation
+        String productQuery = "SELECT a.id, p FROM ActivationKey a " +
+            "LEFT JOIN a.productIds p WHERE a.owner = :owner" + nameCondition;
+        projection.addProducts(
+            this.runProjectionQuery(productQuery, ProductRow::fromRow, owner, keyName, hasKeyName));
 
-        String jpql = "SELECT DISTINCT a " +
+        String overrideQuery = "SELECT a.id, o.contentLabel, o.name, o.value, o.created, o.updated " +
             "FROM ActivationKey a " +
-            "LEFT JOIN FETCH a.productIds " +
-            "LEFT JOIN FETCH a.contentOverrides " +
-            "LEFT JOIN FETCH a.pools " +
-            "LEFT JOIN FETCH a.addOns " +
-            "WHERE a.owner = :owner" + nameCondition;
+            "LEFT JOIN a.contentOverrides o WHERE a.owner = :owner" + nameCondition;
+        projection.addContentOverrides(this.runProjectionQuery(overrideQuery, ContentOverrideRow::fromRow,
+            owner, keyName, hasKeyName));
 
-        TypedQuery<ActivationKey> query = this.getEntityManager()
-            .createQuery(jpql, ActivationKey.class)
+        String poolQuery = "SELECT a.id, p.poolId, p.quantity FROM ActivationKey a " +
+            "LEFT JOIN a.pools p WHERE a.owner = :owner" + nameCondition;
+        projection.addPools(this.runProjectionQuery(poolQuery, PoolRow::fromRow, owner, keyName, hasKeyName));
+
+        String addOnQuery = "SELECT a.id, ad FROM ActivationKey a " +
+            "LEFT JOIN a.addOns ad WHERE a.owner = :owner" + nameCondition;
+        projection.addAddOns(this.runProjectionQuery(addOnQuery, AddOnRow::fromRow, owner, keyName,
+            hasKeyName));
+
+        return projection.toActivationKeys();
+    }
+
+    /**
+     * Runs the provided typed projection query with the given owner and optional
+     * key name parameters, returning the resulting projection instances.
+     *
+     * @param <T>
+     *  the projection type produced by the query
+     *
+     * @param jpql
+     *  the projection query to run
+     *
+     * @param mapper
+     *  the function mapping each projected row to a projection instance
+     *
+     * @param owner
+     *  the owner constraining the query
+     *
+     * @param keyName
+     *  the optional key name constraining the query
+     *
+     * @param hasKeyName
+     *  whether the key name parameter should be applied
+     *
+     * @return the projection instances produced by the query
+     */
+    private <T> List<T> runProjectionQuery(String jpql, Function<Object[], T> mapper, Owner owner,
+        String keyName, boolean hasKeyName) {
+        // Impl note: Hibernate 5 doesn't support typed queries for multi-column projections
+        // (it requires a single return value for a result type), so the rows are read as
+        // Object arrays and mapped to the projection records explicitly.
+        Query query = this.getEntityManager()
+            .createQuery(jpql)
             .setParameter("owner", owner);
 
         if (hasKeyName) {
             query.setParameter("name", keyName);
         }
 
-        return query.getResultList();
-    }
+        List<?> rows = query.getResultList();
+        List<T> result = new ArrayList<>(rows.size());
 
-    public List<ActivationKey> listByOwner(Owner owner) {
-        return this.listByOwner(owner, null);
+        for (Object row : rows) {
+            result.add(mapper.apply((Object[]) row));
+        }
+
+        return result;
     }
 
     public ActivationKey getByKeyName(Owner owner, String name) {
@@ -220,5 +302,64 @@ public class ActivationKeyCurator extends AbstractHibernateCurator<ActivationKey
         }
 
         return deleted;
+    }
+
+    /**
+     * Bulk deletes all activation keys owned by the given owner, along with
+     * their pool references. Content overrides and product references are
+     * removed by database-level cascades. Unlike deleting detached entities
+     * one by one, this does not reload each key, making it suitable for owner
+     * deletion where the number of keys can be large.
+     *
+     * @param owner
+     *  the owner whose activation keys should be deleted
+     *
+     * @return
+     *  the number of activation keys deleted
+     */
+    public int deleteByOwner(Owner owner) {
+        if (owner == null) {
+            return 0;
+        }
+
+        String keyIdJpql = "SELECT ak.id FROM ActivationKey ak WHERE ak.ownerId = :owner_id";
+        List<String> keyIds = this.getEntityManager()
+            .createQuery(keyIdJpql, String.class)
+            .setParameter("owner_id", owner.getId())
+            .getResultList();
+
+        if (keyIds == null || keyIds.isEmpty()) {
+            return 0;
+        }
+
+        // Impl note: the FK from cp_activationkey_pool to cp_activation_key is
+        // ON DELETE NO ACTION, so the pool references must be removed explicitly
+        // before the keys themselves can be deleted. Navigating the association
+        // through the owner in the delete statement makes Hibernate generate a
+        // CROSS JOIN, which not every database supports (HSQLDB used by the unit
+        // tests rejects it), so the key IDs are resolved first and deleted by ID.
+        String poolDelete = "DELETE FROM ActivationKeyPool akp " +
+            "WHERE akp.activationKey.id IN (:key_ids)";
+        String keyDelete = "DELETE FROM ActivationKey ak WHERE ak.id IN (:key_ids)";
+
+        int poolsDeleted = 0;
+        int keysDeleted = 0;
+
+        for (List<String> keyIdBlock : this.partition(keyIds)) {
+            poolsDeleted += this.getEntityManager()
+                .createQuery(poolDelete)
+                .setParameter("key_ids", keyIdBlock)
+                .executeUpdate();
+
+            keysDeleted += this.getEntityManager()
+                .createQuery(keyDelete)
+                .setParameter("key_ids", keyIdBlock)
+                .executeUpdate();
+        }
+
+        log.info("{} activation keys and {} pool references deleted for owner: {}",
+            keysDeleted, poolsDeleted, owner.getKey());
+
+        return keysDeleted;
     }
 }
