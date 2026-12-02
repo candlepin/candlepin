@@ -99,6 +99,7 @@ public class ManifestFileRecord extends AbstractHibernateObject implements Manif
         this.id = id;
     }
 
+    @Override
     public ManifestFileType getType() {
         return type;
     }

@@ -26,6 +26,7 @@ import org.candlepin.pki.CryptoCapabilitiesException;
 import org.candlepin.pki.PemEncoder;
 import org.candlepin.pki.Scheme;
 import org.candlepin.pki.util.ConsumerKeyPairGenerator;
+import org.candlepin.util.Util;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -167,17 +168,8 @@ public class ScaCertificateLifecycle {
                 this.serialCurator.revokeById(serial.getId());
             }
 
-            OffsetDateTime start = OffsetDateTime.now().minusHours(1L);
-            OffsetDateTime end = start.plusYears(1L);
-
-            serial = this.createSerial(end);
-
-            String certificate = this.encoder.encode(this.dataProvider.prepare(consumer, environments), scheme,
-                serial.getSerial(), keypair, start.toInstant(), end.toInstant());
-
-            scaCertificate.setSerial(serial);
-            scaCertificate.setKeyAsBytes(privateKeyBytes);
-            scaCertificate.setCert(certificate);
+            this.issueCertificate(scaCertificate, scheme, consumer, environments, keypair, privateKeyBytes);
+            this.serialCurator.create(scaCertificate.getSerial());
         }
 
         return scaCertificate;
@@ -186,8 +178,7 @@ public class ScaCertificateLifecycle {
     /**
      * Creates an organization-level export artifact without replacing the consumer certificate
      * <p>
-     * Uses the consumer key pair and a newly persisted serial. The returned certificate is not persisted
-     * or assigned to the consumer and does not include a content payload.
+     * Prepares the X.509 certificate, private key, and serial for persistence at publication.
      *
      * @param scheme
      *     cryptographic scheme used to sign the export certificate; cannot be null
@@ -201,28 +192,27 @@ public class ScaCertificateLifecycle {
      *     if a cryptographic scheme cannot be negotiated for the consumer key pair
      * @throws KeyException
      *     if the consumer key pair cannot be generated or decoded
-     * @return export certificate and private key with a persisted serial and organization-level access path
+     * @return export certificate and private key with a new serial and organization-level access path
      */
     public SCACertificate createExportV2Certificate(Scheme scheme, Consumer consumer)
         throws CryptoCapabilitiesException, KeyException {
 
         KeyPair keypair = this.keyPairGenerator.getConsumerKeyPair(consumer);
-        OffsetDateTime start = OffsetDateTime.now().minusHours(1L);
-        OffsetDateTime end = start.plusYears(1L);
-        CertificateSerial serial = this.createSerial(end);
         SCACertificate certificate = new SCACertificate();
-        certificate.setSerial(serial);
-        certificate.setKeyAsBytes(this.pemEncoder.encodeAsBytes(keypair.getPrivate()));
-        certificate.setCert(this.encoder.encode(this.dataProvider.prepare(consumer, List.of()), scheme,
-            serial.getSerial(), keypair, start.toInstant(), end.toInstant()));
+        this.issueCertificate(certificate, scheme, consumer, List.of(), keypair,
+            this.pemEncoder.encodeAsBytes(keypair.getPrivate()));
         return certificate;
     }
 
-    private CertificateSerial createSerial(OffsetDateTime end) {
-        CertificateSerial serial = new CertificateSerial(Date.from(end.toInstant()));
-        // We need the sequence generated id before we create the Certificate,
-        // otherwise we could have used cascading create
-        return this.serialCurator.create(serial);
-    }
+    private void issueCertificate(SCACertificate certificate, Scheme scheme, Consumer consumer,
+        List<Environment> environments, KeyPair keypair, byte[] privateKey) {
 
+        OffsetDateTime start = OffsetDateTime.now().minusHours(1L);
+        OffsetDateTime end = start.plusYears(1L);
+        CertificateSerial serial = new CertificateSerial(Util.generateUniqueLong(), Date.from(end.toInstant()));
+        certificate.setCert(this.encoder.encode(this.dataProvider.prepare(consumer, environments), scheme,
+            serial.getSerial(), keypair, start.toInstant(), end.toInstant()));
+        certificate.setKeyAsBytes(privateKey);
+        certificate.setSerial(serial);
+    }
 }

@@ -66,6 +66,7 @@ import org.candlepin.pki.Signer;
 import org.candlepin.pki.certs.CertificateCreationException;
 import org.candlepin.pki.certs.ConcurrentContentPayloadCreationException;
 import org.candlepin.pki.certs.SCACertificateGenerator;
+import org.candlepin.sync.ExporterV2.SignedManifest;
 import org.candlepin.test.CryptoUtil;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.ObjectMapperFactory;
@@ -116,6 +117,10 @@ import java.util.stream.Stream;
 class ExporterV2Test {
 
     public static final String TEST_EXPORT_USER = "testExportUser";
+    private static final String EXPORT_PAYLOAD =
+        "-----BEGIN ENTITLEMENT DATA-----\npayload\n-----END ENTITLEMENT DATA-----\n" +
+        "-----BEGIN SIGNATURE-----\nsignature\n-----END SIGNATURE-----\n";
+
     @Mock
     private PrincipalProvider principalProvider;
     @Mock
@@ -234,7 +239,7 @@ class ExporterV2Test {
         SCACertificate certificate = createTestCertificate(consumer, storedCertificate);
 
         ExporterV2 exporter = this.createExporter();
-        Path export = exporter.getFullExport(consumer);
+        Path export = exporter.getFullExport(consumer).archive();
 
         this.verifyCertificateContent(consumer, sharedContent);
         assertNotNull(export);
@@ -308,7 +313,7 @@ class ExporterV2Test {
         Scheme expected = scheme != null ? scheme : this.cryptoManager.getDefaultCryptoScheme();
         ExporterV2 exporter = this.createExporter(this.cryptoManager, consumer);
 
-        Path export = exporter.getFullExport(consumer);
+        Path export = exporter.getFullExport(consumer).archive();
 
         this.verifySignature(export, expected);
         try (Stream<Path> files = Files.list(this.workDirectory)) {
@@ -326,7 +331,7 @@ class ExporterV2Test {
             .setSupportedSignatureAlgorithmOids(Set.of());
         ExporterV2 exporter = this.createExporter(this.cryptoManager, consumer);
 
-        Path export = exporter.getFullExport(consumer);
+        Path export = exporter.getFullExport(consumer).archive();
 
         this.verifySignature(export, this.cryptoManager.getDefaultCryptoScheme());
         exporter.deleteArchive(export);
@@ -410,7 +415,7 @@ class ExporterV2Test {
             Map.of(), Map.of(),
             this.modelTranslator.translate(this.createIdentityCertificate(), CertificateDTO.class),
             this.workDirectory,
-            this.modelTranslator.translate(certificate, CertificateDTO.class)));
+            this.modelTranslator.translate(certificate, CertificateDTO.class), certificate));
         return new ExporterV2(this.mapper, aggregator, manager);
     }
 
@@ -483,9 +488,7 @@ class ExporterV2Test {
         serial.setId(42L);
         SCACertificate certificate = new SCACertificate();
         certificate.setSerial(serial);
-        certificate.setCert("-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----\n" +
-            "-----BEGIN ENTITLEMENT DATA-----\npayload\n-----END ENTITLEMENT DATA-----\n" +
-            "-----BEGIN SIGNATURE-----\nsignature\n-----END SIGNATURE-----\n");
+        certificate.setCert("-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----\n" + EXPORT_PAYLOAD);
         certificate.setKey("-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----\n");
         when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList())).thenReturn(certificate);
         return certificate;
@@ -497,19 +500,10 @@ class ExporterV2Test {
         Consumer consumer = this.createCertificateConsumer(owner);
         SCACertificate storedCertificate = new SCACertificate();
         storedCertificate.setCert("stored consumer certificate");
-        consumer.setContentAccessCert(storedCertificate);
-        CertificateSerial serial = new CertificateSerial();
-        serial.setId(42L);
-        SCACertificate certificate = new SCACertificate();
-        certificate.setSerial(serial);
-        certificate.setCert("-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----\n" +
-            "-----BEGIN ENTITLEMENT DATA-----\npayload\n-----END ENTITLEMENT DATA-----\n" +
-            "-----BEGIN SIGNATURE-----\nsignature\n-----END SIGNATURE-----\n");
-        certificate.setKey("-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----\n");
-        when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList())).thenReturn(certificate);
-
-        Path export = this.createExporter()
-            .getFullExport(consumer);
+        SCACertificate certificate = this.createTestCertificate(consumer, storedCertificate);
+        SignedManifest manifest = this.createExporter().getFullExport(consumer);
+        assertSame(certificate, manifest.certificate());
+        Path export = manifest.archive();
 
         try (FileSystem signedArchive = FileSystems.newFileSystem(export);
             FileSystem archive = FileSystems.newFileSystem(signedArchive.getPath(ExporterV2.CONSUMER_EXPORT_ZIP))) {

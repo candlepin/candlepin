@@ -19,10 +19,10 @@ import org.candlepin.dto.manifest.v2.CertificateDTO;
 import org.candlepin.dto.manifest.v2.ProductDTO;
 import org.candlepin.dto.manifest.v2.SubscriptionDTO;
 import org.candlepin.model.Consumer;
+import org.candlepin.model.SCACertificate;
 import org.candlepin.pki.CryptoCapabilitiesException;
 import org.candlepin.pki.CryptoManager;
 import org.candlepin.pki.Scheme;
-import org.candlepin.pki.SignatureException;
 
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
@@ -90,6 +90,21 @@ public class ExporterV2 {
     public static final String CONSUMER_EXPORT_ZIP = "consumer_export.zip";
     public static final String SIGNATURE = "signature";
 
+    /**
+     * Signed manifest ready for publication
+     *
+     * @param archive
+     *     path to the signed ZIP
+     * @param certificate
+     *     X.509 certificate to persist with the manifest
+     */
+    public record SignedManifest(Path archive, SCACertificate certificate) {
+        public SignedManifest {
+            Objects.requireNonNull(archive);
+            Objects.requireNonNull(certificate);
+        }
+    }
+
     private final ObjectMapper mapper;
     private final ExportDataAggregator exportDataAggregator;
     private final CryptoManager cryptoManager;
@@ -147,10 +162,9 @@ public class ExporterV2 {
      *     encoding or archive I/O fails, or signing fails
      * @throws IllegalArgumentException
      *     if the consumer is null or a pool or product ID used as a filename contains the archive's path separator
-     * @return the path to the completed, closed outer ZIP archive containing the inner manifest ZIP and its
-     *     detached signature; the caller owns cleanup of this file
+     * @return the signed archive and the generated export certificate; the caller owns cleanup of the archive
      */
-    public Path getFullExport(Consumer consumer) throws ExportCreationException {
+    public SignedManifest getFullExport(Consumer consumer) throws ExportCreationException {
         Scheme scheme = this.getCryptoScheme(consumer);
         ExportData data = this.exportDataAggregator.aggregate(consumer);
         Path archivePath = createArchiveFile(data);
@@ -176,7 +190,7 @@ public class ExporterV2 {
                         entry);
                 }
             }
-            return this.signArchive(archivePath, data, scheme);
+            return new SignedManifest(this.signArchive(archivePath, data, scheme), data.getExportCertificate());
         }
         catch (IOException | CertificateEncodingException e) {
             log.error("Error generating manifest export V2", e);
@@ -211,7 +225,7 @@ public class ExporterV2 {
             Files.write(signedArchive.getPath(SIGNATURE), signature, StandardOpenOption.CREATE_NEW);
             return signedArchivePath;
         }
-        catch (IOException | SignatureException e) {
+        catch (ExportCreationException | IOException | RuntimeException e) {
             log.error("Error signing manifest export V2", e);
             this.deleteArchive(signedArchivePath);
             throw new ExportCreationException("Unable to sign export archive", e);

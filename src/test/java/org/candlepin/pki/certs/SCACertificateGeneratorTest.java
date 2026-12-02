@@ -663,14 +663,26 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         consumer.setFact(Consumer.Facts.ARCHITECTURE, "x86_64");
         this.contentCurator.flush();
 
+        int cachedPayloads = this.caPayloadCurator.listAll().size();
         SCACertificate exported = this.generator.generateForContent(consumer, List.of(link));
+        String archivePem = exported.getCert();
         assertThat(consumer.getContentAccessCert().getSerial()).isEqualTo(original.getSerial());
         assertThat(exported.getSerial()).isNotEqualTo(original.getSerial());
         assertThat(exported.getKey()).isEqualTo(original.getKey());
+        assertThat(this.certSerialCurator.get(exported.getSerial().getId())).isNull();
+        assertThat(this.caCertCurator.publishExportCertificate(consumer, exported)).isTrue();
+        this.caCertCurator.clear();
+        SCACertificate persisted = this.caCertCurator.get(exported.getId());
+        assertThat(this.certSerialCurator.get(original.getSerial().getId()).isRevoked()).isFalse();
+        assertThat(persisted.getSerial().getId()).isEqualTo(exported.getSerial().getId());
+        assertThat(persisted.getCert().trim()).endsWith("-----END CERTIFICATE-----");
+        assertThat(archivePem).startsWith(persisted.getCert() + "-----BEGIN ENTITLEMENT DATA-----");
+        assertThat(persisted.getKey()).isEqualTo(exported.getKey());
+        assertThat(this.caPayloadCurator.listAll()).hasSize(cachedPayloads);
         List<String> paths = new X509HuffmanDecodeUtil()
             .extractContentPaths(this.extractEntitlementDataPayload(this.getX509Certificate(exported)));
         assertThat(paths).containsExactly("/" + this.urlEncode(owner.getKey()));
-        JsonNode repositories = this.mapper.readTree(this.extractEntitlementDataJson(exported.getCert()))
+        JsonNode repositories = this.mapper.readTree(this.extractEntitlementDataJson(archivePem))
             .get("products")
             .get(0)
             .get("content");

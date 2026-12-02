@@ -17,6 +17,7 @@ package org.candlepin.model;
 import com.google.common.collect.Iterables;
 import com.google.inject.persist.Transactional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -93,6 +94,49 @@ public class ContentAccessCertificateCurator extends AbstractHibernateCurator<SC
         List<Object[]> rows = query.setParameter("ownerkey", owner.getKey()).getResultList();
 
         return deleteCerts(rows);
+    }
+
+    /**
+     * Replaces the published export certificate while the caller holds the consumer lock
+     *
+     * @param consumer
+     *     consumer publishing the manifest
+     * @param certificate
+     *     SCA certificate included in the signed ZIP
+     * @return true for the consumer's first V2 export
+     */
+    @Transactional
+    public boolean publishExportCertificate(Consumer consumer, SCACertificate certificate) {
+        String previousId = this.getEntityManager()
+            .createQuery("SELECT c.lastExportCertificateId FROM Consumer c WHERE c.id = :id", String.class)
+            .setParameter("id", consumer.getId())
+            .getSingleResult();
+        this.delete(this.get(previousId));
+        // The signed ZIP already contains the payload. Keep only the X.509 PEM in the certificate row.
+        certificate.setCert(StringUtils.substringBefore(certificate.getCert(), "-----BEGIN ENTITLEMENT DATA-----"));
+        this.getEntityManager().persist(certificate.getSerial());
+        this.create(certificate);
+        this.getEntityManager()
+            .createNativeQuery("UPDATE cp_consumer SET last_export_cert_id = :certificateId WHERE id = :id")
+            .setParameter("certificateId", certificate.getId())
+            .setParameter("id", consumer.getId())
+            .executeUpdate();
+        return previousId == null;
+    }
+
+    /** Removes manifest certificates before deleting or migrating consumers. */
+    public void deleteExportCertificates(Collection<String> consumerIds) {
+        if (consumerIds == null || consumerIds.isEmpty()) {
+            return;
+        }
+        String hql = "SELECT c.id, c.serial.id FROM SCACertificate c WHERE c.id IN " +
+            "(SELECT consumer.lastExportCertificateId FROM Consumer consumer WHERE consumer.id IN :ids)";
+        for (List<String> ids : this.partition(consumerIds)) {
+            this.deleteCerts(this.getEntityManager()
+                .createQuery(hql, Object[].class)
+                .setParameter("ids", ids)
+                .getResultList());
+        }
     }
 
     private int deleteCerts(List<Object[]> rows) {

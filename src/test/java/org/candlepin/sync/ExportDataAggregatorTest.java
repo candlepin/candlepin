@@ -202,6 +202,7 @@ class ExportDataAggregatorTest {
             filterNamespaces ? List.of(first, second) : List.of(first, second, privateProduct),
             filterNamespaces, generator);
 
+        assertSame(certificate, data.getExportCertificate());
         assertEquals(certificate.getCert(), data.getScaCertificate().getCertificate());
         assertEquals(certificate.getKey(), data.getScaCertificate().getKey());
         assertEquals(filterNamespaces ? 2 : 3, certificateContent.size());
@@ -292,6 +293,7 @@ class ExportDataAggregatorTest {
 
         ExportData data = this.createExportData(List.of(), List.of(), true, generator);
 
+        assertSame(certificate, data.getExportCertificate());
         assertEquals(certificate.getCert(), data.getScaCertificate().getCertificate());
         assertEquals(certificate.getKey(), data.getScaCertificate().getKey());
         verify(generator).generateForContent(any(Consumer.class), eq(List.of()));

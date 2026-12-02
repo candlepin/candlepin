@@ -15,6 +15,7 @@
 
 package org.candlepin.spec;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.CertificateAssert.assertThatCert;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.BrandingDTO;
 import org.candlepin.dto.api.client.v1.CapabilityDTO;
+import org.candlepin.dto.api.client.v1.CertificateSerialDTO;
 import org.candlepin.dto.api.client.v1.CloudAuthenticationResultDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
 import org.candlepin.dto.api.client.v1.ContentDTO;
@@ -308,6 +310,87 @@ public class ExportV2SpecTest {
         }
         for (ProductDTO provided : product.getProvidedProducts()) {
             this.collectCertificateContent(provided, content);
+        }
+    }
+
+    @Test
+    public void shouldFirstV2ExportRevokeAllExistingEntitlementCertificates() throws Exception {
+        ApiClient admin = ApiClients.admin();
+        OwnerDTO owner = admin.owners().createOwner(Owners.random());
+        ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(owner, ConsumerTypes.Candlepin));
+        ApiClient client = ApiClients.ssl(consumer);
+        String uuid = consumer.getUuid();
+        for (int i = 0; i < 2; i++) {
+            ProductDTO product = admin.ownerProducts().createProduct(owner.getKey(), Products.random());
+            PoolDTO pool = admin.owners().createPool(owner.getKey(), Pools.random(product));
+            client.consumers().bindPool(uuid, pool.getId(), 1);
+        }
+
+        File v1 = client.consumers().exportData(uuid, null, null, null);
+        v1.deleteOnExit();
+        Set<Long> oldSerials = new HashSet<>();
+        try (FileSystem outer = FileSystems.newFileSystem(v1.toPath());
+            FileSystem inner = FileSystems.newFileSystem(outer.getPath(ExportUtil.EXPORT_NAME));
+            Stream<Path> entries = Files.list(inner.getPath("export/entitlement_certificates"))) {
+            for (Path entry : entries.toList()) {
+                oldSerials.add(X509Cert.parseCertificate(Files.readString(entry)).getSerialNumber().longValueExact());
+            }
+        }
+        assertThat(oldSerials).hasSize(2);
+        ProductDTO extra = admin.ownerProducts().createProduct(owner.getKey(), Products.random());
+        PoolDTO extraPool = admin.owners().createPool(owner.getKey(), Pools.random(extra));
+        client.consumers().bindPool(uuid, extraPool.getId(), 1);
+        List<Long> unexported = client.consumers()
+            .getEntitlementCertificateSerials(uuid)
+            .stream()
+            .map(CertificateSerialDTO::getSerial)
+            .filter(serial -> !oldSerials.contains(serial))
+            .toList();
+        assertThat(unexported).hasSize(1);
+        oldSerials.add(unexported.getFirst());
+        assertThat(admin.crl().getCurrentCrl()).doesNotContainAnyElementsOf(oldSerials);
+
+        long firstSca = this.readScaSerial(this.createExportAsync(client, uuid));
+        assertThat(admin.crl().getCurrentCrl()).containsAll(oldSerials).doesNotContain(firstSca);
+
+        List<Long> regenerated = client.consumers()
+            .getEntitlementCertificateSerials(uuid)
+            .stream()
+            .map(CertificateSerialDTO::getSerial)
+            .toList();
+        assertThat(regenerated).hasSize(3).doesNotContainAnyElementsOf(oldSerials);
+        long secondSca = this.readScaSerial(this.createExportAsync(client, uuid));
+        assertThat(admin.crl().getCurrentCrl())
+            .contains(firstSca)
+            .doesNotContain(secondSca)
+            .doesNotContainAnyElementsOf(regenerated);
+    }
+
+    @Test
+    public void shouldNextV2ExportRotateOnlyItsConsumersScaCertificate() throws Exception {
+        ApiClient admin = ApiClients.admin();
+        OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
+        ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(owner, ConsumerTypes.Candlepin));
+        ConsumerDTO other = admin.consumers().createConsumer(Consumers.random(owner, ConsumerTypes.Candlepin));
+        ApiClient client = ApiClients.ssl(consumer);
+
+        long first = this.readScaSerial(this.createExportAsync(client, consumer.getUuid()));
+        long otherSerial = this.readScaSerial(this.createExportAsync(ApiClients.ssl(other), other.getUuid()));
+        assertThat(admin.crl().getCurrentCrl()).doesNotContain(first, otherSerial);
+
+        long second = this.readScaSerial(this.createExportAsync(client, consumer.getUuid()));
+        assertThat(second).isNotEqualTo(first);
+        assertThat(admin.crl().getCurrentCrl()).contains(first).doesNotContain(second, otherSerial);
+    }
+
+    private long readScaSerial(File manifest) throws IOException {
+        try (FileSystem outer = FileSystems.newFileSystem(manifest.toPath());
+            FileSystem inner = FileSystems.newFileSystem(outer.getPath(ExportUtil.EXPORT_NAME));
+            Stream<Path> entries = Files.list(inner.getPath("content_access_certificates"))) {
+            List<Path> certificates = entries.toList();
+            assertThat(certificates).hasSize(1);
+            String pem = this.mapper.readTree(Files.readString(certificates.getFirst())).get("cert").asString();
+            return X509Cert.parseCertificate(pem).getSerialNumber().longValueExact();
         }
     }
 

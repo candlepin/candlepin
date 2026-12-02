@@ -162,7 +162,7 @@ public class ExportDataAggregator {
      * their enabled flags. Repeated content IDs within a product use the last association; associations shared
      * by different products are passed separately to the generator, which merges content IDs and enables
      * content if any association enables it. The generator obtains or creates the consumer's key pair and
-     * persists a new certificate serial. The returned certificate includes the private key and content payload
+     * prepares a new X.509 certificate and serial. The returned certificate includes the private key and content payload
      * without replacing the consumer's stored SCA certificate. Generation is attempted even when no pools
      * or content are selected.
      * <p>
@@ -202,7 +202,7 @@ public class ExportDataAggregator {
             SCACertificate scaCertificate = this.scaCertificateGenerator
                 .generateForContent(consumer, certificateContent);
             return new ExportData(metaDTO, consumerDTO, products, subscriptions, identityCertificate, workDirectory,
-                this.modelTranslator.translate(scaCertificate, CertificateDTO.class));
+                this.modelTranslator.translate(scaCertificate, CertificateDTO.class), scaCertificate);
         }
         catch (CertificateCreationException | CryptoCapabilitiesException | ConcurrentContentPayloadCreationException e) {
             throw new ExportCreationException("Unable to create SCA certificate", e);

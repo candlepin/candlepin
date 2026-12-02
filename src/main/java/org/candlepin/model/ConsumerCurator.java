@@ -198,6 +198,7 @@ public class ConsumerCurator extends AbstractHibernateCurator<Consumer> {
         }
     }
 
+    private final ContentAccessCertificateCurator accessCertificateCurator;
     private final EntitlementCurator entitlementCurator;
     private final ConsumerTypeCurator consumerTypeCurator;
     private final DeletedConsumerCurator deletedConsumerCurator;
@@ -208,8 +209,10 @@ public class ConsumerCurator extends AbstractHibernateCurator<Consumer> {
     @Inject
     public ConsumerCurator(EntitlementCurator entitlementCurator, ConsumerTypeCurator consumerTypeCurator,
         DeletedConsumerCurator deletedConsumerCurator, FactValidator factValidator,
-        Provider<HostCache> cachedHostsProvider, PrincipalProvider principalProvider) {
+        Provider<HostCache> cachedHostsProvider, PrincipalProvider principalProvider,
+        ContentAccessCertificateCurator accessCertificateCurator) {
         super(Consumer.class);
+        this.accessCertificateCurator = Objects.requireNonNull(accessCertificateCurator);
         this.entitlementCurator = Objects.requireNonNull(entitlementCurator);
         this.consumerTypeCurator = Objects.requireNonNull(consumerTypeCurator);
         this.deletedConsumerCurator = Objects.requireNonNull(deletedConsumerCurator);
@@ -261,6 +264,8 @@ public class ConsumerCurator extends AbstractHibernateCurator<Consumer> {
         this.deletedConsumerCurator.saveOrUpdate(deletionRecord);
 
         // Actually delete the consumer
+        this.lockAndLoadIds(List.of(entity.getId()));
+        this.accessCertificateCurator.deleteExportCertificates(List.of(entity.getId()));
         super.delete(entity);
     }
 
@@ -286,6 +291,8 @@ public class ConsumerCurator extends AbstractHibernateCurator<Consumer> {
             return 0;
         }
 
+        this.lockAndLoadIds(consumerIds);
+        this.accessCertificateCurator.deleteExportCertificates(consumerIds);
         this.deletedConsumerCurator.createDeletedConsumers(consumerIds);
 
         int deleted = 0;

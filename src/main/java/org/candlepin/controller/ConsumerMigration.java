@@ -128,7 +128,8 @@ public class ConsumerMigration {
     }
 
     private void migrateBatch(List<String> consumerUuids, Owner destination) {
-        this.consumerCurator.lockAndLoadUuids(consumerUuids);
+        List<String> lockedIds = this.consumerCurator.lockAndLoadUuids(consumerUuids);
+        this.contentAccessCertificateCurator.deleteExportCertificates(lockedIds);
 
         List<CertSerial> idCertSerials = this.identityCertificateCurator.listCertSerials(consumerUuids);
         List<CertSerial> caCertSerials = this.contentAccessCertificateCurator.listCertSerials(consumerUuids);

@@ -96,6 +96,27 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
+    public void expiredExportCertificateCleanupPreservesFirstExportHistory() {
+        Consumer consumer = this.createConsumer(this.createOwner());
+        SCACertificate first = new SCACertificate()
+            .setCert("expired certificate")
+            .setKey("key")
+            .setSerial(new CertificateSerial(TestUtil.createDateOffset(0, 0, -7)));
+        assertThat(this.caCertCurator.publishExportCertificate(consumer, first)).isTrue();
+        this.caCertCurator.deleteByIds(List.of(first.getId()));
+        consumer.setName("updated after publication");
+        this.consumerCurator.flush();
+        this.consumerCurator.clear();
+
+        SCACertificate next = new SCACertificate()
+            .setCert("next certificate")
+            .setKey("key")
+            .setSerial(new CertificateSerial(TestUtil.createDateOffset(0, 0, 7)));
+        assertThat(this.caCertCurator.get(first.getId())).isNull();
+        assertThat(this.caCertCurator.publishExportCertificate(consumer, next)).isFalse();
+    }
+
+    @Test
     public void testDeleteForOwnerWithInvalidOwner() {
         int actual = caCertCurator.deleteForOwner(null);
         assertEquals(0, actual);

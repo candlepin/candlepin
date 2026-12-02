@@ -230,6 +230,10 @@ public class Consumer extends AbstractHibernateObject<Consumer> implements Linka
     @JoinColumn(name = "cont_acc_cert_id")
     private SCACertificate contentAccessCert;
 
+    // Only export publication writes this ID. It survives expiry and cleanup of the certificate.
+    @Column(name = "last_export_cert_id", length = 32, insertable = false, updatable = false)
+    private String lastExportCertificateId;
+
     // Reference to the ConsumerType by ID
     @Column(name = "type_id")
     @NotNull
