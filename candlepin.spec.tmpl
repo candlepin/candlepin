@@ -22,7 +22,7 @@
 %global __jar_repack %{nil}
 
 Name: candlepin
-Version: 4.8.5
+Version: 4.8.6
 Release: 1%{?dist}
 #if $epoch
 Epoch: $epoch
@@ -230,6 +230,28 @@ fi
 
 #raw
 %changelog
+* Wed Dec 02 2026 candlepin-bot 4.8.6-1
+- Add new translations using Weblate (hosted@weblate.org)
+- CANDLEPIN-1325: Added CDN URL to manifest (jalbrech@redhat.com)
+- CANDLEPIN-1340: Optimized listing of Activation keys for Owner
+  (sbakaj@redhat.com)
+- CANDLEPIN-1333: Disallow cross-consumer entitlement regen
+  (nmoumoul@redhat.com)
+- Update i18n template (3229038+candlepin-bot@users.noreply.github.com)
+- CANDLEPIN-1313: Disallowed cross-org consumer registration
+  (nmoumoul@redhat.com)
+- Fixed workflow reruns in GitHub Action (sbakaj@redhat.com)
+- CANDLEPIN-1302: Pinned GitHub Actions to commit SHAs (sbakaj@redhat.com)
+- CANDLEPIN-1267: Improved GET owners activation keys performance
+  (jalbrech@redhat.com)
+- Update i18n template (3229038+candlepin-bot@users.noreply.github.com)
+- CANDLEPIN-1301: Add SECURITY.md to Candlepin repositories (jasmid@redhat.com)
+- CANDLEPIN-1303: Add CODEOWNERS to Candlepin repositories (jasmid@redhat.com)
+- Removed temporary scheme negotiation feature flag (crog@redhat.com)
+- Optimized SCA certificate component fetching (crog@redhat.com)
+- Optimized key pair validation during SCA certificate check (crog@redhat.com)
+- Use Tomcat FFM connector on EL9 (sbakaj@redhat.com)
+
 * Tue Oct 13 2026 candlepin-bot 4.8.5-1
 - Updated two pool curator methods to not flush (jalbrech@redhat.com)
 - CANDLEPIN-1291: Updated RefreshPoolsJob logic for dirtying pools
