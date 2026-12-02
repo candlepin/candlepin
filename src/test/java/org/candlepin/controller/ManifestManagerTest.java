@@ -17,6 +17,7 @@ package org.candlepin.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -24,6 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.anyCollection;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -51,10 +53,16 @@ import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerCurator;
 import org.candlepin.model.ConsumerType;
 import org.candlepin.model.ConsumerTypeCurator;
+import org.candlepin.model.ContentAccessCertificateCurator;
 import org.candlepin.model.Entitlement;
+import org.candlepin.model.EntitlementCertificateCurator;
 import org.candlepin.model.EntitlementCurator;
 import org.candlepin.model.Owner;
+import org.candlepin.model.SCACertificate;
 import org.candlepin.sync.ConflictOverrides;
+import org.candlepin.sync.ExportCreationException;
+import org.candlepin.sync.ExportData;
+import org.candlepin.sync.ExportDataAggregator;
 import org.candlepin.sync.ExportResult;
 import org.candlepin.sync.Exporter;
 import org.candlepin.sync.ExporterV2;
@@ -62,6 +70,7 @@ import org.candlepin.sync.Importer;
 import org.candlepin.sync.Importer.Conflict;
 import org.candlepin.sync.file.ManifestFile;
 import org.candlepin.sync.file.ManifestFileService;
+import org.candlepin.sync.file.ManifestFileServiceException;
 import org.candlepin.sync.file.ManifestFileType;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.Util;
@@ -69,6 +78,7 @@ import org.candlepin.util.Util;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -92,8 +102,12 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ManifestManagerTest {
 
     @Mock private ManifestFileService fileService;
+    @Mock private ContentAccessManager contentAccessManager;
+    @Mock private ContentAccessCertificateCurator accessCertificateCurator;
+    @Mock private EntitlementCertificateCurator entitlementCertificateCurator;
     @Mock private Exporter exporter;
     @Mock private ExporterV2 exporterV2;
+    @Mock private ExportDataAggregator exportDataAggregator;
     @Mock private Importer importer;
     @Mock private ConsumerCurator consumerCurator;
     @Mock private ConsumerTypeCurator consumerTypeCurator;
@@ -113,9 +127,10 @@ public class ManifestManagerTest {
     @BeforeEach
     public void setupTest() {
         i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
-        manager = new ManifestManager(fileService, exporter, exporterV2, importer, consumerCurator, consumerTypeCurator,
-            entitlementCurator, cdnCurator, poolManager, principalProvider, i18n, eventSink, eventFactory
-        );
+        manager = new ManifestManager(fileService, exporter, exporterV2, this.exportDataAggregator, importer,
+            consumerCurator, consumerTypeCurator, entitlementCurator, cdnCurator, poolManager, principalProvider,
+            i18n, eventSink, eventFactory, this.contentAccessManager, this.accessCertificateCurator,
+            this.entitlementCertificateCurator);
     }
 
     protected Consumer createMockConsumer(Owner owner, boolean manifestDistributor) {
@@ -125,6 +140,7 @@ public class ManifestManagerTest {
         type.setId("test-ctype-" + TestUtil.randomInt());
 
         Consumer consumer = new Consumer()
+            .setId(Util.generateUUID())
             .setUuid(Util.generateUUID())
             .setName("TestConsumer" + TestUtil.randomInt())
             .setUsername("User")
@@ -133,6 +149,7 @@ public class ManifestManagerTest {
 
         when(consumerTypeCurator.getConsumerType(eq(consumer))).thenReturn(type);
         when(consumerTypeCurator.get(eq(type.getId()))).thenReturn(type);
+        when(this.consumerCurator.lockAndLoadUuids(List.of(consumer.getUuid()))).thenReturn(List.of(consumer.getId()));
 
         return consumer;
     }
@@ -170,7 +187,12 @@ public class ManifestManagerTest {
         ManifestFile manifest = mock(ManifestFile.class);
         Path exportPath = mock(Path.class);
         File exportFile = mock(File.class);
-        when(exporterV2.getFullExport(consumer)).thenReturn(exportPath);
+        SCACertificate certificate = new SCACertificate();
+        when(this.accessCertificateCurator.create(certificate)).thenReturn(certificate);
+        ExportData data = mock(ExportData.class);
+        when(this.exportDataAggregator.aggregate(consumer)).thenReturn(data);
+        when(data.getScaCertificate()).thenReturn(certificate);
+        when(this.exporterV2.getFullExport(data)).thenReturn(exportPath);
         when(exportPath.toFile()).thenReturn(exportFile);
         when(manifest.getId()).thenReturn(exportId);
         when(fileService.store(eq(ManifestFileType.EXPORT), eq(exportFile),
@@ -182,11 +204,71 @@ public class ManifestManagerTest {
         assertEquals(consumer.getUuid(), result.getExportedConsumer());
         assertEquals(exportId, result.getExportId());
 
-        verify(exporterV2).getFullExport(consumer);
+        InOrder order = inOrder(this.consumerCurator, this.exportDataAggregator, this.exporterV2, this.contentAccessManager);
+        order.verify(this.consumerCurator).lockAndLoadUuids(List.of(consumer.getUuid()));
+        order.verify(this.consumerCurator).verifyAndLookupConsumer(consumer.getUuid());
+        order.verify(this.consumerCurator).refresh(consumer);
+        order.verify(this.exportDataAggregator).aggregate(consumer);
+        order.verify(this.exporterV2).getFullExport(data);
+        order.verify(this.contentAccessManager).removeContentAccessCert(consumer);
+        assertSame(certificate, consumer.getContentAccessCert());
 
         verify(eventFactory).exportCreated(consumer);
         verify(eventSink).queueEvent(event);
         verify(fileService).delete(ManifestFileType.EXPORT, consumer.getUuid());
+    }
+
+    @Test
+    public void testFailedAggregationStopsV2ExportBeforeArchiveCreation() throws Exception {
+        Consumer consumer = this.createMockConsumer(true);
+        when(this.consumerCurator.verifyAndLookupConsumer(consumer.getUuid())).thenReturn(consumer);
+        ExportCreationException failure = new ExportCreationException("certificate generation failed");
+        when(this.exportDataAggregator.aggregate(consumer)).thenThrow(failure);
+
+        assertSame(failure, assertThrows(ExportCreationException.class,
+            () -> this.manager.generateAndStoreManifestV2(consumer.getUuid())));
+        verifyNoInteractions(this.exporterV2, this.fileService, this.contentAccessManager, this.eventSink);
+    }
+
+    @Test
+    public void testFailedStorageDoesNotPublishOrRevokeCertificates() throws Exception {
+        Consumer consumer = this.createMockConsumer(true);
+        Path archive = Path.of("manifest.zip");
+        when(this.consumerCurator.verifyAndLookupConsumer(consumer.getUuid())).thenReturn(consumer);
+        ExportData data = mock(ExportData.class);
+        when(this.exportDataAggregator.aggregate(consumer)).thenReturn(data);
+        when(this.exporterV2.getFullExport(data)).thenReturn(archive);
+        when(this.principalProvider.get()).thenReturn(TestUtil.createOwnerPrincipal());
+        when(this.fileService.store(eq(ManifestFileType.EXPORT), eq(archive.toFile()), any(), eq(consumer.getUuid())))
+            .thenThrow(new ManifestFileServiceException("storage failed"));
+
+        assertThrows(ExportCreationException.class, () -> this.manager.generateAndStoreManifestV2(consumer.getUuid()));
+        verifyNoInteractions(this.contentAccessManager, this.accessCertificateCurator, this.entitlementCertificateCurator,
+            this.eventSink);
+        verify(this.exporterV2).deleteArchive(archive);
+    }
+
+    @Test
+    public void testRejectDownloadOfImportAsExport() {
+        Consumer consumer = this.createMockConsumer(true);
+        ManifestFile imported = mock(ManifestFile.class);
+        String uuid = consumer.getUuid();
+        when(this.consumerCurator.verifyAndLookupConsumer(uuid)).thenReturn(consumer);
+        when(this.fileService.get("import")).thenReturn(imported);
+        when(imported.getTargetId()).thenReturn(uuid);
+        when(imported.getType()).thenReturn(ManifestFileType.IMPORT);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        assertThrows(NotFoundException.class, () -> this.manager.writeStoredExportToResponse("import", uuid,
+            response));
+        verify(imported, never()).getInputStream();
+    }
+
+    @Test
+    public void testMissingConsumerStopsV2ExportBeforeGeneration() {
+        assertThrows(NotFoundException.class, () -> this.manager.generateAndStoreManifestV2("missing"));
+        verifyNoInteractions(this.exportDataAggregator, this.exporterV2, this.fileService, this.contentAccessManager,
+            this.accessCertificateCurator, this.entitlementCertificateCurator, this.eventSink);
     }
 
     @Test
@@ -324,6 +406,7 @@ public class ManifestManagerTest {
         verify(eventFactory).exportCreated(eq(consumer));
         verify(eventSink).queueEvent(eq(event));
         verify(fileService).delete(eq(ManifestFileType.EXPORT), eq(consumer.getUuid()));
+        verifyNoInteractions(this.contentAccessManager, this.accessCertificateCurator, this.entitlementCertificateCurator);
     }
 
     @Test
@@ -434,6 +517,7 @@ public class ManifestManagerTest {
         when(manifest.getId()).thenReturn(manifestId);
         when(manifest.getName()).thenReturn(manifestFilename);
         when(manifest.getTargetId()).thenReturn(exportedConsumer.getUuid());
+        when(manifest.getType()).thenReturn(ManifestFileType.EXPORT);
         when(manifest.getInputStream()).thenReturn(mockManifestInputStream);
         when(fileService.get(eq(manifestId))).thenReturn(manifest);
         when(mockManifestInputStream.read()).thenReturn(-1); // Simulate no data for test.
@@ -453,6 +537,7 @@ public class ManifestManagerTest {
 
         ManifestFile manifest = mock(ManifestFile.class);
         when(manifest.getTargetId()).thenReturn(exportedConsumer.getUuid());
+        when(manifest.getType()).thenReturn(ManifestFileType.EXPORT);
 
         when(fileService.get(eq(manifestId))).thenReturn(null);
         assertThrows(NotFoundException.class, () ->

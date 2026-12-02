@@ -24,6 +24,9 @@ import org.candlepin.dto.manifest.v2.ConsumerDTO;
 import org.candlepin.dto.manifest.v2.MetaDTO;
 import org.candlepin.dto.manifest.v2.ProductDTO;
 import org.candlepin.dto.manifest.v2.SubscriptionDTO;
+import org.candlepin.model.SCACertificate;
+import org.candlepin.pki.Scheme;
+import org.candlepin.test.CryptoUtil;
 
 import org.junit.jupiter.api.Test;
 
@@ -43,16 +46,20 @@ class ExportDataTest {
         Path workDirectory = Paths.get("export-directory");
         CertificateDTO certificate = new CertificateDTO();
         CertificateDTO identityCertificate = new CertificateDTO();
+        SCACertificate x509 = new SCACertificate();
+        Scheme scheme = CryptoUtil.getCryptoManager().getDefaultCryptoScheme();
 
         ExportData data = new ExportData(meta, consumer, products, subscriptions, identityCertificate,
-            workDirectory, certificate);
+            workDirectory, certificate, x509, scheme);
 
+        assertSame(scheme, data.getScheme());
+        assertSame(x509, data.getScaCertificate());
         assertSame(meta, data.getMetaDTO());
         assertSame(consumer, data.getConsumerDTO());
         assertSame(products, data.getProducts());
         assertSame(subscriptions, data.getSubscriptions());
         assertSame(workDirectory, data.getWorkDirectory());
-        assertSame(certificate, data.getScaCertificate());
+        assertSame(certificate, data.getScaCertificateDto());
         assertSame(identityCertificate, data.getIdentityCertificate());
     }
 
@@ -61,7 +68,7 @@ class ExportDataTest {
         Map<String, ProductDTO> products = new HashMap<>();
         Map<String, SubscriptionDTO> subscriptions = new HashMap<>();
         ExportData data = new ExportData(new MetaDTO(), new ConsumerDTO(), products, subscriptions,
-            new CertificateDTO(), Paths.get("export-directory"), new CertificateDTO());
+            new CertificateDTO(), Paths.get("export-directory"), new CertificateDTO(), new SCACertificate(), null);
         ProductDTO product = new ProductDTO().setId("product");
         SubscriptionDTO subscription = new SubscriptionDTO().setSubscriptionId("subscription");
 
@@ -75,9 +82,9 @@ class ExportDataTest {
     @Test
     void testAllowsAbsentCertificate() {
         ExportData data = new ExportData(new MetaDTO(), new ConsumerDTO(), new HashMap<>(), new HashMap<>(),
-            null, Paths.get("export-directory"), null);
+            null, Paths.get("export-directory"), null, null, null);
 
-        assertNull(data.getScaCertificate());
+        assertNull(data.getScaCertificateDto());
         assertNull(data.getIdentityCertificate());
     }
 }
