@@ -22,7 +22,7 @@
 %global __jar_repack %{nil}
 
 Name: candlepin
-Version: 5.0.4
+Version: 5.0.5
 Release: 1%{?dist}
 #if $epoch
 Epoch: $epoch
@@ -227,6 +227,138 @@ fi
 
 #raw
 %changelog
+* Wed Dec 02 2026 candlepin-bot 5.0.5-1
+- Add new translations using Weblate (hosted@weblate.org)
+- CANDLEPIN-1325: Added CDN URL to manifest (jalbrech@redhat.com)
+- Bump gradle-wrapper from 9.9.2 to 9.9.3
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump openapi-generator from 7.27.0 to 7.28.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump org.mockito:mockito-junit-jupiter from 5.24.0 to 5.25.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump nebula.lint from 21.4.1 to 21.4.2
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1340: Optimized listing of Activation keys for Owner
+  (sbakaj@redhat.com)
+- Bump org.postgresql:postgresql from 42.7.14 to 42.7.15
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1296: Replace Atlassian Bot Account with Jira Service Account
+  (jasmid@redhat.com)
+- Bump hibernate-validator from 9.1.6.Final to 9.2.0.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Revert "[M] Fixed manifest imports stuck after concurrent race"
+  (74252828+bakajstep@users.noreply.github.com)
+- Bump gradle-wrapper from 9.9.1 to 9.9.2
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump io.opentelemetry.instrumentation:opentelemetry-instrumentation-
+  annotations (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump ch.qos.logback:logback-classic from 1.6.7 to 1.6.8
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump io.swagger:swagger-annotations from 1.6.16 to 1.6.17
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump hibernate from 7.4.16.Final to 7.4.17.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1317: Upgrade mariadb-java-client to 4.0.0 (jasmid@redhat.com)
+- CANDLEPIN-1333: Disallow cross-consumer entitlement regen
+  (nmoumoul@redhat.com)
+- Update i18n template (3229038+candlepin-bot@users.noreply.github.com)
+- Bump org.apache.tomcat:tomcat-annotations-api from 11.0.27 to 11.0.29
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump ch.qos.logback:logback-classic from 1.6.6 to 1.6.7
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump hibernate from 7.4.15.Final to 7.4.16.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Fixed manifest imports stuck after concurrent race (sbakaj@redhat.com)
+- Bump actions/setup-java from 6.2.0 to 6.3.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump org.sonarqube from 7.5.0.8588 to 7.6.0.18749
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump com.mchange:c3p0 from 0.15.0 to 0.15.1
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump bouncycastle from 1.86 to 1.87
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump gradle-wrapper from 9.9.0 to 9.9.1
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1316: Remove runtime exception information from response bodies
+  (jasmid@redhat.com)
+- Refreshed existing i18n PRs over REST API (sbakaj@redhat.com)
+- Update i18n template (3229038+candlepin-bot@users.noreply.github.com)
+- CANDLEPIN-1313: Disallowed cross-org consumer registration
+  (nmoumoul@redhat.com)
+- Bump org.codehaus.mojo:build-helper-maven-plugin from 3.7.0 to 3.8.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump org.codehaus.mojo:exec-maven-plugin from 3.6.4 to 3.7.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump resteasy from 7.0.5.Final to 7.0.6.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump com.mchange:mchange-commons-java from 0.7.0 to 0.7.1
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump com.mchange:c3p0 from 0.14.2 to 0.15.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump com.mchange:mchange-commons-java from 0.6.1 to 0.7.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump jackson from 3.2.4 to 3.3.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump org.codehaus.mojo:build-helper-maven-plugin from 3.6.2 to 3.7.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump hibernate from 7.4.14.Final to 7.4.15.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump gradle-wrapper from 9.7.1 to 9.9.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1319: Upgrade gson to 2.15.0 (kvaigl@redhat.com)
+- Passed secrets through environment (sbakaj@redhat.com)
+- CANDLEPIN-1322: Created pull requests for i18n updates (sbakaj@redhat.com)
+- Bump nebula.lint from 21.3.0 to 21.4.1
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump io.smallrye.config:smallrye-config from 4.2.0 to 4.2.2
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump org.keycloak:keycloak-core from 26.8.1 to 26.8.2
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump actions/setup-java from 6.1.0 to 6.2.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump hibernate-validator from 9.1.5.Final to 9.1.6.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump openapi-generator from 7.26.0 to 7.27.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Fixed Checkstyle 14.4 empty statements (sbakaj@redhat.com)
+- Bump com.github.ben-manes.versions from 0.66.0 to 0.67.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1271: Improved OAuth authentication unit testing
+  (jasmid@redhat.com)
+- Bump io.smallrye.config:smallrye-config from 4.1.0 to 4.2.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump org.mozilla:rhino from 1.9.1 to 1.9.2
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump io.opentelemetry.instrumentation:opentelemetry-instrumentation-
+  annotations (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump io.smallrye.config:smallrye-config from 4.0.0 to 4.1.0
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Fixed workflow reruns in GitHub Action (sbakaj@redhat.com)
+- Bump ch.qos.logback:logback-classic from 1.6.5 to 1.6.6
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1312: Preserve specific authentication error messages in BasicAuth
+  (jasmid@redhat.com)
+- Bump org.openapitools:jackson-databind-nullable from 0.2.12 to 0.2.13
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump hibernate from 7.4.13.Final to 7.4.14.Final
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- Bump io.opentelemetry.instrumentation:opentelemetry-instrumentation-
+  annotations (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1302: Pinned GitHub Actions to commit SHAs (sbakaj@redhat.com)
+- Bump okhttp3 from 5.5.0 to 5.5.1
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- updated po/keys.pot template (3229038+candlepin-bot@users.noreply.github.com)
+- Bump jackson from 3.2.3 to 3.2.4
+  (49699333+dependabot[bot]@users.noreply.github.com)
+- CANDLEPIN-1301: Add SECURITY.md to Candlepin repositories (jasmid@redhat.com)
+- Fixed import failure recording after transaction rollback (jasmid@redhat.com)
+- CANDLEPIN-1262: Fix flaky ImportErrorSpecTest spec tests (jasmid@redhat.com)
+- CANDLEPIN-1267: Improved GET owners activation keys performance
+  (jalbrech@redhat.com)
+- Removed temporary scheme negotiation feature flag (crog@redhat.com)
+- Optimized SCA certificate component fetching (crog@redhat.com)
+- Optimized key pair validation during SCA certificate check (crog@redhat.com)
+
 * Mon Oct 19 2026 candlepin-bot 5.0.4-1
 - Add new translations using Weblate (hosted@weblate.org)
 - updated po/keys.pot template (3229038+candlepin-bot@users.noreply.github.com)
