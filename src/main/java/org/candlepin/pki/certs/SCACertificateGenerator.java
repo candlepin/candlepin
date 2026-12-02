@@ -292,9 +292,9 @@ public class SCACertificateGenerator {
      *     if the consumer or content is null, or if the consumer lacks an owner
      * @throws CertificateCreationException
      *     if the export certificate cannot be created
-     * @return a separate export artifact containing the supplied content
+     * @return the X.509 certificate and the signed payload for the selected content
      */
-    public SCACertificate generateForContent(Consumer consumer, Collection<ProductContent> content)
+    public SCACertificateComponents generateForContent(Consumer consumer, Collection<ProductContent> content)
         throws ConcurrentContentPayloadCreationException, CryptoCapabilitiesException {
 
         if (consumer == null || content == null) {
@@ -315,8 +315,7 @@ public class SCACertificateGenerator {
             .build();
         try {
             SCACertificate certificate = this.certificateLifecycle.createExportV2Certificate(scheme, consumer);
-            certificate.setCert(certificate.getCert() + payload.getPayload());
-            return certificate;
+            return new SCACertificateComponents(certificate, payload);
         }
         catch (KeyException e) {
             throw new CertificateCreationException("Exception occurred while building export certificate", e);

@@ -29,6 +29,13 @@ public interface ManifestFile {
     String getId();
 
     /**
+     * File type supplied to the storage service when the file was created
+     *
+     * @return the stored file type
+     */
+    ManifestFileType getType();
+
+    /**
      * The filename associated with the stored file.
      *
      * @return the filename of the stored file.

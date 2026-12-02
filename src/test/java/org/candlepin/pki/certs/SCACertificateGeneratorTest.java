@@ -664,14 +664,19 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         consumer.setFact(Consumer.Facts.ARCHITECTURE, "x86_64");
         this.contentCurator.flush();
 
-        SCACertificate exported = this.generator.generateForContent(consumer, List.of(link));
+        int cachedPayloads = this.caPayloadCurator.listAll().size();
+        SCACertificateComponents components = this.generator.generateForContent(consumer, List.of(link));
+        SCACertificate exported = components.certificate();
         assertThat(consumer.getContentAccessCert().getSerial()).isEqualTo(original.getSerial());
         assertThat(exported.getSerial()).isNotEqualTo(original.getSerial());
         assertThat(exported.getKey()).isEqualTo(original.getKey());
+        assertThat(this.certSerialCurator.get(exported.getSerial().getId()).isRevoked()).isFalse();
+        assertThat(exported.getCert().trim()).endsWith("-----END CERTIFICATE-----");
+        assertThat(this.caPayloadCurator.listAll()).hasSize(cachedPayloads);
         List<String> paths = new X509HuffmanDecodeUtil()
             .extractContentPaths(this.extractEntitlementDataPayload(this.getX509Certificate(exported)));
         assertThat(paths).containsExactly("/" + this.urlEncode(owner.getKey()));
-        JsonNode repositories = this.mapper.readTree(this.extractEntitlementDataJson(exported.getCert()))
+        JsonNode repositories = this.mapper.readTree(this.extractEntitlementDataJson(components.payload().getPayload()))
             .get("products")
             .get(0)
             .get("content");
@@ -687,9 +692,9 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         Consumer consumer = this.createConsumer(this.createOwner());
         doReturn(true).when(this.v3CapabilityCheck).isCertV3Capable(consumer);
 
-        SCACertificate certificate = this.generator.generateForContent(consumer, List.of());
+        SCACertificateComponents components = this.generator.generateForContent(consumer, List.of());
 
-        JsonNode repositories = this.mapper.readTree(this.extractEntitlementDataJson(certificate.getCert()))
+        JsonNode repositories = this.mapper.readTree(this.extractEntitlementDataJson(components.payload().getPayload()))
             .get("products")
             .get(0)
             .get("content");

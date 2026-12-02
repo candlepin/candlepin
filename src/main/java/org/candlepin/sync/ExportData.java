@@ -20,6 +20,8 @@ import org.candlepin.dto.manifest.v2.ConsumerDTO;
 import org.candlepin.dto.manifest.v2.MetaDTO;
 import org.candlepin.dto.manifest.v2.ProductDTO;
 import org.candlepin.dto.manifest.v2.SubscriptionDTO;
+import org.candlepin.model.SCACertificate;
+import org.candlepin.pki.Scheme;
 
 import java.nio.file.Path;
 import java.util.Map;
@@ -58,11 +60,16 @@ public class ExportData {
     /**
      * SCA certificate and private key to include in the archive
      */
-    private final CertificateDTO scaCertificate;
+    private final CertificateDTO scaCertificateDto;
+    /**
+     * X.509 certificate and private key persisted for the consumer when the V2 manifest is published
+     */
+    private final SCACertificate scaCertificate;
     /**
      * Existing consumer identity certificate and private key for upstream authentication
      */
     private final CertificateDTO identityCertificate;
+    private final Scheme scheme;
 
 
     /**
@@ -80,19 +87,25 @@ public class ExportData {
      *     translated consumer identity certificate including its private key and serial metadata
      * @param workDirectory
      *     directory in which to create the archive
-     * @param scaCertificate
+     * @param scaCertificateDto
      *     SCA certificate containing the exported content payload and its private key
+     * @param scaCertificate
+     *     the generated certificate whose X.509 part is persisted on publication
+     * @param scheme
+     *     signing scheme selected for this export
      */
     protected ExportData(MetaDTO metaDTO, ConsumerDTO consumerDTO, Map<String, ProductDTO> products,
         Map<String, SubscriptionDTO> subscriptions, CertificateDTO identityCertificate, Path workDirectory,
-        CertificateDTO scaCertificate) {
+        CertificateDTO scaCertificateDto, SCACertificate scaCertificate, Scheme scheme) {
         this.metaDTO = metaDTO;
         this.consumerDTO = consumerDTO;
         this.products = products;
         this.subscriptions = subscriptions;
         this.workDirectory = workDirectory;
         this.identityCertificate = identityCertificate;
+        this.scaCertificateDto = scaCertificateDto;
         this.scaCertificate = scaCertificate;
+        this.scheme = scheme;
     }
 
     /**
@@ -109,8 +122,22 @@ public class ExportData {
      *
      * @return the supplied certificate, or null if none was supplied
      */
-    public CertificateDTO getScaCertificate() {
+    public CertificateDTO getScaCertificateDto() {
+        return this.scaCertificateDto;
+    }
+
+    /**
+     * @return the X.509 certificate to persist when publishing this manifest
+     */
+    public SCACertificate getScaCertificate() {
         return this.scaCertificate;
+    }
+
+    /**
+     * @return the signing scheme for this manifest
+     */
+    public Scheme getScheme() {
+        return this.scheme;
     }
 
     /**
