@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 07:02+0000\n"
-"PO-Revision-Date: 2026-11-21 18:18+0000\n"
+"PO-Revision-Date: 2026-12-03 15:46+0000\n"
 "Last-Translator: Rihards Prieditis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <https://translate.fedoraproject.org/projects/"
 "candlepin/master/lv/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 0 || n % 100 >= 11 && n % 100 <= "
 "19) ? 0 : ((n % 10 == 1 && n % 100 != 11) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.2\n"
+"X-Generator: Weblate 2026.12\n"
 
 #: src/main/java/org/candlepin/async/tasks/HealEntireOrgJob.java:86
 msgid "Healing attempted against non-existent org key \"{}\""
@@ -295,7 +295,7 @@ msgstr "Automātiskā pievienošana ir atspējota īpašnieka {0} hipervizoriem"
 #: src/main/java/org/candlepin/controller/ManifestManager.java:256
 #, java-format
 msgid "The requested manifest file was not found: {0}"
-msgstr "Pieprasītais manifesta fails netika atrasts: {0}"
+msgstr "Pieprasītā manifesta datne netika atrasta: {0}"
 
 #: src/main/java/org/candlepin/controller/ManifestManager.java:312
 #, java-format
@@ -413,7 +413,7 @@ msgstr "Vairākkārt piešķirams"
 
 #: src/main/java/org/candlepin/model/RulesCurator.java:116
 msgid "No rules file found in the database"
-msgstr "Datubāzē nav atrasts kārtulu fails"
+msgstr "Datubāzē nav atrasta kārtulu datne"
 
 #: src/main/java/org/candlepin/paging/PagingUtil.java:84
 #, java-format
@@ -1942,7 +1942,7 @@ msgstr "Piekļuves tips NONE netiek atbalstīts."
 
 #: src/main/java/org/candlepin/resource/RulesResource.java:69
 msgid "couldn''t read rules file"
-msgstr "nevarēja nolasīt kārtulu failu"
+msgstr "nevarēja nolasīt kārtulu datni"
 
 #: src/main/java/org/candlepin/resource/SubscriptionResource.java:92
 msgid ""
@@ -2161,25 +2161,25 @@ msgstr "Nevar atrast produktu ar ID: {0}"
 
 #: src/main/java/org/candlepin/sync/Importer.java:227
 msgid "Uploaded manifest file does not exist."
-msgstr "Augšupielādētais manifesta fails neeksistē."
+msgstr "Augšupielādētā manifesta datne neeksistē."
 
 #: src/main/java/org/candlepin/sync/Importer.java:297
 #, java-format
 msgid "{0} file imported successfully."
-msgstr "Fails {0} veiksmīgi importēts."
+msgstr "Datne {0} veiksmīgi importēta."
 
 #: src/main/java/org/candlepin/sync/Importer.java:299
 #, java-format
 msgid "{0} file imported forcibly."
-msgstr "Fails {0} importēts piespiedu kārtā."
+msgstr "Datne {0} importēta piespiedu kārtā."
 
 #: src/main/java/org/candlepin/sync/Importer.java:304
 msgid "No active subscriptions found in the file."
-msgstr "Failā nav atrasts neviens aktīvs abonements."
+msgstr "Datnē nav atrasts neviens aktīvs abonements."
 
 #: src/main/java/org/candlepin/sync/Importer.java:309
 msgid "One or more inactive subscriptions found in the file."
-msgstr "Failā atrasts viens vai vairāki neaktīvi abonementi."
+msgstr "Datnē atrasts viens vai vairāki neaktīvi abonementi."
 
 #: src/main/java/org/candlepin/sync/Importer.java:379
 msgid "Wrong metadata type"
@@ -2203,7 +2203,7 @@ msgstr "Norādītajam manifestam eksportētajā patērētāja arhīvā nav satur
 
 #: src/main/java/org/candlepin/sync/Importer.java:485
 msgid "The archive does not contain the required consumer_export.zip file"
-msgstr "Arhīvā nav vajadzīgā faila consumer_export.zip"
+msgstr "Arhīvā nav vajadzīgās datnes consumer_export.zip"
 
 #: src/main/java/org/candlepin/sync/Importer.java:490
 msgid "Unable to read certificates to validate manifest"
@@ -2223,7 +2223,7 @@ msgstr "Nevar izvilkt eksporta arhīvu"
 #: src/main/java/org/candlepin/sync/Importer.java:907
 #, java-format
 msgid "The archive {0} is not a properly compressed file or is empty"
-msgstr "Arhīvs {0} nav pareizi saspiests fails vai ir tukšs"
+msgstr "Arhīvs {0} nav pareizi saspiesta datne vai ir tukšs"
 
 #: src/main/java/org/candlepin/sync/Importer.java:562
 msgid "Archive signed by an untrusted certificate"
@@ -2236,28 +2236,28 @@ msgstr "Arhīvs neizturēja paraksta pārbaudi"
 
 #: src/main/java/org/candlepin/sync/Importer.java:637
 msgid "The archive does not contain the required signature file"
-msgstr "Arhīvā nav vajadzīgā paraksta faila"
+msgstr "Arhīvā nav vajadzīgās paraksta datnes"
 
 #: src/main/java/org/candlepin/sync/Importer.java:666
 msgid "The archive does not contain the required meta.json file"
-msgstr "Arhīvā nav vajadzīgā faila meta.json"
+msgstr "Arhīvā nav vajadzīgās datnes meta.json"
 
 #: src/main/java/org/candlepin/sync/Importer.java:671
 msgid "The archive does not contain the required consumer_types directory"
-msgstr "Arhīvā nav vajadzīgās direktorijas consumer_types"
+msgstr "Arhīvā nav vajadzīgās mapes consumer_types"
 
 #: src/main/java/org/candlepin/sync/Importer.java:676
 msgid "The archive does not contain the required consumer.json file"
-msgstr "Arhīvā nav vajadzīgā faila consumer.json"
+msgstr "Arhīvā nav vajadzīgās datnes consumer.json"
 
 #: src/main/java/org/candlepin/sync/Importer.java:682
 msgid "The archive does not contain the required entitlements directory"
-msgstr "Arhīvā nav vajadzīgās direktorijas entitlements"
+msgstr "Arhīvā nav vajadzīgās mapes entitlements"
 
 #: src/main/java/org/candlepin/sync/Importer.java:920
 #, java-format
 msgid "Entry is outside of the target directory: {0}"
-msgstr "Ieraksts atrodas ārpus mērķa direktorijas: {0}"
+msgstr "Ieraksts atrodas ārpus mērķa mapes: {0}"
 
 #: src/main/java/org/candlepin/util/ContentOverrideValidator.java:128
 #, java-format
