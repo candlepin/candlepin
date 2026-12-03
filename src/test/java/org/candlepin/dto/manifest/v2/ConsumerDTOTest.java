@@ -33,7 +33,8 @@ public class ConsumerDTOTest {
             .setType(type)
             .setOwnerId("owner-456")
             .setUrlWeb("https://web.example.com")
-            .setUrlApi("https://api.example.com");
+            .setUrlApi("https://api.example.com")
+            .setUrlCdn("https://cdn.example.com");
 
         assertEquals("uuid-123", dto.getUuid());
         assertEquals("consumer-name", dto.getName());
@@ -41,6 +42,7 @@ public class ConsumerDTOTest {
         assertEquals("owner-456", dto.getOwnerId());
         assertEquals("https://web.example.com", dto.getUrlWeb());
         assertEquals("https://api.example.com", dto.getUrlApi());
+        assertEquals("https://cdn.example.com", dto.getUrlCdn());
     }
 
     @Test
@@ -53,5 +55,6 @@ public class ConsumerDTOTest {
         assertNull(dto.getOwnerId());
         assertNull(dto.getUrlWeb());
         assertNull(dto.getUrlApi());
+        assertNull(dto.getUrlCdn());
     }
 }

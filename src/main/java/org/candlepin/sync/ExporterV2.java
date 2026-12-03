@@ -152,7 +152,7 @@ public class ExporterV2 {
      */
     public Path getFullExport(Consumer consumer) throws ExportCreationException {
         Scheme scheme = this.getCryptoScheme(consumer);
-        ExportData data = this.exportDataAggregator.aggregate(consumer);
+        ExportData data = this.exportDataAggregator.aggregate(consumer, scheme.name());
         Path archivePath = createArchiveFile(data);
         try {
             CertificateDTO certificate = data.getScaCertificate();

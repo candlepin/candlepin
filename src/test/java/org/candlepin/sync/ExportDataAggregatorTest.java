@@ -53,6 +53,7 @@ import org.candlepin.model.Product;
 import org.candlepin.model.ProductContent;
 import org.candlepin.model.ProductCurator;
 import org.candlepin.model.SCACertificate;
+import org.candlepin.pki.SchemeReader;
 import org.candlepin.pki.certs.SCACertificateGenerator;
 
 import org.junit.jupiter.api.Test;
@@ -303,7 +304,16 @@ class ExportDataAggregatorTest {
             mock(PoolCurator.class), mock(ProductCurator.class), mock(PrincipalProvider.class),
             mock(SCACertificateGenerator.class));
 
-        assertThrows(NullPointerException.class, () -> aggregator.aggregate(null));
+        assertThrows(NullPointerException.class, () -> aggregator.aggregate(null, SchemeReader.LEGACY_SCHEME));
+    }
+
+    @Test
+    void testRejectsNullSchema() throws ExportCreationException {
+        ExportDataAggregator aggregator = new ExportDataAggregator(mock(ModelTranslator.class), TestConfig.defaults(),
+            mock(PoolCurator.class), mock(ProductCurator.class), mock(PrincipalProvider.class),
+            mock(SCACertificateGenerator.class));
+
+        assertThrows(NullPointerException.class, () -> aggregator.aggregate(new Consumer(), null));
     }
 
     @Test
@@ -311,7 +321,8 @@ class ExportDataAggregatorTest {
         DevConfig configuration = TestConfig.defaults();
         configuration.setProperty(ConfigProperties.EXPORT_FILTER_NON_GLOBAL_NAMESPACE, "true");
         configuration.setProperty(ConfigProperties.SYNC_WORK_DIR, "/first-export");
-        configuration.setProperty(ConfigProperties.PREFIX_APIURL, "https://first.example.com/api");
+        String apiUrlKey = ConfigProperties.schemeConfig(SchemeReader.LEGACY_SCHEME, ConfigProperties.CRYPTO_SCHEME_API_URL);
+        configuration.setProperty(apiUrlKey, "https://first.example.com/api");
         configuration.setProperty(ConfigProperties.PREFIX_WEBURL, "https://first.example.com");
         StandardTranslator translator = new StandardTranslator(mock(ConsumerTypeCurator.class),
             mock(EnvironmentCurator.class), mock(OwnerCurator.class));
@@ -340,14 +351,14 @@ class ExportDataAggregatorTest {
         ExportData first = aggregator.aggregate(new Consumer()
             .setIdCert(firstIdentityCertificate)
             .setUuid("first-consumer")
-            .setOwner(new Owner().setId("first-owner")).setEntitlements(Set.of()));
+            .setOwner(new Owner().setId("first-owner")).setEntitlements(Set.of()), SchemeReader.LEGACY_SCHEME);
         configuration.setProperty(ConfigProperties.SYNC_WORK_DIR, "/second-export");
-        configuration.setProperty(ConfigProperties.PREFIX_APIURL, "https://second.example.com/api");
+        configuration.setProperty(apiUrlKey, "https://second.example.com/api");
         configuration.setProperty(ConfigProperties.PREFIX_WEBURL, "https://second.example.com");
         ExportData second = aggregator.aggregate(new Consumer()
             .setIdCert(this.createIdentityCertificate())
             .setUuid("second-consumer")
-            .setOwner(new Owner().setId("second-owner")).setEntitlements(Set.of()));
+            .setOwner(new Owner().setId("second-owner")).setEntitlements(Set.of()), SchemeReader.LEGACY_SCHEME);
 
         assertEquals(Set.of("product"), first.getProducts().keySet());
         assertEquals(Set.of("pool"), first.getSubscriptions().keySet());
@@ -377,13 +388,13 @@ class ExportDataAggregatorTest {
             mock(PoolCurator.class), mock(ProductCurator.class), mock(PrincipalProvider.class),
             mock(SCACertificateGenerator.class));
 
-        assertThrows(ExportCreationException.class, () -> aggregator.aggregate(new Consumer()));
+        assertThrows(ExportCreationException.class, () -> aggregator.aggregate(new Consumer(), SchemeReader.LEGACY_SCHEME));
         assertThrows(ExportCreationException.class,
-            () -> aggregator.aggregate(new Consumer().setIdCert(new IdentityCertificate())));
+            () -> aggregator.aggregate(new Consumer().setIdCert(new IdentityCertificate()), SchemeReader.LEGACY_SCHEME));
         IdentityCertificate certificate = new IdentityCertificate();
         certificate.setSerial(new CertificateSerial(new Date()));
         assertThrows(ExportCreationException.class,
-            () -> aggregator.aggregate(new Consumer().setIdCert(certificate)));
+            () -> aggregator.aggregate(new Consumer().setIdCert(certificate), SchemeReader.LEGACY_SCHEME));
     }
 
     private IdentityCertificate createIdentityCertificate() {
@@ -436,7 +447,7 @@ class ExportDataAggregatorTest {
 
         ExportData data = new ExportDataAggregator(translator, configuration, poolCurator, productCurator, principalProvider,
             scaCertificateGenerator)
-            .aggregate(consumer);
+            .aggregate(consumer, SchemeReader.LEGACY_SCHEME);
 
         verify(scaCertificateGenerator).generateForContent(eq(consumer), anyList());
         verify(poolCurator).listByOwnerTypeWithNamespaceFilter("owner-id", filterNamespaces, Pool.PoolType.NORMAL);
