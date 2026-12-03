@@ -149,8 +149,9 @@ public class ExportDataAggregator {
      * <p>
      * Requires and translates the consumer's existing identity certificate, including its private key and
      * serial metadata, for upstream authentication. Does not generate or renew that identity certificate.
-     * Translates the consumer with configured API and web URLs, and prepares metadata with the manifest
-     * format version, Candlepin version and release, creation time, current principal, and configured web URL.
+     * Translates the consumer with the signing scheme's configured API and CDN URLs and the configured web URL.
+     * Prepares metadata with the manifest format version, Candlepin version and release, creation time, current
+     * principal, and configured web URL.
      * <p>
      * Selects unexpired normal pools belonging to the consumer's owner, including pools with future start
      * dates, independently of the consumer's entitlements. Resolves their derived and provided product graphs.
@@ -172,24 +173,30 @@ public class ExportDataAggregator {
      *
      * @param consumer
      *     non-null consumer with an owner and an existing identity certificate containing a serial and serial ID
+     * @param schemeName
+     *     the name of the manifest's signing scheme; cannot be null
      * @throws NullPointerException
-     *     if the consumer or its owner is null
+     *     if the consumer, its owner, or the scheme name is null
      * @throws ExportCreationException
      *     if the identity certificate, serial, or serial ID is missing, or SCA certificate creation, cryptographic
      *     scheme selection, or concurrent content payload creation fails
      * @return the mutable payload for this export, containing metadata, consumer, subscriptions, products,
      *     the existing identity certificate, the generated SCA certificate, and the configured work directory
      */
-    public ExportData aggregate(Consumer consumer) throws ExportCreationException {
+    public ExportData aggregate(Consumer consumer, String schemeName) throws ExportCreationException {
         Objects.requireNonNull(consumer);
+        Objects.requireNonNull(schemeName);
         if (consumer.getIdCert() == null || consumer.getIdCert().getSerial() == null ||
             consumer.getIdCert().getSerial().getId() == null) {
             throw new ExportCreationException("The consumer for export does not have a valid identity certificate");
         }
         CertificateDTO identityCertificate = this.modelTranslator.translate(consumer.getIdCert(), CertificateDTO.class);
 
+        String apiUrlKey = ConfigProperties.schemeConfig(schemeName, ConfigProperties.CRYPTO_SCHEME_API_URL);
+        String cdnUrlKey = ConfigProperties.schemeConfig(schemeName, ConfigProperties.CRYPTO_SCHEME_CDN_URL);
         ConsumerDTO consumerDTO = this.modelTranslator.translate(consumer, ConsumerDTO.class)
-            .setUrlApi(this.configuration.getString(ConfigProperties.PREFIX_APIURL))
+            .setUrlApi(this.configuration.getOptionalString(apiUrlKey).orElse(null))
+            .setUrlCdn(this.configuration.getOptionalString(cdnUrlKey).orElse(null))
             .setUrlWeb(this.configuration.getString(ConfigProperties.PREFIX_WEBURL));
         MetaDTO metaDTO = this.createMeta();
         Path workDirectory = Paths.get(this.configuration.getString(ConfigProperties.SYNC_WORK_DIR));

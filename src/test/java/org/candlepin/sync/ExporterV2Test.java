@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -299,6 +300,44 @@ class ExporterV2Test {
     @ParameterizedTest
     @MethodSource("schemeSource")
     @NullSource
+    void testExportsConsumerUrlsFromSigningScheme(Scheme scheme) throws Exception {
+        Consumer consumer = this.createCertificateConsumer(TestUtil.createOwner("Example-Corporation"))
+            .setType(new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN).setId("manifest-type"));
+        this.createTestCertificate(consumer, null);
+
+        Scheme signingScheme = scheme != null ? scheme : this.cryptoManager.getDefaultCryptoScheme();
+        String apiUrlKey = ConfigProperties.schemeConfig(signingScheme.name(), ConfigProperties.CRYPTO_SCHEME_API_URL);
+        String cdnUrlKey = ConfigProperties.schemeConfig(signingScheme.name(), ConfigProperties.CRYPTO_SCHEME_CDN_URL);
+        String apiUrl = null;
+        String cdnUrl = null;
+        if (scheme != null) {
+            CryptoUtil.configureConsumerForSchemes(consumer, scheme);
+            apiUrl = "https://api.example.com/" + scheme.name();
+            cdnUrl = "https://cdn.example.com/" + scheme.name();
+            this.config.setProperty(apiUrlKey, apiUrl);
+            this.config.setProperty(cdnUrlKey, cdnUrl);
+        }
+        else {
+            this.config.clearProperty(apiUrlKey);
+            this.config.clearProperty(cdnUrlKey);
+        }
+        this.config.setProperty(ConfigProperties.PREFIX_APIURL, "https://global-api.example.com");
+
+        Path export = this.createExporter().getFullExport(consumer);
+
+        try (FileSystem signedArchive = FileSystems.newFileSystem(export);
+            FileSystem archive = FileSystems.newFileSystem(signedArchive.getPath(ExporterV2.CONSUMER_EXPORT_ZIP));
+            BufferedReader reader = Files.newBufferedReader(
+                archive.getPath(ExporterV2.UPSTREAM_CONSUMER, ExporterV2.CONSUMER_JSON))) {
+            JsonNode consumerJson = this.mapper.readTree(reader);
+            assertEquals(apiUrl, consumerJson.path("urlApi").asString(null));
+            assertEquals(cdnUrl, consumerJson.path("urlCdn").asString(null));
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("schemeSource")
+    @NullSource
     public void testSignsManifestWithConsumerScheme(Scheme scheme) throws Exception {
         Consumer consumer = new Consumer()
             .setType(new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN).setId("manifest-type"));
@@ -406,7 +445,7 @@ class ExporterV2Test {
         certificate.setSerial(serial);
         certificate.setCert("test certificate");
         certificate.setKey("test private key");
-        when(aggregator.aggregate(consumer)).thenReturn(new ExportData(new MetaDTO(), new ConsumerDTO(),
+        when(aggregator.aggregate(eq(consumer), anyString())).thenReturn(new ExportData(new MetaDTO(), new ConsumerDTO(),
             Map.of(), Map.of(),
             this.modelTranslator.translate(this.createIdentityCertificate(), CertificateDTO.class),
             this.workDirectory,
