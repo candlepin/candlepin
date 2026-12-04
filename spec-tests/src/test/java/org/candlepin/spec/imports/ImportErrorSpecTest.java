@@ -37,6 +37,7 @@ import org.candlepin.spec.bootstrap.data.util.CryptoUtil;
 import org.candlepin.spec.bootstrap.data.util.ExportUtil;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -70,6 +71,7 @@ import java.util.zip.ZipOutputStream;
 
 @SpecTest
 @OnlyInStandalone
+@Disabled("Manifest v1 import is no longer supported; see ImportV2SpecTest")
 @Isolated("Manifest imports update global distributor versions and rules")
 @Execution(ExecutionMode.SAME_THREAD)
 public class ImportErrorSpecTest {

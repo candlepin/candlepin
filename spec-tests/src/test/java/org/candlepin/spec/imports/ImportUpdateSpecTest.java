@@ -53,6 +53,7 @@ import org.candlepin.spec.bootstrap.data.builder.Subscriptions;
 import org.candlepin.spec.bootstrap.data.util.StringUtil;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -65,6 +66,7 @@ import java.util.stream.Collectors;
 
 @SpecTest
 @OnlyInStandalone
+@Disabled("Manifest v1 import is no longer supported; see ImportV2SpecTest")
 public class ImportUpdateSpecTest {
 
     private static ApiClient adminClient;
