@@ -32,11 +32,13 @@ import org.candlepin.model.PoolExportProjection;
 import org.candlepin.model.Product;
 import org.candlepin.model.ProductContent;
 import org.candlepin.model.ProductCurator;
-import org.candlepin.model.SCACertificate;
 import org.candlepin.pki.CryptoCapabilitiesException;
+import org.candlepin.pki.CryptoManager;
+import org.candlepin.pki.Scheme;
 import org.candlepin.pki.certs.CertificateCreationException;
 import org.candlepin.pki.certs.ConcurrentContentPayloadCreationException;
 import org.candlepin.pki.certs.SCACertificateGenerator;
+import org.candlepin.pki.certs.SCACertificateGenerator.SCACertificateComponents;
 import org.candlepin.version.VersionUtil;
 
 import java.nio.file.Path;
@@ -114,6 +116,7 @@ public class ExportDataAggregator {
      * Certificate generation from the exported content associations
      */
     private final SCACertificateGenerator scaCertificateGenerator;
+    private final CryptoManager cryptoManager;
 
     /**
      * Initializes the dependencies used to gather export data
@@ -130,18 +133,22 @@ public class ExportDataAggregator {
      *     provider of the principal creating each export
      * @param scaCertificateGenerator
      *     generator for a new export SCA certificate and payload, including the consumer's private key
+     * @param cryptoManager
+     *     selects the archive signing scheme from the consumer's capabilities
      * @throws NullPointerException
      *     if any dependency is null
      */
     @Inject
     public ExportDataAggregator(ModelTranslator modelTranslator, Configuration configuration, PoolCurator poolCurator,
-        ProductCurator productCurator, PrincipalProvider principalProvider, SCACertificateGenerator scaCertificateGenerator) {
+        ProductCurator productCurator, PrincipalProvider principalProvider, SCACertificateGenerator scaCertificateGenerator,
+        CryptoManager cryptoManager) {
         this.modelTranslator = Objects.requireNonNull(modelTranslator);
         this.configuration = Objects.requireNonNull(configuration);
         this.poolCurator = Objects.requireNonNull(poolCurator);
         this.productCurator = Objects.requireNonNull(productCurator);
         this.principalProvider = Objects.requireNonNull(principalProvider);
         this.scaCertificateGenerator = Objects.requireNonNull(scaCertificateGenerator);
+        this.cryptoManager = Objects.requireNonNull(cryptoManager);
     }
 
     /**
@@ -162,9 +169,8 @@ public class ExportDataAggregator {
      * their enabled flags. Repeated content IDs within a product use the last association; associations shared
      * by different products are passed separately to the generator, which merges content IDs and enables
      * content if any association enables it. The generator obtains or creates the consumer's key pair and
-     * persists a new certificate serial. The returned certificate includes the private key and content payload
-     * without replacing the consumer's stored SCA certificate. Generation is attempted even when no pools
-     * or content are selected.
+     * persists a new certificate serial. Only the manifest DTO combines the X.509 certificate and signed
+     * content payload. Generation is attempted even when no pools or content are selected.
      * <p>
      * Each call reads the current configuration and principal and creates separate export data and maps.
      * Captures the configured work directory without creating it; serialization, signing, archive creation,
@@ -182,6 +188,7 @@ public class ExportDataAggregator {
      */
     public ExportData aggregate(Consumer consumer) throws ExportCreationException {
         Objects.requireNonNull(consumer);
+        Scheme scheme = this.getCryptoScheme(consumer);
         if (consumer.getIdCert() == null || consumer.getIdCert().getSerial() == null ||
             consumer.getIdCert().getSerial().getId() == null) {
             throw new ExportCreationException("The consumer for export does not have a valid identity certificate");
@@ -199,13 +206,24 @@ public class ExportDataAggregator {
         this.aggregateConsumerRelatedData(consumer, products, subscriptions, certificateContent);
 
         try {
-            SCACertificate scaCertificate = this.scaCertificateGenerator
+            SCACertificateComponents components = this.scaCertificateGenerator
                 .generateForContent(consumer, certificateContent);
+            CertificateDTO scaCertificateDto = this.modelTranslator.translate(components.certificate(), CertificateDTO.class);
+            scaCertificateDto.setCertificate(scaCertificateDto.getCertificate() + components.payload().getPayload());
             return new ExportData(metaDTO, consumerDTO, products, subscriptions, identityCertificate, workDirectory,
-                this.modelTranslator.translate(scaCertificate, CertificateDTO.class));
+                scaCertificateDto, components.certificate(), scheme);
         }
         catch (CertificateCreationException | CryptoCapabilitiesException | ConcurrentContentPayloadCreationException e) {
             throw new ExportCreationException("Unable to create SCA certificate", e);
+        }
+    }
+
+    private Scheme getCryptoScheme(Consumer consumer) throws ExportCreationException {
+        try {
+            return this.cryptoManager.getCryptoScheme(consumer);
+        }
+        catch (CryptoCapabilitiesException e) {
+            throw new ExportCreationException("Unable to select a cryptographic scheme for export", e);
         }
     }
 

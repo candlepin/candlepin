@@ -18,8 +18,6 @@ package org.candlepin.sync;
 import org.candlepin.dto.manifest.v2.CertificateDTO;
 import org.candlepin.dto.manifest.v2.ProductDTO;
 import org.candlepin.dto.manifest.v2.SubscriptionDTO;
-import org.candlepin.model.Consumer;
-import org.candlepin.pki.CryptoCapabilitiesException;
 import org.candlepin.pki.CryptoManager;
 import org.candlepin.pki.Scheme;
 import org.candlepin.pki.SignatureException;
@@ -52,7 +50,6 @@ import jakarta.inject.Named;
 /**
  * Serializes version 2 manifest data into a ZIP archive
  * <p>
- * Delegates data gathering, DTO translation, and certificate generation to {@link ExportDataAggregator}.
  * Owns archive layout, JSON writing, and cleanup of incomplete archives. Completed archives are
  * returned to the caller for delivery and eventual deletion. New payload elements added to {@link ExportData}
  * require corresponding archive entries here.
@@ -91,35 +88,28 @@ public class ExporterV2 {
     public static final String SIGNATURE = "signature";
 
     private final ObjectMapper mapper;
-    private final ExportDataAggregator exportDataAggregator;
     private final CryptoManager cryptoManager;
 
     /**
-     * Initializes manifest serialization and data aggregation dependencies
+     * Initializes manifest serialization and signing dependencies
      *
      * @param mapper
      *     export-configured JSON mapper used to serialize manifest DTOs
-     * @param exportDataAggregator
-     *     aggregator supplying manifest DTOs, the existing identity certificate, a generated SCA certificate,
-     *     and the export work directory
      * @param cryptoManager
-     *     manager selecting the consumer's cryptographic scheme and signing the manifest archive
+     *     manager providing the signer for the manifest archive
      * @throws NullPointerException
      *     if any dependency is null
      */
     @Inject
-    public ExporterV2(@Named("ExportObjectMapper") ObjectMapper mapper, ExportDataAggregator exportDataAggregator,
-        CryptoManager cryptoManager) {
+    public ExporterV2(@Named("ExportObjectMapper") ObjectMapper mapper, CryptoManager cryptoManager) {
         this.mapper = Objects.requireNonNull(mapper);
-        this.exportDataAggregator = Objects.requireNonNull(exportDataAggregator);
         this.cryptoManager = Objects.requireNonNull(cryptoManager);
     }
 
     /**
-     * Creates a signed version 2 manifest ZIP archive for the supplied consumer
+     * Creates a signed version 2 manifest ZIP archive from the prepared export data
      * <p>
-     * Delegates export data selection, namespace filtering, DTO translation, and SCA certificate generation
-     * to {@link ExportDataAggregator}. The inner archive contains {@code meta.json}, {@code scheme.json},
+     * The inner archive contains {@code meta.json}, {@code scheme.json},
      * {@code upstream_consumer/consumer.json}, subscription JSON files under {@code subscriptions/} named
      * by pool ID, and product JSON files under {@code products/} named by public product ID. The consumer's
      * existing identity certificate, private key, and serial metadata are serialized to
@@ -127,9 +117,7 @@ public class ExporterV2 {
      * certificate, content payload, private key, and serial metadata are serialized as JSON to
      * {@code content_access_certificates/<certificate-serial-id>.json}.
      * <p>
-     * Selects a cryptographic scheme before aggregation, using the consumer's capabilities and the
-     * crypto manager's negotiation and default-scheme rules. Unsupported capabilities prevent aggregation
-     * and archive creation. Includes the selected scheme's certificate and algorithms in {@code scheme.json}.
+     * Includes the selected scheme's certificate and algorithms in {@code scheme.json}.
      * Signs the inner archive using that scheme and packages it as
      * {@code consumer_export.zip} alongside its detached {@code signature} in the returned ZIP archive.
      * <p>
@@ -138,24 +126,21 @@ public class ExporterV2 {
      * Attempts to delete the temporary inner archive after export creation and any partial output archive
      * if signing or packaging fails. Cleanup I/O failures are logged and suppressed.
      *
-     * @param consumer
-     *     non-null consumer whose owner supplies the exported subscriptions; must have an existing identity
-     *     certificate with a serial and serial ID
+     * @param data
+     *     prepared manifest contents and signing scheme
      * @throws ExportCreationException
-     *     if no cryptographic scheme can be selected, the identity certificate, serial, or serial ID is missing,
-     *     SCA certificate generation fails, an archive path or ZIP filesystem cannot be created, certificate
-     *     encoding or archive I/O fails, or signing fails
+     *     if the archive cannot be created, encoded, or signed
      * @throws IllegalArgumentException
-     *     if the consumer is null or a pool or product ID used as a filename contains the archive's path separator
-     * @return the path to the completed, closed outer ZIP archive containing the inner manifest ZIP and its
-     *     detached signature; the caller owns cleanup of this file
+     *     if the scheme is null or a pool or product ID contains the archive's path separator
+     * @throws NullPointerException
+     *     if the export data is null
+     * @return the path to the signed archive
      */
-    public Path getFullExport(Consumer consumer) throws ExportCreationException {
-        Scheme scheme = this.getCryptoScheme(consumer);
-        ExportData data = this.exportDataAggregator.aggregate(consumer);
+    public Path getFullExport(ExportData data) throws ExportCreationException {
+        Scheme scheme = data.getScheme();
         Path archivePath = createArchiveFile(data);
         try {
-            CertificateDTO certificate = data.getScaCertificate();
+            CertificateDTO certificate = data.getScaCertificateDto();
             try (FileSystem archive = createArchive(archivePath)) {
                 writeFile(archive.getPath(SchemeFile.FILENAME), SchemeFile.from(scheme));
                 writeFile(certificatePath(archive, certificate), certificate);
@@ -190,15 +175,6 @@ public class ExporterV2 {
     private Path certificatePath(FileSystem archive, CertificateDTO certificateDTO) {
         return pathBasedOnId(archive, CERTIFICATES_DIRECTORY,
             certificateDTO.getSerial().getId().toString());
-    }
-
-    private Scheme getCryptoScheme(Consumer consumer) throws ExportCreationException {
-        try {
-            return cryptoManager.getCryptoScheme(consumer);
-        }
-        catch (CryptoCapabilitiesException e) {
-            throw new ExportCreationException("Unable to select a cryptographic scheme for export", e);
-        }
     }
 
     private Path signArchive(Path archivePath, ExportData data, Scheme scheme) throws ExportCreationException {
