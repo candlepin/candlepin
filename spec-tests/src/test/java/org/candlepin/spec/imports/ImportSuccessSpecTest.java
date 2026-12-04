@@ -57,6 +57,7 @@ import org.candlepin.spec.bootstrap.data.builder.Subscriptions;
 import org.candlepin.spec.bootstrap.data.util.ExportUtil;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -83,6 +84,7 @@ import java.util.zip.ZipOutputStream;
 
 @SpecTest
 @OnlyInStandalone
+@Disabled("Manifest v1 import is no longer supported; see ImportV2SpecTest")
 public class ImportSuccessSpecTest {
     private static final String RECORD_CLEANER_JOB_KEY = "ImportRecordCleanerJob";
 

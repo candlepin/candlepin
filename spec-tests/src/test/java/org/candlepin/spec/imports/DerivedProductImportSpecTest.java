@@ -39,6 +39,7 @@ import org.candlepin.spec.bootstrap.data.builder.Products;
 import org.candlepin.spec.bootstrap.data.util.StringUtil;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -49,6 +50,7 @@ import java.util.List;
 
 @SpecTest
 @OnlyInStandalone
+@Disabled("Manifest v1 import is no longer supported; see ImportV2SpecTest")
 public class DerivedProductImportSpecTest {
     private static final String EXPECTED_CONTENT_URL = "/path/to/arch/specific/content";
 

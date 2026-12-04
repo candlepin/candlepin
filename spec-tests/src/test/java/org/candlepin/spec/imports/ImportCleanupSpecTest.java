@@ -36,6 +36,7 @@ import org.candlepin.spec.bootstrap.data.builder.ProductAttributes;
 import org.candlepin.spec.bootstrap.data.builder.Products;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -46,6 +47,7 @@ import java.util.List;
 
 @SpecTest
 @OnlyInStandalone
+@Disabled("Manifest v1 import is no longer supported; see ImportV2SpecTest")
 public class ImportCleanupSpecTest {
 
     private static ApiClient adminClient;
