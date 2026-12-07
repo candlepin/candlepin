@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.BrandingDTO;
@@ -60,6 +61,7 @@ import org.candlepin.spec.bootstrap.data.util.StringUtil;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import tools.jackson.databind.JsonNode;
@@ -238,8 +240,19 @@ public class ExportV2SpecTest {
         return "/" + ownerKey;
     }
 
-    private static Stream<CryptographicCapabilitiesDTO> capabilitiesSource() {
-        return CryptoCapabilities.getSupportedCapabilities().stream();
+    private static Stream<Arguments> capabilitiesSource() {
+        return Stream.of(
+            arguments("legacy", null),
+            arguments("mldsa65", CryptoCapabilities.standard()),
+            arguments("mldsa65", CryptoCapabilities.standard().keyAlgorithms(null)),
+            arguments("mldsa65", CryptoCapabilities.standard().signatureAlgorithms(null)),
+            arguments("rsa", CryptoCapabilities.rsa()),
+            arguments("rsa", CryptoCapabilities.rsa().keyAlgorithms(null)),
+            arguments("rsa", CryptoCapabilities.rsa().signatureAlgorithms(null)),
+            arguments("mldsa65", CryptoCapabilities.mldsa()),
+            arguments("mldsa65", CryptoCapabilities.mldsa().keyAlgorithms(null)),
+            arguments("mldsa65", CryptoCapabilities.mldsa().signatureAlgorithms(null))
+        );
     }
 
     private void assertCertificateContent(JsonNode payload, ProductDTO... products) {
@@ -311,9 +324,11 @@ public class ExportV2SpecTest {
         }
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "[{index}] scheme={0}")
     @MethodSource("capabilitiesSource")
-    public void shouldExportSchemeAndSignManifest(CryptographicCapabilitiesDTO capabilities) throws Exception {
+    public void shouldExportSignedManifestWithSchemeUrls(String expectedScheme,
+        CryptographicCapabilitiesDTO capabilities) throws Exception {
+
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         ConsumerDTO consumer = adminClient.consumers()
@@ -326,9 +341,20 @@ public class ExportV2SpecTest {
         try (FileSystem signedArchive = FileSystems.newFileSystem(export.toPath());
             FileSystem archive = FileSystems.newFileSystem(signedArchive.getPath(ExportUtil.EXPORT_NAME))) {
             JsonNode scheme = this.readExportFile(archive, "/" + ExportUtil.SCHEME_FILENAME);
-            for (String field : List.of("name", "certificate", "key_algorithm", "signature_algorithm")) {
+            this.assertField(scheme, "name", expectedScheme);
+            for (String field : List.of("certificate", "key_algorithm", "signature_algorithm")) {
                 assertTrue(scheme.hasNonNull(field), "Missing scheme field: " + field);
                 assertFalse(scheme.get(field).asString().isBlank(), "Empty scheme field: " + field);
+            }
+
+            JsonNode consumerJson = this.readExportFile(archive, "upstream_consumer/consumer.json");
+            if ("mldsa65".equals(expectedScheme)) {
+                this.assertField(consumerJson, "urlApi", "https://subscription-pqc.rhsm.redhat.com/subscription/consumers/");
+                this.assertField(consumerJson, "urlCdn", "https://cdn-pqc.redhat.com");
+            }
+            else {
+                this.assertField(consumerJson, "urlApi", "https://subscription.rhsm.redhat.com/subscription/consumers/");
+                this.assertField(consumerJson, "urlCdn", "https://cdn.redhat.com");
             }
 
             X509Certificate certificate = X509Cert.parseCertificate(

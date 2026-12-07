@@ -33,6 +33,7 @@ public class ConsumerDTO extends TimestampedCandlepinDTO<ConsumerDTO> {
     private String ownerId;
     private String urlWeb;
     private String urlApi;
+    private String urlCdn;
 
     /**
      * Initializes an empty ConsumerDTO
@@ -177,6 +178,27 @@ public class ConsumerDTO extends TimestampedCandlepinDTO<ConsumerDTO> {
         return this;
     }
 
+    /**
+     * Retrieves the CDN URL
+     *
+     * @return the CDN URL, or null if unset
+     */
+    public String getUrlCdn() {
+        return this.urlCdn;
+    }
+
+    /**
+     * Sets the CDN URL
+     *
+     * @param urlCdn
+     *     the CDN URL, or null to clear it
+     * @return this DTO
+     */
+    public ConsumerDTO setUrlCdn(String urlCdn) {
+        this.urlCdn = urlCdn;
+        return this;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (obj == this) {
@@ -195,6 +217,7 @@ public class ConsumerDTO extends TimestampedCandlepinDTO<ConsumerDTO> {
             .append(this.getOwnerId(), that.getOwnerId())
             .append(this.getUrlWeb(), that.getUrlWeb())
             .append(this.getUrlApi(), that.getUrlApi())
+            .append(this.getUrlCdn(), that.getUrlCdn())
             .isEquals();
     }
 
@@ -208,6 +231,7 @@ public class ConsumerDTO extends TimestampedCandlepinDTO<ConsumerDTO> {
             .append(this.getOwnerId())
             .append(this.getUrlWeb())
             .append(this.getUrlApi())
+            .append(this.getUrlCdn())
             .toHashCode();
     }
 
@@ -221,6 +245,7 @@ public class ConsumerDTO extends TimestampedCandlepinDTO<ConsumerDTO> {
         this.setOwnerId(source.getOwnerId());
         this.setUrlWeb(source.getUrlWeb());
         this.setUrlApi(source.getUrlApi());
+        this.setUrlCdn(source.getUrlCdn());
 
         return this;
     }
