@@ -17,7 +17,6 @@ package org.candlepin.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,7 +26,6 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.auth.Principal;
@@ -47,6 +45,7 @@ import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerType;
 import org.candlepin.model.ConsumerTypeCurator;
 import org.candlepin.model.Content;
+import org.candlepin.model.ContentAccessPayload;
 import org.candlepin.model.EnvironmentCurator;
 import org.candlepin.model.IdentityCertificate;
 import org.candlepin.model.KeyPairData;
@@ -63,9 +62,9 @@ import org.candlepin.pki.CryptoCapabilitiesException;
 import org.candlepin.pki.CryptoManager;
 import org.candlepin.pki.Scheme;
 import org.candlepin.pki.Signer;
-import org.candlepin.pki.certs.CertificateCreationException;
 import org.candlepin.pki.certs.ConcurrentContentPayloadCreationException;
 import org.candlepin.pki.certs.SCACertificateGenerator;
+import org.candlepin.pki.certs.SCACertificateGenerator.SCACertificateComponents;
 import org.candlepin.test.CryptoUtil;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.ObjectMapperFactory;
@@ -116,6 +115,16 @@ import java.util.stream.Stream;
 class ExporterV2Test {
 
     public static final String TEST_EXPORT_USER = "testExportUser";
+    private static final String EXPORT_PAYLOAD =
+        """
+        -----BEGIN ENTITLEMENT DATA-----
+        payload
+        -----END ENTITLEMENT DATA-----
+        -----BEGIN SIGNATURE-----
+        signature
+        -----END SIGNATURE-----
+        """;
+
     @Mock
     private PrincipalProvider principalProvider;
     @Mock
@@ -137,6 +146,7 @@ class ExporterV2Test {
     private DevConfig config;
     private ObjectMapper mapper;
     private CryptoManager cryptoManager;
+    private ExporterV2 exporter;
     private ModelTranslator modelTranslator;
 
     private final ConsumerType systemType = new ConsumerType("system").setId("ct-1");
@@ -146,6 +156,7 @@ class ExporterV2Test {
         this.config = TestConfig.defaults();
         this.mapper = ObjectMapperFactory.getSyncObjectMapper(this.config);
         this.cryptoManager = CryptoUtil.getCryptoManager(this.config);
+        this.exporter = new ExporterV2(this.mapper, this.cryptoManager);
         this.modelTranslator = new StandardTranslator(consumerTypeCurator, environmentCurator, ownerCurator
         );
 
@@ -233,8 +244,7 @@ class ExporterV2Test {
         storedCertificate.setCert("stored consumer certificate");
         SCACertificate certificate = createTestCertificate(consumer, storedCertificate);
 
-        ExporterV2 exporter = this.createExporter();
-        Path export = exporter.getFullExport(consumer);
+        Path export = this.exporter.getFullExport(this.aggregate(consumer));
 
         this.verifyCertificateContent(consumer, sharedContent);
         assertNotNull(export);
@@ -272,7 +282,7 @@ class ExporterV2Test {
         verifyProduct(export, subProvidedProduct332211);
         verifyProduct(export, mktSubProd);
 
-        exporter.deleteArchive(export);
+        this.exporter.deleteArchive(export);
     }
 
     private void verifyCertificateContent(Consumer consumer, Content sharedContent) throws Exception {
@@ -300,57 +310,39 @@ class ExporterV2Test {
     @MethodSource("schemeSource")
     @NullSource
     public void testSignsManifestWithConsumerScheme(Scheme scheme) throws Exception {
-        Consumer consumer = new Consumer()
-            .setType(new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN).setId("manifest-type"));
+        Consumer consumer = this.createCertificateConsumer(TestUtil.createOwner("test-owner"));
         if (scheme != null) {
             CryptoUtil.configureConsumerForSchemes(consumer, scheme);
         }
         Scheme expected = scheme != null ? scheme : this.cryptoManager.getDefaultCryptoScheme();
-        ExporterV2 exporter = this.createExporter(this.cryptoManager, consumer);
+        this.createTestCertificate(consumer, null);
 
-        Path export = exporter.getFullExport(consumer);
+        Path export = this.exporter.getFullExport(this.aggregate(consumer));
 
         this.verifySignature(export, expected);
         try (Stream<Path> files = Files.list(this.workDirectory)) {
             assertEquals(List.of(export), files.toList());
         }
-        exporter.deleteArchive(export);
+        this.exporter.deleteArchive(export);
         this.assertWorkDirectoryEmpty();
     }
 
     @Test
     public void testEmptyCapabilitiesUseDefaultScheme() throws Exception {
-        Consumer consumer = new Consumer()
-            .setType(new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN).setId("manifest-type"))
+        Consumer consumer = this.createCertificateConsumer(TestUtil.createOwner("test-owner"))
             .setSupportedKeyAlgorithmOids(Set.of())
             .setSupportedSignatureAlgorithmOids(Set.of());
-        ExporterV2 exporter = this.createExporter(this.cryptoManager, consumer);
+        this.createTestCertificate(consumer, null);
 
-        Path export = exporter.getFullExport(consumer);
+        Path export = this.exporter.getFullExport(this.aggregate(consumer));
 
         this.verifySignature(export, this.cryptoManager.getDefaultCryptoScheme());
-        exporter.deleteArchive(export);
-        this.assertWorkDirectoryEmpty();
-    }
-
-    @Test
-    public void testRejectsUnsupportedSchemesBeforeGatheringData() throws IOException {
-        Consumer consumer = CryptoUtil.configureConsumerWithNoSelectableScheme(new Consumer()
-            .setType(new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN).setId("manifest-type")));
-        ExportDataAggregator aggregator = mock(ExportDataAggregator.class);
-        ExporterV2 exporter = new ExporterV2(this.mapper, aggregator, this.cryptoManager);
-
-        ExportCreationException exception = assertThrows(ExportCreationException.class,
-            () -> exporter.getFullExport(consumer));
-
-        assertInstanceOf(CryptoCapabilitiesException.class, exception.getCause());
-        verifyNoInteractions(aggregator);
+        this.exporter.deleteArchive(export);
         this.assertWorkDirectoryEmpty();
     }
 
     @Test
     public void testCleansUpAfterCertificateEncodingFailure() throws Exception {
-        Consumer consumer = new Consumer();
         CryptoManager manager = mock(CryptoManager.class);
         X509Certificate certificate = mock(X509Certificate.class);
         CertificateEncodingException failure = new CertificateEncodingException("Cannot encode certificate");
@@ -358,11 +350,11 @@ class ExporterV2Test {
         Scheme original = this.cryptoManager.getDefaultCryptoScheme();
         Scheme scheme = new Scheme(original.name(), certificate, original.privateKey(),
             original.signatureAlgorithm(), original.keyAlgorithm(), original.keySize());
-        when(manager.getCryptoScheme(consumer)).thenReturn(scheme);
-        ExporterV2 exporter = this.createExporter(manager, consumer);
+        ExporterV2 exporterV2 = new ExporterV2(this.mapper, manager);
+        ExportData data = this.createExportData(scheme);
 
         ExportCreationException exception = assertThrows(ExportCreationException.class,
-            () -> exporter.getFullExport(consumer));
+            () -> exporterV2.getFullExport(data));
 
         assertSame(failure, exception.getCause());
         this.assertWorkDirectoryEmpty();
@@ -370,18 +362,17 @@ class ExporterV2Test {
 
     @Test
     public void testCleansUpAfterSigningFailure() throws Exception {
-        Consumer consumer = new Consumer();
         CryptoManager manager = mock(CryptoManager.class);
         Scheme scheme = this.cryptoManager.getDefaultCryptoScheme();
         Signer signer = mock(Signer.class);
         org.candlepin.pki.SignatureException failure = new org.candlepin.pki.SignatureException("Cannot sign");
         when(manager.getSigner(scheme)).thenReturn(signer);
         when(signer.sign(any(InputStream.class))).thenThrow(failure);
-        when(manager.getCryptoScheme(consumer)).thenReturn(scheme);
-        ExporterV2 exporter = this.createExporter(manager, consumer);
+        ExporterV2 exporterV2 = new ExporterV2(this.mapper, manager);
+        ExportData data = this.createExportData(scheme);
 
         ExportCreationException exception = assertThrows(ExportCreationException.class,
-            () -> exporter.getFullExport(consumer));
+            () -> exporterV2.getFullExport(data));
 
         assertSame(failure, exception.getCause());
         assertEquals("Unable to sign export archive", exception.getMessage());
@@ -389,29 +380,30 @@ class ExporterV2Test {
     }
 
     @Test
-    public void testRejectsNullConsumer() throws IOException {
-        ExporterV2 exporter = new ExporterV2(this.mapper,
-            new ExportDataAggregator(this.modelTranslator, this.config, this.poolCurator, this.productCurator,
-                this.principalProvider, this.scaCertificateGenerator), this.cryptoManager);
-
-        assertThrows(IllegalArgumentException.class, () -> exporter.getFullExport(null));
+    public void testRejectsNullExportData() throws IOException {
+        assertThrows(NullPointerException.class, () -> this.exporter.getFullExport(null));
         this.assertWorkDirectoryEmpty();
     }
 
-    private ExporterV2 createExporter(CryptoManager manager, Consumer consumer) throws ExportCreationException {
-        ExportDataAggregator aggregator = mock(ExportDataAggregator.class);
+    @Test
+    void testRejectsNullSigningScheme() throws IOException {
+        ExportData data = this.createExportData(null);
+        assertThrows(IllegalArgumentException.class, () -> this.exporter.getFullExport(data));
+        this.assertWorkDirectoryEmpty();
+    }
+
+    private ExportData createExportData(Scheme scheme) {
         CertificateSerial serial = new CertificateSerial();
         serial.setId(42L);
         SCACertificate certificate = new SCACertificate();
         certificate.setSerial(serial);
         certificate.setCert("test certificate");
         certificate.setKey("test private key");
-        when(aggregator.aggregate(consumer)).thenReturn(new ExportData(new MetaDTO(), new ConsumerDTO(),
+        return new ExportData(new MetaDTO(), new ConsumerDTO(),
             Map.of(), Map.of(),
             this.modelTranslator.translate(this.createIdentityCertificate(), CertificateDTO.class),
             this.workDirectory,
-            this.modelTranslator.translate(certificate, CertificateDTO.class)));
-        return new ExporterV2(this.mapper, aggregator, manager);
+            this.modelTranslator.translate(certificate, CertificateDTO.class), certificate, scheme);
     }
 
     private void assertWorkDirectoryEmpty() throws IOException {
@@ -483,11 +475,11 @@ class ExporterV2Test {
         serial.setId(42L);
         SCACertificate certificate = new SCACertificate();
         certificate.setSerial(serial);
-        certificate.setCert("-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----\n" +
-            "-----BEGIN ENTITLEMENT DATA-----\npayload\n-----END ENTITLEMENT DATA-----\n" +
-            "-----BEGIN SIGNATURE-----\nsignature\n-----END SIGNATURE-----\n");
+        certificate.setCert("-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----\n");
         certificate.setKey("-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----\n");
-        when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList())).thenReturn(certificate);
+        ContentAccessPayload payload = new ContentAccessPayload().setPayload(EXPORT_PAYLOAD);
+        when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList()))
+            .thenReturn(new SCACertificateComponents(certificate, payload));
         return certificate;
     }
 
@@ -497,26 +489,17 @@ class ExporterV2Test {
         Consumer consumer = this.createCertificateConsumer(owner);
         SCACertificate storedCertificate = new SCACertificate();
         storedCertificate.setCert("stored consumer certificate");
-        consumer.setContentAccessCert(storedCertificate);
-        CertificateSerial serial = new CertificateSerial();
-        serial.setId(42L);
-        SCACertificate certificate = new SCACertificate();
-        certificate.setSerial(serial);
-        certificate.setCert("-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----\n" +
-            "-----BEGIN ENTITLEMENT DATA-----\npayload\n-----END ENTITLEMENT DATA-----\n" +
-            "-----BEGIN SIGNATURE-----\nsignature\n-----END SIGNATURE-----\n");
-        certificate.setKey("-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----\n");
-        when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList())).thenReturn(certificate);
-
-        Path export = this.createExporter()
-            .getFullExport(consumer);
+        SCACertificate certificate = this.createTestCertificate(consumer, storedCertificate);
+        ExportData data = this.aggregate(consumer);
+        assertSame(certificate, data.getScaCertificate());
+        Path export = this.exporter.getFullExport(data);
 
         try (FileSystem signedArchive = FileSystems.newFileSystem(export);
             FileSystem archive = FileSystems.newFileSystem(signedArchive.getPath(ExporterV2.CONSUMER_EXPORT_ZIP))) {
             Path directory = archive.getPath(ExporterV2.CERTIFICATES_DIRECTORY);
             String certificateJson = Files.readString(directory.resolve("42.json"));
             CertificateDTO exported = this.mapper.readValue(certificateJson, CertificateDTO.class);
-            assertEquals(certificate.getCert(), exported.getCertificate());
+            assertEquals(certificate.getCert() + EXPORT_PAYLOAD, exported.getCertificate());
             assertEquals(certificate.getKey(), exported.getKey());
             assertEquals(certificate.getSerial().getId(), exported.getSerial().getId());
             assertTrue(this.mapper.readTree(certificateJson).at("/serial/collected").isMissingNode(),
@@ -540,45 +523,6 @@ class ExporterV2Test {
         verify(this.scaCertificateGenerator).generateForContent(eq(consumer), anyList());
         assertSame(storedCertificate, consumer.getContentAccessCert());
         assertEquals("stored consumer certificate", storedCertificate.getCert());
-    }
-
-    @Test
-    void throwsWhenCertificateGenerationFails() throws Exception {
-        Owner owner = TestUtil.createOwner("Example-Corporation");
-        Consumer consumer = this.createCertificateConsumer(owner);
-        when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList()))
-            .thenThrow(CertificateCreationException.class);
-
-        assertThrows(ExportCreationException.class,
-            () -> {
-                this.createExporter()
-                    .getFullExport(consumer);
-            });
-    }
-
-    private static Stream<Exception> certificateGenerationFailures() {
-        return Stream.of(new CryptoCapabilitiesException("unsupported scheme"),
-            new ConcurrentContentPayloadCreationException("concurrent payload creation"));
-    }
-
-    @ParameterizedTest
-    @MethodSource("certificateGenerationFailures")
-    void removesArchiveWhenCertificateGenerationFails(Exception failure) throws Exception {
-        Owner owner = TestUtil.createOwner("Example-Corporation");
-        Consumer consumer = this.createCertificateConsumer(owner);
-        when(this.scaCertificateGenerator.generateForContent(eq(consumer), anyList())).thenThrow(failure);
-
-        ExportCreationException actual = assertThrows(ExportCreationException.class,
-            () -> this.createExporter()
-                .getFullExport(consumer));
-
-        assertSame(failure, actual.getCause());
-        assertEquals("Unable to create SCA certificate", actual.getMessage());
-        verify(this.scaCertificateGenerator).generateForContent(eq(consumer), anyList());
-        try (Stream<Path> files = Files.list(this.workDirectory)) {
-            assertFalse(files.findAny()
-                .isPresent());
-        }
     }
 
     private Consumer createCertificateConsumer(Owner owner) {
@@ -698,17 +642,14 @@ class ExporterV2Test {
             pool.getContractNumber(), pool.getAccountNumber());
     }
 
-    private ExporterV2 createExporter() {
+    private ExportData aggregate(Consumer consumer) throws ExportCreationException {
         Principal principal = Mockito.mock(Principal.class);
         when(this.principalProvider.get()).thenReturn(principal);
         when(principal.getName()).thenReturn(TEST_EXPORT_USER);
         when(this.consumerTypeCurator.getConsumerType(any())).thenReturn(this.systemType);
-        return new ExporterV2(
-            this.mapper,
-            new ExportDataAggregator(this.modelTranslator, this.config, this.poolCurator, this.productCurator,
-                this.principalProvider, this.scaCertificateGenerator),
-            this.cryptoManager
-        );
+        return new ExportDataAggregator(this.modelTranslator, this.config, this.poolCurator, this.productCurator,
+            this.principalProvider, this.scaCertificateGenerator, this.cryptoManager)
+            .aggregate(consumer);
     }
 
     private KeyPairData generateConsumerKeyPairData(Scheme scheme) throws KeyException {

@@ -17,6 +17,7 @@
 package org.candlepin.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.auth.Principal;
@@ -42,6 +44,7 @@ import org.candlepin.model.CertificateSerial;
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerTypeCurator;
 import org.candlepin.model.Content;
+import org.candlepin.model.ContentAccessPayload;
 import org.candlepin.model.EnvironmentCurator;
 import org.candlepin.model.IdentityCertificate;
 import org.candlepin.model.Owner;
@@ -53,20 +56,26 @@ import org.candlepin.model.Product;
 import org.candlepin.model.ProductContent;
 import org.candlepin.model.ProductCurator;
 import org.candlepin.model.SCACertificate;
+import org.candlepin.pki.CryptoCapabilitiesException;
+import org.candlepin.pki.certs.CertificateCreationException;
+import org.candlepin.pki.certs.ConcurrentContentPayloadCreationException;
 import org.candlepin.pki.certs.SCACertificateGenerator;
+import org.candlepin.pki.certs.SCACertificateGenerator.SCACertificateComponents;
+import org.candlepin.test.CryptoUtil;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 class ExportDataAggregatorTest {
 
@@ -187,23 +196,18 @@ class ExportDataAggregatorTest {
         Pool firstPool = new Pool().setId("first-pool").setProduct(first);
         Pool secondPool = new Pool().setId("second-pool").setProduct(second);
         Pool privatePool = new Pool().setId("private-pool").setProduct(privateProduct);
-        List<ProductContent> certificateContent = new ArrayList<>();
-        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
-        SCACertificate certificate = new SCACertificate();
-        certificate.setCert("certificate");
-        certificate.setKey("private key");
-        when(generator.generateForContent(any(Consumer.class), anyList())).thenAnswer(invocation -> {
-            certificateContent.addAll(invocation.<List<ProductContent>>getArgument(1));
-            return certificate;
-        });
-
+        SCACertificateGenerator generator = this.mockCertificateGenerator();
         ExportData data = this.createExportData(
             filterNamespaces ? List.of(firstPool, secondPool) : List.of(firstPool, secondPool, privatePool),
             filterNamespaces ? List.of(first, second) : List.of(first, second, privateProduct),
             filterNamespaces, generator);
 
-        assertEquals(certificate.getCert(), data.getScaCertificate().getCertificate());
-        assertEquals(certificate.getKey(), data.getScaCertificate().getKey());
+        assertEquals("certificate", data.getScaCertificate().getCert());
+        assertEquals("certificate payload", data.getScaCertificateDto().getCertificate());
+        assertEquals(data.getScaCertificate().getKey(), data.getScaCertificateDto().getKey());
+        ArgumentCaptor<List<ProductContent>> captor = ArgumentCaptor.captor();
+        verify(generator).generateForContent(any(Consumer.class), captor.capture());
+        List<ProductContent> certificateContent = captor.getValue();
         assertEquals(filterNamespaces ? 2 : 3, certificateContent.size());
         assertEquals(filterNamespaces ? Set.of("global-content") : Set.of("global-content", "private-content"),
             certificateContent.stream()
@@ -223,7 +227,7 @@ class ExportDataAggregatorTest {
         doReturn(List.of(new ProductContent(first, true), new ProductContent(last, false)))
             .when(product).getProductContent();
         Pool pool = new Pool().setId("pool").setProduct(product);
-        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
+        SCACertificateGenerator generator = this.mockCertificateGenerator();
 
         ExportData data = this.createExportData(List.of(pool), List.of(product), true, generator);
 
@@ -242,7 +246,7 @@ class ExportDataAggregatorTest {
         Product product = new Product("product", "Product").setUuid("product-uuid");
         product.addContent(content, true);
         Pool pool = new Pool().setId("pool").setProduct(product);
-        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
+        SCACertificateGenerator generator = this.mockCertificateGenerator();
 
         ExportData data = this.createExportData(List.of(pool), List.of(product, product), true, generator);
 
@@ -266,7 +270,7 @@ class ExportDataAggregatorTest {
             replacement.addContent(replacementContent, false);
         }
         Pool pool = new Pool().setId("pool").setProduct(original);
-        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
+        SCACertificateGenerator generator = this.mockCertificateGenerator();
 
         ExportData data = this.createExportData(List.of(pool), List.of(original, replacement), true, generator);
 
@@ -284,16 +288,12 @@ class ExportDataAggregatorTest {
 
     @Test
     void testGeneratesCertificateForEmptyExport() throws Exception {
-        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
-        SCACertificate certificate = new SCACertificate();
-        certificate.setCert("certificate");
-        certificate.setKey("private key");
-        when(generator.generateForContent(any(Consumer.class), anyList())).thenReturn(certificate);
-
+        SCACertificateGenerator generator = this.mockCertificateGenerator();
         ExportData data = this.createExportData(List.of(), List.of(), true, generator);
 
-        assertEquals(certificate.getCert(), data.getScaCertificate().getCertificate());
-        assertEquals(certificate.getKey(), data.getScaCertificate().getKey());
+        assertEquals("certificate", data.getScaCertificate().getCert());
+        assertEquals("certificate payload", data.getScaCertificateDto().getCertificate());
+        assertEquals(data.getScaCertificate().getKey(), data.getScaCertificateDto().getKey());
         verify(generator).generateForContent(any(Consumer.class), eq(List.of()));
     }
 
@@ -301,13 +301,13 @@ class ExportDataAggregatorTest {
     void testRejectsNullConsumer() throws ExportCreationException {
         ExportDataAggregator aggregator = new ExportDataAggregator(mock(ModelTranslator.class), TestConfig.defaults(),
             mock(PoolCurator.class), mock(ProductCurator.class), mock(PrincipalProvider.class),
-            mock(SCACertificateGenerator.class));
+            mock(SCACertificateGenerator.class), CryptoUtil.getCryptoManager());
 
         assertThrows(NullPointerException.class, () -> aggregator.aggregate(null));
     }
 
     @Test
-    void testRepeatedAggregationKeepsExportDataSeparate() throws ExportCreationException {
+    void testRepeatedAggregationKeepsExportDataSeparate() throws Exception {
         DevConfig configuration = TestConfig.defaults();
         configuration.setProperty(ConfigProperties.EXPORT_FILTER_NON_GLOBAL_NAMESPACE, "true");
         configuration.setProperty(ConfigProperties.SYNC_WORK_DIR, "/first-export");
@@ -317,7 +317,7 @@ class ExportDataAggregatorTest {
             mock(EnvironmentCurator.class), mock(OwnerCurator.class));
         Principal firstPrincipal = mock(Principal.class);
         Principal secondPrincipal = mock(Principal.class);
-        SCACertificateGenerator scaCertificateGenerator = mock(SCACertificateGenerator.class);
+        SCACertificateGenerator scaCertificateGenerator = this.mockCertificateGenerator();
         when(firstPrincipal.getName()).thenReturn("first-principal");
         when(secondPrincipal.getName()).thenReturn("second-principal");
         PrincipalProvider principalProvider = mock(PrincipalProvider.class);
@@ -334,7 +334,7 @@ class ExportDataAggregatorTest {
             .thenReturn(List.of(product));
         when(productCurator.getProductsByIdsRecursive(true, List.of())).thenReturn(List.of());
         ExportDataAggregator aggregator = new ExportDataAggregator(translator, configuration, poolCurator,
-            productCurator, principalProvider, scaCertificateGenerator);
+            productCurator, principalProvider, scaCertificateGenerator, CryptoUtil.getCryptoManager());
 
         IdentityCertificate firstIdentityCertificate = this.createIdentityCertificate();
         ExportData first = aggregator.aggregate(new Consumer()
@@ -375,7 +375,7 @@ class ExportDataAggregatorTest {
     void testRejectsMissingIdentityCertificate() {
         ExportDataAggregator aggregator = new ExportDataAggregator(mock(ModelTranslator.class), TestConfig.defaults(),
             mock(PoolCurator.class), mock(ProductCurator.class), mock(PrincipalProvider.class),
-            mock(SCACertificateGenerator.class));
+            mock(SCACertificateGenerator.class), CryptoUtil.getCryptoManager());
 
         assertThrows(ExportCreationException.class, () -> aggregator.aggregate(new Consumer()));
         assertThrows(ExportCreationException.class,
@@ -384,6 +384,49 @@ class ExportDataAggregatorTest {
         certificate.setSerial(new CertificateSerial(new Date()));
         assertThrows(ExportCreationException.class,
             () -> aggregator.aggregate(new Consumer().setIdCert(certificate)));
+    }
+
+    @Test
+    void testRejectsUnsupportedSchemeBeforeGatheringData() {
+        Consumer consumer = CryptoUtil.configureConsumerWithNoSelectableScheme(new Consumer());
+        ModelTranslator translator = mock(ModelTranslator.class);
+        PoolCurator pools = mock(PoolCurator.class);
+        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
+        ExportDataAggregator aggregator = new ExportDataAggregator(translator, TestConfig.defaults(), pools,
+            mock(ProductCurator.class), mock(PrincipalProvider.class), generator, CryptoUtil.getCryptoManager());
+
+        ExportCreationException exception = assertThrows(ExportCreationException.class, () -> aggregator.aggregate(consumer));
+
+        assertInstanceOf(CryptoCapabilitiesException.class, exception.getCause());
+        verifyNoInteractions(translator, pools, generator);
+    }
+
+    private static Stream<Exception> certificateGenerationFailures() {
+        return Stream.of(new CertificateCreationException("certificate creation failed"),
+            new CryptoCapabilitiesException("unsupported scheme"),
+            new ConcurrentContentPayloadCreationException("concurrent payload creation"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("certificateGenerationFailures")
+    void testReportsCertificateGenerationFailure(Exception failure) throws Exception {
+        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
+        when(generator.generateForContent(any(Consumer.class), anyList())).thenThrow(failure);
+
+        ExportCreationException exception = assertThrows(ExportCreationException.class,
+            () -> this.createExportData(List.of(), List.of(), true, generator));
+
+        assertSame(failure, exception.getCause());
+        assertEquals("Unable to create SCA certificate", exception.getMessage());
+    }
+
+    private SCACertificateGenerator mockCertificateGenerator() throws Exception {
+        SCACertificateGenerator generator = mock(SCACertificateGenerator.class);
+        SCACertificate certificate = new SCACertificate().setCert("certificate").setKey("private key");
+        ContentAccessPayload payload = new ContentAccessPayload().setPayload(" payload");
+        when(generator.generateForContent(any(Consumer.class), anyList()))
+            .thenReturn(new SCACertificateComponents(certificate, payload));
+        return generator;
     }
 
     private IdentityCertificate createIdentityCertificate() {
@@ -403,7 +446,7 @@ class ExportDataAggregatorTest {
 
     private ExportData createExportData(List<Pool> pools, List<Product> products, boolean filterNamespaces)
         throws Exception {
-        return this.createExportData(pools, products, filterNamespaces, mock(SCACertificateGenerator.class));
+        return this.createExportData(pools, products, filterNamespaces, this.mockCertificateGenerator());
     }
 
     private ExportData createExportData(List<Pool> pools, List<Product> products, boolean filterNamespaces,
@@ -435,7 +478,7 @@ class ExportDataAggregatorTest {
         when(productCurator.getProductsByIdsRecursive(filterNamespaces, productUuids)).thenReturn(products);
 
         ExportData data = new ExportDataAggregator(translator, configuration, poolCurator, productCurator, principalProvider,
-            scaCertificateGenerator)
+            scaCertificateGenerator, CryptoUtil.getCryptoManager())
             .aggregate(consumer);
 
         verify(scaCertificateGenerator).generateForContent(eq(consumer), anyList());

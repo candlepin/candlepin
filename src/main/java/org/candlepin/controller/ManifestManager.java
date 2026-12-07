@@ -31,13 +31,18 @@ import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerCurator;
 import org.candlepin.model.ConsumerType;
 import org.candlepin.model.ConsumerTypeCurator;
+import org.candlepin.model.ContentAccessCertificateCurator;
+import org.candlepin.model.EntitlementCertificateCurator;
 import org.candlepin.model.EntitlementCurator;
 import org.candlepin.model.ImportRecord;
 import org.candlepin.model.Owner;
+import org.candlepin.model.SCACertificate;
 import org.candlepin.pki.CryptoCapabilitiesException;
 import org.candlepin.pki.certs.ConcurrentContentPayloadCreationException;
 import org.candlepin.sync.ConflictOverrides;
 import org.candlepin.sync.ExportCreationException;
+import org.candlepin.sync.ExportData;
+import org.candlepin.sync.ExportDataAggregator;
 import org.candlepin.sync.ExportResult;
 import org.candlepin.sync.Exporter;
 import org.candlepin.sync.ExporterV2;
@@ -63,6 +68,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.inject.Inject;
@@ -80,6 +87,7 @@ public class ManifestManager {
     private final ManifestFileService manifestFileService;
     private final Exporter exporter;
     private final ExporterV2 exporterV2;
+    private final ExportDataAggregator exportDataAggregator;
     private final Importer importer;
     private final EntitlementCurator entitlementCurator;
     private final PoolManager poolManager;
@@ -90,16 +98,22 @@ public class ManifestManager {
     private final I18n i18n;
     private final EventSink sink;
     private final EventFactory eventFactory;
+    private final ContentAccessManager contentAccessManager;
+    private final ContentAccessCertificateCurator accessCertificateCurator;
+    private final EntitlementCertificateCurator entitlementCertificateCurator;
 
     @Inject
-    public ManifestManager(ManifestFileService manifestFileService, Exporter exporter, ExporterV2 exporterV2, Importer importer,
-        ConsumerCurator consumerCurator, ConsumerTypeCurator consumerTypeCurator,
-        EntitlementCurator entitlementCurator, CdnCurator cdnCurator, PoolManager poolManager,
-        PrincipalProvider principalProvider, I18n i18n, EventSink eventSink, EventFactory eventFactory) {
+    public ManifestManager(ManifestFileService manifestFileService, Exporter exporter, ExporterV2 exporterV2,
+        ExportDataAggregator exportDataAggregator, Importer importer, ConsumerCurator consumerCurator,
+        ConsumerTypeCurator consumerTypeCurator, EntitlementCurator entitlementCurator, CdnCurator cdnCurator,
+        PoolManager poolManager, PrincipalProvider principalProvider, I18n i18n, EventSink eventSink, EventFactory eventFactory,
+        ContentAccessManager contentAccessManager, ContentAccessCertificateCurator accessCertificateCurator,
+        EntitlementCertificateCurator entitlementCertificateCurator) {
 
         this.manifestFileService = manifestFileService;
         this.exporter = exporter;
         this.exporterV2 = exporterV2;
+        this.exportDataAggregator = exportDataAggregator;
         this.importer = importer;
         this.consumerCurator = consumerCurator;
         this.consumerTypeCurator = consumerTypeCurator;
@@ -110,6 +124,9 @@ public class ManifestManager {
         this.i18n = i18n;
         this.sink = eventSink;
         this.eventFactory = eventFactory;
+        this.contentAccessManager = contentAccessManager;
+        this.accessCertificateCurator = accessCertificateCurator;
+        this.entitlementCertificateCurator = entitlementCertificateCurator;
     }
 
     /**
@@ -317,6 +334,10 @@ public class ManifestManager {
                     exportedConsumer.getUuid()));
         }
 
+        if (manifest.getType() != ManifestFileType.EXPORT) {
+            throw new NotFoundException(this.i18n.tr("Unable to find specified manifest by id: {0}", exportId));
+        }
+
         BufferedOutputStream output = null;
         InputStream input = null;
         try {
@@ -428,26 +449,29 @@ public class ManifestManager {
      * @return an {@link ExportResult} containing the details of the stored file.
      * @throws ExportCreationException if there are any issues generating the manifest.
      */
+    @Transactional(rollbackOn = Exception.class)
     public ExportResult generateAndStoreManifestV2(String consumerUuid) throws ExportCreationException {
+        this.lockConsumerForExport(consumerUuid);
         Consumer consumer = validateConsumerForExport(consumerUuid);
+        this.consumerCurator.refresh(consumer);
+        ExportData data = this.exportDataAggregator.aggregate(consumer);
+        Path archive = this.exporterV2.getFullExport(data);
         try {
-            // this only succeeds if and only if the archive is successfully created
-            Path export = exporterV2.getFullExport(consumer);
-            try {
-                // store the export archive
-                File exportFile = export.toFile();
-                ManifestFile manifestFile = storeExport(exportFile, consumer);
-                sink.queueEvent(eventFactory.exportCreated(consumer));
-                return new ExportResult(consumer.getUuid(), manifestFile.getId());
-            }
-            finally {
-                // always delete export archive after it is stored in DB
-                exporterV2.deleteArchive(export);
-            }
+            ManifestFile manifest = this.storeExport(archive, consumer, data.getScaCertificate());
+            return new ExportResult(consumer.getUuid(), manifest.getId());
         }
         catch (ManifestFileServiceException e) {
-            log.error("Error generating manifest for consumer: {}", consumerUuid, e);
-            throw new ExportCreationException("Error generating manifest", e);
+            throw new ExportCreationException("Error storing manifest", e);
+        }
+        finally {
+            this.exporterV2.deleteArchive(archive);
+        }
+    }
+
+    private void lockConsumerForExport(String consumerUuid) {
+        // Serialize exports for this consumer before reading the content that will go into the archive.
+        if (this.consumerCurator.lockAndLoadUuids(Collections.singletonList(consumerUuid)).isEmpty()) {
+            throw new NotFoundException(this.i18n.tr("Unit with ID \"{0}\" could not be found.", consumerUuid));
         }
     }
 
@@ -518,6 +542,33 @@ public class ManifestManager {
         int count = manifestFileService.delete(ManifestFileType.EXPORT, distributor.getUuid());
         log.debug("Deleted {} existing export files for distributor {}.", count, distributor.getUuid());
         return storeFile(exportFile, ManifestFileType.EXPORT, distributor.getUuid());
+    }
+
+    /**
+     * Publishes the V2 archive and rotates its certificates in the same transaction
+     *
+     * @param archive
+     *     path to the signed archive
+     * @param consumer
+     *     managed consumer that owns the export
+     * @param certificate
+     *     SCA certificate contained in the archive
+     * @return the stored manifest
+     */
+    private ManifestFile storeExport(Path archive, Consumer consumer, SCACertificate certificate) {
+        ManifestFile manifest = this.storeExport(archive.toFile(), consumer);
+        this.contentAccessManager.removeContentAccessCert(consumer);
+        certificate.setConsumer(consumer);
+        consumer.setContentAccessCert(this.accessCertificateCurator.create(certificate));
+
+        Set<String> entitlementIds = this.entitlementCurator
+            .getEntitlementConsumerIdMap(List.of(consumer.getId()))
+            .keySet();
+        if (this.entitlementCertificateCurator.deleteByEntitlementIds(entitlementIds) > 0) {
+            this.entitlementCurator.markEntitlementsDirty(entitlementIds);
+        }
+        this.sink.queueEvent(this.eventFactory.exportCreated(consumer));
+        return manifest;
     }
 
     private ManifestFile storeFile(File targetFile, ManifestFileType type, String targetId)
