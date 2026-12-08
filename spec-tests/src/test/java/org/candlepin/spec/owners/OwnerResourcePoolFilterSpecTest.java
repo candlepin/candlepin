@@ -76,7 +76,7 @@ public class OwnerResourcePoolFilterSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
         assertThat(pool)
             .isNotNull()
             .returns(product.getId(), PoolDTO::getProductId)
@@ -251,10 +251,10 @@ public class OwnerResourcePoolFilterSpecTest {
                 .isGreaterThan(1);
 
             List<PoolDTO> filteredPools = adminClient.owners().listOwnerPoolsWithPoolIds(
-                owner.getKey(), List.of(pools.get(0).getId(), pools.get(1).getId()));
+                owner.getKey(), List.of(pools.getFirst().getId(), pools.get(1).getId()));
             assertThat(filteredPools)
                 .map(PoolDTO::getId)
-                .containsOnly(pools.get(0).getId(), pools.get(1).getId());
+                .containsOnly(pools.getFirst().getId(), pools.get(1).getId());
         }
 
     }

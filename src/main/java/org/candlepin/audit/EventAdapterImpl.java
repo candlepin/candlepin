@@ -95,7 +95,7 @@ public class EventAdapterImpl implements EventAdapter {
         // Use the most recent event as the feed's published time. Assumes events do not
         // get modified, if they do then the feed published date could be inaccurate.
         if (events.size() > 0) {
-            feed.setUpdated(events.get(0).getTimestamp());
+            feed.setUpdated(events.getFirst().getTimestamp());
         }
 
         return feed;

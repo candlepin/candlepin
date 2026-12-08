@@ -14,6 +14,8 @@
  */
 package org.candlepin.sync;
 
+import java.io.Serial;
+
 /**
  * SyncDataFormatException
  *
@@ -24,6 +26,7 @@ package org.candlepin.sync;
  */
 public class SyncDataFormatException extends ImporterException {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     public SyncDataFormatException(String msg) {

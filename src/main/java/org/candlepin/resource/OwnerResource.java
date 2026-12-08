@@ -1600,7 +1600,7 @@ public class OwnerResource implements OwnerApi {
             // Impl note:
             // To maintain backward compatibility, we need to process an override of "true" as
             // overriding the MANIFEST_OLD conflict, and "false" as overriding nothing.
-            String override = overrideConflicts.get(0);
+            String override = overrideConflicts.getFirst();
 
             if ("true".equalsIgnoreCase(override)) {
                 overrideConflicts = List.of("MANIFEST_OLD");

@@ -109,7 +109,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
         assertNotNull(results);
         assertEquals(0, results.getWarnings().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("rulefailed.cores.unsupported.by.consumer", error.getResourceKey());
     }
 
@@ -127,7 +127,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
         assertNotNull(results);
         assertEquals(0, results.getErrors().size());
-        ValidationWarning warning = results.getWarnings().get(0);
+        ValidationWarning warning = results.getWarnings().getFirst();
         assertEquals("rulewarning.cores.unsupported.by.consumer", warning.getResourceKey());
     }
 
@@ -163,7 +163,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
         assertNotNull(results);
         assertEquals(0, results.getWarnings().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("rulefailed.ram.unsupported.by.consumer", error.getResourceKey());
     }
 
@@ -182,7 +182,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
         assertNotNull(results);
         assertEquals(0, results.getErrors().size());
-        ValidationWarning warning = results.getWarnings().get(0);
+        ValidationWarning warning = results.getWarnings().getFirst();
         assertEquals("rulewarning.ram.unsupported.by.consumer", warning.getResourceKey());
     }
 
@@ -217,7 +217,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
         assertNotNull(results);
         assertEquals(0, results.getWarnings().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("rulefailed.instance.unsupported.by.consumer", error.getResourceKey());
     }
 
@@ -234,7 +234,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
         assertNotNull(results);
         assertEquals(0, results.getErrors().size());
-        ValidationWarning warning = results.getWarnings().get(0);
+        ValidationWarning warning = results.getWarnings().getFirst();
         assertEquals("rulewarning.instance.unsupported.by.consumer", warning.getResourceKey());
     }
 
@@ -267,7 +267,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
         assertNotNull(results);
         assertEquals(1, results.getErrors().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
     }
 
@@ -284,7 +284,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
         assertNotNull(results);
         assertEquals(1, results.getErrors().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
     }
 
@@ -301,7 +301,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
         assertNotNull(results);
         assertEquals(1, results.getErrors().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
     }
 
@@ -318,7 +318,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
         assertNotNull(results);
         assertEquals(1, results.getErrors().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
     }
 
@@ -333,7 +333,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         ValidationResult results = enforcer.preEntitlement(c, p, 10);
         assertNotNull(results);
         assertEquals(1, results.getErrors().size());
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("rulefailed.no.entitlements.available", error.getResourceKey());
     }
 
@@ -354,7 +354,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertEquals(1, results.getErrors().size());
         assertTrue(results.getWarnings().isEmpty());
 
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("rulefailed.derivedproduct.unsupported.by.consumer", error.getResourceKey());
     }
 
@@ -375,7 +375,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertEquals(1, results.getWarnings().size());
         assertTrue(results.getErrors().isEmpty());
 
-        ValidationWarning warning = results.getWarnings().get(0);
+        ValidationWarning warning = results.getWarnings().getFirst();
         assertEquals("rulewarning.derivedproduct.unsupported.by.consumer", warning.getResourceKey());
     }
 
@@ -396,7 +396,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertEquals(1, results.getErrors().size());
         assertTrue(results.getWarnings().isEmpty());
 
-        ValidationError error = results.getErrors().get(0);
+        ValidationError error = results.getErrors().getFirst();
         assertEquals("rulefailed.derivedproduct.unsupported.by.consumer", error.getResourceKey());
     }
 

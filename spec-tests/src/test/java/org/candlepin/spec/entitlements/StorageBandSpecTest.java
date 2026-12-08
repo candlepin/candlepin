@@ -84,7 +84,7 @@ public class StorageBandSpecTest {
         ApiClient systemClient = ApiClients.ssl(system);
 
         PoolDTO cephPool = userClient.pools().listPoolsByOwnerAndProduct(owner.getId(),
-            cephProduct.getId()).get(0);
+            cephProduct.getId()).getFirst();
 
         // Partial stack
         systemClient.consumers().bindPool(system.getUuid(), cephPool.getId(), 128);

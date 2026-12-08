@@ -221,9 +221,13 @@ public class ProductImporter {
                     // to come in last. Instead, set the derived product to what we resolved it to
                     // from the manifest (which has the nice side effect of normalizing it as well).
 
-                    log.warn("Imported product references a derived product that differs from the " +
-                        "manifest definition. Using manifest definition instead.\n" +
-                        "Product: {}\nDerived: {}\nManifest: {}\n", product, derived, resolved);
+                    log.warn("""
+                        Imported product references a derived product that differs from the \
+                        manifest definition. Using manifest definition instead.
+                        Product: {}
+                        Derived: {}
+                        Manifest: {}
+                        """, product, derived, resolved);
                 }
 
                 product.setDerivedProduct(resolved);
@@ -235,8 +239,11 @@ public class ProductImporter {
                 // refresher will resolve this state, but this is still not a good place to be. Yell
                 // very loudly about it.
 
-                log.warn("Imported product references a derived product not defined in the manifest\n" +
-                    "Product: {}\nDerived: {}\n", product, derived);
+                log.warn("""
+                    Imported product references a derived product not defined in the manifest
+                    Product: {}
+                    Derived: {}
+                    """, product, derived);
 
                 this.resolveChildren(derived);
             }
@@ -257,9 +264,13 @@ public class ProductImporter {
                         // to come in last. Instead, set the provided product to what we resolved it to
                         // from the manifest (which has the nice side effect of normalizing it as well).
 
-                        log.warn("Imported product references a provided product that differs from the " +
-                            "manifest definition. Using manifest definition instead.\n" +
-                            "Product: {}\nDerived: {}\nManifest: {}\n", product, provided, resolved);
+                        log.warn("""
+                            Imported product references a provided product that differs from the \
+                            manifest definition. Using manifest definition instead.
+                            Product: {}
+                            Derived: {}
+                            Manifest: {}
+                            """, product, provided, resolved);
                     }
 
                     resolvedProvidedProducts.add(resolved);
@@ -271,8 +282,11 @@ public class ProductImporter {
                     // refresher will resolve this state, but this is still not a good place to be. Yell
                     // very loudly about it.
 
-                    log.warn("Imported product references a provided product not defined in the manifest\n" +
-                        "Product: {}\nDerived: {}\n", product, provided);
+                    log.warn("""
+                        Imported product references a provided product not defined in the manifest
+                        Product: {}
+                        Derived: {}
+                        """, product, provided);
 
                     this.resolveChildren(provided);
                     resolvedProvidedProducts.add(provided);

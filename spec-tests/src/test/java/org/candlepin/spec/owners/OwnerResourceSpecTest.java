@@ -767,7 +767,7 @@ public class OwnerResourceSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        CertificateDTO initCert = initCerts.get(0);
+        CertificateDTO initCert = initCerts.getFirst();
         assertNotNull(initCert);
 
         // Update the content prefix on the org, which should trigger a regen of the cert when we
@@ -782,7 +782,7 @@ public class OwnerResourceSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        CertificateDTO regenCert = regenCerts.get(0);
+        CertificateDTO regenCert = regenCerts.getFirst();
         assertThat(regenCert)
             .isNotNull()
             .extracting(CertificateDTO::getSerial)
@@ -1462,7 +1462,7 @@ public class OwnerResourceSpecTest {
             assertThat(owners)
                 .isNotNull()
                 .hasSize(4);
-            assertThat(owners.get(0).getCreated().compareTo(owners.get(1).getCreated()))
+            assertThat(owners.getFirst().getCreated().compareTo(owners.get(1).getCreated()))
                 .isNotPositive();
             assertThat(owners.get(1).getCreated().compareTo(owners.get(2).getCreated()))
                 .isNotPositive();
@@ -1885,7 +1885,7 @@ public class OwnerResourceSpecTest {
         consumer = admin.consumers().createConsumer(consumer);
 
         List<JsonNode> certs = admin.consumers().exportCertificatePayloads(consumer.getUuid(), null);
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -1901,7 +1901,7 @@ public class OwnerResourceSpecTest {
         // Verify that the certificate content was updated
         certs = admin.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))

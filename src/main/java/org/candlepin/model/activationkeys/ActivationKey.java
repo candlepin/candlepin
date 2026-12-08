@@ -500,8 +500,7 @@ public class ActivationKey extends AbstractHibernateObject<ActivationKey> implem
 
         boolean equals = false;
 
-        if (obj instanceof ActivationKey && super.equals(obj)) {
-            ActivationKey that = (ActivationKey) obj;
+        if (obj instanceof ActivationKey that && super.equals(obj)) {
 
             equals = new EqualsBuilder()
                 .append(this.getId(), that.getId())

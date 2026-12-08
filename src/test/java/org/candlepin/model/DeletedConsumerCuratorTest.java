@@ -237,7 +237,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
         args.setOffset(0);
         args.addOrder("created", true);
         args.setDate(twoResultsDate);
-        DeletedConsumer newest = deletedConsumerCurator.listAll(args).get(0);
+        DeletedConsumer newest = deletedConsumerCurator.listAll(args).getFirst();
         assertEquals("klmno", newest.getConsumerUuid());
     }
 
@@ -252,7 +252,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
 
     @Test
     public void descOrderByOwnerId() {
-        DeletedConsumer newest = deletedConsumerCurator.findByOwnerId("10").get(0);
+        DeletedConsumer newest = deletedConsumerCurator.findByOwnerId("10").getFirst();
         assertEquals("fghij", newest.getConsumerUuid());
     }
 

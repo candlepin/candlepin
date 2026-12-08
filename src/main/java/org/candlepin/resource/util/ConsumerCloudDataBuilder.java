@@ -97,7 +97,7 @@ public class ConsumerCloudDataBuilder {
             return Optional.empty();
         }
 
-        return Optional.of(createConsumerCloudData(supportedParsers.get(0), facts));
+        return Optional.of(createConsumerCloudData(supportedParsers.getFirst(), facts));
     }
 
     /**

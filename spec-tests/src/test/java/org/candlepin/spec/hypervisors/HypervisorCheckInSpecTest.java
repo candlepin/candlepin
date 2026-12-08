@@ -606,7 +606,7 @@ public class HypervisorCheckInSpecTest {
         String updatedConsumerUuid = resultData.getCreated().iterator().next().getUuid();
         List<GuestIdDTOArrayElement> guestIds =  client.guestIds().getGuestIds(updatedConsumerUuid);
         assertEquals(1, guestIds.size());
-        assertEquals(data.getGuest1VirtUuid(), guestIds.get(0).getGuestId());
+        assertEquals(data.getGuest1VirtUuid(), guestIds.getFirst().getGuestId());
     }
 
     @Test
@@ -638,8 +638,8 @@ public class HypervisorCheckInSpecTest {
             data1.getExpectedHostHypervisorId(), List.of(uuid1), null, reporterId, true);
         List<PoolDTO> pools = hostConsumerClient.pools().listPoolsByConsumer(hostConsumer.getUuid());
         assertEquals(1, pools.size());
-        hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), pools.get(0).getId(), 1);
-        newHostConsumerClient.consumers().bindPool(newHostConsumer.getUuid(), pools.get(0).getId(), 1);
+        hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), pools.getFirst().getId(), 1);
+        newHostConsumerClient.consumers().bindPool(newHostConsumer.getUuid(), pools.getFirst().getId(), 1);
 
         pools = guestConsumerClient.pools().listPoolsByConsumer(guestConsumer.getUuid());
         assertEquals(2, pools.size());
@@ -654,14 +654,14 @@ public class HypervisorCheckInSpecTest {
             .filter(x -> "requires_host".equals(x.getName()))
             .collect(Collectors.toList());
         assertEquals(1, hostAtts.size());
-        assertEquals(hostConsumer.getUuid(), hostAtts.get(0).getValue());
+        assertEquals(hostConsumer.getUuid(), hostAtts.getFirst().getValue());
 
         // Consume the host limited pool
         guestConsumerClient.consumers().bindPool(guestConsumer.getUuid(), guestPool.getId(), 1);
         //Should have a host with 1 registered guest
         List<ConsumerDTOArrayElement> guestList = client.consumers().getGuests(hostConsumer.getUuid());
         assertEquals(1, guestList.size());
-        assertEquals(guestConsumer.getUuid(), guestList.get(0).getUuid());
+        assertEquals(guestConsumer.getUuid(), guestList.getFirst().getUuid());
         List<EntitlementDTO> ents = guestConsumerClient.consumers().listEntitlements(guestConsumer.getUuid());
         assertEquals(1, ents.size());
 
@@ -700,10 +700,10 @@ public class HypervisorCheckInSpecTest {
                 .filter(x -> sub1Id.equals(x.getSubscriptionId()) && "NORMAL".equals(x.getType()))
                 .collect(Collectors.toList());
             ApiClient hostConsumerClient = ApiClients.ssl(hostConsumer);
-            hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), sub1Pools.get(0).getId(), 1);
+            hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), sub1Pools.getFirst().getId(), 1);
             return pools.stream()
                 .filter(x -> sub1Id.equals(x.getSubscriptionId()) && "BONUS".equals(x.getType()))
-                .collect(Collectors.toList()).get(0);
+                .collect(Collectors.toList()).getFirst();
 
         }
         @Test
@@ -798,8 +798,8 @@ public class HypervisorCheckInSpecTest {
                 data1.getExpectedHostHypervisorId(), List.of(uuid1), null, reporterId, true);
             List<PoolDTO> pools = hostConsumerClient.pools().listPoolsByConsumer(hostConsumer.getUuid());
             assertEquals(1, pools.size());
-            hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), pools.get(0).getId(), 1);
-            newHostConsumerClient.consumers().bindPool(newHostConsumer.getUuid(), pools.get(0).getId(), 1);
+            hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), pools.getFirst().getId(), 1);
+            newHostConsumerClient.consumers().bindPool(newHostConsumer.getUuid(), pools.getFirst().getId(), 1);
 
             pools = guestConsumerClient.pools().listPoolsByConsumer(guestConsumer.getUuid());
             assertEquals(2, pools.size());
@@ -814,14 +814,14 @@ public class HypervisorCheckInSpecTest {
                 .filter(x -> "requires_host".equals(x.getName()))
                 .collect(Collectors.toList());
             assertEquals(1, hostAtts.size());
-            assertEquals(hostConsumer.getUuid(), hostAtts.get(0).getValue());
+            assertEquals(hostConsumer.getUuid(), hostAtts.getFirst().getValue());
 
             // Consume the host limited pool
             guestConsumerClient.consumers().bindPool(guestConsumer.getUuid(), guestPool.getId(), 1);
             //Should have a host with 1 registered guest
             List<ConsumerDTOArrayElement> guestList = client.consumers().getGuests(hostConsumer.getUuid());
             assertEquals(1, guestList.size());
-            assertEquals(guestConsumer.getUuid(), guestList.get(0).getUuid());
+            assertEquals(guestConsumer.getUuid(), guestList.getFirst().getUuid());
             assertEquals(1, guestConsumerClient.consumers().listEntitlements(
                 guestConsumer.getUuid()).size());
 
@@ -881,9 +881,9 @@ public class HypervisorCheckInSpecTest {
         }
         List<ConsumerDTOArrayElement> hypervisorList = ownerApi.getHypervisors(
             owner.getKey(), List.of(hypervisorId1));
-        assertEquals(1, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertEquals(1, client.guestIds().getGuestIds(hypervisorList.getFirst().getUuid()).size());
         hypervisorList = ownerApi.getHypervisors(owner.getKey(), List.of(hypervisorId2));
-        assertEquals(1, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertEquals(1, client.guestIds().getGuestIds(hypervisorList.getFirst().getUuid()).size());
 
         ObjectNode afterMigration = om.createObjectNode();
         hypervisors = afterMigration.putArray("hypervisors");
@@ -917,9 +917,9 @@ public class HypervisorCheckInSpecTest {
             assertEquals("FINISHED", status.getState());
         }
         hypervisorList = ownerApi.getHypervisors(owner.getKey(), List.of(hypervisorId1));
-        assertEquals(2, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertEquals(2, client.guestIds().getGuestIds(hypervisorList.getFirst().getUuid()).size());
         hypervisorList = ownerApi.getHypervisors(owner.getKey(), List.of(hypervisorId2));
-        assertEquals(0, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertEquals(0, client.guestIds().getGuestIds(hypervisorList.getFirst().getUuid()).size());
     }
 
     @Test
@@ -1435,10 +1435,10 @@ public class HypervisorCheckInSpecTest {
         assertEquals(2, jsonNodes.size());
         JsonNode rh00051Cert = jsonNodes.stream().filter(x ->
             guestRH00051Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         JsonNode rh00271Cert = jsonNodes.stream().filter(x ->
             guestRH00271Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         assertNotNull(rh00051Cert);
         assertNotNull(rh00271Cert);
 
@@ -1461,19 +1461,19 @@ public class HypervisorCheckInSpecTest {
 
         EntitlementDTO updatedGuestRH00271Entitlement = newEnts.stream().filter(x ->
             guestRH00271Entitlement.getPool().getProductId().equals(x.getPool().getProductId()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         assertNotNull(updatedGuestRH00271Entitlement);
         EntitlementDTO updatedGuestRH00051Entitlement = newEnts.stream()
             .filter(x -> guestRH00051Entitlement.getPool().getProductId().equals(x.getPool().getProductId()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         assertNotNull(updatedGuestRH00051Entitlement);
 
         rh00051Cert = newJsonNodes.stream().filter(x ->
             updatedGuestRH00051Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         rh00271Cert = newJsonNodes.stream().filter(x ->
             updatedGuestRH00271Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         assertNotNull(rh00051Cert);
         assertNotNull(rh00271Cert);
 

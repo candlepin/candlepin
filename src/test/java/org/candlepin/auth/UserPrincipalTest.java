@@ -75,7 +75,7 @@ public class UserPrincipalTest {
 
         List<Owner> owners = up.getOwners();
         assertNotNull(owners);
-        assertSame(owner, owners.get(0));
+        assertSame(owner, owners.getFirst());
     }
 
     @Test
@@ -90,7 +90,7 @@ public class UserPrincipalTest {
 
         List<String> keys = up.getOwnerKeys();
         assertNotNull(keys);
-        assertEquals("owner1", keys.get(0));
+        assertEquals("owner1", keys.getFirst());
     }
 
     @Test
@@ -105,7 +105,7 @@ public class UserPrincipalTest {
 
         List<String> ids = up.getOwnerIds();
         assertNotNull(ids);
-        assertEquals("1", ids.get(0));
+        assertEquals("1", ids.getFirst());
     }
 
     @Test

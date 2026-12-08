@@ -65,7 +65,7 @@ public class FixDuplicatePoolsTask extends LiquibaseCustomTask {
                 List<String> poolsToRemove = new LinkedList<>();
 
                 // Keep one pool
-                String poolToKeep = ids.get(0);
+                String poolToKeep = ids.getFirst();
                 // Remove the rest
                 for (int i = 1, len = ids.size(); i < len; i++) {
                     poolsToRemove.add(ids.get(i));
@@ -180,8 +180,7 @@ public class FixDuplicatePoolsTask extends LiquibaseCustomTask {
 
         @Override
         public boolean equals(Object o) {
-            if (o != null && o instanceof SubPair) {
-                SubPair other = (SubPair) o;
+            if (o != null && o instanceof SubPair other) {
                 return this.subscriptionId.equals(other.subscriptionId) &&
                     this.subscriptionSubKey.equals(other.subscriptionSubKey);
             }

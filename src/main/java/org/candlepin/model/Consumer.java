@@ -1455,11 +1455,11 @@ public class Consumer extends AbstractHibernateObject<Consumer> implements Linka
             return true;
         }
 
-        if (!(obj instanceof Consumer)) {
+        if (!(obj instanceof Consumer consumer)) {
             return false;
         }
 
-        return Objects.equals(this.getUuid(), ((Consumer) obj).getUuid());
+        return Objects.equals(this.getUuid(), consumer.getUuid());
     }
 
     @Override

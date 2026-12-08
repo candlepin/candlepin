@@ -109,13 +109,13 @@ class EntitlementResourceSpecTest {
         ownerClient.createPool(owner.getKey(), Pools.random(monitoring));
         ownerClient.createPool(owner.getKey(), Pools.random(virtual));
         consumerClient.bindProduct(consumer.getUuid(), monitoring.getId());
-        CertificateDTO oldCert = consumerClient.fetchCertificates(consumer.getUuid()).get(0);
+        CertificateDTO oldCert = consumerClient.fetchCertificates(consumer.getUuid()).getFirst();
         AsyncJobStatusDTO job = entitlementsApi.regenerateEntitlementCertificatesForProduct(
             monitoring.getId(), false);
         job = jobsClient.waitForJob(job);
         assertEquals("FINISHED", job.getState());
 
-        CertificateDTO newCert = consumerClient.fetchCertificates(consumer.getUuid()).get(0);
+        CertificateDTO newCert = consumerClient.fetchCertificates(consumer.getUuid()).getFirst();
         assertNotEquals(oldCert.getSerial(), newCert.getSerial());
     }
 
@@ -139,14 +139,14 @@ class EntitlementResourceSpecTest {
         String entCertSer = ent.get("certificates").get(0).get("serial").get("id").asText();
         JsonNode ent2 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 2).get(0);
         assertEquals(2, ent2.get("quantity").asInt());
-        PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).getFirst();
         assertEquals(5, thePool.getConsumed());
 
         // change it higher
         client.entitlements().updateEntitlement(ent.get("id").asText(), new EntitlementDTO().quantity(5));
         EntitlementDTO adjustedEnt = client.entitlements().getEntitlement(ent.get("id").asText());
         String adjustedCertSer1 = adjustedEnt.getCertificates().iterator().next().getId();
-        PoolDTO adjustedPool = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO adjustedPool = ownerClient.listOwnerPools(owner.getKey()).getFirst();
         assertEquals(5, adjustedEnt.getQuantity());
         assertEquals(7, adjustedPool.getConsumed());
         assertNotEquals(entCertSer, adjustedCertSer1);
@@ -155,7 +155,7 @@ class EntitlementResourceSpecTest {
         client.entitlements().updateEntitlement(ent.get("id").asText(), new EntitlementDTO().quantity(2));
         adjustedEnt = client.entitlements().getEntitlement(ent.get("id").asText());
         String adjustedCertSer2 = adjustedEnt.getCertificates().iterator().next().getId();
-        adjustedPool = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        adjustedPool = ownerClient.listOwnerPools(owner.getKey()).getFirst();
         assertEquals(2, adjustedEnt.getQuantity());
         assertEquals(4, adjustedPool.getConsumed());
         assertNotEquals(adjustedCertSer1, adjustedCertSer2);
@@ -173,7 +173,7 @@ class EntitlementResourceSpecTest {
         JsonNode ent2 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 2).get(0);
         assertEquals(3, ent1.get("quantity").asInt());
         assertEquals(2, ent2.get("quantity").asInt());
-        PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).getFirst();
         assertEquals(5, thePool.getConsumed());
 
         assertForbidden(() ->
@@ -191,7 +191,7 @@ class EntitlementResourceSpecTest {
 
         JsonNode ent1 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 1).get(0);
         assertEquals(1, ent1.get("quantity").asInt());
-        PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).getFirst();
         assertEquals(1, thePool.getConsumed());
 
         assertForbidden(() -> client.entitlements()

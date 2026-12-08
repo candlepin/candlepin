@@ -579,8 +579,8 @@ public class EnvironmentSpecTest {
             .exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certificates).hasSize(1);
 
-        assertThat(certificates.get(0).get("products")).hasSize(1);
-        assertThat(certificates.get(0).get("products").get(0).get("content"))
+        assertThat(certificates.getFirst().get("products")).hasSize(1);
+        assertThat(certificates.getFirst().get("products").get(0).get("content"))
             .hasSize(3)
             .map(jsonNode -> jsonNode.get("path").asText())
             .containsOnly(
@@ -622,8 +622,8 @@ public class EnvironmentSpecTest {
             .exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certificates).hasSize(1);
 
-        assertThat(certificates.get(0).get("products")).hasSize(1);
-        assertThat(certificates.get(0).get("products").get(0).get("content"))
+        assertThat(certificates.getFirst().get("products")).hasSize(1);
+        assertThat(certificates.getFirst().get("products").get(0).get("content"))
             .hasSize(3)
             .map(jsonNode -> jsonNode.get("path").asText())
             .allSatisfy(path -> assertThat(path).startsWith(owner.getContentPrefix()));
@@ -661,8 +661,8 @@ public class EnvironmentSpecTest {
             .exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certificates).hasSize(1);
 
-        assertThat(certificates.get(0).get("products")).hasSize(1);
-        assertThat(certificates.get(0).get("products").get(0).get("content"))
+        assertThat(certificates.getFirst().get("products")).hasSize(1);
+        assertThat(certificates.getFirst().get("products").get(0).get("content"))
             .hasSize(3)
             .map(jsonNode -> jsonNode.get("path").asText())
             .allSatisfy(path -> assertThat(path).containsAnyOf(
@@ -704,8 +704,8 @@ public class EnvironmentSpecTest {
             .exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certificates).hasSize(1);
 
-        assertThat(certificates.get(0).get("products")).hasSize(1);
-        assertThat(certificates.get(0).get("products").get(0).get("content"))
+        assertThat(certificates.getFirst().get("products")).hasSize(1);
+        assertThat(certificates.getFirst().get("products").get(0).get("content"))
             .hasSize(3)
             .allSatisfy(jsonNode -> {
                 String path = jsonNode.get("path").asText();
@@ -783,9 +783,9 @@ public class EnvironmentSpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement1 = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool1.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool1.getId(), 1).getFirst();
         EntitlementDTO entitlement2 = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool2.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool2.getId(), 1).getFirst();
         Long pool1Serial = serialOf(entitlement1);
         Long pool2Serial = serialOf(entitlement2);
 

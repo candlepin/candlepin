@@ -113,17 +113,17 @@ public class EntitlementCertificateSpecTest {
         consumerApi.regenerateEntitlementCertificates(system.getUuid(), null, false, false);
         List<CertificateDTO> newCerts = consumerApi.fetchCertificates(system.getUuid());
         assertThat(newCerts).hasSize(1);
-        assertNotEquals(oldCerts.get(0).getSerial().getId(), newCerts.get(0).getSerial().getId());
+        assertNotEquals(oldCerts.getFirst().getSerial().getId(), newCerts.getFirst().getSerial().getId());
     }
 
     @Test
     public void shouldRegenerateACertByEntId() throws Exception {
         List<CertificateDTO> oldCerts = consumerApi.fetchCertificates(system.getUuid());
         List<EntitlementDTO> ents = consumerApi.listEntitlements(system.getUuid());
-        consumerApi.regenerateEntitlementCertificates(system.getUuid(), ents.get(0).getId(), false, false);
+        consumerApi.regenerateEntitlementCertificates(system.getUuid(), ents.getFirst().getId(), false, false);
         List<CertificateDTO> newCerts = consumerApi.fetchCertificates(system.getUuid());
         assertThat(newCerts).hasSize(1);
-        assertNotEquals(oldCerts.get(0).getSerial().getId(), newCerts.get(0).getSerial().getId());
+        assertNotEquals(oldCerts.getFirst().getSerial().getId(), newCerts.getFirst().getSerial().getId());
     }
 
     @ParameterizedTest
@@ -140,7 +140,7 @@ public class EntitlementCertificateSpecTest {
         List<EntitlementDTO> entitlements = manifestApi.listEntitlements(manifest.getUuid());
         assertThat(entitlements).hasSize(1);
 
-        manifestApi.regenerateEntitlementCertificates(manifest.getUuid(), entitlements.get(0).getId(),
+        manifestApi.regenerateEntitlementCertificates(manifest.getUuid(), entitlements.getFirst().getId(),
             lazyRegen, true);
 
         assertThat(manifestApi.listEntitlements(manifest.getUuid()))
@@ -156,7 +156,7 @@ public class EntitlementCertificateSpecTest {
         ApiClient consumerClient = ApiClients.ssl(system2);
         ConsumerClient consumerApi2 = consumerClient.consumers();
         assertNotFound(() -> consumerApi2.regenerateEntitlementCertificates(
-            system.getUuid(), ents.get(0).getId(), false, false));
+            system.getUuid(), ents.getFirst().getId(), false, false));
     }
 
     @Test
@@ -184,7 +184,7 @@ public class EntitlementCertificateSpecTest {
 
         // Using system2's uuid, but manifestConsumer's entitlement id on the same call: not allowed
         assertNotFound(() -> consumerApi2.regenerateEntitlementCertificates(
-            system2.getUuid(), ents.get(0).getId(), false, false));
+            system2.getUuid(), ents.getFirst().getId(), false, false));
     }
 
     @Test
@@ -338,21 +338,21 @@ public class EntitlementCertificateSpecTest {
     @Test
     @OnlyInStandalone
     public void shouldBeRegeneratedWhenChangingExistingSubsEndDateStandalone() throws Exception {
-        CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+        CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
         pool.setEndDate(pool.getEndDate().plusDays(2L));
         ownerApi.updatePool(owner.getKey(), pool);
-        CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+        CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
         assertNotEquals(oldCert.getSerial().getId(), newCert.getSerial().getId());
-        EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).get(0);
+        EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).getFirst();
         assertEquals(ent.getEndDate(), pool.getEndDate());
     }
 
     @Test
     @OnlyInStandalone
     public void shouldRegenerateWhenSubsQuantityAndDatesAreChangedStandalone() throws Exception {
-        CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+        CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
         changeDateAndQuantity(pool);
-        CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+        CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
         assertNotEquals(oldCert.getSerial().getId(), newCert.getSerial().getId());
     }
 
@@ -360,7 +360,7 @@ public class EntitlementCertificateSpecTest {
     @OnlyInStandalone
     public void shouldRegenerateWithDateMatchingChangedSubStandalone() throws Exception {
         pool = changeDateAndQuantity(pool);
-        CertificateDTO certificate = consumerApi.fetchCertificates(system.getUuid()).get(0);
+        CertificateDTO certificate = consumerApi.fetchCertificates(system.getUuid()).getFirst();
         X509Cert cert = X509Cert.from(certificate);
         assertEquals(
             pool.getStartDate().atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime(),
@@ -393,7 +393,7 @@ public class EntitlementCertificateSpecTest {
 
         @Test
         public void shouldBeRegeneratedWhenChangingExistingSubsEndDateHosted() throws Exception {
-            CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+            CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
             subscription.setEndDate(subscription.getEndDate().plusDays(2L));
             subscription = hostedTestApi.updateSubscription(subscription.getId(), subscription);
             AsyncJobStatusDTO refresh = ownerApi.refreshPools(owner.getKey(), false);
@@ -401,24 +401,24 @@ public class EntitlementCertificateSpecTest {
                 AsyncJobStatusDTO status = jobApi.waitForJob(refresh.getId());
                 assertEquals("FINISHED", status.getState());
             }
-            CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+            CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
             assertNotEquals(oldCert.getSerial().getId(), newCert.getSerial().getId());
-            EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).get(0);
+            EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).getFirst();
             assertEquals(ent.getEndDate(), subscription.getEndDate());
         }
 
         @Test
         public void shouldRegenerateWhenSubsQuantityAndDatesAreChangedHosted() throws Exception {
-            CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+            CertificateDTO oldCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
             changeDateAndQuantity(subscription);
-            CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).get(0);
+            CertificateDTO newCert = consumerApi.fetchCertificates(system.getUuid()).getFirst();
             assertNotEquals(oldCert.getSerial().getId(), newCert.getSerial().getId());
         }
 
         @Test
         public void shouldRegenerateWithDateMatchingChangedSubHosted() throws Exception {
             subscription = changeDateAndQuantity(subscription);
-            CertificateDTO certificate = consumerApi.fetchCertificates(system.getUuid()).get(0);
+            CertificateDTO certificate = consumerApi.fetchCertificates(system.getUuid()).getFirst();
             X509Cert cert = X509Cert.from(certificate);
             assertEquals(
                 subscription.getStartDate().atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime(),

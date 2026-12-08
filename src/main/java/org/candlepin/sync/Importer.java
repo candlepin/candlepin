@@ -328,8 +328,8 @@ public class Importer {
         ImportRecord record = new ImportRecord(owner);
         log.error("Recording import failure", error);
 
-        if (error instanceof ImporterException) {
-            Meta meta = (Meta) ((ImporterException) error).getCollectedData().get("meta");
+        if (error instanceof ImporterException exception) {
+            Meta meta = (Meta) exception.getCollectedData().get("meta");
             if (meta != null) {
                 record.setGeneratedBy(meta.getPrincipalName());
                 record.setGeneratedDate(meta.getCreated());

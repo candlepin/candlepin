@@ -63,7 +63,7 @@ public class OffsetDateTimeParamConverterProviderTest {
 
     @Test
     public void testDateStringConverterWithAustralianEnglishAsSystemLocale() {
-        Locale.setDefault(new Locale("en", "AU"));
+        Locale.setDefault(Locale.of("en", "AU"));
 
         Annotation[] annotations = new Annotation[] {Annotated.class.getAnnotations()[0]};
         ParamConverter<OffsetDateTime> converter = this.createConverter(annotations);

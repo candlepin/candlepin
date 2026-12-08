@@ -41,14 +41,14 @@ public class DynamicPropertyFilter extends CheckableBeanPropertyFilter {
         if (filterData != null) {
             List<String> path = new ArrayList<>(10);
             path.clear();
-            path.add(0, writer.getName());
+            path.addFirst(writer.getName());
 
             // Build full path from the context...
             TokenStreamContext context = jsonGenerator.streamWriteContext();
             while ((context = context.getParent()) != null) {
                 String cname = context.currentName();
                 if (cname != null) {
-                    path.add(0, cname);
+                    path.addFirst(cname);
                 }
             }
 

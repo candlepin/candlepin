@@ -137,7 +137,7 @@ public class JsRunnerProvider implements Provider<JsRunner> {
     }
 
     public JsRunner get() {
-        /**
+        /*
          * Even though JsRunnerProvider is singleton, the
          * following cache is being retrieved fresh for
          * every new HTTP Request

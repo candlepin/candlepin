@@ -69,7 +69,7 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         Environment environment = environmentCurator.create(new Environment("env1", "Env 1", owner));
         List<Environment> envs = environmentCurator.listByType(owner, null, type);
         assertEquals(1, envs.size());
-        assertEquals(envs.get(0), environment);
+        assertEquals(envs.getFirst(), environment);
     }
 
     @ParameterizedTest
@@ -81,7 +81,7 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         List<Environment> envs = environmentCurator.listByType(owner, "Another Env", type);
         assertNotNull(envs);
         assertEquals(1, envs.size());
-        assertEquals(env2, envs.get(0));
+        assertEquals(env2, envs.getFirst());
     }
 
     @Test
@@ -104,7 +104,7 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         List<Environment> envs = environmentCurator.listByType(owner, envName, List.of("Test_Type"));
         assertNotNull(envs);
         assertEquals(1, envs.size());
-        assertEquals(env1, envs.get(0));
+        assertEquals(env1, envs.getFirst());
     }
 
     @ParameterizedTest
@@ -245,11 +245,11 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
             .findEnvironmentsOf(List.of(consumer1.getId(), consumer2.getId()));
         assertEquals(2, output.size());
 
-        assertEquals(environment1.getId(), output.get(consumer1.getId()).get(0));
+        assertEquals(environment1.getId(), output.get(consumer1.getId()).getFirst());
         assertEquals(environment2.getId(), output.get(consumer1.getId()).get(1));
         assertEquals(environment3.getId(), output.get(consumer1.getId()).get(2));
 
-        assertEquals(environment3.getId(), output.get(consumer2.getId()).get(0));
+        assertEquals(environment3.getId(), output.get(consumer2.getId()).getFirst());
         assertEquals(environment2.getId(), output.get(consumer2.getId()).get(1));
         assertEquals(environment1.getId(), output.get(consumer2.getId()).get(2));
     }

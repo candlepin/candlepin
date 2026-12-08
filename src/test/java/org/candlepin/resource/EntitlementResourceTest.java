@@ -374,7 +374,7 @@ public class EntitlementResourceTest {
             .listAllForConsumer(null, null, null, null, null, null, null);
 
         assertEquals(1, result.size());
-        assertEquals("getEntitlementList", result.get(0).getId());
+        assertEquals("getEntitlementList", result.getFirst().getId());
     }
 
     @Test
@@ -403,7 +403,7 @@ public class EntitlementResourceTest {
             .listAllForConsumer(consumer.getUuid(), null, null, null, null, null, null);
 
         assertEquals(1, result.size());
-        assertEquals("getAllEntitlementsForConsumer", result.get(0).getId());
+        assertEquals("getAllEntitlementsForConsumer", result.getFirst().getId());
     }
 
     @Test

@@ -79,7 +79,7 @@ public class ClientV1SizeSpecTest {
             .addAttributesItem(ProductAttributes.SupportType.withValue("excellent"));
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
         product1 = ownerProductApi.addContentToProduct(owner.getKey(), product1.getId(),
-            batchContent.get(0).getId(), true);
+            batchContent.getFirst().getId(), true);
         PoolDTO pool1 = ownerApi.createPool(owner.getKey(), Pools.random(product1));
 
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -143,7 +143,7 @@ public class ClientV1SizeSpecTest {
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
         final String product1Id = product1.getId();
         product1 = ownerProductApi.addContentToProduct(owner.getKey(), product1Id,
-            batchContent.get(0).getId(), true);
+            batchContent.getFirst().getId(), true);
         PoolDTO pool1 = ownerApi.createPool(owner.getKey(), Pools.random(product1));
 
         ProductDTO product2 = Products.randomEng()
@@ -156,7 +156,7 @@ public class ClientV1SizeSpecTest {
         product2 = ownerProductApi.createProduct(owner.getKey(), product2);
         final String product2Id = product2.getId();
         product2 = ownerProductApi.addContentToProduct(owner.getKey(), product2Id,
-            batchContent.get(0).getId(), true);
+            batchContent.getFirst().getId(), true);
         PoolDTO pool2 = ownerApi.createPool(owner.getKey(), Pools.random(product2));
 
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));

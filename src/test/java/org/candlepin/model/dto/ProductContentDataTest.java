@@ -182,9 +182,9 @@ public class ProductContentDataTest {
                 Object output = method.invoke(base);
 
                 if (method.getName().equals(accessor.getName())) {
-                    if (value1 instanceof Collection) {
+                    if (value1 instanceof Collection collection) {
                         assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertTrue(Util.collectionsAreEqual(collection, (Collection) output));
                     }
                     else {
                         assertEquals(value1, output);

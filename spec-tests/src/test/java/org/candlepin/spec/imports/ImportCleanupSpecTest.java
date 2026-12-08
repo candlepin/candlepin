@@ -104,7 +104,7 @@ public class ImportCleanupSpecTest {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
 
         List<EntitlementDTO> entitlements = adminClient.consumers()
-            .bindPoolSync(consumer.getUuid(), basePools.get(0).getId(), 1);
+            .bindPoolSync(consumer.getUuid(), basePools.getFirst().getId(), 1);
         assertThat(entitlements)
             .hasSize(1);
 

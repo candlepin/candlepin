@@ -202,7 +202,7 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(), false);
 
         assertEquals(1, bestPools.size());
-        assertEquals(6, bestPools.get(0).getQuantity().intValue());
+        assertEquals(6, bestPools.getFirst().getQuantity().intValue());
     }
 
     @Test
@@ -369,8 +369,8 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        assertEquals(pool2, bestPools.get(0).getPool());
-        assertEquals(3, bestPools.get(0).getQuantity());
+        assertEquals(pool2, bestPools.getFirst().getPool());
+        assertEquals(3, bestPools.getFirst().getQuantity());
     }
 
     /*
@@ -1712,7 +1712,7 @@ public class AutobindRulesTest {
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
         assertEquals(1, bestPools.size());
-        assertEquals(RH00009.getId(), bestPools.get(0).getPool().getId());
+        assertEquals(RH00009.getId(), bestPools.getFirst().getPool().getId());
     }
 
     /*
@@ -2878,7 +2878,7 @@ public class AutobindRulesTest {
 
         // Only one of the pools should have been attached.
         assertEquals(1, bestPools.size());
-        assertEquals(1, (int) bestPools.get(0).getQuantity());
+        assertEquals(1, (int) bestPools.getFirst().getQuantity());
     }
 
     /*
@@ -2932,7 +2932,7 @@ public class AutobindRulesTest {
 
         // Only one of the pools should have been attached.
         assertEquals(1, bestPools.size());
-        assertEquals(1, (int) bestPools.get(0).getQuantity());
+        assertEquals(1, (int) bestPools.getFirst().getQuantity());
     }
 
     /*
@@ -3231,7 +3231,7 @@ public class AutobindRulesTest {
         setupConsumer("12", false);
 
         // Create a pre-existing entitlement which only covers some of the sockets:
-        Entitlement mockEnt = mockEntitlement(pools.get(0), 4);
+        Entitlement mockEnt = mockEntitlement(pools.getFirst(), 4);
         consumer.addEntitlement(mockEnt);
         compliance.addPartiallyCompliantProduct(productId, mockEnt);
         compliance.addPartialStack("stack_9000", mockEnt);
@@ -3629,7 +3629,7 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(2, q.getQuantity());
     }
 
@@ -3643,14 +3643,14 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(8, q.getQuantity());
     }
 
     @Test
     public void instanceAutobindForPhysical8SocketNotEnoughUneven() {
         List<Pool> pools = createInstanceBasedPool();
-        pools.get(0).setQuantity(7L); // Only 7 available
+        pools.getFirst().setQuantity(7L); // Only 7 available
         setupConsumer("8", false);
 
         assertEquals(0, autobindRules.selectBestPools(consumer,
@@ -3661,7 +3661,7 @@ public class AutobindRulesTest {
     @Test
     public void instanceAutobindForPhysical8SocketNotEnoughEven() {
         List<Pool> pools = createInstanceBasedPool();
-        pools.get(0).setQuantity(4L); // Only 4 available
+        pools.getFirst().setQuantity(4L); // Only 4 available
         setupConsumer("8", false);
 
         assertEquals(0, autobindRules.selectBestPools(consumer,
@@ -3675,7 +3675,7 @@ public class AutobindRulesTest {
         setupConsumer("8", false);
 
         // Create a pre-existing entitlement which only covers half of the sockets:
-        Entitlement mockEnt = mockEntitlement(pools.get(0), 4);
+        Entitlement mockEnt = mockEntitlement(pools.getFirst(), 4);
         consumer.addEntitlement(mockEnt);
         compliance.addPartiallyCompliantProduct(productId, mockEnt);
         compliance.addPartialStack("1", mockEnt);
@@ -3685,7 +3685,7 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(4, q.getQuantity());
     }
 
@@ -3706,7 +3706,7 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(1, q.getQuantity());
     }
 
@@ -3754,7 +3754,7 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(1, q.getQuantity());
     }
 
@@ -3798,7 +3798,7 @@ public class AutobindRulesTest {
             false);
 
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(1, q.getQuantity());
     }
 
@@ -3815,8 +3815,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(product.getId()), pools, compliance, null, new HashSet<>(), false);
         assertEquals(1, bestPools.size());
-        assertEquals(1, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID", bestPools.get(0).getPool().getId());
+        assertEquals(1, bestPools.getFirst().getQuantity());
+        assertEquals("POOL-ID", bestPools.getFirst().getPool().getId());
     }
 
     @Test
@@ -3832,8 +3832,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(product.getId()), pools, compliance, null, new HashSet<>(), false);
         assertEquals(1, bestPools.size());
-        assertEquals(4, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID", bestPools.get(0).getPool().getId());
+        assertEquals(4, bestPools.getFirst().getQuantity());
+        assertEquals("POOL-ID", bestPools.getFirst().getPool().getId());
     }
 
     /*
@@ -3901,8 +3901,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(server.getId()), pools, compliance, null, new HashSet<>(), false);
         assertEquals(1, bestPools.size());
-        assertEquals(4, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID1", bestPools.get(0).getPool().getId());
+        assertEquals(4, bestPools.getFirst().getQuantity());
+        assertEquals("POOL-ID1", bestPools.getFirst().getPool().getId());
     }
 
     /*
@@ -3940,8 +3940,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(server.getId()), pools, compliance, null, new HashSet<>(), false);
         assertEquals(1, bestPools.size());
-        assertEquals(1, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID1", bestPools.get(0).getPool().getId());
+        assertEquals(1, bestPools.getFirst().getQuantity());
+        assertEquals("POOL-ID1", bestPools.getFirst().getPool().getId());
     }
 
     @Test
@@ -4003,7 +4003,7 @@ public class AutobindRulesTest {
 
         // Should always pick the 2 socket subscriptions because less are required
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(16, q.getQuantity());
     }
 
@@ -4020,7 +4020,7 @@ public class AutobindRulesTest {
 
         // Should always pick the 2 socket subscriptions because there is no over-coverage
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(4, q.getQuantity());
     }
 
@@ -4038,7 +4038,7 @@ public class AutobindRulesTest {
         // Should always pick the 3 socket subscription, becuase 3*3 gives 1 socket over-coverage,
         // and 2*5 provides 2 extra sockets. using 1 quantity is worth .5 sockets
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(3, q.getQuantity());
     }
 
@@ -4057,7 +4057,7 @@ public class AutobindRulesTest {
         // although we're slightly overconsuming, it's better than wasting subs that may be
         // used elsewhere
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(2, q.getQuantity());
     }
 
@@ -4074,7 +4074,7 @@ public class AutobindRulesTest {
 
         // Should always pick the 2 socket subscriptions because less are required
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(16, q.getQuantity());
     }
 
@@ -4091,7 +4091,7 @@ public class AutobindRulesTest {
 
         // Should always pick the 2 socket subscriptions because there is no over-coverage
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(4, q.getQuantity());
     }
 
@@ -4109,7 +4109,7 @@ public class AutobindRulesTest {
         // Should always pick the 3 socket subscription, becuase 3*3 gives 1 socket over-coverage,
         // and 2*5 provides 2 extra sockets. using 1 quantity is worth .5 sockets
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(3, q.getQuantity());
     }
 
@@ -4128,7 +4128,7 @@ public class AutobindRulesTest {
         // although we're slightly overconsuming, it's better than wasting subs that may be
         // used elsewhere
         assertEquals(1, bestPools.size());
-        PoolQuantity q = bestPools.get(0);
+        PoolQuantity q = bestPools.getFirst();
         assertEquals(2, q.getQuantity());
     }
 
@@ -4217,15 +4217,15 @@ public class AutobindRulesTest {
 
         args.put("pool", this.translator.translate(RH00009, PoolDTO.class));
         Double RH00009Priority = jsRules.invokeMethod("get_pool_priority_test", args);
-        System.out.println("RH00009Priority Priority : " + RH00009Priority);
+        IO.println("RH00009Priority Priority : " + RH00009Priority);
 
         args.put("pool", this.translator.translate(RH00008, PoolDTO.class));
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
-        System.out.println("RH00008Priority Priority : " + RH00008Priority);
+        IO.println("RH00008Priority Priority : " + RH00008Priority);
 
         args.put("pool", this.translator.translate(MCT1650, PoolDTO.class));
         Double MCT1650Priority = jsRules.invokeMethod("get_pool_priority_test", args);
-        System.out.println("MCT1650Priority Priority : " + MCT1650Priority);
+        IO.println("MCT1650Priority Priority : " + MCT1650Priority);
 
         // Pool RH00008 should have a higher priority than pool RH00009
         assertTrue(RH00008Priority > RH00009Priority);

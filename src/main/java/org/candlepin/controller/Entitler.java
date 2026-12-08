@@ -112,7 +112,7 @@ public class Entitler {
             // TODO: Could be multiple errors, but we'll just report the first one for now
             Pool pool = poolCurator.get(poolId);
             throw new ForbiddenException(messageTranslator.poolErrorToMessage(
-                pool, e.getResults().get(poolId).getErrors().get(0)), e);
+                pool, e.getResults().get(poolId).getErrors().getFirst()), e);
         }
     }
 
@@ -146,7 +146,7 @@ public class Entitler {
         catch (EntitlementRefusedException e) {
             // TODO: Could be multiple errors, but we'll just report the first one for now:
             throw new ForbiddenException(messageTranslator.entitlementErrorToMessage(
-                ent, e.getResults().values().iterator().next().getErrors().get(0)), e);
+                ent, e.getResults().values().iterator().next().getErrors().getFirst()), e);
         }
     }
 
@@ -285,11 +285,11 @@ public class Entitler {
             // TODO: Could be multiple errors, but we'll just report the first one for now
             SortedSet<String> productIds = data.getProductIds();
             String productId = productIds != null && productIds.size() > 0 ?
-                productIds.first() :
+                productIds.getFirst() :
                 "Unknown Product";
 
             throw new ForbiddenException(messageTranslator.productErrorToMessage(
-                productId, e.getResults().values().iterator().next().getErrors().get(0)), e);
+                productId, e.getResults().values().iterator().next().getErrors().getFirst()), e);
         }
     }
 

@@ -369,7 +369,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer, filters);
         assertEquals(1, ents.size(), "should match only one out of two entitlements:");
 
-        Product p = ents.get(0).getPool().getProduct();
+        Product p = ents.getFirst().getPool().getProduct();
         assertTrue(p.hasAttribute(Product.Attributes.VARIANT),
             "Did not find ent by product attribute 'variant'");
         assertEquals("Starter Pack", p.getAttributeValue(Product.Attributes.VARIANT));
@@ -382,7 +382,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer, filters);
         assertEquals(1, ents.size(), "should match only one out of two entitlements:");
-        assertEquals(ents.get(0).getPool().getName(), testProduct.getName());
+        assertEquals(ents.getFirst().getPool().getName(), testProduct.getName());
     }
 
     @Test
@@ -393,7 +393,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer, filters);
         assertEquals(1, ents.size(), "should match only one out of two entitlements:");
 
-        Pool p = ents.get(0).getPool();
+        Pool p = ents.getFirst().getPool();
         assertTrue(p.hasAttribute("pool_attr_1"), "Did not find ent by pool attribute 'pool_attr_1'");
         assertEquals(p.getAttributeValue("pool_attr_1"), "attr1");
     }
@@ -431,7 +431,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Entitlement> entitlements = entitlementPages.getPageData();
         assertEquals(1, entitlements.size(), "should match only one out of two entitlements:");
 
-        Pool p = entitlements.get(0).getPool();
+        Pool p = entitlements.getFirst().getPool();
         assertTrue(p.hasAttribute("pool_attr_1"), "Did not find ent by pool attribute 'pool_attr_1'");
         assertEquals(p.getAttributeValue("pool_attr_1"), "attr1");
     }
@@ -513,7 +513,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
                 pool.setSourceStack(new SourceStack(otherConsumer, "otherstackid" + i));
             }
             else if (i < 4) {
-                pool.setSourceEntitlement(createdEntitlements.get(0));
+                pool.setSourceEntitlement(createdEntitlements.getFirst());
             }
 
             poolCurator.create(pool);
@@ -522,7 +522,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         List<Entitlement> results = entitlementCurator.findByStackId(consumer, stackingId);
         assertEquals(1, results.size());
-        assertEquals(createdEntitlements.get(4), results.get(0));
+        assertEquals(createdEntitlements.get(4), results.getFirst());
     }
 
     @Test
@@ -736,13 +736,13 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
     @Test
     public void testListDirty() {
-        Entitlement ent = entitlementCurator.listByConsumer(consumer).get(0);
+        Entitlement ent = entitlementCurator.listByConsumer(consumer).getFirst();
         ent.setDirty(true);
         entitlementCurator.save(ent);
         List<Entitlement> ents = entitlementCurator.listDirty(consumer);
         assertNotNull(ents);
         assertEquals(1, ents.size());
-        assertEquals(ent.getId(), ents.get(0).getId());
+        assertEquals(ent.getId(), ents.getFirst().getId());
     }
 
     protected List<Product> createProducts(Owner owner, int count, String prefix) {
@@ -1125,7 +1125,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Product> dependentProduct = this.createDependentProducts(owner, 1, "test_dep_prod_a",
             requiredProducts);
 
-        Product mktProduct = requiredProducts.get(0);
+        Product mktProduct = requiredProducts.getFirst();
         mktProduct.setProvidedProducts(providedProducts);
 
         Pool requiredPool = new Pool()
@@ -1162,7 +1162,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
             requiredProducts);
 
         Pool requiredPool = this.createPoolWithProducts(owner, "reqPool1", providedProducts);
-        requiredPool.getProduct().setDerivedProduct(requiredProducts.get(0));
+        requiredPool.getProduct().setDerivedProduct(requiredProducts.getFirst());
         this.poolCurator.merge(requiredPool);
 
         Pool dependentPool = this.createPoolWithProducts(owner, "depPool1", dependentProduct);
@@ -1246,7 +1246,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Product> productSet = new LinkedList<>();
 
         productSet.addAll(providedProducts);
-        productSet.add(requiredProducts.get(0));
+        productSet.add(requiredProducts.getFirst());
         Pool requiredPool = this.createPoolWithProducts(owner, "reqPool1", productSet);
 
         this.poolCurator.merge(requiredPool);
@@ -1289,7 +1289,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Product> requiredProducts = this.createProducts(owner, 3, "test_req_prod");
 
         Product p1 = TestUtil.createProduct("p1", "p1");
-        p1.addProvidedProduct(requiredProducts.get(0));
+        p1.addProvidedProduct(requiredProducts.getFirst());
 
         p1 = this.createProduct(p1);
         Product p2 = this.createProduct("p2", "p2");

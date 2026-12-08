@@ -123,7 +123,7 @@ public class ComplianceRulesTest {
     public void setUp() {
         translator = new StandardTranslator(consumerTypeCurator, environmentCurator, mockOwnerCurator);
 
-        Locale locale = new Locale("en_US");
+        Locale locale = Locale.of("en_US");
         i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale, I18nFactory.FALLBACK);
         // Load the default production rules:
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
@@ -355,7 +355,7 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"), PRODUCT_2));
         ents.get(1).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         mockEntCurator(c, ents);
@@ -378,7 +378,7 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64,x86_64");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64,x86_64");
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"), PRODUCT_2));
         ents.get(1).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         mockEntCurator(c, ents);
@@ -404,8 +404,8 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "4");
-        ents.get(0).setQuantity(1000); // quantity makes no difference outside stacking
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "4");
+        ents.getFirst().setQuantity(1000); // quantity makes no difference outside stacking
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -432,7 +432,7 @@ public class ComplianceRulesTest {
         // One entitlement that only provides four sockets:
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "4");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "4");
 
         // One entitlement that provides ten sockets:
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
@@ -464,7 +464,7 @@ public class ComplianceRulesTest {
         // One entitlement that only provides four sockets:
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "4");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "4");
 
         // One entitlement that provides 6 sockets:
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
@@ -523,7 +523,7 @@ public class ComplianceRulesTest {
             PRODUCT_1));
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         ents.get(1).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
         ents.get(2).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         ents.get(3).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
@@ -570,7 +570,7 @@ public class ComplianceRulesTest {
 
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "0");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "0");
 
         mockEntCurator(c, ents);
 
@@ -647,7 +647,7 @@ public class ComplianceRulesTest {
             PRODUCT_1, PRODUCT_2));
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         ents.get(1).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
         ents.get(2).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         ents.get(3).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
@@ -1163,7 +1163,7 @@ public class ComplianceRulesTest {
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"), PRODUCT_1));
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"), PRODUCT_1));
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"), PRODUCT_1));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         ents.get(1).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
         ents.get(2).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "x86_64");
         ents.get(3).getPool().getProduct().setAttribute(Product.Attributes.ARCHITECTURE, "PPC64");
@@ -1422,7 +1422,7 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).setQuantity(8);
+        ents.getFirst().setQuantity(8);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1443,8 +1443,8 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "1");
-        ents.get(0).setQuantity(2);
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "1");
+        ents.getFirst().setQuantity(2);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1466,7 +1466,7 @@ public class ComplianceRulesTest {
             PRODUCT_1, PRODUCT_2));
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).setQuantity(6);
+        ents.getFirst().setQuantity(6);
         ents.get(1).setQuantity(2);
         mockEntCurator(c, ents);
 
@@ -1487,7 +1487,7 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).setQuantity(7);
+        ents.getFirst().setQuantity(7);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1514,7 +1514,7 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).setQuantity(1);
+        ents.getFirst().setQuantity(1);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1536,7 +1536,7 @@ public class ComplianceRulesTest {
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockHostRestrictedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"),
             PRODUCT_1, PRODUCT_2));
-        ents.get(0).setQuantity(1);
+        ents.getFirst().setQuantity(1);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1564,8 +1564,8 @@ public class ComplianceRulesTest {
             c,
             PRODUCT_1,
             PRODUCT_2));
-        ents.get(0).setQuantity(1);
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.VCPU, "1");
+        ents.getFirst().setQuantity(1);
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.VCPU, "1");
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1742,7 +1742,7 @@ public class ComplianceRulesTest {
         for (Entitlement ent : ents) {
             ent.getPool().getProduct().setAttribute(Product.Attributes.GUEST_LIMIT, "1");
         }
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.GUEST_LIMIT, "5");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.GUEST_LIMIT, "5");
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1776,7 +1776,7 @@ public class ComplianceRulesTest {
         for (Entitlement ent : ents) {
             ent.getPool().getProduct().setAttribute(Product.Attributes.GUEST_LIMIT, "1");
         }
-        ents.get(0).getPool().getProduct().setAttribute(Product.Attributes.GUEST_LIMIT, "-1");
+        ents.getFirst().getPool().getProduct().setAttribute(Product.Attributes.GUEST_LIMIT, "-1");
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -1971,7 +1971,7 @@ public class ComplianceRulesTest {
         ent.getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "1");
         ent.getPool().getProduct().setAttribute(Product.Attributes.VCPU, "1");
         ents.add(ent);
-        ents.get(0).setQuantity(1);
+        ents.getFirst().setQuantity(1);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
@@ -2008,7 +2008,7 @@ public class ComplianceRulesTest {
         ent.getPool().getProduct().setAttribute(Product.Attributes.SOCKETS, "1");
         ent.getPool().getProduct().setAttribute(Product.Attributes.VCPU, "1");
         ents.add(ent);
-        ents.get(0).setQuantity(1);
+        ents.getFirst().setQuantity(1);
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));

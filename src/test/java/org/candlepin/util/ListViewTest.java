@@ -45,7 +45,7 @@ public class ListViewTest extends SetViewTest {
     @Test
     public void testAddFromIndex() {
         assertThrows(UnsupportedOperationException.class,
-            () -> ((ListView) this.testobj).add(0, new Object()));
+            () -> ((ListView) this.testobj).addFirst(new Object()));
     }
 
     @Test
@@ -293,7 +293,7 @@ public class ListViewTest extends SetViewTest {
         }
 
         for (int i = 0; i < 10; ++i) {
-            Object fetched = ((ListView) this.testobj).remove(0);
+            Object fetched = ((ListView) this.testobj).removeFirst();
             assertEquals(String.valueOf(i), fetched);
         }
 
@@ -318,14 +318,14 @@ public class ListViewTest extends SetViewTest {
             this.source.add(String.valueOf(i));
         }
 
-        assertEquals("0", ((ListView) this.testobj).remove(0));
+        assertEquals("0", ((ListView) this.testobj).removeFirst());
         assertEquals("3", ((ListView) this.testobj).remove(2));
         assertEquals("6", ((ListView) this.testobj).remove(4));
         assertEquals("9", ((ListView) this.testobj).remove(6));
 
         assertEquals(6, this.source.size());
         assertEquals(6, this.testobj.size());
-        assertEquals("1", ((List) this.source).get(0));
+        assertEquals("1", ((List) this.source).getFirst());
         assertEquals("2", ((List) this.source).get(1));
         assertEquals("4", ((List) this.source).get(2));
         assertEquals("5", ((List) this.source).get(3));

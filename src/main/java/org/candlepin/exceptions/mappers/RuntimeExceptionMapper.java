@@ -44,11 +44,11 @@ public class RuntimeExceptionMapper extends CandlepinExceptionMapper
         ResponseBuilder bldr = null;
         // Resteasy wraps the actual exception sometimes
         Throwable cause = exception.getCause() == null ? exception : exception.getCause();
-        if (cause instanceof CandlepinException) {
-            bldr = getBuilder((CandlepinException) cause, responseMediaType);
+        if (cause instanceof CandlepinException candlepinException1) {
+            bldr = getBuilder(candlepinException1, responseMediaType);
         }
-        else if (exception instanceof CandlepinException) {
-            bldr = getBuilder((CandlepinException) exception, responseMediaType);
+        else if (exception instanceof CandlepinException candlepinException) {
+            bldr = getBuilder(candlepinException, responseMediaType);
         }
         else {
             bldr = getDefaultBuilder(cause, null, responseMediaType);

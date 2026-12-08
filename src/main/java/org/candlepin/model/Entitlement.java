@@ -16,6 +16,7 @@ package org.candlepin.model;
 
 import org.hibernate.annotations.BatchSize;
 
+import java.io.Serial;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,7 +31,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
-
 
 
 /**
@@ -57,6 +57,7 @@ public class Entitlement extends AbstractHibernateObject<Entitlement>
     /** Name of the table backing this object in the database */
     public static final String DB_TABLE = "cp_entitlement";
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -342,11 +343,9 @@ public class Entitlement extends AbstractHibernateObject<Entitlement>
             return true;
         }
 
-        if (!(obj instanceof Entitlement)) {
+        if (!(obj instanceof Entitlement e)) {
             return false;
         }
-
-        Entitlement e = (Entitlement) obj;
 
         return (id == null ? e.id == null : id.equals(e.getId()));
     }

@@ -74,7 +74,7 @@ public class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
 
         // The default super-admin is always created by default, and should be present
         assertEquals(1, users.size());
-        assertEquals("admin", users.get(0).getUsername());
+        assertEquals("admin", users.getFirst().getUsername());
 
         User user = new User("test_user", "mypassword");
         this.service.createUser(user);

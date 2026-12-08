@@ -195,7 +195,7 @@ public class Huffman {
                     // track down the name of the string in the grandparent
                     //  that points to parent
                     String name = "";
-                    PathNode oneParent = toRemove.getParents().get(0);
+                    PathNode oneParent = toRemove.getParents().getFirst();
                     for (NodePair child : oneParent.getChildren()) {
                         if (child.getConnection().getId() == toRemove.getId()) {
                             name = child.getName();
@@ -456,8 +456,8 @@ public class Huffman {
 
     public HuffNode makeTrie(List<HuffNode> nodesList) {
         // drop the first node if path node value, it is not needed
-        if (nodesList.get(0).getValue() instanceof PathNode) {
-            nodesList.remove(0);
+        if (nodesList.getFirst().getValue() instanceof PathNode) {
+            nodesList.removeFirst();
         }
         while (nodesList.size() > 1) {
             int node1 = findSmallest(-1, nodesList);
@@ -470,9 +470,9 @@ public class Huffman {
             nodesList.add(merged);
         }
         if (TREE_DEBUG) {
-            printTrie(nodesList.get(0), 0);
+            printTrie(nodesList.getFirst(), 0);
         }
-        return nodesList.get(0);
+        return nodesList.getFirst();
     }
 
     private int findSmallest(int exclude, List<HuffNode> nodes) {

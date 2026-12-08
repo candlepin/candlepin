@@ -89,7 +89,7 @@ public class JobArguments {
      */
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof JobArguments && this.data.equals(((JobArguments) obj).data);
+        return obj instanceof JobArguments ja && this.data.equals(ja.data);
     }
 
     /**

@@ -90,7 +90,7 @@ public class PoolRulesInstanceTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool pool = pools.get(0);
+        Pool pool = pools.getFirst();
 
         // Quantity should be doubled:
         assertEquals(200L, pool.getQuantity());
@@ -103,7 +103,7 @@ public class PoolRulesInstanceTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool pool = pools.get(0);
+        Pool pool = pools.getFirst();
 
         // In this case the exported entitlement becomes a subscription, the quantity
         // was already doubled in hosted, so from then on whenever it is exported we
@@ -117,7 +117,7 @@ public class PoolRulesInstanceTest {
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(1, pools.size());
-        Pool pool = pools.get(0);
+        Pool pool = pools.getFirst();
 
         p = TestUtil.copyFromSub(s);
         // Change the value of instance multiplier:
@@ -131,7 +131,7 @@ public class PoolRulesInstanceTest {
             TestUtil.stubChangedProducts(p.getProduct()));
 
         assertEquals(1, updates.size());
-        PoolUpdate update = updates.get(0);
+        PoolUpdate update = updates.getFirst();
         assertTrue(update.getQuantityChanged());
         assertEquals(800L, update.getPool().getQuantity());
     }
@@ -142,7 +142,7 @@ public class PoolRulesInstanceTest {
         Pool primaryPool = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(primaryPool, new LinkedList<>());
         assertEquals(1, pools.size());
-        Pool pool = pools.get(0);
+        Pool pool = pools.getFirst();
 
         // Remove the instance multiplier attribute entirely, pool quantity should
         // revert to half of what it was. No existing entitlements need to be adjusted,
@@ -156,7 +156,7 @@ public class PoolRulesInstanceTest {
             TestUtil.stubChangedProducts(primaryPool.getProduct()));
 
         assertEquals(1, updates.size());
-        PoolUpdate update = updates.get(0);
+        PoolUpdate update = updates.getFirst();
         assertTrue(update.getQuantityChanged());
         assertEquals(100L, update.getPool().getQuantity());
         assertFalse(update.getPool().getProduct().hasAttribute(Product.Attributes.INSTANCE_MULTIPLIER));
@@ -168,7 +168,7 @@ public class PoolRulesInstanceTest {
         Pool primaryPool = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(primaryPool, new LinkedList<>());
         assertEquals(1, pools.size());
-        Pool pool = pools.get(0);
+        Pool pool = pools.getFirst();
 
         primaryPool = TestUtil.copyFromSub(s);
         // Change the value of instance multiplier:
@@ -182,7 +182,7 @@ public class PoolRulesInstanceTest {
             primaryPool.getQuantity(), TestUtil.stubChangedProducts(primaryPool.getProduct()));
 
         assertEquals(1, updates.size());
-        PoolUpdate update = updates.get(0);
+        PoolUpdate update = updates.getFirst();
         assertTrue(update.getQuantityChanged());
 
         // Change in instance multiplier would have no impact on a standalone update, we

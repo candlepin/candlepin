@@ -14,6 +14,7 @@
  */
 package org.candlepin.exceptions;
 
+import java.io.Serial;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,6 +25,7 @@ import jakarta.ws.rs.core.Response.Status;
  * Base class for runtime exceptions thrown by Resources.
  */
 public class CandlepinException extends RuntimeException {
+    @Serial
     private static final long serialVersionUID = -3430329252623764984L;
     private final Status returnCode;
     private final boolean logException;

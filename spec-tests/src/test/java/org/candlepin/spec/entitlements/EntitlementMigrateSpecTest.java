@@ -81,7 +81,7 @@ public class EntitlementMigrateSpecTest {
         dist2 = userClient.consumers().createConsumer(dist2);
         ApiClient dist2Client = ApiClients.ssl(dist2);
 
-        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).get(0);
+        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).getFirst();
         JsonNode entitlement = dist1Client.consumers().bindPool(dist1.getUuid(), pool.getId(), 25).get(0);
         client.entitlements().migrateEntitlement(entitlement.get("id").asText(), dist2.getUuid(), 25);
 
@@ -112,7 +112,7 @@ public class EntitlementMigrateSpecTest {
         dist2 = userClient.consumers().createConsumer(dist2);
         ApiClient dist2Client = ApiClients.ssl(dist2);
 
-        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).get(0);
+        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).getFirst();
         JsonNode originalEnt = dist1Client.consumers().bindPool(dist1.getUuid(), pool.getId(), 25).get(0);
         client.entitlements().migrateEntitlement(originalEnt.get("id").asText(), dist2.getUuid(), 15);
 
@@ -146,7 +146,7 @@ public class EntitlementMigrateSpecTest {
         ApiClient dist2Client = ApiClients.ssl(dist2);
         final String dist2Id = dist2.getUuid();
 
-        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).get(0);
+        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).getFirst();
         JsonNode originalEnt = dist1Client.consumers().bindPool(dist1.getUuid(), pool.getId(), 25).get(0);
         assertBadRequest(() -> client.entitlements()
             .migrateEntitlement(originalEnt.get("id").asText(), dist2Id, 25));
@@ -172,7 +172,7 @@ public class EntitlementMigrateSpecTest {
         dist2 = userClient.consumers().createConsumer(dist2);
         ApiClient dist2Client = ApiClients.ssl(dist2);
 
-        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).get(0);
+        PoolDTO pool = dist1Client.pools().listPoolsByOwnerAndProduct(owner.getId(), product1.getId()).getFirst();
         JsonNode entitlement = dist1Client.consumers().bindPool(dist1.getUuid(), pool.getId(), 25).get(0);
         client.entitlements().migrateEntitlement(entitlement.get("id").asText(), dist2.getUuid(), null);
 
@@ -201,7 +201,7 @@ public class EntitlementMigrateSpecTest {
         ConsumerDTO destination = otherUserClient.consumers()
             .createConsumer(Consumers.random(owner).type(ConsumerTypes.Candlepin.value()));
 
-        PoolDTO pool = client.pools().listPoolsByOwnerAndProduct(owner.getId(), product.getId()).get(0);
+        PoolDTO pool = client.pools().listPoolsByOwnerAndProduct(owner.getId(), product.getId()).getFirst();
         JsonNode entitlement = client.consumers().bindPool(source.getUuid(), pool.getId(), 25).get(0);
 
         assertForbidden(() -> restrictedClient.entitlements()

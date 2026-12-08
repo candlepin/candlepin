@@ -707,7 +707,7 @@ class EnvironmentResourceTest {
 
         assertNotNull(dto.getEnvironments());
         assertEquals(3, dto.getEnvironments().size());
-        assertEquals("env1", dto.getEnvironments().get(0).getId());
+        assertEquals("env1", dto.getEnvironments().getFirst().getId());
         assertEquals("env3", dto.getEnvironments().get(1).getId());
         assertEquals("env2", dto.getEnvironments().get(2).getId());
     }

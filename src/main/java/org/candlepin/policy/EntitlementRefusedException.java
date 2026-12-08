@@ -14,6 +14,7 @@
  */
 package org.candlepin.policy;
 
+import java.io.Serial;
 import java.util.Map;
 
 /**
@@ -24,6 +25,7 @@ import java.util.Map;
  */
 public class EntitlementRefusedException extends Exception {
 
+    @Serial
     private static final long serialVersionUID = 1L;
     private Map<String, ValidationResult> results;
 

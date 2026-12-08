@@ -61,13 +61,13 @@ public class CandlepinStatusAssert extends ThrowableAssert<ApiException> {
     }
 
     public CandlepinStatusAssert hasHeaderWithValue(String name, String value) {
-        String time = this.actual.getResponseHeaders().get(name).get(0);
+        String time = this.actual.getResponseHeaders().get(name).getFirst();
         assertEquals(value, time);
         return this;
     }
 
     public CandlepinStatusAssert hasHeaderWithValue(String name, int value) {
-        String time = this.actual.getResponseHeaders().get(name).get(0);
+        String time = this.actual.getResponseHeaders().get(name).getFirst();
         assertEquals(String.valueOf(value), time);
         return this;
     }

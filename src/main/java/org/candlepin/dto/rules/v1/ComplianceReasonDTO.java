@@ -99,8 +99,7 @@ public class ComplianceReasonDTO extends CandlepinDTO<ComplianceReasonDTO> {
             return true;
         }
 
-        if (obj instanceof ComplianceReasonDTO) {
-            ComplianceReasonDTO that = (ComplianceReasonDTO) obj;
+        if (obj instanceof ComplianceReasonDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getKey(), that.getKey())

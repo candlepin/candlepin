@@ -89,7 +89,7 @@ public class ConsumerResourceActivationKeySpecTest {
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
         prod1 = ownerProductApi.createProduct(owner.getKey(), prod1);
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
-        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).getFirst();
 
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         key1 = activationKeyApi.addPoolToKey(key1.getId(), pool1.getId(), 3L);
@@ -200,7 +200,7 @@ public class ConsumerResourceActivationKeySpecTest {
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
         prod1 = ownerProductApi.createProduct(owner.getKey(), prod1);
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
-        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).getFirst();
 
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         key1 = activationKeyApi.addPoolToKey(key1.getId(), pool1.getId(), 3L);
@@ -233,7 +233,7 @@ public class ConsumerResourceActivationKeySpecTest {
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
         prod1 = ownerProductApi.createProduct(owner.getKey(), prod1);
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
-        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).getFirst();
 
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         key1 = activationKeyApi.addPoolToKey(key1.getId(), pool1.getId(), 3L);
@@ -526,7 +526,7 @@ public class ConsumerResourceActivationKeySpecTest {
             .addAttributesItem(ProductAttributes.Sockets.withValue("1"));
         prod1 = ownerProductApi.createProduct(owner.getKey(), prod1);
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
-        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).getFirst();
 
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         // null quantity
@@ -597,13 +597,13 @@ public class ConsumerResourceActivationKeySpecTest {
             ActivationKeys.random(owner).serviceLevel("VIP"));
 
         PoolDTO retrievedRhelPool = ownerClient
-            .listOwnerPoolsByProduct(owner.getKey(), rhelProduct.getId()).get(0);
+            .listOwnerPoolsByProduct(owner.getKey(), rhelProduct.getId()).getFirst();
         assertThat(retrievedRhelPool)
             .isNotNull()
             .returns(rhelPool.getId(), PoolDTO::getId);
 
         PoolDTO retrievedProductPool = ownerClient
-            .listOwnerPoolsByProduct(owner.getKey(), product.getId()).get(0);
+            .listOwnerPoolsByProduct(owner.getKey(), product.getId()).getFirst();
         assertThat(retrievedProductPool)
             .isNotNull()
             .returns(productPool.getId(), PoolDTO::getId);
@@ -627,7 +627,7 @@ public class ConsumerResourceActivationKeySpecTest {
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
         prod1 = ownerProductApi.createProduct(owner.getKey(), prod1);
         ownerClient.createPool(owner.getKey(), Pools.random(prod1).quantity(0L));
-        PoolDTO pool1 = ownerClient.listOwnerPoolsByProduct(owner.getKey(), prod1.getId()).get(0);
+        PoolDTO pool1 = ownerClient.listOwnerPoolsByProduct(owner.getKey(), prod1.getId()).getFirst();
 
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(),
             ActivationKeys.random(owner));
@@ -674,7 +674,7 @@ public class ConsumerResourceActivationKeySpecTest {
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
         prod1 = ownerProductApi.createProduct(owner.getKey(), prod1);
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
-        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).get(0);
+        PoolDTO pool1 = ownerClient.listOwnerPools(owner.getKey()).getFirst();
 
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         key1 = activationKeyApi.addPoolToKey(key1.getId(), pool1.getId(), 3L);

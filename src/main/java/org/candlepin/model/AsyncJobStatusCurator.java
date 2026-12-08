@@ -181,8 +181,7 @@ public class AsyncJobStatusCurator extends AbstractHibernateCurator<AsyncJobStat
                 return true;
             }
 
-            if (obj instanceof AsyncJobStatusQueryArguments && super.equals(obj)) {
-                AsyncJobStatusQueryArguments that = (AsyncJobStatusQueryArguments) obj;
+            if (obj instanceof AsyncJobStatusQueryArguments that && super.equals(obj)) {
 
                 return new EqualsBuilder()
                     .append(this.getJobIds(), that.getJobIds())

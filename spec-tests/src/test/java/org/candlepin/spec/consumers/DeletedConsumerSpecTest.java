@@ -102,7 +102,7 @@ public class DeletedConsumerSpecTest {
             assertThat(deletedConsumers)
                 .isNotNull()
                 .hasSize(4);
-            assertThat(deletedConsumers.get(0).getCreated().compareTo(deletedConsumers.get(1).getCreated()))
+            assertThat(deletedConsumers.getFirst().getCreated().compareTo(deletedConsumers.get(1).getCreated()))
                 .isLessThanOrEqualTo(0);
             assertThat(deletedConsumers.get(1).getCreated().compareTo(deletedConsumers.get(2).getCreated()))
                 .isLessThanOrEqualTo(0);

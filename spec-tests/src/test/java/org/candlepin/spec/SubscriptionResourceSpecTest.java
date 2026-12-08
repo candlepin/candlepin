@@ -163,7 +163,7 @@ public class SubscriptionResourceSpecTest {
             assertThatJob(job).isFinished();
             return ownerApi.listOwnerPools(owner.getKey()).stream()
                 .filter(x -> x.getSubscriptionId().equals(sub.getId()))
-                .collect(Collectors.toList()).get(0);
+                .collect(Collectors.toList()).getFirst();
         }
     }
 

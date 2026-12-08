@@ -164,8 +164,8 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
         Principal principal = mock(Principal.class);
         doAnswer(invocation -> {
             Object target = invocation.getArgument(0);
-            return !(target instanceof Consumer) ||
-                !deniedConsumerUuid.equals(((Consumer) target).getUuid());
+            return !(target instanceof Consumer c) ||
+                !deniedConsumerUuid.equals(c.getUuid());
         })
             .when(principal).canAccess(any(), any(), any());
 

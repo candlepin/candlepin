@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.cert.Certificate;
@@ -112,8 +112,8 @@ public class ApiClientFactory {
                 properties = new PropertiesConfiguration(
                     new DefaultProperties(),
                     new ExternalProperties(
-                        Paths.get(System.getProperty("user.home"), ".candlepin_spec.conf"),
-                        Paths.get(System.getProperty("user.dir"), ".candlepin_spec.conf")
+                        Path.of(System.getProperty("user.home"), ".candlepin_spec.conf"),
+                        Path.of(System.getProperty("user.dir"), ".candlepin_spec.conf")
                     ),
                     new SystemProperties());
             }
@@ -232,22 +232,20 @@ public class ApiClientFactory {
             try (PEMParser pemParser = new PEMParser(new StringReader(cert))) {
                 Object object;
                 while ((object = pemParser.readObject()) != null) {
-                    if (object instanceof X509CertificateHolder) {
-                        X509Certificate certificate = new JcaX509CertificateConverter()
-                            .setProvider("BC")
-                            .getCertificate((X509CertificateHolder) object);
-                        certificates.add(certificate);
-                    }
-                    else if (object instanceof PEMKeyPair) {
-                        PEMKeyPair keyPair = (PEMKeyPair) object;
-                        privateKey = new JcaPEMKeyConverter()
+                    switch (object) {
+                        case X509CertificateHolder holder -> {
+                            X509Certificate certificate = new JcaX509CertificateConverter()
+                                .setProvider("BC")
+                                .getCertificate(holder);
+                            certificates.add(certificate);
+                        }
+                        case PEMKeyPair keyPair -> privateKey = new JcaPEMKeyConverter()
                             .setProvider("BC")
                             .getPrivateKey(keyPair.getPrivateKeyInfo());
-                    }
-                    else if (object instanceof PrivateKeyInfo) {
-                        privateKey = new JcaPEMKeyConverter()
+                        case PrivateKeyInfo info -> privateKey = new JcaPEMKeyConverter()
                             .setProvider("BC")
-                            .getPrivateKey((PrivateKeyInfo) object);
+                            .getPrivateKey(info);
+                        case null, default -> {}
                     }
                 }
             }

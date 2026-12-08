@@ -14,11 +14,14 @@
  */
 package org.candlepin.policy.js;
 
+import java.io.Serial;
+
 /**
  * Thrown if there is a problem parsing the Rules definition file.
  */
 public class RuleParseException extends RuntimeException {
 
+    @Serial
     private static final long serialVersionUID = -1089224966478743419L;
 
     public RuleParseException(Throwable t) {

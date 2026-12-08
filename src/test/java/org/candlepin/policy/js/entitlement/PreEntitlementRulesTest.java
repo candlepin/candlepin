@@ -94,7 +94,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasWarnings());
         assertTrue(result.isSuccessful());
         assertEquals("rulewarning.unsupported.number.of.cores",
-            result.getWarnings().get(0).getResourceKey());
+            result.getWarnings().getFirst().getResourceKey());
     }
 
     @Test
@@ -128,7 +128,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasWarnings());
         assertTrue(result.isSuccessful());
         assertEquals("rulewarning.unsupported.ram",
-            result.getWarnings().get(0).getResourceKey());
+            result.getWarnings().getFirst().getResourceKey());
     }
 
     @Test
@@ -162,7 +162,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasWarnings());
         assertTrue(result.isSuccessful());
         assertEquals("rulewarning.unsupported.number.of.sockets",
-            result.getWarnings().get(0).getResourceKey());
+            result.getWarnings().getFirst().getResourceKey());
     }
 
     @Test
@@ -177,7 +177,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertFalse(result.isSuccessful());
         assertTrue(result.hasErrors());
         assertEquals(1, result.getErrors().size());
-        assertTrue(result.getErrors().get(0).getResourceKey().contains(
+        assertTrue(result.getErrors().getFirst().getResourceKey().contains(
             "multi-entitlement"));
     }
 
@@ -200,7 +200,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
             assertFalse(result.isSuccessful());
             assertTrue(result.hasErrors());
             assertEquals(1, result.getErrors().size());
-            assertTrue(result.getErrors().get(0).getResourceKey().contains("multi-entitlement"));
+            assertTrue(result.getErrors().getFirst().getResourceKey().contains("multi-entitlement"));
         }
     }
 
@@ -618,7 +618,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertFalse(result.hasWarnings());
         assertEquals(1, result.getErrors().size());
         assertEquals("virt.guest.host.does.not.match.pool.owner",
-            result.getErrors().get(0).getResourceKey());
+            result.getErrors().getFirst().getResourceKey());
     }
 
     @Test
@@ -646,7 +646,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertFalse(result.hasWarnings());
         assertEquals(1, result.getErrors().size());
         assertEquals("virt.guest.host.does.not.match.pool.owner",
-            result.getErrors().get(0).getResourceKey());
+            result.getErrors().getFirst().getResourceKey());
     }
 
     @Test
@@ -657,7 +657,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasWarnings());
         assertEquals(1, result.getWarnings().size());
         assertEquals("rulewarning.virt.only",
-            result.getWarnings().get(0).getResourceKey());
+            result.getWarnings().getFirst().getResourceKey());
     }
 
     @Test
@@ -688,7 +688,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasWarnings());
         assertEquals(1, result.getWarnings().size());
         assertEquals("rulewarning.physical.only",
-            result.getWarnings().get(0).getResourceKey());
+            result.getWarnings().getFirst().getResourceKey());
     }
 
     @Test
@@ -729,7 +729,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasErrors());
         assertEquals(1, result.getErrors().size());
         assertEquals("virt.guest.cannot.use.unmapped.guest.pool.not.new",
-            result.getErrors().get(0).getResourceKey());
+            result.getErrors().getFirst().getResourceKey());
     }
 
     @Test
@@ -753,7 +753,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasErrors());
         assertEquals(1, result.getErrors().size());
         assertEquals("virt.guest.cannot.bind.future.unmapped.guest.pool",
-            result.getErrors().get(0).getResourceKey());
+            result.getErrors().getFirst().getResourceKey());
     }
 
     @Test
@@ -786,7 +786,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         assertTrue(result.hasErrors());
         assertEquals(1, result.getErrors().size());
         assertEquals("virt.guest.cannot.use.unmapped.guest.pool.has.host",
-            result.getErrors().get(0).getResourceKey());
+            result.getErrors().getFirst().getResourceKey());
     }
 
     private Pool setupUserRestrictedPool() {

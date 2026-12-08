@@ -357,7 +357,7 @@ class PoolResourceSpecTest {
 
         assertNotNull(pools);
         assertEquals(1, pools.size());
-        assertEquals(pool.getId(), pools.get(0).getId());
+        assertEquals(pool.getId(), pools.getFirst().getId());
     }
 
     @Test
@@ -397,7 +397,7 @@ class PoolResourceSpecTest {
         assertNotFound(() -> adminClient.pools().getPool(pool.getId(), null, null));
 
         // The consumer's entitlement should be gone
-        assertNotFound(() -> adminClient.entitlements().getEntitlement(entitlements1.get(0).getId()));
+        assertNotFound(() -> adminClient.entitlements().getEntitlement(entitlements1.getFirst().getId()));
 
         List<EntitlementDTO> entitlements2 = consumerClient.consumers().listEntitlements(consumer.getUuid());
 

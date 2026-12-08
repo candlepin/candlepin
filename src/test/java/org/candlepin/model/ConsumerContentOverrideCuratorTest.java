@@ -298,7 +298,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
 
         List<ConsumerContentOverride> remaining = consumerContentOverrideCurator.getList(consumer);
         assertEquals(1, remaining.size());
-        assertEquals(override2.getName(), remaining.get(0).getName());
+        assertEquals(override2.getName(), remaining.getFirst().getName());
     }
 
     @Test
@@ -325,7 +325,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
 
         List<ConsumerContentOverride> remaining = consumerContentOverrideCurator.getList(consumer);
         assertEquals(1, remaining.size());
-        assertEquals(override2.getName(), remaining.get(0).getName());
+        assertEquals(override2.getName(), remaining.getFirst().getName());
     }
 
     @Test
@@ -359,8 +359,8 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
 
         List<ConsumerContentOverride> remaining = consumerContentOverrideCurator.getList(consumer);
         assertEquals(1, remaining.size());
-        assertEquals(override3.getContentLabel(), remaining.get(0).getContentLabel());
-        assertEquals(override3.getName(), remaining.get(0).getName());
+        assertEquals(override3.getContentLabel(), remaining.getFirst().getContentLabel());
+        assertEquals(override3.getName(), remaining.getFirst().getName());
     }
 
     @Test

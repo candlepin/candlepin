@@ -516,8 +516,7 @@ public class ConsumerDTO extends TimestampedCandlepinDTO<ConsumerDTO> {
             return true;
         }
 
-        if (obj instanceof ConsumerDTO && super.equals(obj)) {
-            ConsumerDTO that = (ConsumerDTO) obj;
+        if (obj instanceof ConsumerDTO that && super.equals(obj)) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getUuid(), that.getUuid())

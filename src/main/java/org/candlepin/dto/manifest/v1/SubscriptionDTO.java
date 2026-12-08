@@ -542,8 +542,7 @@ public class SubscriptionDTO extends CandlepinDTO<SubscriptionDTO> implements Su
             return true;
         }
 
-        if (obj instanceof SubscriptionDTO) {
-            SubscriptionDTO that = (SubscriptionDTO) obj;
+        if (obj instanceof SubscriptionDTO that) {
 
             // We are not interested in making sure nested objects are equal; we're only
             // concerned with the reference to such an object.

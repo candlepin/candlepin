@@ -279,7 +279,7 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
     @Test
     public void testGetOwnersWithProducts() {
         List<Owner> owners = this.setupDBForLookupOwnersForProductTests();
-        Owner owner1 = owners.get(0);
+        Owner owner1 = owners.getFirst();
         Owner owner2 = owners.get(1);
         Owner owner3 = owners.get(2);
         Set<Owner> uniqueOwners = null;
@@ -494,7 +494,7 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
             .setOffset(0)
             .setKeys(List.of("test_owner-1", "test_owner-3"))
             .addOrder("created", true);
-        assertEquals(owner3, ownerCurator.listAll(args).get(0));
+        assertEquals(owner3, ownerCurator.listAll(args).getFirst());
     }
 
     @Test
@@ -508,7 +508,7 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
             .setLimit(5);
         List<Owner> page = ownerCurator.listAll(args);
         assertEquals(5, page.size());
-        assertEquals("test_owner-5", page.get(0).getKey());
+        assertEquals("test_owner-5", page.getFirst().getKey());
         assertEquals("test_owner-9", page.get(4).getKey());
     }
 

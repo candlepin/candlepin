@@ -14,11 +14,14 @@
  */
 package org.candlepin.policy;
 
+import java.io.Serial;
+
 /**
  * Thrown when a consumer is missing a fact the rules try to access.
  */
 public class MissingFactException extends RuntimeException {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     public MissingFactException(String consumerUuid, String missingFact) {

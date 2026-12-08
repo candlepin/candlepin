@@ -28,7 +28,6 @@ import java.nio.file.FileVisitor;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
-import java.nio.file.Paths;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,7 +95,7 @@ public class SchemaCompatibilityTest {
 
     private List<File> gatherChangesets() throws Exception {
         final PathMatcher xmlMatcher = FileSystems.getDefault().getPathMatcher("glob:*.xml");
-        Path resources = Paths.get("src", "main", "resources", "db", "changelog");
+        Path resources = Path.of("src", "main", "resources", "db", "changelog");
 
         final List<File> matches = new ArrayList<>();
         Files.walkFileTree(resources, new FileVisitor<Path>() {

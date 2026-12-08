@@ -171,8 +171,8 @@ public class EntitlerJobTest {
         verify(entitler).bindByPoolQuantities(eq(CONSUMER_UUID), anyMap());
         verify(entitler).sendEvents(eq(entitlements));
         assertEquals(1, resultQuantities.size());
-        assertEquals(POOL_ID, resultQuantities.get(0).getPoolId());
-        assertEquals(100, resultQuantities.get(0).getQuantity().intValue());
+        assertEquals(POOL_ID, resultQuantities.getFirst().getPoolId());
+        assertEquals(100, resultQuantities.getFirst().getQuantity().intValue());
     }
 
     @Test
@@ -207,11 +207,11 @@ public class EntitlerJobTest {
         List<PoolIdAndErrors> resultErrors = (List<PoolIdAndErrors>) result;
 
         assertEquals(1, resultErrors.size());
-        assertEquals(poolId, resultErrors.get(0).getPoolId());
-        assertEquals(1, resultErrors.get(0).getErrors().size());
+        assertEquals(poolId, resultErrors.getFirst().getPoolId());
+        assertEquals(1, resultErrors.getFirst().getErrors().size());
         assertEquals(
             "No subscriptions are available from the pool with ID \"" + poolId + "\".",
-            resultErrors.get(0).getErrors().get(0));
+            resultErrors.getFirst().getErrors().getFirst());
     }
 
     private EntitlerJob createEntitlerJob(final PoolCurator poolCurator, final I18n i18n) {

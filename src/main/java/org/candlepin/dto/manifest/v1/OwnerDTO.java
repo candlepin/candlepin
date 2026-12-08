@@ -228,8 +228,7 @@ public class OwnerDTO extends TimestampedCandlepinDTO<OwnerDTO> implements Owner
             return true;
         }
 
-        if (obj instanceof OwnerDTO && super.equals(obj)) {
-            OwnerDTO that = (OwnerDTO) obj;
+        if (obj instanceof OwnerDTO that && super.equals(obj)) {
 
             // Pull the parent owner IDs, as we're not interested in verifying that the parent owners
             // themselves are equal; just so long as they point to the same parent owner.

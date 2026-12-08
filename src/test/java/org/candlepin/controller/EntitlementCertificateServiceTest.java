@@ -239,7 +239,7 @@ public class EntitlementCertificateServiceTest {
         Pool p = TestUtil.createPool(owner, prod, q);
 
         p.setId("" + lastPoolId++);
-        System.out.println("Caching providedProducts for Pool:" + p.getId());
+        IO.println("Caching providedProducts for Pool:" + p.getId());
         return p;
     }
 
@@ -284,7 +284,7 @@ public class EntitlementCertificateServiceTest {
         }
         this.ecService.regenerateCertificatesOf(environmentId, Arrays.asList("c1", "c2", "c4"), false);
 
-        assertFalse(entitlements.get(0).isDirty());
+        assertFalse(entitlements.getFirst().isDirty());
         assertFalse(entitlements.get(1).isDirty());
         assertFalse(entitlements.get(2).isDirty());
 

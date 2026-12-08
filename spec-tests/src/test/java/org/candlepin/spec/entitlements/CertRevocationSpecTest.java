@@ -181,16 +181,16 @@ class CertRevocationSpecTest {
         List<CertificateSerialDTO> serials = newSystemClient.getEntitlementCertificateSerials(
             newSystem.getUuid());
         assertThat(serials).hasSize(1);
-        Long serial = serials.get(0).getSerial();
+        Long serial = serials.getFirst().getSerial();
         assertFalse(certificateRevocationListApi.getCurrentCrl().contains(serial));
-        System.out.println("serial: " + serial);
+        IO.println("serial: " + serial);
 
         owner.setContentAccessMode("entitlement");
         ownerClient.updateOwner(owner.getKey(), owner);
         serials = newSystemClient.getEntitlementCertificateSerials(newSystem.getUuid());
         assertThat(serials).hasSize(0);
         List<Long> crl = certificateRevocationListApi.getCurrentCrl();
-        System.out.println(crl);
+        IO.println(crl);
         assertTrue(crl.contains(serial));
     }
 
@@ -199,7 +199,7 @@ class CertRevocationSpecTest {
             .filter(x -> product.getId().equals(x.getPool().getProductId()))
             .collect(Collectors.toList());
         if (ents != null && ents.size() > 0) {
-            return ents.get(0).getCertificates().iterator().next().getSerial().getSerial();
+            return ents.getFirst().getCertificates().iterator().next().getSerial().getSerial();
         }
         return null;
     }

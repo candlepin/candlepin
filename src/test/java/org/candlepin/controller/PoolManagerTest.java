@@ -684,7 +684,7 @@ public class PoolManagerTest {
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool resultPool = pools.get(0);
+        Pool resultPool = pools.getFirst();
         assertNotNull(resultPool.getProduct());
         assertTrue(resultPool.getProduct().hasAttribute(testAttributeKey));
         assertEquals(expectedAttributeValue, resultPool.getProduct().getAttributeValue(testAttributeKey));
@@ -710,7 +710,7 @@ public class PoolManagerTest {
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool resultPool = pools.get(0);
+        Pool resultPool = pools.getFirst();
         assertNotNull(resultPool.getDerivedProduct());
         assertTrue(resultPool.getDerivedProduct().hasAttribute(testAttributeKey));
         assertEquals(expectedAttributeValue,
@@ -733,7 +733,7 @@ public class PoolManagerTest {
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool resultPool = pools.get(0);
+        Pool resultPool = pools.getFirst();
         assertEquals(subProduct, resultPool.getDerivedProduct());
     }
 
@@ -755,7 +755,7 @@ public class PoolManagerTest {
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool resultPool = pools.get(0);
+        Pool resultPool = pools.getFirst();
         assertNotNull(resultPool);
 
         Product resultantDerivedProduct = resultPool.getDerivedProduct();
@@ -783,7 +783,7 @@ public class PoolManagerTest {
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool resultPool = pools.get(0);
+        Pool resultPool = pools.getFirst();
         assertEquals(2, resultPool.getProduct().getProvidedProducts().size());
         assertTrue(resultPool.getProduct().getProvidedProducts().contains(p1));
         assertTrue(resultPool.getProduct().getProvidedProducts().contains(p2));
@@ -807,7 +807,7 @@ public class PoolManagerTest {
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
         assertEquals(1, pools.size());
 
-        Pool resultPool = pools.get(0);
+        Pool resultPool = pools.getFirst();
         assertEquals(2, resultPool.getProduct().getBranding().size());
         assertTrue(resultPool.getProduct().getBranding().contains(b1));
         assertTrue(resultPool.getProduct().getBranding().contains(b2));
@@ -954,7 +954,7 @@ public class PoolManagerTest {
         ArgumentCaptor<List> poolCaptor = ArgumentCaptor.forClass(List.class);
         verify(this.poolRules).updatePools(poolCaptor.capture(), anyMap());
         assertEquals(1, poolCaptor.getValue().size());
-        assertEquals(p, poolCaptor.getValue().get(0));
+        assertEquals(p, poolCaptor.getValue().getFirst());
     }
 
     @Test
@@ -1041,7 +1041,7 @@ public class PoolManagerTest {
      */
     private Owner getOwner() {
         // just grab the first one
-        return principal.getOwners().get(0);
+        return principal.getOwners().getFirst();
     }
 
     @Test
@@ -1126,7 +1126,7 @@ public class PoolManagerTest {
         entsToDelete.add(e2);
 
         List<Pool> poolsWithSource = createPoolsWithSourceEntitlement(e, product);
-        poolsWithSource.get(0).getEntitlements().add(e3);
+        poolsWithSource.getFirst().getEntitlements().add(e3);
         Set<Pool> poolsWithSourceAsSet = new HashSet<>(poolsWithSource);
         when(poolCurator.listBySourceEntitlements(entsToDelete)).thenReturn(poolsWithSourceAsSet);
 
@@ -1595,9 +1595,9 @@ public class PoolManagerTest {
 
         assertEquals(2, newPools.size());
         assertTrue(
-            newPools.get(0).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+            newPools.getFirst().getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
                 newPools.get(1).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
-        assertTrue(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()
+        assertTrue(newPools.getFirst().getSourceSubscription().getSubscriptionSubKey()
             .startsWith(PRIMARY_POOL_SUB_KEY) ||
             newPools.get(1).getSourceSubscription().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
     }
@@ -1619,9 +1619,9 @@ public class PoolManagerTest {
         assertEquals(2, newPools.size());
 
         assertTrue(
-            newPools.get(0).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+            newPools.getFirst().getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
                 newPools.get(1).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
-        assertTrue(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()
+        assertTrue(newPools.getFirst().getSourceSubscription().getSubscriptionSubKey()
             .startsWith(PRIMARY_POOL_SUB_KEY) ||
             newPools.get(1).getSourceSubscription().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
     }
@@ -1650,7 +1650,7 @@ public class PoolManagerTest {
         existingPools.add(p);
         List<Pool> newPools = pRules.createAndEnrichPools(subscription, existingPools);
         assertEquals(1, newPools.size());
-        assertEquals(newPools.get(0).getSourceSubscription().getSubscriptionSubKey(), DERIVED_POOL_SUB_KEY);
+        assertEquals(newPools.getFirst().getSourceSubscription().getSubscriptionSubKey(), DERIVED_POOL_SUB_KEY);
     }
 
     @Test
@@ -1668,7 +1668,7 @@ public class PoolManagerTest {
 
         List<Pool> newPools = pRules.createAndEnrichPools(pool, existingPools);
         assertEquals(1, newPools.size());
-        assertEquals(DERIVED_POOL_SUB_KEY, newPools.get(0).getSourceSubscription().getSubscriptionSubKey());
+        assertEquals(DERIVED_POOL_SUB_KEY, newPools.getFirst().getSourceSubscription().getSubscriptionSubKey());
     }
 
     @Test
@@ -1697,7 +1697,7 @@ public class PoolManagerTest {
         pRules.createAndEnrichPools(subscription, existingPools);
         List<Pool> newPools = pRules.createAndEnrichPools(subscription, existingPools);
         assertEquals(1, newPools.size());
-        assertEquals(PRIMARY_POOL_SUB_KEY, newPools.get(0).getSourceSubscription().getSubscriptionSubKey());
+        assertEquals(PRIMARY_POOL_SUB_KEY, newPools.getFirst().getSourceSubscription().getSubscriptionSubKey());
     }
 
     @Test

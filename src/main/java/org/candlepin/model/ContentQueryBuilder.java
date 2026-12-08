@@ -333,7 +333,7 @@ public class ContentQueryBuilder extends QueryBuilder<ContentQueryBuilder, Conte
             """;
 
         // This *must* go at the beginning of the query or we break
-        queryChunks.add(0, ctes);
+        queryChunks.addFirst(ctes);
         queryChunks.add("JOIN cp_product_contents pc ON pc.content_uuid = content.uuid");
 
         // Add the tables/spaces we're querying against

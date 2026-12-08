@@ -128,7 +128,7 @@ public class InstalledProductStatusCalculatorTest {
         // Load the default production rules:
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
         Rules rules = new Rules(Util.readFile(is));
-        Locale locale = new Locale("en_US");
+        Locale locale = Locale.of("en_US");
 
         when(rulesCuratorMock.getUpdated()).thenReturn(new Date());
         when(rulesCuratorMock.getRules()).thenReturn(rules);

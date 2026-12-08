@@ -496,11 +496,11 @@ public class AnonymousCloudConsumer extends AbstractHibernateObject<AnonymousClo
             return true;
         }
 
-        if (!(obj instanceof AnonymousCloudConsumer)) {
+        if (!(obj instanceof AnonymousCloudConsumer consumer)) {
             return false;
         }
 
-        return Objects.equals(this.getUuid(), ((AnonymousCloudConsumer) obj).getUuid());
+        return Objects.equals(this.getUuid(), consumer.getUuid());
     }
 
     @Override

@@ -244,14 +244,11 @@ public class NodeProcessor {
             EntityNode node = nodeIterator.next();
             NodeState nodeState = node.getNodeState();
 
-            if (nodeState == null) {
-                String errmsg = String.format("node mapper contains an unprocessed node: %s [id: %s]",
-                    node.getEntityClass(), node.getEntityId());
-
-                throw new IllegalStateException(errmsg);
-            }
-
             switch (nodeState) {
+                case null:
+                    String errmsg = String.format("node mapper contains an unprocessed node: %s [id: %s]",
+                        node.getEntityClass(), node.getEntityId());
+                    throw new IllegalStateException(errmsg);
                 case CREATED:
                     result.addEntity(node.getEntityClass(), node.getExistingEntity(), EntityState.CREATED);
                     break;

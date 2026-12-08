@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource;
 
-/**
+/*
  * RootResource
  */
 
@@ -235,8 +235,8 @@ public class RootResource implements RootApi {
     }
 
     protected Link resourceLink(Object resource, String rel) {
-        if (resource instanceof Method) {
-            return methodLink(rel, (Method) resource);
+        if (resource instanceof Method method) {
+            return methodLink(rel, method);
         }
         return classLink(rel, (Class) resource);
     }

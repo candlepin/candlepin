@@ -64,8 +64,7 @@ public class MethodLocator {
         List<Binding<?>> rootResourceBindings = new ArrayList<>();
         for (Binding<?> binding : injector.getBindings().values()) {
             Type type = binding.getKey().getTypeLiteral().getType();
-            if (type instanceof Class) {
-                Class<?> beanClass = (Class) type;
+            if (type instanceof Class<?> beanClass) {
                 if (GetRestful.isRootResource(beanClass)) {
                     rootResourceBindings.add(binding);
                 }

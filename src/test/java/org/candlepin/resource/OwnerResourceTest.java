@@ -431,7 +431,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<PoolDTO> nowList = result.collect(Collectors.toList());
 
         assertEquals(1, nowList.size());
-        assert (nowList.get(0).getId().equals(pool1.getId()));
+        assert (nowList.getFirst().getId().equals(pool1.getId()));
 
         Date activeOn = new Date(pool2.getStartDate().getTime() + 1000L * 60 * 60 * 24);
         result = ownerResource.listOwnerPools(owner.getKey(), c.getUuid(), null, null, null, false,
@@ -442,7 +442,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<PoolDTO> futureList = result.collect(Collectors.toList());
 
         assertEquals(1, futureList.size());
-        assert (futureList.get(0).getId().equals(pool2.getId()));
+        assert (futureList.getFirst().getId().equals(pool2.getId()));
     }
 
     @Test
@@ -492,7 +492,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<PoolDTO> pools = result.collect(Collectors.toList());
 
         assertEquals(1, pools.size());
-        assertModelEqualsDTO(pool2, pools.get(0));
+        assertModelEqualsDTO(pool2, pools.getFirst());
 
         params = List.of("virt_only:true");
 
@@ -503,7 +503,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         pools = result.collect(Collectors.toList());
 
         assertEquals(1, pools.size());
-        assertModelEqualsDTO(pool1, pools.get(0));
+        assertModelEqualsDTO(pool1, pools.getFirst());
     }
 
     private void assertModelEqualsDTO(Pool model, PoolDTO dto) {
@@ -1097,7 +1097,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<PoolDTO> pools = poolStream.collect(Collectors.toList());
 
         assertEquals(1, pools.size());
-        PoolDTO returnedPool = pools.get(0);
+        PoolDTO returnedPool = pools.getFirst();
         assertNotNull(returnedPool.getCalculatedAttributes());
     }
 
@@ -2075,13 +2075,13 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         poolDto = ownerResource.createPool(owner.getKey(), poolDto);
         List<Pool> createdPools = poolCurator.listByOwner(owner);
         assertEquals(1, createdPools.size());
-        assertEquals(pool.getQuantity(), createdPools.get(0).getQuantity());
+        assertEquals(pool.getQuantity(), createdPools.getFirst().getQuantity());
 
         poolDto.setQuantity(10L);
         ownerResource.updatePool(owner.getKey(), poolDto);
         List<Pool> updatedPools = poolCurator.listByOwner(owner);
         assertEquals(1, updatedPools.size());
-        assertEquals(10L, updatedPools.get(0).getQuantity().longValue());
+        assertEquals(10L, updatedPools.getFirst().getQuantity().longValue());
     }
 
     // TODO: FIXME: Apparently we don't permit updating the product on a pool? The code has comments
@@ -2129,9 +2129,9 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         List<Pool> pools = poolCurator.listByOwner(owner);
         assertEquals(2, pools.size());
-        assertTrue(pools.get(0).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
+        assertTrue(pools.getFirst().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
             pools.get(1).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
-        assertTrue(pools.get(0).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+        assertTrue(pools.getFirst().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
             pools.get(1).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
     }
 
@@ -2153,11 +2153,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         List<Pool> pools = poolCurator.listByOwner(owner);
         assertEquals(2, pools.size());
-        assertTrue(pools.get(0).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
+        assertTrue(pools.getFirst().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
             pools.get(1).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
-        assertTrue(pools.get(0).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+        assertTrue(pools.getFirst().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
             pools.get(1).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
-        assertEquals(100L, pools.get(0).getQuantity().longValue());
+        assertEquals(100L, pools.getFirst().getQuantity().longValue());
         assertEquals(300L, pools.get(1).getQuantity().longValue());
     }
 
@@ -2229,8 +2229,8 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         ownerResource.createPool(owner.getKey(), poolDto);
         List<Pool> pools = poolCurator.listByOwner(owner);
         assertEquals(1, pools.size());
-        assertTrue(Boolean.parseBoolean(pools.get(0).getAttributeValue(Product.Attributes.VIRT_ONLY)));
-        assertEquals(200L, pools.get(0).getQuantity().intValue());
+        assertTrue(Boolean.parseBoolean(pools.getFirst().getAttributeValue(Product.Attributes.VIRT_ONLY)));
+        assertEquals(200L, pools.getFirst().getQuantity().intValue());
     }
 
     @Test
@@ -2255,7 +2255,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .ownerEntitlements(owner.getKey(), null, null, null, null, null, null);
 
         assertEquals(1, result.size());
-        assertEquals(e.getId(), result.get(0).getId());
+        assertEquals(e.getId(), result.getFirst().getId());
     }
 
     @Test
@@ -2888,7 +2888,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .when(mockConsumerCurator)
             .getNonExistentConsumerUuids(eq(ownerKey), any(Collection.class));
 
-        doReturn(Set.of(envIds.get(0)))
+        doReturn(Set.of(envIds.getFirst()))
             .when(mockEnvironmentCurator)
             .getNonExistentEnvironmentIds(eq(owner), any(Collection.class));
 
@@ -3075,7 +3075,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<Collection<String>> capturedBatches = eventConsumersCaptor.getAllValues();
         assertThat(capturedBatches)
             .hasSize(1);
-        assertThat(capturedBatches.get(0))
+        assertThat(capturedBatches.getFirst())
             .containsExactlyInAnyOrder("consumer-2", "consumer-3");
 
         verify(mockEventSink).queueEvent(event);
@@ -3123,7 +3123,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<Collection<String>> capturedConsumers = eventConsumersCaptor.getAllValues();
         assertThat(capturedConsumers)
             .hasSize(1);
-        assertThat(capturedConsumers.get(0))
+        assertThat(capturedConsumers.getFirst())
             .containsExactlyInAnyOrder("consumer-2", "consumer-3");
 
         verify(mockEventSink).queueEvent(event);

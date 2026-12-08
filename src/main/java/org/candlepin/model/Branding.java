@@ -150,11 +150,9 @@ public class Branding extends AbstractHibernateObject<Branding> implements Brand
             return true;
         }
 
-        if (!(anObject instanceof Branding)) {
+        if (!(anObject instanceof Branding that)) {
             return false;
         }
-
-        Branding that = (Branding) anObject;
 
         return new EqualsBuilder()
             .append(this.name, that.name)

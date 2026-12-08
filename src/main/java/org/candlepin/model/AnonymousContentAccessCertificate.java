@@ -69,11 +69,11 @@ public class AnonymousContentAccessCertificate
             return true;
         }
 
-        if (!(obj instanceof AnonymousContentAccessCertificate)) {
+        if (!(obj instanceof AnonymousContentAccessCertificate certificate)) {
             return false;
         }
 
-        return Objects.equal(this.getId(), ((AnonymousContentAccessCertificate) obj).getId());
+        return Objects.equal(this.getId(), certificate.getId());
     }
 
 }

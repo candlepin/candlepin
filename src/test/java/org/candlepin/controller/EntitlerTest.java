@@ -153,7 +153,7 @@ public class EntitlerTest {
 
         List<Entitlement> ents = entitler.bindByPoolQuantities("abcd1234", pQs);
         assertNotNull(ents);
-        assertEquals(ent, ents.get(0));
+        assertEquals(ent, ents.getFirst());
     }
 
     @Test
@@ -169,7 +169,7 @@ public class EntitlerTest {
 
         List<Entitlement> ents = entitler.bindByPoolQuantity(consumer, poolid, 1);
         assertNotNull(ents);
-        assertEquals(ent, ents.get(0));
+        assertEquals(ent, ents.getFirst());
     }
 
     @Test

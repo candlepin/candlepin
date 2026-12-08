@@ -142,7 +142,7 @@ public class EnvironmentCertV3SpecTest {
 
         // Promote the other content set and make sure certs were regenerated:
         promoteContentToEnvironment(orgAdmin, env.getId(), notPromotedContent, true);
-        EntitlementDTO ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).get(0);
+        EntitlementDTO ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).getFirst();
         entCert = CertificateUtil.decodeAndUncompressCertificate(ent.getCertificates()
             .iterator().next().getCert(), ApiClient.MAPPER);
 
@@ -159,7 +159,7 @@ public class EnvironmentCertV3SpecTest {
 
         // Demote content and check again:
         demoteContentFromEnvironment(orgAdmin, env.getId(), notPromotedContent);
-        ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).get(0);
+        ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).getFirst();
         entCert = CertificateUtil.decodeAndUncompressCertificate(ent.getCertificates()
             .iterator().next().getCert(), ApiClient.MAPPER);
 
@@ -230,7 +230,7 @@ public class EnvironmentCertV3SpecTest {
 
         // Promote content on the provided product and check
         promoteContentToEnvironment(orgAdmin, env.getId(), notPromotedProvContent, true);
-        EntitlementDTO ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).get(0);
+        EntitlementDTO ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).getFirst();
         entCert = CertificateUtil.decodeAndUncompressCertificate(ent.getCertificates()
             .iterator().next().getCert(), ApiClient.MAPPER);
         products = entCert.get("products");
@@ -257,7 +257,7 @@ public class EnvironmentCertV3SpecTest {
 
         // Demote content on the provided product and check
         demoteContentFromEnvironment(orgAdmin, env.getId(), notPromotedProvContent);
-        ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).get(0);
+        ent = consumerClient.consumers().listEntitlementsWithRegen(consumer.getUuid()).getFirst();
         entCert = CertificateUtil.decodeAndUncompressCertificate(ent.getCertificates()
             .iterator().next().getCert(), ApiClient.MAPPER);
         products = entCert.get("products");

@@ -317,7 +317,7 @@ public class JsonProviderTest {
         String serializedKeys = "";
         try {
             serializedKeys = ourMapper.writeValueAsString(activationKeys);
-            System.out.println(serializedKeys);
+            IO.println(serializedKeys);
         }
         catch (JacksonException e) {
             fail("Serializing a list ActivationKeyDTOs failed!");

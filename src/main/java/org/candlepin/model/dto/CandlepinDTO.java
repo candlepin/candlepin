@@ -142,11 +142,9 @@ public abstract class CandlepinDTO implements Cloneable, Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null || !(obj instanceof CandlepinDTO)) {
+        if (obj == null || !(obj instanceof CandlepinDTO that)) {
             return false;
         }
-
-        CandlepinDTO that = (CandlepinDTO) obj;
 
         return this == that ||
             ((this.created == that.created || (this.created != null && this.created.equals(that.created))) &&

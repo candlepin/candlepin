@@ -94,8 +94,7 @@ public class ProductDTO extends TimestampedCandlepinDTO<ProductDTO> implements P
                 return true;
             }
 
-            if (obj instanceof ProductContentDTO) {
-                ProductContentDTO that = (ProductContentDTO) obj;
+            if (obj instanceof ProductContentDTO that) {
 
                 EqualsBuilder builder = new EqualsBuilder()
                     .append(this.getContent().getId(), that.getContent().getId())
@@ -938,8 +937,7 @@ public class ProductDTO extends TimestampedCandlepinDTO<ProductDTO> implements P
             return true;
         }
 
-        if (obj instanceof ProductDTO && super.equals(obj)) {
-            ProductDTO that = (ProductDTO) obj;
+        if (obj instanceof ProductDTO that && super.equals(obj)) {
 
             boolean equals = new EqualsBuilder()
                 .append(this.getUuid(), that.getUuid())

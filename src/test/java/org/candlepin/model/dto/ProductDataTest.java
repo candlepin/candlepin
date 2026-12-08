@@ -1218,9 +1218,9 @@ public class ProductDataTest {
                 Object output = method.invoke(base);
 
                 if (method.getName().equals(accessor.getName())) {
-                    if (value1 instanceof Collection) {
+                    if (value1 instanceof Collection collection) {
                         assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertTrue(Util.collectionsAreEqual(collection, (Collection) output));
                     }
                     else {
                         assertEquals(value1, output);
@@ -1293,9 +1293,9 @@ public class ProductDataTest {
                 Object output = method.invoke(base);
 
                 if (method.getName().equals(accessor.getName())) {
-                    if (input instanceof Collection) {
+                    if (input instanceof Collection collection) {
                         assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) input, (Collection) output));
+                        assertTrue(Util.collectionsAreEqual(collection, (Collection) output));
                     }
                     else {
                         assertEquals(input, output);
@@ -1304,9 +1304,9 @@ public class ProductDataTest {
                 else {
                     ProductDataTest.getValuesPopulationByEntity().forEach(value -> {
                         if (method.getName().endsWith((String) value[0])) {
-                            if (value[2] instanceof Collection) {
+                            if (value[2] instanceof Collection collection1) {
                                 assertTrue(output instanceof Collection);
-                                assertTrue(Util.collectionsAreEqual((Collection) value[2],
+                                assertTrue(Util.collectionsAreEqual(collection1,
                                     (Collection) output));
                             }
                             else {

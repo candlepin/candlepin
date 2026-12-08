@@ -159,8 +159,7 @@ public class BrandingDTO extends TimestampedCandlepinDTO<BrandingDTO> implements
             return true;
         }
 
-        if (obj instanceof BrandingDTO && super.equals(obj)) {
-            BrandingDTO that = (BrandingDTO) obj;
+        if (obj instanceof BrandingDTO that && super.equals(obj)) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

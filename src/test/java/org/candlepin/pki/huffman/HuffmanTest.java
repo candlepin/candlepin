@@ -93,14 +93,14 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1L));
         this.huffman.printTree(location, 0);
         assertEquals(1, location.getChildren().size());
-        assertEquals("head", location.getChildren().get(0).getName());
-        location = location.getChildren().get(0).getConnection();
+        assertEquals("head", location.getChildren().getFirst().getName());
+        location = location.getChildren().getFirst().getConnection();
         assertEquals(1, location.getChildren().size());
-        assertEquals("neck", location.getChildren().get(0).getName());
-        location = location.getChildren().get(0).getConnection();
+        assertEquals("neck", location.getChildren().getFirst().getName());
+        location = location.getChildren().getFirst().getConnection();
         assertEquals(1, location.getChildren().size());
-        assertEquals("shoulders", location.getChildren().get(0).getName());
-        location = location.getChildren().get(0).getConnection();
+        assertEquals("shoulders", location.getChildren().getFirst().getName());
+        location = location.getChildren().getFirst().getConnection();
         assertEquals(20, location.getChildren().size());
 
         // find the common footer nodes and make sure they are merged.
@@ -114,10 +114,10 @@ public class HuffmanTest {
             // now waist node
             PathNode waist = np.getConnection();
             assertEquals(1, waist.getChildren().size());
-            assertTrue(waist.getChildren().get(0).getName().startsWith("waist"));
+            assertTrue(waist.getChildren().getFirst().getName().startsWith("waist"));
 
             // go to "leg" node
-            PathNode leg = waist.getChildren().get(0).getConnection();
+            PathNode leg = waist.getChildren().getFirst().getConnection();
             if (legId == -1) {
                 legId = leg.getId();
             }
@@ -125,10 +125,10 @@ public class HuffmanTest {
                 assertEquals(leg.getId(), legId);
             }
             assertEquals(1, leg.getChildren().size());
-            assertEquals("leg", leg.getChildren().get(0).getName());
+            assertEquals("leg", leg.getChildren().getFirst().getName());
 
             // go to "foot" node
-            PathNode foot = leg.getChildren().get(0).getConnection();
+            PathNode foot = leg.getChildren().getFirst().getConnection();
             if (footId == -1) {
                 footId = foot.getId();
             }
@@ -136,10 +136,10 @@ public class HuffmanTest {
                 assertEquals(foot.getId(), footId);
             }
             assertEquals(1, foot.getChildren().size());
-            assertEquals("foot", foot.getChildren().get(0).getName());
+            assertEquals("foot", foot.getChildren().getFirst().getName());
 
             // go to "heel" node
-            PathNode heel = foot.getChildren().get(0).getConnection();
+            PathNode heel = foot.getChildren().getFirst().getConnection();
             if (heelId == -1) {
                 heelId = heel.getId();
             }
@@ -147,7 +147,7 @@ public class HuffmanTest {
                 assertEquals(heel.getId(), heelId);
             }
             assertEquals(1, heel.getChildren().size());
-            assertEquals("heel", heel.getChildren().get(0).getName());
+            assertEquals("heel", heel.getChildren().getFirst().getName());
         }
     }
 
@@ -170,7 +170,7 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
         assertEquals(3, location.getChildren().size(), 3);
-        assertEquals("AAA", location.getChildren().get(0).getName());
+        assertEquals("AAA", location.getChildren().getFirst().getName());
         assertEquals("BBB", location.getChildren().get(1).getName());
         assertEquals("CCC", location.getChildren().get(2).getName());
     }
@@ -190,8 +190,8 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
         assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(0, location.getChildren().get(0).getConnection().getChildren().size());
+        assertEquals("AAA", location.getChildren().getFirst().getName());
+        assertEquals(0, location.getChildren().getFirst().getConnection().getChildren().size());
     }
 
     @Test
@@ -209,8 +209,8 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
         assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(0, location.getChildren().get(0).getConnection().getChildren().size());
+        assertEquals("AAA", location.getChildren().getFirst().getName());
+        assertEquals(0, location.getChildren().getFirst().getConnection().getChildren().size());
     }
 
     @Test
@@ -228,9 +228,9 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
         assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals("111", location.getChildren().get(0).getConnection().getChildren().get(0).getName());
-        assertEquals("222", location.getChildren().get(0).getConnection().getChildren().get(1).getName());
+        assertEquals("AAA", location.getChildren().getFirst().getName());
+        assertEquals("111", location.getChildren().getFirst().getConnection().getChildren().getFirst().getName());
+        assertEquals("222", location.getChildren().getFirst().getConnection().getChildren().get(1).getName());
     }
 
     @Test
@@ -251,8 +251,8 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
         assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(0, location.getChildren().get(0).getConnection().getChildren().size());
+        assertEquals("AAA", location.getChildren().getFirst().getName());
+        assertEquals(0, location.getChildren().getFirst().getConnection().getChildren().size());
     }
 
     @Test
@@ -270,9 +270,9 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
         assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(1, location.getChildren().get(0).getConnection().getChildren().size());
-        assertEquals("111", location.getChildren().get(0).getConnection().getChildren().get(0).getName());
+        assertEquals("AAA", location.getChildren().getFirst().getName());
+        assertEquals(1, location.getChildren().getFirst().getConnection().getChildren().size());
+        assertEquals("111", location.getChildren().getFirst().getConnection().getChildren().getFirst().getName());
     }
 
     @Test
@@ -368,7 +368,7 @@ public class HuffmanTest {
             return true;
         }
         for (NodePair pn : location.getChildren()) {
-            if (path.get(0).equals(pn.getName())) {
+            if (path.getFirst().equals(pn.getName())) {
                 if (path.size() == 1) {
                     return true;
                 }

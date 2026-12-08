@@ -35,7 +35,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.StringReader;
 import java.util.Map;
 import java.util.Set;
 
@@ -55,7 +54,7 @@ public class ConsumerTypeImporterTest {
     public void testDeserialize() throws IOException {
         String consumerTypeString = "{\"id\":15, \"label\":\"prosumer\"}";
 
-        Reader reader = new StringReader(consumerTypeString);
+        Reader reader = Reader.of(consumerTypeString);
         ConsumerType consumerType = new ConsumerTypeImporter(null).createObject(this.mapper, reader);
 
         assertEquals("prosumer", consumerType.getLabel());
@@ -65,7 +64,7 @@ public class ConsumerTypeImporterTest {
     public void testDeserializeIdIsNull() throws IOException {
         String consumerTypeString = "{\"id\":15, \"label\":\"prosumer\"}";
 
-        Reader reader = new StringReader(consumerTypeString);
+        Reader reader = Reader.of(consumerTypeString);
         ConsumerType consumerType = new ConsumerTypeImporter(null).createObject(this.mapper, reader);
 
         assertNull(consumerType.getId());

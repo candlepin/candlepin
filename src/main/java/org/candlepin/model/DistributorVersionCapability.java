@@ -106,10 +106,9 @@ public class DistributorVersionCapability {
         if (this == anObject) {
             return true;
         }
-        if (!(anObject instanceof DistributorVersionCapability)) {
+        if (!(anObject instanceof DistributorVersionCapability another)) {
             return false;
         }
-        DistributorVersionCapability another = (DistributorVersionCapability) anObject;
         return name.equals(another.getName());
     }
 

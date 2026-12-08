@@ -14,6 +14,8 @@
  */
 package org.candlepin.auth;
 
+import java.io.Serial;
+
 /**
  * SystemPrincipal
  */
@@ -23,6 +25,7 @@ public class SystemPrincipal extends Principal {
      * last known change won't affect functionality here. We just have to hope the auto-generated
      * previous version is always generated the same way.
      */
+    @Serial
     private static final long serialVersionUID = -2122749997316786617L;
 
     public static final String NAME = "System";

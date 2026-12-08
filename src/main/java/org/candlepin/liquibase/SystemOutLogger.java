@@ -25,20 +25,20 @@ public class SystemOutLogger implements CustomTaskLogger {
     @Override
     public void info(String message, Object... params) {
         System.out.printf(message, params);
-        System.out.println();
+        IO.println();
     }
 
     @Override
     public void warn(String message, Object... params) {
-        System.out.print("WARN: ");
+        IO.print("WARN: ");
         System.out.printf(message, params);
-        System.out.println();
+        IO.println();
     }
 
     @Override
     public void error(String message, Object... params) {
         System.out.printf(message, params);
-        System.out.println();
+        IO.println();
     }
 
 }

@@ -43,8 +43,8 @@ public class X509HuffmanDecodeUtil {
 
     public HuffNode makeTrie(List<HuffNode> nodesList) {
         // drop the first node if path node value, it is not needed
-        if (nodesList.get(0).getValue() instanceof PathNode) {
-            nodesList.remove(0);
+        if (nodesList.getFirst().getValue() instanceof PathNode) {
+            nodesList.removeFirst();
         }
         while (nodesList.size() > 1) {
             int node1 = findSmallest(-1, nodesList);
@@ -56,7 +56,7 @@ public class X509HuffmanDecodeUtil {
             nodesList.remove(hn2);
             nodesList.add(merged);
         }
-        return nodesList.get(0);
+        return nodesList.getFirst();
     }
 
     private int findSmallest(int exclude, List<HuffNode> nodes) {
@@ -433,11 +433,11 @@ public class X509HuffmanDecodeUtil {
                 return true;
             }
 
-            if (!(other instanceof NodePair)) {
+            if (!(other instanceof NodePair pair)) {
                 return false;
             }
 
-            return this.name.equals(((NodePair) other).getName());
+            return this.name.equals(pair.getName());
         }
 
         public int hashCode() {

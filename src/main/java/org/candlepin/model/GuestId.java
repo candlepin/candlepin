@@ -139,10 +139,9 @@ public class GuestId extends AbstractHibernateObject implements Owned, Named, Co
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof GuestId)) {
+        if (!(other instanceof GuestId that)) {
             return false;
         }
-        GuestId that = (GuestId) other;
         if (this.getGuestId().equalsIgnoreCase(that.getGuestId()) &&
             this.getAttributes().equals(that.getAttributes())) {
             return true;

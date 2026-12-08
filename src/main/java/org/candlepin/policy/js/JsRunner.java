@@ -80,8 +80,8 @@ public class JsRunner {
     }
 
     Object unwrapReturnValue(Object result) {
-        if (result instanceof Wrapper) {
-            result = ((Wrapper) result).unwrap();
+        if (result instanceof Wrapper wrapper) {
+            result = wrapper.unwrap();
         }
 
         return result instanceof Undefined ? null : result;
@@ -92,12 +92,12 @@ public class JsRunner {
         throws NoSuchMethodException, RhinoException {
         Scriptable localScope = Context.toObject(this.rulesNameSpace, scope);
         Object func = ScriptableObject.getProperty(localScope, method);
-        if (!(func instanceof Function)) {
+        if (!(func instanceof Function function)) {
             throw new NoSuchMethodException("no such javascript method: " + method);
         }
         Context context = Context.enter();
         try {
-            return (T) unwrapReturnValue(((Function) func).call(context, scope,
+            return (T) unwrapReturnValue(function.call(context, scope,
                 localScope, Context.emptyArgs));
         }
         finally {

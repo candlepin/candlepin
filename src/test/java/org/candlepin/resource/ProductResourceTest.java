@@ -277,7 +277,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
         assertEquals(2, jobs.size());
 
         // assert first job succeeded in queueing
-        AsyncJobStatusDTO statusDTO1 = jobs.get(0);
+        AsyncJobStatusDTO statusDTO1 = jobs.getFirst();
         assertEquals(RefreshPoolsJob.JOB_NAME, statusDTO1.getName());
         assertEquals(AsyncJobStatus.JobState.CREATED.toString(), statusDTO1.getState());
         assertEquals(AsyncJobStatus.JobState.CREATED.toString(), statusDTO1.getPreviousState());
@@ -334,8 +334,8 @@ public class ProductResourceTest extends DatabaseTestFixture {
             // create some pools:
             // - one which references a global product
             // - one which references a custom product
-            Pool globalPool = this.createPool(owner, globalProducts.get(0));
-            Pool customPool = this.createPool(owner, ownerProducts.get(0));
+            Pool globalPool = this.createPool(owner, globalProducts.getFirst());
+            Pool customPool = this.createPool(owner, ownerProducts.getFirst());
         }
     }
 
@@ -783,9 +783,9 @@ public class ProductResourceTest extends DatabaseTestFixture {
                 prod - p20
         */
 
-        products.get(0).setDerivedProduct(products.get(1));
-        products.get(0).addProvidedProduct(products.get(5));
-        products.get(0).addProvidedProduct(products.get(6));
+        products.getFirst().setDerivedProduct(products.get(1));
+        products.getFirst().addProvidedProduct(products.get(5));
+        products.getFirst().addProvidedProduct(products.get(6));
 
         products.get(1).addProvidedProduct(products.get(2));
         products.get(1).addProvidedProduct(products.get(3));
@@ -813,7 +813,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
             this.productCurator.create(products.get(i));
         }
 
-        Pool pool1 = this.createPool(owner, products.get(0));
+        Pool pool1 = this.createPool(owner, products.getFirst());
         Pool pool2 = this.createPool(owner, products.get(7));
         Pool pool3 = this.createPool(owner, products.get(8));
         Pool pool4 = this.createPool(owner, products.get(19));

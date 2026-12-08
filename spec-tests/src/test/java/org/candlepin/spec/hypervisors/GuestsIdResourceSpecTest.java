@@ -218,7 +218,7 @@ public class GuestsIdResourceSpecTest {
         assertThat(pools)
             .hasSize(1);
         consumerClient1.consumers().bind(
-            hostConsumer1.getUuid(), pools.get(0).getId(), null, 1, null, null, null, null, null);
+            hostConsumer1.getUuid(), pools.getFirst().getId(), null, 1, null, null, null, null, null);
 
         admin.owners().refreshPools(owner.getKey(), false);
         List<PoolDTO> guestPools = admin.pools().listPools(
@@ -289,7 +289,7 @@ public class GuestsIdResourceSpecTest {
         assertThat(pools)
             .hasSize(1);
         consumerClient.consumers().bind(
-            hostConsumer.getUuid(), pools.get(0).getId(), null, 1, null, null, null, null, null);
+            hostConsumer.getUuid(), pools.getFirst().getId(), null, 1, null, null, null, null, null);
 
         admin.owners().refreshPools(owner.getKey(), false);
         List<PoolDTO> guestPools = admin.pools().listPools(

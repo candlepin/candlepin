@@ -40,7 +40,7 @@ public class ActivationKeyRulesTest {
 
     @BeforeEach
     public void setUp() {
-        Locale locale = new Locale("en_US");
+        Locale locale = Locale.of("en_US");
         I18n i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale,
             I18nFactory.FALLBACK);
         this.owner = TestUtil.createOwner();
@@ -102,7 +102,7 @@ public class ActivationKeyRulesTest {
         Pool pool = genPool();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, -1L);
         assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.INVALID_QUANTITY, result.getErrorKeys().get(0));
+        assertEquals(ActivationKeyRules.ErrorKeys.INVALID_QUANTITY, result.getErrorKeys().getFirst());
     }
 
     /*
@@ -140,7 +140,7 @@ public class ActivationKeyRulesTest {
 
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
         assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.CANNOT_USE_PERSON_POOLS, result.getErrorKeys().get(0));
+        assertEquals(ActivationKeyRules.ErrorKeys.CANNOT_USE_PERSON_POOLS, result.getErrorKeys().getFirst());
     }
 
     @Test
@@ -180,7 +180,7 @@ public class ActivationKeyRulesTest {
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 2L);
         assertEquals(1, result.getErrorKeys().size());
         assertEquals(ActivationKeyRules.ErrorKeys.INVALID_NON_MULTIENT_QUANTITY,
-            result.getErrorKeys().get(0));
+            result.getErrorKeys().getFirst());
     }
 
     @Test
@@ -191,7 +191,7 @@ public class ActivationKeyRulesTest {
 
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
         assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.ALREADY_EXISTS, result.getErrorKeys().get(0));
+        assertEquals(ActivationKeyRules.ErrorKeys.ALREADY_EXISTS, result.getErrorKeys().getFirst());
     }
 
     @Test

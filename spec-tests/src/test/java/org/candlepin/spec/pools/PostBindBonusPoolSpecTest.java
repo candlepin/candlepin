@@ -349,7 +349,7 @@ class PostBindBonusPoolSpecTest {
             .filter(pool -> "ENTITLEMENT_DERIVED".equals(pool.getType()))
             .collect(Collectors.toList());
         assertEquals(1, entDerivedPools.size());
-        PoolDTO entDerivedPool = entDerivedPools.get(0);
+        PoolDTO entDerivedPool = entDerivedPools.getFirst();
         assertEquals(-1, entDerivedPool.getQuantity());
         assertEquals(entDerivedPool.getSourceEntitlement().getId(), ent.get("id").asText());
 
@@ -357,7 +357,7 @@ class PostBindBonusPoolSpecTest {
             .filter(att -> att.getName().equals("requires_host"))
             .collect(Collectors.toList());
         assertEquals(1, atts.size());
-        assertEquals(systemUser.getUuid(), atts.get(0).getValue());
+        assertEquals(systemUser.getUuid(), atts.getFirst().getValue());
 
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(1);
@@ -390,7 +390,7 @@ class PostBindBonusPoolSpecTest {
             .filter(pool -> "ENTITLEMENT_DERIVED".equals(pool.getType()))
             .collect(Collectors.toList());
         assertEquals(1, entDerivedPools.size());
-        PoolDTO entDerivedPool = entDerivedPools.get(0);
+        PoolDTO entDerivedPool = entDerivedPools.getFirst();
         assertEquals(-1, entDerivedPool.getQuantity());
         assertEquals(entDerivedPool.getSourceEntitlement().getId(), ent.get("id").asText());
 
@@ -398,7 +398,7 @@ class PostBindBonusPoolSpecTest {
             .filter(att -> att.getName().equals("requires_host"))
             .collect(Collectors.toList());
         assertEquals(1, atts.size());
-        assertEquals(systemUser.getUuid(), atts.get(0).getValue());
+        assertEquals(systemUser.getUuid(), atts.getFirst().getValue());
 
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(1);
@@ -432,7 +432,7 @@ class PostBindBonusPoolSpecTest {
             .filter(pool -> "ENTITLEMENT_DERIVED".equals(pool.getType()))
             .collect(Collectors.toList());
         assertEquals(1, entDerivedPools.size());
-        PoolDTO entDerivedPool = entDerivedPools.get(0);
+        PoolDTO entDerivedPool = entDerivedPools.getFirst();
         assertEquals(virtLimit, entDerivedPool.getQuantity());
         assertEquals(entDerivedPool.getSourceEntitlement().getId(), ent.get("id").asText());
 
@@ -440,7 +440,7 @@ class PostBindBonusPoolSpecTest {
             .filter(att -> att.getName().equals("requires_host"))
             .collect(Collectors.toList());
         assertEquals(1, atts.size());
-        assertEquals(systemUser.getUuid(), atts.get(0).getValue());
+        assertEquals(systemUser.getUuid(), atts.getFirst().getValue());
 
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(1);
@@ -1000,7 +1000,7 @@ class PostBindBonusPoolSpecTest {
                 .collect(Collectors.toList());
             assertEquals(1, foundPools.size());
 
-            return foundPools.get(0);
+            return foundPools.getFirst();
         }
 
     }
@@ -1014,7 +1014,7 @@ class PostBindBonusPoolSpecTest {
 
         assertEquals(1, pools.size());
 
-        return pools.get(0);
+        return pools.getFirst();
     }
 
     private void verifyBindTimePoolCreation(ApiClient client, OwnerDTO owner, PoolDTO pool,

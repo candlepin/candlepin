@@ -14,11 +14,14 @@
  */
 package org.candlepin.sync;
 
+import java.io.Serial;
+
 /**
  * ExportCreationException
  */
 public class ExportCreationException extends SyncException {
 
+    @Serial
     private static final long serialVersionUID = 1126642027355176388L;
 
     public ExportCreationException(String msg, Throwable e) {

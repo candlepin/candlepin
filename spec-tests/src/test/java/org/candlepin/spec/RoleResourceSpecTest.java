@@ -117,7 +117,7 @@ class RoleResourceSpecTest {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
-        PermissionBlueprintDTO originalPermission = role.getPermissions().get(0);
+        PermissionBlueprintDTO originalPermission = role.getPermissions().getFirst();
 
         PermissionBlueprintDTO newPermission = Permissions.OWNER_POOLS.readOnly(owner);
         role = adminClient.roles().addRolePermission(role.getName(), newPermission);

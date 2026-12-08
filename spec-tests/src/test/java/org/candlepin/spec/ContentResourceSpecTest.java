@@ -161,7 +161,7 @@ public class ContentResourceSpecTest {
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(consumer.getUuid(), null);
 
         assertEquals(1, jsonNodes.size());
-        JsonNode jsonBody = jsonNodes.get(0);
+        JsonNode jsonBody = jsonNodes.getFirst();
         assertEquals(1, jsonBody.get("products").size());
         assertEquals(2, jsonBody.get("products").get(0).get("content").size());
 
@@ -234,7 +234,7 @@ public class ContentResourceSpecTest {
 
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(consumer.getUuid(), null);
         assertEquals(2, jsonNodes.size());
-        JsonNode jsonBody1 = jsonNodes.get(0);
+        JsonNode jsonBody1 = jsonNodes.getFirst();
         assertEquals(1, jsonBody1.get("products").size());
         JsonNode jsonBody2 = jsonNodes.get(1);
         assertEquals(1, jsonBody2.get("products").size());
@@ -465,7 +465,7 @@ public class ContentResourceSpecTest {
                 ProductDTO gprod = new ProductDTO()
                     .id("g-prod-" + i)
                     .name("global product " + i)
-                    .addProductContentItem(Contents.toProductContent(contents.get(0), true))
+                    .addProductContentItem(Contents.toProductContent(contents.getFirst(), true))
                     .addProductContentItem(Contents.toProductContent(contents.get(1), false));
 
                 subscriptions.add(this.createSubscription(globalOwner, gprod, false));
@@ -493,7 +493,7 @@ public class ContentResourceSpecTest {
                     ProductDTO cprod = new ProductDTO()
                         .id(String.format("o%d-prod-%d", oidx, i))
                         .name(String.format("%s product %d", owner.getKey(), i))
-                        .addProductContentItem(Contents.toProductContent(contents.get(0), true))
+                        .addProductContentItem(Contents.toProductContent(contents.getFirst(), true))
                         .addProductContentItem(Contents.toProductContent(contents.get(1), false));
 
                     cprod = this.adminClient.ownerProducts()
@@ -504,14 +504,14 @@ public class ContentResourceSpecTest {
                 }
 
                 // Create an active and inactive global subscription for this org
-                subscriptions.add(this.createSubscription(owner, globalProducts.get(0), true));
+                subscriptions.add(this.createSubscription(owner, globalProducts.getFirst(), true));
                 subscriptions.add(this.createSubscription(owner, globalProducts.get(1), false));
-                this.mapProductInfo(globalProducts.get(0), null, owner);
+                this.mapProductInfo(globalProducts.getFirst(), null, owner);
 
                 // Create an active and inactive custom subscription
-                this.createPool(owner, ownerProducts.get(0), true);
+                this.createPool(owner, ownerProducts.getFirst(), true);
                 this.createPool(owner, ownerProducts.get(1), false);
-                this.mapProductInfo(ownerProducts.get(0), owner, owner);
+                this.mapProductInfo(ownerProducts.getFirst(), owner, owner);
             }
 
             this.commitGlobalSubscriptions(subscriptions);
@@ -571,7 +571,7 @@ public class ContentResourceSpecTest {
         @Test
         public void shouldAllowFilteringOnOwnerKeys() {
             List<String> ownerKeys = List.of(
-                this.owners.get(0).getKey(),
+                this.owners.getFirst().getKey(),
                 this.owners.get(1).getKey());
 
             Predicate<ProductInfo> ownerMatchPredicate = pinfo -> pinfo.owner() == null ||
@@ -1093,7 +1093,7 @@ public class ContentResourceSpecTest {
                 .atOffset(ZoneOffset.UTC);
 
             // Create three pools: expired, current (active), future
-            PoolDTO pool1 = Pools.random(products.get(0))
+            PoolDTO pool1 = Pools.random(products.getFirst())
                 .startDate(now.minus(7, ChronoUnit.DAYS))
                 .endDate(now.minus(3, ChronoUnit.DAYS));
             PoolDTO pool2 = Pools.random(products.get(1))
@@ -1170,9 +1170,9 @@ public class ContentResourceSpecTest {
                     prod - p20
             */
 
-            products.get(0).setDerivedProduct(products.get(1));
-            products.get(0).addProvidedProductsItem(products.get(5));
-            products.get(0).addProvidedProductsItem(products.get(6));
+            products.getFirst().setDerivedProduct(products.get(1));
+            products.getFirst().addProvidedProductsItem(products.get(5));
+            products.getFirst().addProvidedProductsItem(products.get(6));
 
             products.get(1).addProvidedProductsItem(products.get(2));
             products.get(1).addProvidedProductsItem(products.get(3));
@@ -1201,7 +1201,7 @@ public class ContentResourceSpecTest {
             }
 
             // create some pools to link to our product tree
-            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(0)));
+            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.getFirst()));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(7)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(8)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(19)));

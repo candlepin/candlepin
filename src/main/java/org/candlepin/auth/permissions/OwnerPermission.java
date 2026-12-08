@@ -28,6 +28,7 @@ import org.candlepin.model.Pool_;
 import org.candlepin.model.activationkeys.ActivationKey;
 import org.candlepin.model.activationkeys.ActivationKey_;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -36,12 +37,12 @@ import jakarta.persistence.criteria.From;
 import jakarta.persistence.criteria.Predicate;
 
 
-
 /**
  * A permission represents an owner to be accessed in some fashion, and a verb which
  * the permission is granting.
  */
 public class OwnerPermission implements Permission, Serializable {
+    @Serial
     private static final long serialVersionUID = -8906113952952371238L;
 
     private final Owner owner;
@@ -55,9 +56,9 @@ public class OwnerPermission implements Permission, Serializable {
 
     @Override
     public boolean canAccess(Object target, SubResource subResource, Access requiredAccess) {
-        if (target instanceof Owned) {
+        if (target instanceof Owned owned) {
             // First make sure the owner matches:
-            if (Objects.equals(owner.getId(), ((Owned) target).getOwnerId()) &&
+            if (Objects.equals(owner.getId(), owned.getOwnerId()) &&
                 access.provides(requiredAccess)) {
 
                 return true;

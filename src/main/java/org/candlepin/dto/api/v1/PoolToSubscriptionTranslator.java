@@ -147,7 +147,7 @@ public class PoolToSubscriptionTranslator implements ObjectTranslator<Pool, Subs
         Product product = pool.getProduct();
         Long poolQuantity = pool.getQuantity();
 
-        /**
+        /*
          * The following code reconstructs Subscription quantity from the Pool quantity.
          * To understand it, it is important to understand how pool (the parameter)
          * is created in candlepin from a source subscription.

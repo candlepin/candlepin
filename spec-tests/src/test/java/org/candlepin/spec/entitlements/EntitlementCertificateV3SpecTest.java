@@ -231,7 +231,7 @@ public class EntitlementCertificateV3SpecTest {
     @Test
     public void shouldGenerateThreeFourCert() {
         consumerApi.bindProduct(system.getUuid(), product.getId());
-        EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).get(0);
+        EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).getFirst();
         CertificateDTO certificate = firstCertOf(ent);
 
         assertThatCert(certificate)
@@ -253,7 +253,7 @@ public class EntitlementCertificateV3SpecTest {
         distributor = consumerApi.createConsumer(distributor);
         ApiClient consumerClient = ApiClients.ssl(distributor);
         consumerClient.consumers().bindProduct(distributor.getUuid(), product30.getId());
-        EntitlementDTO ent = consumerApi.listEntitlements(distributor.getUuid()).get(0);
+        EntitlementDTO ent = consumerApi.listEntitlements(distributor.getUuid()).getFirst();
         CertificateDTO certificate = firstCertOf(ent);
 
         assertThatCert(certificate)
@@ -267,7 +267,7 @@ public class EntitlementCertificateV3SpecTest {
         consumerApi.bindProduct(system.getUuid(), product.getId());
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(system.getUuid(), null);
         assertEquals(1, jsonNodes.size());
-        JsonNode jsonBody = jsonNodes.get(0);
+        JsonNode jsonBody = jsonNodes.getFirst();
         assertEquals(system.getUuid(), jsonBody.get("consumer").asText());
         assertEquals(1, jsonBody.get("quantity").asInt());
         assertNotNull(jsonBody.get("pool").get("id"));
@@ -366,7 +366,7 @@ public class EntitlementCertificateV3SpecTest {
         consumerApi.bindProduct(system.getUuid(), engProduct.getId());
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(system.getUuid(), null);
         assertEquals(1, jsonNodes.size());
-        JsonNode jsonBody = jsonNodes.get(0);
+        JsonNode jsonBody = jsonNodes.getFirst();
         assertEquals(mktProduct.getName(), jsonBody.get("subscription").get("name").asText());
         assertEquals(system.getUuid(), jsonBody.get("consumer").asText());
         // Verify branding info
@@ -411,7 +411,7 @@ public class EntitlementCertificateV3SpecTest {
 
         List<JsonNode> jsonNodes = consumers.exportCertificatePayloads(system.getUuid(), null);
         assertEquals(1, jsonNodes.size());
-        JsonNode jsonBody = jsonNodes.get(0);
+        JsonNode jsonBody = jsonNodes.getFirst();
         assertThat(jsonBody.get("products").get(0).get("content")).hasSize(4);
 
         assertThatCert(X509Cert.fromEnt(bindResult.get(0)))
@@ -461,7 +461,7 @@ public class EntitlementCertificateV3SpecTest {
         // confirm content count to cross-check
         List<JsonNode> jsonNodes = consumers.exportCertificatePayloads(system.getUuid(), null);
         assertEquals(1, jsonNodes.size());
-        JsonNode jsonBody = jsonNodes.get(0);
+        JsonNode jsonBody = jsonNodes.getFirst();
         assertThat(jsonBody.get("products")).hasSize(1);
         assertThat(jsonBody.get("products").get(0).get("content")).hasSize(102);
 
@@ -490,7 +490,7 @@ public class EntitlementCertificateV3SpecTest {
             .isNotNull()
             .hasSize(1);
 
-        assertThatCert(X509Cert.fromEnt(entitlements.get(0)))
+        assertThatCert(X509Cert.fromEnt(entitlements.getFirst()))
             .hasEntitlementNamespace(this.owner.getKey());
     }
 
@@ -527,7 +527,7 @@ public class EntitlementCertificateV3SpecTest {
             .isNotNull()
             .hasSize(1);
 
-        assertThatCert(X509Cert.fromEnt(entitlements.get(0)))
+        assertThatCert(X509Cert.fromEnt(entitlements.getFirst()))
             .doesNotHaveExtension(OID.entitlementNamespace());
     }
 

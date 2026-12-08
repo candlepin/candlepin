@@ -14,12 +14,14 @@
  */
 package org.candlepin.dto;
 
+import java.io.Serial;
 
 
 /**
  * The TranslationException is used to represent exceptions that occur during object translation
  */
 public class TranslationException extends RuntimeException {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     public TranslationException() {

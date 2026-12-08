@@ -14,6 +14,8 @@
  */
 package org.candlepin.policy.js;
 
+import java.io.Serial;
+
 /**
  * Exception thrown when we encounter an actual error executing a rule.
  */
@@ -22,6 +24,7 @@ public class RuleExecutionException extends RuntimeException {
     /**
      *
      */
+    @Serial
     private static final long serialVersionUID = 7626131853403073043L;
 
     /**

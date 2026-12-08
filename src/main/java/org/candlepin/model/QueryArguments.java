@@ -88,8 +88,7 @@ public class QueryArguments<T extends QueryArguments> {
                 return true;
             }
 
-            if (obj instanceof Order) {
-                Order that = (Order) obj;
+            if (obj instanceof Order that) {
 
                 return new EqualsBuilder()
                     .append(this.column(), that.column())
@@ -230,8 +229,7 @@ public class QueryArguments<T extends QueryArguments> {
             return true;
         }
 
-        if (obj instanceof QueryArguments) {
-            QueryArguments that = (QueryArguments) obj;
+        if (obj instanceof QueryArguments that) {
 
             return new EqualsBuilder()
                 .append(this.getOffset(), that.getOffset())

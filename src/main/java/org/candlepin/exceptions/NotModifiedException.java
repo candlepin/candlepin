@@ -16,6 +16,8 @@ package org.candlepin.exceptions;
 
 import jakarta.ws.rs.core.Response.Status;
 
+import java.io.Serial;
+
 
 /**
  * Represents a NOT_MODIFIED (HTTP 304) error.
@@ -24,6 +26,7 @@ public class NotModifiedException extends CandlepinException {
     /**
      *
      */
+    @Serial
     private static final long serialVersionUID = 6927030276240437718L;
 
     public NotModifiedException(String message) {

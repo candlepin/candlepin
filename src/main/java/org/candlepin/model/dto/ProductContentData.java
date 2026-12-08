@@ -159,15 +159,13 @@ public class ProductContentData implements Cloneable, Serializable, ProductConte
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null || !(obj instanceof ProductContentData)) {
+        if (obj == null || !(obj instanceof ProductContentData that)) {
             return false;
         }
 
         if (obj == this) {
             return true;
         }
-
-        ProductContentData that = (ProductContentData) obj;
 
         EqualsBuilder builder = new EqualsBuilder()
             .append(this.content, that.content)

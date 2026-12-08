@@ -56,7 +56,7 @@ class SslAuthSpecTest {
         List<CertificateDTO> certs = sslClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).hasSize(1);
 
-        ApiClient scaClient = ApiClients.ssl(cleanCert(certs.get(0)));
+        ApiClient scaClient = ApiClients.ssl(cleanCert(certs.getFirst()));
         assertUnauthorized(() -> scaClient.consumers().listEntitlements(consumer.getUuid()));
     }
 

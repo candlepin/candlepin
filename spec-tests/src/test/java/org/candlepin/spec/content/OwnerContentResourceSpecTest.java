@@ -771,8 +771,8 @@ class OwnerContentResourceSpecTest {
         assertNotNull(certSerials2);
         assertEquals(1, certSerials2.size());
 
-        CertificateSerialDTO certSerial1 = certSerials1.get(0);
-        CertificateSerialDTO certSerial2 = certSerials2.get(0);
+        CertificateSerialDTO certSerial1 = certSerials1.getFirst();
+        CertificateSerialDTO certSerial2 = certSerials2.getFirst();
 
         assertNotEquals(certSerial1.getSerial(), certSerial2.getSerial());
     }
@@ -1189,7 +1189,7 @@ class OwnerContentResourceSpecTest {
                 ProductDTO gprod = new ProductDTO()
                     .id("g-prod-" + i)
                     .name("global product " + i)
-                    .addProductContentItem(Contents.toProductContent(contents.get(0), true))
+                    .addProductContentItem(Contents.toProductContent(contents.getFirst(), true))
                     .addProductContentItem(Contents.toProductContent(contents.get(1), false));
 
                 subscriptions.add(this.createSubscription(globalOwner, gprod, false));
@@ -1217,7 +1217,7 @@ class OwnerContentResourceSpecTest {
                     ProductDTO cprod = new ProductDTO()
                         .id(String.format("o%d-prod-%d", oidx, i))
                         .name(String.format("%s product %d", owner.getKey(), i))
-                        .addProductContentItem(Contents.toProductContent(contents.get(0), true))
+                        .addProductContentItem(Contents.toProductContent(contents.getFirst(), true))
                         .addProductContentItem(Contents.toProductContent(contents.get(1), false));
 
                     cprod = this.adminClient.ownerProducts()
@@ -1228,14 +1228,14 @@ class OwnerContentResourceSpecTest {
                 }
 
                 // Create an active and inactive global subscription for this org
-                subscriptions.add(this.createSubscription(owner, globalProducts.get(0), true));
+                subscriptions.add(this.createSubscription(owner, globalProducts.getFirst(), true));
                 subscriptions.add(this.createSubscription(owner, globalProducts.get(1), false));
-                this.mapProductInfo(globalProducts.get(0), null, owner);
+                this.mapProductInfo(globalProducts.getFirst(), null, owner);
 
                 // Create an active and inactive custom subscription
-                this.createPool(owner, ownerProducts.get(0), true);
+                this.createPool(owner, ownerProducts.getFirst(), true);
                 this.createPool(owner, ownerProducts.get(1), false);
-                this.mapProductInfo(ownerProducts.get(0), owner, owner);
+                this.mapProductInfo(ownerProducts.getFirst(), owner, owner);
             }
 
             this.commitGlobalSubscriptions(subscriptions);
@@ -1843,7 +1843,7 @@ class OwnerContentResourceSpecTest {
                 .atOffset(ZoneOffset.UTC);
 
             // Create three pools: expired, current (active), future
-            PoolDTO pool1 = Pools.random(products.get(0))
+            PoolDTO pool1 = Pools.random(products.getFirst())
                 .startDate(now.minus(7, ChronoUnit.DAYS))
                 .endDate(now.minus(3, ChronoUnit.DAYS));
             PoolDTO pool2 = Pools.random(products.get(1))
@@ -1915,9 +1915,9 @@ class OwnerContentResourceSpecTest {
                     prod - p20
             */
 
-            products.get(0).setDerivedProduct(products.get(1));
-            products.get(0).addProvidedProductsItem(products.get(5));
-            products.get(0).addProvidedProductsItem(products.get(6));
+            products.getFirst().setDerivedProduct(products.get(1));
+            products.getFirst().addProvidedProductsItem(products.get(5));
+            products.getFirst().addProvidedProductsItem(products.get(6));
 
             products.get(1).addProvidedProductsItem(products.get(2));
             products.get(1).addProvidedProductsItem(products.get(3));
@@ -1946,7 +1946,7 @@ class OwnerContentResourceSpecTest {
             }
 
             // create some pools to link to our product tree
-            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(0)));
+            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.getFirst()));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(7)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(8)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(19)));

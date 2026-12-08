@@ -14,11 +14,14 @@
  */
 package org.candlepin.sync;
 
+import java.io.Serial;
+
 /**
  * SyncException
  */
 public class SyncException extends Exception {
 
+    @Serial
     private static final long serialVersionUID = 7494182418814392482L;
 
     public SyncException() {

@@ -1642,7 +1642,7 @@ public class ConsumerResourceTest {
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
 
         assertEquals(1, actualCerts.size());
-        CertificateDTO actualCertificate = actualCerts.get(0);
+        CertificateDTO actualCertificate = actualCerts.getFirst();
         assertEquals(expectedCertificate.getId(), actualCertificate.getId());
         assertEquals(expectedCertificate.getKey(), actualCertificate.getKey());
         assertEquals(expectedCertificate.getCert(), actualCertificate.getCert());
@@ -1687,7 +1687,7 @@ public class ConsumerResourceTest {
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
         assertEquals(1, actualCerts.size());
 
-        CertificateDTO actualCertificate = actualCerts.get(0);
+        CertificateDTO actualCertificate = actualCerts.getFirst();
         assertEquals(expectedCertificate.getId(), actualCertificate.getId());
         assertEquals(expectedCertificate.getKey(), actualCertificate.getKey());
         assertEquals(expectedCertificate.getCert(), actualCertificate.getCert());
@@ -1758,7 +1758,7 @@ public class ConsumerResourceTest {
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
 
         assertEquals(1, actualCerts.size());
-        CertificateDTO actualCert = actualCerts.get(0);
+        CertificateDTO actualCert = actualCerts.getFirst();
         assertEquals(expectedCert.getId(), actualCert.getId());
         assertEquals(expectedCert.getKey(), actualCert.getKey());
         assertEquals(expectedCert.getCert(), actualCert.getCert());

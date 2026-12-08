@@ -160,8 +160,7 @@ public class UpstreamConsumerDTO extends TimestampedCandlepinDTO<UpstreamConsume
             return true;
         }
 
-        if (obj instanceof UpstreamConsumerDTO && super.equals(obj)) {
-            UpstreamConsumerDTO that = (UpstreamConsumerDTO) obj;
+        if (obj instanceof UpstreamConsumerDTO that && super.equals(obj)) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

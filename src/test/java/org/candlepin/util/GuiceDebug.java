@@ -38,7 +38,7 @@ public class GuiceDebug {
             setLevel(Level.ALL); setFormatter(new Formatter() {
                 public String format(LogRecord r) {
                     return String.format("[Debug Guice] %d %s%n",
-                        r.getThreadID(), r.getMessage());
+                        r.getLongThreadID(), r.getMessage());
                 }
             });
         }

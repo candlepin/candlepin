@@ -72,7 +72,7 @@ public class OwnerResourceOwnerInfoSpecTest {
 
         PoolDTO pool = adminClient.owners().listOwnerPools(owner.getKey(), null, null,
             product.getId(), null, null, null, null, null,
-            null, null, null, null, null, null, null, null).get(0);
+            null, null, null, null, null, null, null, null).getFirst();
         assertNotNull(pool);
 
         // Create a physical system with valid status

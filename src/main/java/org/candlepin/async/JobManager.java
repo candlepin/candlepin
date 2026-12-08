@@ -419,9 +419,9 @@ public class JobManager implements ModeChangeListener {
             if (this.state == ManagerState.CREATED) {
                 if (this.isSchedulerEnabled()) {
                     // Initialize the scheduler factory with the Quartz-specific configuration, if possible
-                    if (this.schedulerFactory instanceof StdSchedulerFactory) {
+                    if (this.schedulerFactory instanceof StdSchedulerFactory factory) {
                         Properties quartzConfig = this.configuration.toProperties();
-                        ((StdSchedulerFactory) this.schedulerFactory).initialize(quartzConfig);
+                        factory.initialize(quartzConfig);
                     }
 
                     if (this.scheduler == null || this.scheduler.isShutdown()) {
@@ -876,8 +876,8 @@ public class JobManager implements ModeChangeListener {
 
         // Check that the job has a trigger, it's a cron trigger, and the schedule matches
         // the schedule in the current configuration
-        return trigger instanceof CronTrigger &&
-            ((CronTrigger) trigger).getCronExpression().equals(schedule);
+        return trigger instanceof CronTrigger ct &&
+            ct.getCronExpression().equals(schedule);
     }
 
 

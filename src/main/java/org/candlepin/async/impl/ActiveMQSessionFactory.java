@@ -39,7 +39,7 @@ import jakarta.inject.Singleton;
 public class ActiveMQSessionFactory {
     private static Logger log = LoggerFactory.getLogger(ActiveMQSessionFactory.class);
 
-    /**
+    /*
      * Manages a session factory and session generation, recreating and reopening the factory as
      * necessary.
      */

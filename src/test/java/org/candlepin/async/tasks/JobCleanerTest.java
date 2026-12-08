@@ -133,7 +133,7 @@ public class JobCleanerTest {
         verify(this.jobManager, times(2)).abortNonTerminalJobs(nontermCaptor.capture());
 
         AsyncJobStatusQueryArguments termArgs = termCaptor.getValue();
-        AsyncJobStatusQueryArguments nontermArgs = nontermCaptor.getAllValues().get(0);
+        AsyncJobStatusQueryArguments nontermArgs = nontermCaptor.getAllValues().getFirst();
         AsyncJobStatusQueryArguments runningArgs = nontermCaptor.getAllValues().get(1);
 
         this.verifyQueryArguments(termArgs, this.getExpectedTerminalJobStates(), minTime, maxTime);

@@ -332,7 +332,7 @@ public class ProductQueryBuilder extends QueryBuilder<ProductQueryBuilder, Produ
             """;
 
         // This *must* go at the beginning of the query or we break
-        queryChunks.add(0, ctes);
+        queryChunks.addFirst(ctes);
 
         // Add the tables/spaces we're querying against
         querySpaces.add("cp_pool");

@@ -76,7 +76,7 @@ public class EnvironmentContentOverrideSpecTest {
         assertThat(overrides)
             .hasSize(1);
 
-        ContentOverrideDTO output = overrides.get(0);
+        ContentOverrideDTO output = overrides.getFirst();
 
         assertThat(output.getCreated())
             .isNotNull()

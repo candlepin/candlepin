@@ -214,7 +214,7 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
         activationKeyContentOverrideCurator.removeByName(key, "test-repo", "gpgcheck");
         List<ActivationKeyContentOverride> remaining = activationKeyContentOverrideCurator.getList(key);
         assertEquals(1, remaining.size());
-        assertEquals("remaining-override", remaining.get(0).getName());
+        assertEquals("remaining-override", remaining.getFirst().getName());
     }
 
     @Test
@@ -226,7 +226,7 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
         activationKeyContentOverrideCurator.removeByName(key, "test-repo", "GpGChecK");
         List<ActivationKeyContentOverride> remaining = activationKeyContentOverrideCurator.getList(key);
         assertEquals(1, remaining.size());
-        assertEquals("remaining-override", remaining.get(0).getName());
+        assertEquals("remaining-override", remaining.getFirst().getName());
     }
 
     @Test
@@ -240,8 +240,8 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
         activationKeyContentOverrideCurator.removeByContentLabel(key, "test-repo");
         List<ActivationKeyContentOverride> remaining = activationKeyContentOverrideCurator.getList(key);
         assertEquals(1, remaining.size());
-        assertEquals("should-remain", remaining.get(0).getContentLabel());
-        assertEquals("remaining", remaining.get(0).getName());
+        assertEquals("should-remain", remaining.getFirst().getContentLabel());
+        assertEquals("remaining", remaining.getFirst().getName());
     }
 
     @Test

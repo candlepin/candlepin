@@ -212,14 +212,14 @@ public class OneSubPoolPerStackSpecTest {
         assertThat(data.guestClient.pools().listPoolsByConsumer(data.guest.getUuid()).stream()
             .filter(x -> data.stackId1.equals(x.getSourceStackId())))
             .singleElement()
-            .returns(pools.get(0).getProductId(), PoolDTO::getProductId);
+            .returns(pools.getFirst().getProductId(), PoolDTO::getProductId);
 
         EntitlementDTO ent2 = bindHostPool(data, pools, STACKED_NON_VIRT_POOL);
         // verify product has not changed
         assertThat(data.guestClient.pools().listPoolsByConsumer(data.guest.getUuid()).stream()
             .filter(x -> data.stackId1.equals(x.getSourceStackId())))
             .singleElement()
-            .returns(pools.get(0).getProductId(), PoolDTO::getProductId)
+            .returns(pools.getFirst().getProductId(), PoolDTO::getProductId)
             .returns("3", x -> getAttributeValue("virt_limit", x.getProductAttributes()))
             .returns("yes", x -> getAttributeValue("multi-entitlement", x.getProductAttributes()))
             .returns(data.stackId1, x -> getAttributeValue("stacking_id", x.getProductAttributes()));
@@ -336,8 +336,8 @@ public class OneSubPoolPerStackSpecTest {
         for (int i = 0; i < 3; i++) {
             ConsumerDTO owner1Consumer = client.consumers().createConsumer(Consumers.random(owner1));
             ConsumerDTO owner2Consumer = client.consumers().createConsumer(Consumers.random(owner2));
-            client.consumers().bindPool(owner1Consumer.getUuid(), owner1PoolsStage1.get(0).getId(), 1);
-            client.consumers().bindPool(owner2Consumer.getUuid(), owner2PoolsStage1.get(0).getId(), 1);
+            client.consumers().bindPool(owner1Consumer.getUuid(), owner1PoolsStage1.getFirst().getId(), 1);
+            client.consumers().bindPool(owner2Consumer.getUuid(), owner2PoolsStage1.getFirst().getId(), 1);
             owner2ConsumerUuid = owner2Consumer.getUuid();
         }
 
@@ -387,9 +387,9 @@ public class OneSubPoolPerStackSpecTest {
         assertThat(data.guestClient.pools().listPoolsByConsumer(data.guest.getUuid()).stream()
             .filter(x -> data.stackId1.equals(x.getSourceStackId())))
             .singleElement()
-            .returns(pools.get(0).getDerivedProductId(), PoolDTO::getProductId)
+            .returns(pools.getFirst().getDerivedProductId(), PoolDTO::getProductId)
             .returns(1, x -> x.getProvidedProducts().size())
-            .returns(pools.get(0).getDerivedProvidedProducts().iterator().next()
+            .returns(pools.getFirst().getDerivedProvidedProducts().iterator().next()
             .getProductId(), x -> x.getProvidedProducts().iterator().next().getProductId());
 
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent1.getId());
@@ -443,7 +443,7 @@ public class OneSubPoolPerStackSpecTest {
             .collect(Collectors.toList()))
             .singleElement()
             .returns(3L, PoolDTO::getQuantity)
-            .returns(pools.get(0).getProductId(), PoolDTO::getProductId);
+            .returns(pools.getFirst().getProductId(), PoolDTO::getProductId);
 
         // sleep to ensure ent2 is later
         sleep(1000);
@@ -455,7 +455,7 @@ public class OneSubPoolPerStackSpecTest {
             .collect(Collectors.toList()))
             .singleElement()
             .returns(3L, PoolDTO::getQuantity)
-            .returns(pools.get(0).getProductId(), PoolDTO::getProductId);
+            .returns(pools.getFirst().getProductId(), PoolDTO::getProductId);
 
         // sleep to ensure ent3 is later
         sleep(1000);
@@ -467,7 +467,7 @@ public class OneSubPoolPerStackSpecTest {
             .collect(Collectors.toList()))
             .singleElement()
             .returns(3L, PoolDTO::getQuantity)
-            .returns(pools.get(0).getProductId(), PoolDTO::getProductId);
+            .returns(pools.getFirst().getProductId(), PoolDTO::getProductId);
 
         assertThat(data.hostClient.consumers().listEntitlements(data.host.getUuid()))
             .hasSize(3);
@@ -713,7 +713,7 @@ public class OneSubPoolPerStackSpecTest {
         List<AttributeDTO> matches = attributes.stream()
             .filter(x -> name.equals(x.getName()))
             .collect(Collectors.toList());
-        return matches.size() > 0 ? matches.get(0).getValue() : null;
+        return matches.size() > 0 ? matches.getFirst().getValue() : null;
     }
 
     private List<PoolDTO> getHostPools(TestData data, List<String> contracts) {
@@ -726,7 +726,7 @@ public class OneSubPoolPerStackSpecTest {
     private EntitlementDTO bindHostPool(TestData data, List<PoolDTO> pools, String contract) {
         PoolDTO pool = pools.stream()
             .filter(x -> contract.equals(x.getContractNumber()))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         return ApiClient.MAPPER.convertValue(
             data.hostClient.consumers().bindPool(data.host.getUuid(), pool.getId(), 1).get(0),
             EntitlementDTO.class);
@@ -737,7 +737,7 @@ public class OneSubPoolPerStackSpecTest {
             .stream()
             .filter(x -> data.stackId1.equals(x.getSourceStackId()))
             .collect(Collectors.toList());
-        return pools.isEmpty() ? null : pools.get(0);
+        return pools.isEmpty() ? null : pools.getFirst();
     }
 
     private static class TestData {

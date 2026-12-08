@@ -93,7 +93,7 @@ public class AutobindSpecTest {
         // create 4 pools, all must provide product "prod" . none of them
         // should provide enough sockets to heal the host on its own
         ownerApi.createPool(owner.getKey(), Pools.random(product).quantity(10L));
-        ownerApi.createPool(owner.getKey(), Pools.random(skus.get(0)).quantity(30L));
+        ownerApi.createPool(owner.getKey(), Pools.random(skus.getFirst()).quantity(30L));
         ownerApi.createPool(owner.getKey(), Pools.random(skus.get(1)).quantity(30L));
         ownerApi.createPool(owner.getKey(), Pools.random(skus.get(2)).quantity(30L));
 
@@ -754,7 +754,7 @@ public class AutobindSpecTest {
 
         assertThat(consumerClient.consumers().autoBind(consumer.getUuid())).hasSize(2);
         EntitlementDTO ent = consumerClient.consumers()
-            .listEntitlements(consumer.getUuid(), product1.getId()).get(0);
+            .listEntitlements(consumer.getUuid(), product1.getId()).getFirst();
         consumerClient.consumers().unbindByEntitlementId(consumer.getUuid(), ent.getId());
         assertThat(consumerClient.consumers().listEntitlements(consumer.getUuid())).singleElement();
 

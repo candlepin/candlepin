@@ -721,8 +721,8 @@ public class EntitlementCertificateGeneratorTest {
         Entitlement entitlement = createEntitlement(pool, consumer, owner);
 
         Map<String, EntitlementCertificate> result = generateCertificate(consumer, entitlement, product);
-        String yumContent = getContentIds(productWithContent1).get(0);
-        String fileContent = getContentIds(productWithContent2).get(0);
+        String yumContent = getContentIds(productWithContent1).getFirst();
+        String fileContent = getContentIds(productWithContent2).getFirst();
         String yumOid = OID.ChannelFamily.DOWNLOAD_URL.value(RepoType.YUM, yumContent);
         String fileOid = OID.ChannelFamily.DOWNLOAD_URL.value(RepoType.FILE, fileContent);
 
@@ -1017,8 +1017,8 @@ public class EntitlementCertificateGeneratorTest {
                 return null;
             }
             ASN1Primitive value = ASN1Primitive.fromByteArray(derValue);
-            if (value instanceof DEROctetString) {
-                byte[] octetString = ((DEROctetString) value).getOctets();
+            if (value instanceof DEROctetString string) {
+                byte[] octetString = string.getOctets();
                 return DEROctetString.fromByteArray(octetString);
             }
             else if (value instanceof DERUTF8String) {
@@ -1132,14 +1132,14 @@ public class EntitlementCertificateGeneratorTest {
 
     private EntitlementCertificate getCertificate(Map<String, EntitlementCertificate> certificates) {
         return certificates.values().stream()
-            .toList().get(0);
+            .toList().getFirst();
     }
 
     private X509Certificate getX509Certificate(Map<String, EntitlementCertificate> certificates) {
         return certificates.values().stream()
             .map(AbstractCertificate::getCertificate)
             .map(this::toCert)
-            .toList().get(0);
+            .toList().getFirst();
     }
 
     private Map<String, String> getExtensions(X509Certificate certificate) {

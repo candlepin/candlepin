@@ -47,7 +47,6 @@ import org.xnap.commons.i18n.I18nManager;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -79,8 +78,8 @@ import dev.resteasy.guice.GuiceResteasyBootstrapServletContextListener;
  */
 public class CandlepinContextListener extends GuiceResteasyBootstrapServletContextListener {
     public static final String CONFIGURATION_NAME = Configuration.class.getName();
-    private static final Path DEFAULT_CONFIG_FILE = Paths.get("/etc/candlepin/candlepin.conf");
-    private static final Path DEFAULT_CONFIG_DIR = Paths.get("/etc/candlepin/conf.d");
+    private static final Path DEFAULT_CONFIG_FILE = Path.of("/etc/candlepin/candlepin.conf");
+    private static final Path DEFAULT_CONFIG_DIR = Path.of("/etc/candlepin/conf.d");
 
     /**
      * The (rough) state of this listener's lifecycle, not including transitional states.

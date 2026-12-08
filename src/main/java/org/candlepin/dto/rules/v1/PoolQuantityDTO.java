@@ -115,8 +115,7 @@ public class PoolQuantityDTO extends CandlepinDTO<PoolQuantityDTO> {
             return true;
         }
 
-        if (obj instanceof PoolQuantityDTO) {
-            PoolQuantityDTO that = (PoolQuantityDTO) obj;
+        if (obj instanceof PoolQuantityDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getQuantity() != null ? this.getQuantity().intValue() : null,

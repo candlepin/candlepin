@@ -17,6 +17,7 @@ package org.candlepin.model;
 import org.candlepin.util.SetView;
 import org.candlepin.util.Util;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.HashSet;
@@ -35,7 +36,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 
-
 /**
  * Represents an environment within an owner/organization. Environments are tracked
  * primarily so we can enable/disable/promote content in specific places.
@@ -49,6 +49,7 @@ public class Environment extends AbstractHibernateObject<Environment> implements
 
     /** Name of the table backing this object in the database */
     public static final String DB_TABLE = "cp_environment";
+    @Serial
     private static final long serialVersionUID = 4162471699021316341L;
 
     /** The maximum number of characters allowed in the name field */
@@ -321,11 +322,9 @@ public class Environment extends AbstractHibernateObject<Environment> implements
         if (this == anObject) {
             return true;
         }
-        if (!(anObject instanceof Environment)) {
+        if (!(anObject instanceof Environment another)) {
             return false;
         }
-
-        Environment another = (Environment) anObject;
 
         return id.equals(another.getId());
     }

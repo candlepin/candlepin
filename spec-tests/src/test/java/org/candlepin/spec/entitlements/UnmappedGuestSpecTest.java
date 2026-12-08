@@ -84,7 +84,7 @@ public class UnmappedGuestSpecTest {
             owner.getKey(), virtLimitProduct.getId());
         PoolDTO unmapped = allPools.stream()
             .filter(x -> x.getType().equals("UNMAPPED_GUEST"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         guestClient.consumers().bindPool(guest.getUuid(), unmapped.getId(), 1);
 
         assertThat(guestClient.consumers().listEntitlements(guest.getUuid())).hasSize(1);
@@ -107,7 +107,7 @@ public class UnmappedGuestSpecTest {
             owner.getKey(), virtLimitProduct.getId());
         PoolDTO unmapped = allPools.stream()
             .filter(x -> x.getType().equals("UNMAPPED_GUEST"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         final String guestId = guest.getUuid();
         assertForbidden(() -> guestClient.consumers().bindPool(guestId, unmapped.getId(), 1));
     }
@@ -126,7 +126,7 @@ public class UnmappedGuestSpecTest {
 
         PoolDTO normal = allPools.stream()
             .filter(x -> x.getType().equals("NORMAL"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         hostClient.consumers().bindPool(host.getUuid(), normal.getId(), 1);
         ownerApi.refreshPools(owner.getKey(), false);
 
@@ -141,7 +141,7 @@ public class UnmappedGuestSpecTest {
         guestClient.consumers().autoBind(guest.getUuid());
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        PoolDTO boundPool = ents.get(0).getPool();
+        PoolDTO boundPool = ents.getFirst().getPool();
 
         assertThat(getAttributeValue(boundPool, "unmapped_guests_only")).isNotNull();
         assertEquals("UNMAPPED_GUEST", boundPool.getType());
@@ -162,7 +162,7 @@ public class UnmappedGuestSpecTest {
 
         PoolDTO normal = allPools.stream()
             .filter(x -> x.getType().equals("NORMAL"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         hostClient.consumers().bindPool(host.getUuid(), normal.getId(), 1);
         ownerApi.refreshPools(owner.getKey(), false);
 
@@ -197,12 +197,12 @@ public class UnmappedGuestSpecTest {
             owner.getKey(), virtLimitProduct.getId());
         PoolDTO unmapped = allPools.stream()
             .filter(x -> x.getType().equals("UNMAPPED_GUEST"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         guestClient.consumers().bindPool(guest.getUuid(), unmapped.getId(), 1);
 
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        assertNotEquals(ents.get(0).getEndDate(), unmapped.getEndDate());
+        assertNotEquals(ents.getFirst().getEndDate(), unmapped.getEndDate());
     }
 
     @Test
@@ -223,11 +223,11 @@ public class UnmappedGuestSpecTest {
             owner.getKey(), virtLimitProduct.getId());
         PoolDTO unmapped = allPools.stream()
             .filter(x -> x.getType().equals("UNMAPPED_GUEST"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         guestClient.consumers().bindPool(guest.getUuid(), unmapped.getId(), 1);
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        String originalEntId = ents.get(0).getId();
+        String originalEntId = ents.getFirst().getId();
 
         client.guestIds().updateGuests(host.getUuid(), List.of(new GuestIdDTO().guestId(uuid)));
 
@@ -281,7 +281,7 @@ public class UnmappedGuestSpecTest {
             .filter(x -> x.getAttributes().stream()
             .filter(y -> y.getName().equals("unmapped_guests_only") && y.getValue().equals("true"))
             .collect(Collectors.toList()).size() == 0)
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         hostClient1.consumers().bindPool(host1.getUuid(), basePool.getId(), 1);
         hostClient2.consumers().bindPool(host2.getUuid(), basePool.getId(), 1);
         ownerApi.refreshPools(owner.getKey(), false);
@@ -294,7 +294,7 @@ public class UnmappedGuestSpecTest {
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
 
-        PoolDTO boundPool = ents.get(0).getPool();
+        PoolDTO boundPool = ents.getFirst().getPool();
         String requiresHost = getAttributeValue(boundPool, "requires_host");
         assertEquals(requiresHost, host1.getUuid());
 
@@ -312,7 +312,7 @@ public class UnmappedGuestSpecTest {
             guest.getUuid(), null, true, List.of(), null, null, null, null);
         assertThat(ents).hasSize(1);
 
-        boundPool = ents.get(0).getPool();
+        boundPool = ents.getFirst().getPool();
         requiresHost = getAttributeValue(boundPool, "requires_host");
         assertEquals(requiresHost, host2.getUuid());
     }
@@ -339,7 +339,7 @@ public class UnmappedGuestSpecTest {
             .filter(x -> x.getAttributes().stream()
             .filter(y -> y.getName().equals("unmapped_guests_only") && y.getValue().equals("true"))
             .collect(Collectors.toList()).size() == 0)
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         hostClient1.consumers().bindPool(host1.getUuid(), basePool.getId(), 1);
         hostClient2.consumers().bindPool(host2.getUuid(), basePool.getId(), 1);
         ownerApi.refreshPools(owner.getKey(), false);
@@ -361,7 +361,7 @@ public class UnmappedGuestSpecTest {
             guest.getUuid(), null, true, List.of(), null, null, null, null);
         assertThat(ents).hasSize(1);
 
-        assertEquals("UNMAPPED_GUEST", ents.get(0).getPool().getType());
+        assertEquals("UNMAPPED_GUEST", ents.getFirst().getPool().getType());
     }
 
     private ProductDTO createVirtLimitPool(OwnerDTO owner) throws InterruptedException {

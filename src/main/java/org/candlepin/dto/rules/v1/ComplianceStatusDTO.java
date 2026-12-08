@@ -261,8 +261,7 @@ public class ComplianceStatusDTO extends CandlepinDTO<ComplianceStatusDTO> {
             return true;
         }
 
-        if (obj instanceof ComplianceStatusDTO) {
-            ComplianceStatusDTO that = (ComplianceStatusDTO) obj;
+        if (obj instanceof ComplianceStatusDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getStatus(), that.getStatus())

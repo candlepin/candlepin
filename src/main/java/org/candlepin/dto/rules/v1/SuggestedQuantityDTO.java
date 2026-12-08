@@ -81,8 +81,7 @@ public class SuggestedQuantityDTO extends CandlepinDTO<SuggestedQuantityDTO> {
             return true;
         }
 
-        if (obj instanceof SuggestedQuantityDTO) {
-            SuggestedQuantityDTO that = (SuggestedQuantityDTO) obj;
+        if (obj instanceof SuggestedQuantityDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getSuggested(), that.getSuggested())

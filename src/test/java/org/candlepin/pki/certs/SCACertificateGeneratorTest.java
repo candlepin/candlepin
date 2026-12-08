@@ -1126,7 +1126,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         catch (DataFormatException e) {
             throw new RuntimeException(e);
         }
-        decompressor.end();
+        decompressor.close();
 
         return new String(decompressedBody, 0, resultLength);
     }

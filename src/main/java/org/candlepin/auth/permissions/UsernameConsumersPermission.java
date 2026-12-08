@@ -22,12 +22,12 @@ import org.candlepin.model.Entitlement;
 import org.candlepin.model.Owner;
 import org.candlepin.service.model.UserInfo;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.From;
 import jakarta.persistence.criteria.Predicate;
-
 
 
 /**
@@ -40,6 +40,7 @@ import jakarta.persistence.criteria.Predicate;
  * Allows the user to create and manage entitlements for the consumer as well.
  */
 public class UsernameConsumersPermission implements Permission, Serializable {
+    @Serial
     private static final long serialVersionUID = 571612156736570455L;
 
     private final UserInfo user;

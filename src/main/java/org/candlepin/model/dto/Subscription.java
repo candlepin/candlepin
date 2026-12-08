@@ -423,15 +423,13 @@ public class Subscription extends CandlepinDTO implements Owned, Named, Eventful
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null || !(obj instanceof Subscription)) {
+        if (obj == null || !(obj instanceof Subscription that)) {
             return false;
         }
 
         if (obj == this) {
             return true;
         }
-
-        Subscription that = (Subscription) obj;
 
         EqualsBuilder builder = new EqualsBuilder()
             .append(this.id, that.id)

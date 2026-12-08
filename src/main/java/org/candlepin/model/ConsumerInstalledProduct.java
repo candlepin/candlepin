@@ -169,11 +169,9 @@ public class ConsumerInstalledProduct extends AbstractHibernateObject {
             return true;
         }
 
-        if (!(obj instanceof ConsumerInstalledProduct)) {
+        if (!(obj instanceof ConsumerInstalledProduct that)) {
             return false;
         }
-
-        ConsumerInstalledProduct that = (ConsumerInstalledProduct) obj;
 
         return new EqualsBuilder()
             .append(this.getProductId(), that.getProductId())

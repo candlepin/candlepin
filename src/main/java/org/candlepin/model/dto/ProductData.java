@@ -1010,15 +1010,13 @@ public class ProductData extends CandlepinDTO implements ProductInfo {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null || !(obj instanceof ProductData)) {
+        if (obj == null || !(obj instanceof ProductData that)) {
             return false;
         }
 
         if (obj == this) {
             return true;
         }
-
-        ProductData that = (ProductData) obj;
 
         EqualsBuilder builder = new EqualsBuilder()
             .append(this.uuid, that.uuid)

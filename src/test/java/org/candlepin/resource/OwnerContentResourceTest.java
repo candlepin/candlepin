@@ -365,7 +365,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
             Product gprod = new Product()
                 .setId("g-prod-" + i)
                 .setName("global product " + i)
-                .addContent(contents.get(0), true)
+                .addContent(contents.getFirst(), true)
                 .addContent(contents.get(1), false);
 
             globalProducts.add(this.productCurator.create(gprod));
@@ -395,7 +395,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
                     .setId(String.format("o%d-prod-%d", oidx, i))
                     .setName(String.format("%s product %d", owner.getKey(), i))
                     .setNamespace(owner.getKey())
-                    .addContent(contents.get(0), true)
+                    .addContent(contents.getFirst(), true)
                     .addContent(contents.get(1), false);
 
                 ownerProducts.add(this.productCurator.create(cprod));
@@ -404,8 +404,8 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
             // create some pools:
             // - one which references a global product
             // - one which references a custom product
-            Pool globalPool = this.createPool(owner, globalProducts.get(0));
-            Pool customPool = this.createPool(owner, ownerProducts.get(0));
+            Pool globalPool = this.createPool(owner, globalProducts.getFirst());
+            Pool customPool = this.createPool(owner, ownerProducts.getFirst());
         }
     }
 
@@ -816,7 +816,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
         Date now = new Date();
 
         // Create three pools: expired, current (active), future
-        Pool pool1 = this.createPool(owner, products.get(0), 1L, days.apply(-3), days.apply(-1));
+        Pool pool1 = this.createPool(owner, products.getFirst(), 1L, days.apply(-3), days.apply(-1));
         Pool pool2 = this.createPool(owner, products.get(1), 1L, days.apply(-1), days.apply(1));
         Pool pool3 = this.createPool(owner, products.get(2), 1L, days.apply(1), days.apply(3));
 
@@ -881,9 +881,9 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
                 prod - p20
         */
 
-        products.get(0).setDerivedProduct(products.get(1));
-        products.get(0).addProvidedProduct(products.get(5));
-        products.get(0).addProvidedProduct(products.get(6));
+        products.getFirst().setDerivedProduct(products.get(1));
+        products.getFirst().addProvidedProduct(products.get(5));
+        products.getFirst().addProvidedProduct(products.get(6));
 
         products.get(1).addProvidedProduct(products.get(2));
         products.get(1).addProvidedProduct(products.get(3));
@@ -911,7 +911,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
             this.productCurator.create(products.get(i));
         }
 
-        Pool pool1 = this.createPool(owner, products.get(0));
+        Pool pool1 = this.createPool(owner, products.getFirst());
         Pool pool2 = this.createPool(owner, products.get(7));
         Pool pool3 = this.createPool(owner, products.get(8));
         Pool pool4 = this.createPool(owner, products.get(19));

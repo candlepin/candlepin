@@ -56,7 +56,6 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.cert.CertificateEncodingException;
 import java.util.Collection;
@@ -660,7 +659,7 @@ public class Exporter {
         log.debug("Exporting scheme: {}", scheme.name());
 
         File file = new File(baseDir.getCanonicalPath(), SchemeFile.FILENAME);
-        try (BufferedWriter writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(file.toPath())) {
             this.schemeFileExporter.export(writer, scheme);
         }
     }

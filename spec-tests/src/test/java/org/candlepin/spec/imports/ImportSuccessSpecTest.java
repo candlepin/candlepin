@@ -513,7 +513,7 @@ public class ImportSuccessSpecTest {
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).singleElement();
 
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         Map<String, String> subCert = adminClient.pools().getCert(pool.getId());
         assertThat(subCert.get("key"))

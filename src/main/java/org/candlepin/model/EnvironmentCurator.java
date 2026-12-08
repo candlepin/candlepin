@@ -425,7 +425,7 @@ public class EnvironmentCurator extends AbstractHibernateCurator<Environment> {
         int envQueryParamSize = 2 * envIds.size();
         int maxDbQueryParamLimit = Math.min(this.getInBlockSize(), this.getQueryParameterLimit());
 
-        /**
+        /*
          * It is possible that the number of environment query parameters could be larger than the minimum
          * value between the IN block size and the query parameter limitations. If this occurs, then we cannot
          * use any positional query parameters for our consumer UUIDs. This should not happen in practice, but

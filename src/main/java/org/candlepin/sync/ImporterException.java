@@ -14,6 +14,7 @@
  */
 package org.candlepin.sync;
 
+import java.io.Serial;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,6 +24,7 @@ import java.util.Map;
  */
 public class ImporterException extends SyncException {
 
+    @Serial
     private static final long serialVersionUID = -9086462704164995593L;
 
     /**

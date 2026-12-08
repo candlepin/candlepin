@@ -243,21 +243,13 @@ public class Util {
         BufferedReader reader = new BufferedReader(isr);
         StringBuilder builder = new StringBuilder();
         String line = null;
-        try {
+        try (reader) {
             while ((line = reader.readLine()) != null) {
                 builder.append(line + "\n");
             }
         }
         catch (IOException e) {
             throw new CuratorException(e);
-        }
-        finally {
-            try {
-                reader.close();
-            }
-            catch (IOException e) {
-                log.warn("problem closing BufferedReader", e);
-            }
         }
         return builder.toString();
     }

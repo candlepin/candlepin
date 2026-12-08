@@ -163,11 +163,9 @@ public class EnvironmentContent extends AbstractHibernateObject {
             return true;
         }
 
-        if (!(obj instanceof EnvironmentContent)) {
+        if (!(obj instanceof EnvironmentContent that)) {
             return false;
         }
-
-        EnvironmentContent that = (EnvironmentContent) obj;
 
         return new EqualsBuilder()
             .append(this.getEnvironmentId(), that.getEnvironmentId())

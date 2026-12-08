@@ -77,8 +77,8 @@ public class X509V3ExtensionUtilTest {
             new PromotedContent(contentPathBuilder()), consumer, pool, new HashSet<>());
 
         assertEquals(1, certProds.size());
-        assertEquals(brandedName, certProds.get(0).getBrandName());
-        assertEquals("OS", certProds.get(0).getBrandType());
+        assertEquals(brandedName, certProds.getFirst().getBrandName());
+        assertEquals("OS", certProds.getFirst().getBrandType());
     }
 
     @Test
@@ -201,8 +201,8 @@ public class X509V3ExtensionUtilTest {
         assertEquals(1, certProds.size());
         // Should get the first name we encountered
         // but they're in a set so we can't test order
-        String resultBrandName = certProds.get(0).getBrandName();
-        String resultBrandType = certProds.get(0).getBrandType();
+        String resultBrandName = certProds.getFirst().getBrandName();
+        String resultBrandType = certProds.getFirst().getBrandType();
         assertTrue(possibleBrandNames.contains(resultBrandName));
         assertEquals("OS", resultBrandType);
     }
@@ -237,8 +237,8 @@ public class X509V3ExtensionUtilTest {
             Set.of("content_access"));
 
         assertEquals(1, certProds.getContent().size());
-        assertEquals(1, certProds.getContent().get(0).getArches().size());
-        assertEquals("x86_64", certProds.getContent().get(0).getArches().get(0));
+        assertEquals(1, certProds.getContent().getFirst().getArches().size());
+        assertEquals("x86_64", certProds.getContent().getFirst().getArches().getFirst());
     }
 
     private static ContentPathBuilder contentPathBuilder() {

@@ -132,7 +132,7 @@ public class VirtOnlySpecTest {
         PoolDTO guestPool = ent.getPool();
         AttributeDTO virtOnly = guestPool.getAttributes().stream()
             .filter(x -> x.getName().equals("virt_only"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         assertEquals("true", virtOnly.getValue());
     }
 
@@ -150,9 +150,9 @@ public class VirtOnlySpecTest {
         List<PoolDTO> pools = manifestClient.pools().listPoolsByConsumer(manifest.getUuid());
         assertThat(pools).hasSize(1);
 
-        AttributeDTO virtOnly = pools.get(0).getAttributes().stream()
+        AttributeDTO virtOnly = pools.getFirst().getAttributes().stream()
             .filter(x -> x.getName().equals("virt_only"))
-            .collect(Collectors.toList()).get(0);
+            .collect(Collectors.toList()).getFirst();
         assertEquals("true", virtOnly.getValue());
     }
 }

@@ -122,10 +122,10 @@ public class ArtemisProducer implements CPMProducer {
      *  the converted message
      */
     private static ClientMessage convertMessage(CPMMessage message) {
-        if (!(message instanceof ArtemisMessage)) {
+        if (!(message instanceof ArtemisMessage artemisMessage)) {
             throw new IllegalArgumentException("Cannot send messages created by another messaging provider");
         }
 
-        return ((ArtemisMessage) message).getClientMessage();
+        return artemisMessage.getClientMessage();
     }
 }

@@ -186,8 +186,7 @@ public class CdnDTO extends TimestampedCandlepinDTO<CdnDTO> implements CdnInfo {
             return true;
         }
 
-        if (obj instanceof CdnDTO && super.equals(obj)) {
-            CdnDTO that = (CdnDTO) obj;
+        if (obj instanceof CdnDTO that && super.equals(obj)) {
 
             String thisCdnCertId = this.getCertificate() != null ? this.getCertificate().getId() : null;
             String thatCdnCertId = that.getCertificate() != null ? that.getCertificate().getId() : null;

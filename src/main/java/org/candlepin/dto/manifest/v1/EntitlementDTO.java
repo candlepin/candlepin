@@ -25,11 +25,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import java.io.Serial;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
-
 
 
 /**
@@ -38,6 +38,7 @@ import java.util.Set;
 @JsonFilter("EntitlementFilter")
 public class EntitlementDTO extends TimestampedCandlepinDTO<EntitlementDTO> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private String id;
@@ -323,8 +324,7 @@ public class EntitlementDTO extends TimestampedCandlepinDTO<EntitlementDTO> {
             return true;
         }
 
-        if (obj instanceof EntitlementDTO && super.equals(obj)) {
-            EntitlementDTO that = (EntitlementDTO) obj;
+        if (obj instanceof EntitlementDTO that && super.equals(obj)) {
 
             // Pull the nested object IDs, as we're not interested in verifying that the objects
             // themselves are equal; just so long as they point to the same object.

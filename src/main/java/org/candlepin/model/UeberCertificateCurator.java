@@ -50,7 +50,7 @@ public class UeberCertificateCurator extends AbstractHibernateCurator<UeberCerti
         if (certs.isEmpty()) {
             return null;
         }
-        return certs.get(0);
+        return certs.getFirst();
     }
 
     /**

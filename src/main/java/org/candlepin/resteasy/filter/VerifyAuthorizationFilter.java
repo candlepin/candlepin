@@ -146,39 +146,42 @@ public class VerifyAuthorizationFilter extends AbstractAuthorizationFilter {
             Object value = null;
 
             for (Annotation annotation : annotations[i]) {
-                if (annotation instanceof Verify) {
-                    verify = (Verify) annotation;
+                if (annotation instanceof Verify verify1) {
+                    verify = verify1;
                 }
                 else {
                     List<String> values = null;
 
-                    if (annotation instanceof PathParam) {
-                        if (pathParams == null) {
-                            pathParams = requestContext.getUriInfo().getPathParameters(true);
-                        }
+                    switch (annotation) {
+                        case PathParam param2 -> {
+                            if (pathParams == null) {
+                                pathParams = requestContext.getUriInfo().getPathParameters(true);
+                            }
 
-                        values = pathParams.get(((PathParam) annotation).value());
-                    }
-                    else if (annotation instanceof QueryParam) {
-                        if (queryParams == null) {
-                            queryParams = requestContext.getUriInfo().getQueryParameters(true);
+                            values = pathParams.get(param2.value());
                         }
+                        case QueryParam param1 -> {
+                            if (queryParams == null) {
+                                queryParams = requestContext.getUriInfo().getQueryParameters(true);
+                            }
 
-                        values = queryParams.get(((QueryParam) annotation).value());
-                    }
-                    else if (annotation instanceof HeaderParam) {
-                        if (headers == null) {
-                            headers = requestContext.getHeaders();
+                            values = queryParams.get(param1.value());
                         }
+                        case HeaderParam param -> {
+                            if (headers == null) {
+                                headers = requestContext.getHeaders();
+                            }
 
-                        values = headers.get(((HeaderParam) annotation).value());
+                            values = headers.get(param.value());
+                        }
+                        case null, default -> {}
                     }
 
                     // This is technically incorrect, as we should be returning either the collection
                     // or individual value based on the parameter typing. However, this works for the
                     // purposes of performing the verification task.
                     if (values != null) {
-                        value = values.size() > 1 ? values : values.get(0);
+                        value = values.size() > 1 ? values : values.getFirst();
                     }
                 }
             }
@@ -354,7 +357,7 @@ public class VerifyAuthorizationFilter extends AbstractAuthorizationFilter {
             .map(Util::getClassName)
             .toList();
         if (asList.size() == 1) {
-            return asList.get(0);
+            return asList.getFirst();
         }
         else {
             return asList.toString();

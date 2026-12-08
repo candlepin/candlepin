@@ -116,7 +116,7 @@ public class ConsumerManagerTest {
         envIdsHashSet.addAll(envIds);
 
         Map<String, List<String>> consumerUuidToEnvs = new HashMap<>();
-        consumerUuidToEnvs.put(consumerUuids.get(0), envIds);
+        consumerUuidToEnvs.put(consumerUuids.getFirst(), envIds);
         consumerUuidToEnvs.put(consumerUuids.get(1), envIds);
 
         doReturn(consumerUuidToEnvs).when(envCurator).findEnvironmentsOf(consumerUuids);

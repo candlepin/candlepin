@@ -103,7 +103,7 @@ public class CandlepinExceptionMapper {
             details = i18n.get().tr(" at {0}.{1}:{2}", clazz, method, line);
         }
 
-        if (!(exception instanceof CandlepinException) || ((CandlepinException) exception).isLogException()) {
+        if (!(exception instanceof CandlepinException candlepinException) || candlepinException.isLogException()) {
             log.error("{}{}", message, details, exception);
         }
 

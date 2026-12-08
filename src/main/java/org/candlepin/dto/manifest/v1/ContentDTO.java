@@ -473,8 +473,7 @@ public class ContentDTO extends TimestampedCandlepinDTO<ContentDTO> implements C
             return true;
         }
 
-        if (obj instanceof ContentDTO && super.equals(obj)) {
-            ContentDTO that = (ContentDTO) obj;
+        if (obj instanceof ContentDTO that && super.equals(obj)) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getUuid(), that.getUuid())

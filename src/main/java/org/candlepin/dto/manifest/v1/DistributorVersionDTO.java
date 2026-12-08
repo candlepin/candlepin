@@ -87,8 +87,7 @@ public class DistributorVersionDTO extends TimestampedCandlepinDTO<DistributorVe
                 return true;
             }
 
-            if (obj instanceof DistributorVersionCapabilityDTO) {
-                DistributorVersionCapabilityDTO that = (DistributorVersionCapabilityDTO) obj;
+            if (obj instanceof DistributorVersionCapabilityDTO that) {
 
                 EqualsBuilder builder = new EqualsBuilder()
                     .append(this.getId(), that.getId())
@@ -291,8 +290,7 @@ public class DistributorVersionDTO extends TimestampedCandlepinDTO<DistributorVe
             return true;
         }
 
-        if (obj instanceof DistributorVersionDTO && super.equals(obj)) {
-            DistributorVersionDTO that = (DistributorVersionDTO) obj;
+        if (obj instanceof DistributorVersionDTO that && super.equals(obj)) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

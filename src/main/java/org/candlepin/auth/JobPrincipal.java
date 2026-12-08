@@ -14,6 +14,7 @@
  */
 package org.candlepin.auth;
 
+import java.io.Serial;
 
 
 /**
@@ -21,6 +22,7 @@ package org.candlepin.auth;
  * operation, while inheriting the name of the principal which triggered the job.
  */
 public class JobPrincipal extends SystemPrincipal {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final String name;

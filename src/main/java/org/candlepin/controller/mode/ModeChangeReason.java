@@ -117,8 +117,7 @@ public class ModeChangeReason {
             return true;
         }
 
-        if (obj instanceof ModeChangeReason) {
-            ModeChangeReason that = (ModeChangeReason) obj;
+        if (obj instanceof ModeChangeReason that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getReasonClass(), that.getReasonClass())

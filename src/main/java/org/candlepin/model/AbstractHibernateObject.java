@@ -16,13 +16,13 @@ package org.candlepin.model;
 
 import org.candlepin.model.dto.CandlepinDTO;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
-
 
 
 /**
@@ -67,6 +67,7 @@ import jakarta.persistence.PreUpdate;
 public abstract class AbstractHibernateObject<T extends AbstractHibernateObject>
     implements Persisted, Serializable, TimestampedEntity<T> {
 
+    @Serial
     private static final long serialVersionUID = 6677558844288404862L;
 
     private Date created;

@@ -56,14 +56,14 @@ public class EventAdapterTest {
         assertNotNull(f.getEntries());
         assertFalse(f.getEntries().isEmpty());
         assertEquals(2, f.getEntries().size());
-        Entry e = f.getEntries().get(0);
+        Entry e = f.getEntries().getFirst();
         assertNotNull(e);
         assertNotNull(e.getTitle());
         assertTrue(e.getTitle().contains("CONSUMER"));
         assertTrue(e.getTitle().contains("CREATED"));
         assertTrue(e.getSummaryElement().getText().contains("unit"));
         assertTrue(e.getSummaryElement().getText().contains("created"));
-        assertEquals(events.get(0).getTimestamp(), f.getUpdated());
+        assertEquals(events.getFirst().getTimestamp(), f.getUpdated());
     }
 
     private Event mockEvent(Event.Target target, Event.Type type) {

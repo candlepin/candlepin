@@ -14,6 +14,7 @@
  */
 package org.candlepin.model;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -43,6 +44,7 @@ public class ConsumerCapability implements Serializable {
     /** Name of the table backing this object in the database */
     public static final String DB_TABLE = "cp_consumer_capability";
 
+    @Serial
     private static final long serialVersionUID = -7690166510977579116L;
 
     @Id
@@ -111,11 +113,11 @@ public class ConsumerCapability implements Serializable {
             return true;
         }
 
-        if (!(obj instanceof ConsumerCapability)) {
+        if (!(obj instanceof ConsumerCapability capability)) {
             return false;
         }
 
-        return Objects.equals(this.getName(), ((ConsumerCapability) obj).getName());
+        return Objects.equals(this.getName(), capability.getName());
     }
 
     @Override

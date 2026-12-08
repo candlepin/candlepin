@@ -490,11 +490,9 @@ public class Content extends AbstractHibernateObject implements SharedEntity, Cl
             return true;
         }
 
-        if (!(obj instanceof Content)) {
+        if (!(obj instanceof Content that)) {
             return false;
         }
-
-        Content that = (Content) obj;
 
         // - If the objects have the same non-null UUID, they are equal
         // - If the objects have different entity versions, they cannot be equal

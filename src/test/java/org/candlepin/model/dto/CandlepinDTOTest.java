@@ -191,9 +191,9 @@ public class CandlepinDTOTest {
                 Object output = method.invoke(base);
 
                 if (method.getName().equals(accessor.getName())) {
-                    if (value1 instanceof Collection) {
+                    if (value1 instanceof Collection collection) {
                         assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertTrue(Util.collectionsAreEqual(collection, (Collection) output));
                     }
                     else {
                         assertEquals(value1, output);
@@ -254,9 +254,9 @@ public class CandlepinDTOTest {
                 Object output = method.invoke(base);
 
                 if (method.getName().equals(accessor.getName())) {
-                    if (input instanceof Collection) {
+                    if (input instanceof Collection collection) {
                         assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) input, (Collection) output));
+                        assertTrue(Util.collectionsAreEqual(collection, (Collection) output));
                     }
                     else {
                         assertEquals(input, output);
@@ -267,9 +267,9 @@ public class CandlepinDTOTest {
                     while (i.hasNext()) {
                         Object[] values = i.next();
                         if (method.getName().endsWith((String) values[0])) {
-                            if (values[2] instanceof Collection) {
+                            if (values[2] instanceof Collection collection1) {
                                 assertTrue(output instanceof Collection);
-                                assertTrue(Util.collectionsAreEqual((Collection) values[2],
+                                assertTrue(Util.collectionsAreEqual(collection1,
                                     (Collection) output));
                             }
                             else {

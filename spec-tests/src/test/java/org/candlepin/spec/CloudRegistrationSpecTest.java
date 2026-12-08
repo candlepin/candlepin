@@ -941,14 +941,14 @@ class CloudRegistrationSpecTest {
             .exportCertificatePayloads(result.getAnonymousConsumerUuid(), null);
 
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds.get("anonymous_cloud_content_access"))
             .isNotNull()
             .hasSize(2)
             .contains(enabledContent.getId(), disabledContent.getId());
 
         // Check that we honor the content enabled/disabled defaults
-        JsonNode content = certs.get(0).get("products").get(0).get("content");
+        JsonNode content = certs.getFirst().get("products").get(0).get("content");
         JsonNode certEnabledContent = enabledContent.getId().equals(content.get(0).get("id").asText()) ?
             content.get(0) : content.get(1);
         JsonNode certDisabledContent = disabledContent.getId().equals(content.get(0).get("id").asText()) ?
@@ -1004,7 +1004,7 @@ class CloudRegistrationSpecTest {
             .isNotNull()
             .singleElement();
 
-        assertThatCert(certExport.get(0))
+        assertThatCert(certExport.getFirst())
             .usesKeyAlgorithmMatchingCapabilities(capabilities)
             .usesSignatureAlgorithmMatchingCapabilities(capabilities);
     }
@@ -1307,7 +1307,7 @@ class CloudRegistrationSpecTest {
 
         // Extract the owner key from the job's result data, and make sure the owner exists
         // and is in SCA mode
-        String ownerKey = StringUtils.substringBetween((String) jobs.get(0).getResultData(),
+        String ownerKey = StringUtils.substringBetween((String) jobs.getFirst().getResultData(),
             "owner ", " (anonymous");
         assertThat(adminClient.owners().getOwner(ownerKey))
             .isNotNull()
@@ -1380,7 +1380,7 @@ class CloudRegistrationSpecTest {
                 timeBeforeJobStarts, null, null, null, null, null);
 
             assertThat(jobs).hasSize(1);
-            assertThatJob(jobs.get(0)).isCreated();
+            assertThatJob(jobs.getFirst()).isCreated();
 
             List<String> cancelledJobIds = adminClient.cloudAuthorization().cancelCloudAccountJobs(accountId);
 
@@ -1388,7 +1388,7 @@ class CloudRegistrationSpecTest {
                 .listJobStatuses(new HashSet<>(cancelledJobIds), null, null, null, null, null, null, null,
                     null, null, null, null, null);
 
-            assertThatJob(jobs.get(0)).isCanceled();
+            assertThatJob(jobs.getFirst()).isCanceled();
         }
     }
 

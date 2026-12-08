@@ -53,11 +53,9 @@ public class PoolQuantity implements Comparable<PoolQuantity> {
         if (this == anObject) {
             return true;
         }
-        if (!(anObject instanceof PoolQuantity)) {
+        if (!(anObject instanceof PoolQuantity another)) {
             return false;
         }
-
-        PoolQuantity another = (PoolQuantity) anObject;
 
         return
             pool.equals(another.getPool()) &&

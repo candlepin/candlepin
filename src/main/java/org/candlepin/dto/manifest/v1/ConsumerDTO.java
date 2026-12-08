@@ -239,8 +239,7 @@ public class ConsumerDTO extends CandlepinDTO<ConsumerDTO> {
             return true;
         }
 
-        if (obj instanceof ConsumerDTO) {
-            ConsumerDTO that = (ConsumerDTO) obj;
+        if (obj instanceof ConsumerDTO that) {
 
             String thisOid = this.getOwner() != null ? this.getOwner().getId() : null;
             String thatOid = that.getOwner() != null ? that.getOwner().getId() : null;

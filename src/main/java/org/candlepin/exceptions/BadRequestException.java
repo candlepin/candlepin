@@ -16,6 +16,8 @@ package org.candlepin.exceptions;
 
 import jakarta.ws.rs.core.Response.Status;
 
+import java.io.Serial;
+
 
 /**
  * Represents a BAD_REQUEST (HTTP 400) error.
@@ -24,6 +26,7 @@ public class BadRequestException extends CandlepinException {
     /**
      *
      */
+    @Serial
     private static final long serialVersionUID = 6927030276240437718L;
 
     public BadRequestException(String message) {

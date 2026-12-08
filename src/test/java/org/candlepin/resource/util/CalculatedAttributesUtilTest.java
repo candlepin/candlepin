@@ -72,7 +72,7 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
         pool1 = createPool(owner1, product1, 500L,
             TestUtil.createDate(2000, 1, 1), TestUtil.createDate(3000, 1, 1));
 
-        Locale locale = new Locale("en_US");
+        Locale locale = Locale.of("en_US");
         i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale,
             I18nFactory.FALLBACK);
 

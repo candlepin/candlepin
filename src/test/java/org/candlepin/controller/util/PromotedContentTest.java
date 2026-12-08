@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 
 class PromotedContentTest {
@@ -239,7 +240,7 @@ class PromotedContentTest {
     }
 
     private Environment mockEnvironment(Owner owner, Consumer consumer, Content content) {
-        int rnd = (int) (Math.random() * 10000);
+        int rnd = (int) (ThreadLocalRandom.current().nextDouble() * 10000);
 
         Environment environment = new Environment()
             .setId("test_environment-" + rnd)

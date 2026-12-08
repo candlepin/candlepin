@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 import jakarta.inject.Inject;
 
@@ -93,9 +94,9 @@ public class StubEntitlementCertServiceAdapter implements EntitlementCertService
             serialCurator.create(serial);
 
             cert.setSerial(serial);
-            cert.setKeyAsBytes(("---- STUB KEY -----" + Math.random())
+            cert.setKeyAsBytes(("---- STUB KEY -----" + ThreadLocalRandom.current().nextDouble())
                 .getBytes());
-            cert.setCertAsBytes(("---- STUB CERT -----" + Math.random())
+            cert.setCertAsBytes(("---- STUB CERT -----" + ThreadLocalRandom.current().nextDouble())
                 .getBytes());
             cert.setEntitlement(entitlement);
             entitlement.getCertificates().add(cert);

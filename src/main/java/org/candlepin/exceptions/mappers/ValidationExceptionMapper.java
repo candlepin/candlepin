@@ -47,8 +47,7 @@ public class ValidationExceptionMapper extends CandlepinExceptionMapper
             .type(determineBestMediaType())
             .header(VersionUtil.VERSION_HEADER, map.get("version") + "-" + map.get("release"));
 
-        if (exception instanceof ConstraintViolationException) {
-            ConstraintViolationException cve = (ConstraintViolationException) exception;
+        if (exception instanceof ConstraintViolationException cve) {
             StringBuilder errmsg = new StringBuilder();
 
             for (ConstraintViolation cv : cve.getConstraintViolations()) {

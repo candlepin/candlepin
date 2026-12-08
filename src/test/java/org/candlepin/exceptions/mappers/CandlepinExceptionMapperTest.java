@@ -75,7 +75,7 @@ public class CandlepinExceptionMapperTest {
 
         assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
         assertEquals(MediaType.APPLICATION_ATOM_XML_TYPE,
-            r.getMetadata().get("Content-Type").get(0));
+            r.getMetadata().get("Content-Type").getFirst());
         assertTrue(em.getDisplayMessage().startsWith("Runtime Error " + re.getMessage()));
     }
 
@@ -121,7 +121,7 @@ public class CandlepinExceptionMapperTest {
         assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
         assertEquals("Runtime Error no stack trace", em.getDisplayMessage());
         assertEquals(MediaType.APPLICATION_JSON_TYPE,
-            r.getMetadata().get("Content-Type").get(0));
+            r.getMetadata().get("Content-Type").getFirst());
     }
 
     public static class MapperTestModule extends AbstractModule {

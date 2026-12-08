@@ -14,13 +14,14 @@
  */
 package org.candlepin.model;
 
+import java.io.Serial;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
-
 
 
 /**
@@ -32,6 +33,7 @@ import jakarta.validation.constraints.NotNull;
 @Table(name = "cp_ueber_cert")
 public class UeberCertificate extends RevocableCertificate<UeberCertificate> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     @Id

@@ -117,7 +117,7 @@ public class EntitlementResourceFilteringSpecTest {
         assertThat(ents).hasSize(1);
 
         assertEquals("Satellite Starter Pack",
-            ents.get(0).getPool().getProductAttributes().get(0).getValue());
+            ents.getFirst().getPool().getProductAttributes().getFirst().getValue());
     }
 
     @Test
@@ -132,7 +132,7 @@ public class EntitlementResourceFilteringSpecTest {
         assertThat(certSerials).hasSize(1);
 
         assertThat(consumerClient.fetchCertificates(
-            consumer.getUuid(), certSerials.get(0).getSerial().toString())).hasSize(1);
+            consumer.getUuid(), certSerials.getFirst().getSerial().toString())).hasSize(1);
     }
 
 }

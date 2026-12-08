@@ -112,8 +112,7 @@ public class VerifyAuthorizationFilterFactory implements MethodInterceptor {
             // Any occurrence of the Verify annotation means the method is not superadmin exclusive.
             for (int i = 0; i < allAnnotations.length; i++) {
                 for (Annotation a : allAnnotations[i]) {
-                    if (a instanceof Verify) {
-                        Verify v = (Verify) a;
+                    if (a instanceof Verify v) {
 
                         if (!v.nullable() && args[i] == null) {
                             throw new IllegalStateException(

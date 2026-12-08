@@ -117,7 +117,7 @@ public class PoolServiceTest {
     @Test
     public void virtLimitFromFirstVirtLimitEntBatch() {
         UserPrincipal principal = TestUtil.createOwnerPrincipal();
-        Owner owner = principal.getOwners().get(0);
+        Owner owner = principal.getOwners().getFirst();
 
         ConsumerType ctype = new ConsumerType(ConsumerType.ConsumerTypeEnum.SYSTEM);
         ctype.setId("test-ctype");
@@ -182,12 +182,12 @@ public class PoolServiceTest {
         List<Pool> reqPools = new ArrayList<>();
         reqPools.add(pool2);
         Map<String, Entitlement> entitlements = new HashMap<>();
-        entitlements.put(pool2.getId(), stackedEnts.get(0));
+        entitlements.put(pool2.getId(), stackedEnts.getFirst());
         Map<String, Map<String, String>> attributes = new HashMap<>();
         attributes.put(pool2.getId(), PoolHelper.getFlattenedAttributes(pool2));
         PoolOperations poolOperations1 = PoolHelper.createHostRestrictedPools(poolService,
             consumer, reqPools, entitlements, attributes);
-        Pool stackDerivedPool1 = poolOperations1.creations().get(0);
+        Pool stackDerivedPool1 = poolOperations1.creations().getFirst();
 
         reqPools.clear();
         reqPools.add(pool4);
@@ -197,7 +197,7 @@ public class PoolServiceTest {
         attributes.put(pool4.getId(), PoolHelper.getFlattenedAttributes(pool4));
         PoolOperations poolOperations2 = PoolHelper.createHostRestrictedPools(
             poolService, consumer, reqPools, entitlements, attributes);
-        Pool stackDerivedPool2 = poolOperations2.creations().get(0);
+        Pool stackDerivedPool2 = poolOperations2.creations().getFirst();
 
         stackedEnts.clear();
         Entitlement e1 = createEntFromPool(owner, pool1, consumer);

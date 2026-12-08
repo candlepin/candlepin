@@ -444,14 +444,14 @@ public class ProductResourceSpecTest {
                 }
 
                 // Create an active and inactive global subscription for this org
-                subscriptions.add(this.createSubscription(owner, globalProducts.get(0), true));
+                subscriptions.add(this.createSubscription(owner, globalProducts.getFirst(), true));
                 subscriptions.add(this.createSubscription(owner, globalProducts.get(1), false));
-                this.mapProductInfo(globalProducts.get(0), null, owner);
+                this.mapProductInfo(globalProducts.getFirst(), null, owner);
 
                 // Create an active and inactive custom subscription
-                this.createPool(owner, ownerProducts.get(0), true);
+                this.createPool(owner, ownerProducts.getFirst(), true);
                 this.createPool(owner, ownerProducts.get(1), false);
-                this.mapProductInfo(ownerProducts.get(0), owner, owner);
+                this.mapProductInfo(ownerProducts.getFirst(), owner, owner);
             }
 
             this.commitGlobalSubscriptions(subscriptions);
@@ -504,7 +504,7 @@ public class ProductResourceSpecTest {
         @Test
         public void shouldAllowFilteringOnOwnerKeys() {
             List<String> ownerKeys = List.of(
-                this.owners.get(0).getKey(),
+                this.owners.getFirst().getKey(),
                 this.owners.get(1).getKey());
 
             Predicate<ProductInfo> ownerMatchPredicate = pinfo -> pinfo.owner() == null ||
@@ -1063,9 +1063,9 @@ public class ProductResourceSpecTest {
                     prod - p20
             */
 
-            products.get(0).setDerivedProduct(products.get(1));
-            products.get(0).addProvidedProductsItem(products.get(5));
-            products.get(0).addProvidedProductsItem(products.get(6));
+            products.getFirst().setDerivedProduct(products.get(1));
+            products.getFirst().addProvidedProductsItem(products.get(5));
+            products.getFirst().addProvidedProductsItem(products.get(6));
 
             products.get(1).addProvidedProductsItem(products.get(2));
             products.get(1).addProvidedProductsItem(products.get(3));
@@ -1094,7 +1094,7 @@ public class ProductResourceSpecTest {
             }
 
             // create some pools to link to our product tree
-            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(0)));
+            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.getFirst()));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(7)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(8)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(19)));

@@ -135,8 +135,7 @@ public abstract class TimestampedCandlepinDTO<T extends TimestampedCandlepinDTO>
             return true;
         }
 
-        if (obj instanceof TimestampedCandlepinDTO) {
-            TimestampedCandlepinDTO that = (TimestampedCandlepinDTO) obj;
+        if (obj instanceof TimestampedCandlepinDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getCreated(), that.getCreated())

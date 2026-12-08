@@ -165,14 +165,14 @@ public class ContentAccessSpecTest {
 
         List<JsonNode> certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(2)
             .containsExactlyInAnyOrder(content1.getId(), content3.getId());
 
-        JsonNode content = certs.get(0).get("products").get(0).get("content");
+        JsonNode content = certs.getFirst().get("products").get(0).get("content");
         String certContentName = content.get(0).get("name").asString();
         assertNotNull(certContentName);
         JsonNode certContent1 = certContentName.equals(content1.getName()) ? content.get(0) : content.get(1);
@@ -312,14 +312,14 @@ public class ContentAccessSpecTest {
         List<JsonNode> certs = CertificateUtil
             .extractEntitlementCertificatesFromPayload(export, ApiClient.MAPPER);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(1)
             .containsExactly(content.getId());
 
-        JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode certContent = certs.getFirst().get("products").get(0).get("content").get(0);
         compareCertContent(content, certContent);
         verifyCertContentPath(owner.getContentPrefix(), content.getContentUrl(), null,
             certContent.get("path").asString());
@@ -327,7 +327,7 @@ public class ContentAccessSpecTest {
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
 
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .hasEntitlementType("OrgLevel")
             .extractingEntitlementPayload()
             .containsOnly(
@@ -363,11 +363,11 @@ public class ContentAccessSpecTest {
             .isNotNull()
             .singleElement();
 
-        assertThatCert(certExport.get(0))
+        assertThatCert(certExport.getFirst())
             .usesKeyAlgorithmMatchingCapabilities(capabilities)
             .usesSignatureAlgorithmMatchingCapabilities(capabilities);
 
-        assertThatKey(certExport.get(0))
+        assertThatKey(certExport.getFirst())
             .isNotNull()
             .usesAlgorithmMatchingCapabilities(capabilities);
     }
@@ -418,14 +418,14 @@ public class ContentAccessSpecTest {
         List<JsonNode> certs = CertificateUtil
             .extractEntitlementCertificatesFromPayload(export, ApiClient.MAPPER);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(1)
             .containsExactly(content.getId());
 
-        JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode certContent = certs.getFirst().get("products").get(0).get("content").get(0);
         assertEquals("false", certContent.get("enabled").asString());
         verifyCertContentPath(owner.getContentPrefix(), content.getContentUrl(), env,
             certContent.get("path").asString());
@@ -433,7 +433,7 @@ public class ContentAccessSpecTest {
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
 
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(contentUrl(ownerKey, env));
     }
@@ -462,21 +462,21 @@ public class ContentAccessSpecTest {
         List<JsonNode> certs = CertificateUtil
             .extractEntitlementCertificatesFromPayload(export, ApiClient.MAPPER);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(1)
             .containsExactly(content.getId());
 
-        JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode certContent = certs.getFirst().get("products").get(0).get("content").get(0);
         assertEquals("false", certContent.get("enabled").asString());
         verifyCertContentPath(owner.getContentPrefix(), content.getContentUrl(), env,
             certContent.get("path").asString());
 
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(
                 contentUrl(ownerKey, env)
@@ -510,14 +510,14 @@ public class ContentAccessSpecTest {
         List<JsonNode> certs = CertificateUtil
             .extractEntitlementCertificatesFromPayload(export, ApiClient.MAPPER);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(2)
             .containsExactlyInAnyOrder(content.getId(), content2.getId());
 
-        JsonNode certContentNode = certs.get(0).get("products").get(0).get("content");
+        JsonNode certContentNode = certs.getFirst().get("products").get(0).get("content");
         String certContentName = certContentNode.get(0).get("name").asString();
         assertNotNull(certContentName);
         JsonNode certContent1 = certContentName.equals(content.getName()) ? certContentNode.get(0) :
@@ -532,7 +532,7 @@ public class ContentAccessSpecTest {
 
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(
                 contentUrl(ownerKey, env1),
@@ -557,7 +557,7 @@ public class ContentAccessSpecTest {
 
         List<JsonNode> certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -577,7 +577,7 @@ public class ContentAccessSpecTest {
 
         certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -592,7 +592,7 @@ public class ContentAccessSpecTest {
         assertThat(env.getEnvironmentContent()).isEmpty();
         certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -623,7 +623,7 @@ public class ContentAccessSpecTest {
         List<JsonNode> certs = CertificateUtil
             .extractEntitlementCertificatesFromPayload(export, ApiClient.MAPPER);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -631,7 +631,7 @@ public class ContentAccessSpecTest {
 
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(
                 contentUrl(ownerKey, env1)
@@ -649,7 +649,7 @@ public class ContentAccessSpecTest {
         export = consumerApi.exportCertificates(consumer.getUuid(), null);
         payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(
                 contentUrl(ownerKey, env2)
@@ -678,7 +678,7 @@ public class ContentAccessSpecTest {
         assertThat(originalCerts).singleElement();
 
         Map<String, List<String>> prodIdToContentIds = CertificateUtil
-            .toProductContentIdMap(originalCerts.get(0));
+            .toProductContentIdMap(originalCerts.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -686,7 +686,7 @@ public class ContentAccessSpecTest {
 
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .hasEntitlementType("OrgLevel");
 
         consumerClient.consumers().regenerateEntitlementCertificates(consumer.getUuid(), null, true, true);
@@ -697,7 +697,7 @@ public class ContentAccessSpecTest {
         assertThat(updatedCerts).singleElement();
         payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .hasEntitlementType("OrgLevel");
 
         // verify certificate serials were updated.
@@ -722,7 +722,7 @@ public class ContentAccessSpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<JsonNode> certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -867,11 +867,11 @@ public class ContentAccessSpecTest {
             .isNotNull()
             .singleElement();
 
-        assertThatCert(certExport1.get(0))
+        assertThatCert(certExport1.getFirst())
             .usesKeyAlgorithmMatchingCapabilities(rsaCaps)
             .usesSignatureAlgorithmMatchingCapabilities(rsaCaps);
 
-        assertThatKey(certExport1.get(0))
+        assertThatKey(certExport1.getFirst())
             .isNotNull()
             .usesAlgorithmMatchingCapabilities(rsaCaps);
 
@@ -888,11 +888,11 @@ public class ContentAccessSpecTest {
             .isNotNull()
             .singleElement();
 
-        assertThatCert(certExport2.get(0))
+        assertThatCert(certExport2.getFirst())
             .usesKeyAlgorithmMatchingCapabilities(mldsaCaps)
             .usesSignatureAlgorithmMatchingCapabilities(mldsaCaps);
 
-        assertThatKey(certExport2.get(0))
+        assertThatKey(certExport2.getFirst())
             .isNotNull()
             .usesAlgorithmMatchingCapabilities(mldsaCaps);
     }
@@ -1036,7 +1036,7 @@ public class ContentAccessSpecTest {
 
                 assertEquals(1, caCerts.size());
 
-                byte[] bytes = ExportUtil.extractEntry(archive, caCerts.get(0));
+                byte[] bytes = ExportUtil.extractEntry(archive, caCerts.getFirst());
                 String certificate = new String(bytes, StandardCharsets.UTF_8);
 
                 JsonNode root = CertificateUtil.decodeAndUncompressCertificate(certificate, ApiClient.MAPPER);
@@ -1159,7 +1159,7 @@ public class ContentAccessSpecTest {
             for (Future<List<JsonNode>> future : futures) {
                 List<JsonNode> certs = future.get();
                 Map<String, List<String>> prodIdToContentIds =
-                    CertificateUtil.toProductContentIdMap(certs.get(0));
+                    CertificateUtil.toProductContentIdMap(certs.getFirst());
 
                 assertThat(prodIdToContentIds)
                     .hasSize(1)
@@ -1190,13 +1190,13 @@ public class ContentAccessSpecTest {
         adminClient.ownerContent().updateContent(ownerKey, content.getId(), content);
 
         List<JsonNode> certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .containsExactly(content.getId());
 
-        JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode certContent = certs.getFirst().get("products").get(0).get("content").get(0);
         assertEquals(content.getName(), certContent.get("name").asString());
     }
 
@@ -1218,11 +1218,11 @@ public class ContentAccessSpecTest {
         Object consumer1Export = consumerApi.exportCertificates(consumer1.getUuid(), null);
         List<String> cons1Certs = extractCertsFromPayload(consumer1Export);
         assertThat(cons1Certs).singleElement();
-        String cons1InitialCert = cons1Certs.get(0);
+        String cons1InitialCert = cons1Certs.getFirst();
         Object consumer2Export = consumerApi.exportCertificates(consumer2.getUuid(), null);
         List<String> cons2Certs = extractCertsFromPayload(consumer2Export);
         assertThat(cons2Certs).singleElement();
-        String cons2InitialCert = cons2Certs.get(0);
+        String cons2InitialCert = cons2Certs.getFirst();
 
         String updatedName = StringUtil.random("name-");
         content.setName(updatedName);
@@ -1231,11 +1231,11 @@ public class ContentAccessSpecTest {
         consumer1Export = consumerApi.exportCertificates(consumer1.getUuid(), null);
         cons1Certs = extractCertsFromPayload(consumer1Export);
         assertThat(cons1Certs).singleElement();
-        String updatedCons1Cert = cons1Certs.get(0);
+        String updatedCons1Cert = cons1Certs.getFirst();
         consumer2Export = consumerApi.exportCertificates(consumer2.getUuid(), null);
         cons2Certs = extractCertsFromPayload(consumer2Export);
         assertThat(cons2Certs).singleElement();
-        String updatedCons2Cert = cons2Certs.get(0);
+        String updatedCons2Cert = cons2Certs.getFirst();
 
         // The cert should have changed due to the content change, but both consumers should still have the
         // same cert
@@ -1246,7 +1246,7 @@ public class ContentAccessSpecTest {
             .extractEntitlementCertificatesFromPayload(consumer2Export, ApiClient.MAPPER);
 
         assertThat(consumer2Certs).singleElement();
-        JsonNode consumer2ActualContent = consumer2Certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode consumer2ActualContent = consumer2Certs.getFirst().get("products").get(0).get("content").get(0);
         assertThat(consumer2ActualContent.get("name").asString())
             .isNotNull()
             .isEqualTo(updatedName);
@@ -1275,13 +1275,13 @@ public class ContentAccessSpecTest {
         adminClient.owners().updateOwner(owner.getKey(), owner);
 
         List<JsonNode> certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .containsExactly(content.getId());
 
-        JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode certContent = certs.getFirst().get("products").get(0).get("content").get(0);
         assertThat(certContent.get("path").asString())
             .contains(owner.getContentPrefix());
     }
@@ -1309,16 +1309,16 @@ public class ContentAccessSpecTest {
             .singleElement()
             .extracting(CertificateDTO::getSerial)
             .isNotNull();
-        Long expectedSerial = certs.get(0).getSerial().getSerial();
-        OffsetDateTime expectedUpdateDate = certs.get(0).getSerial().getUpdated();
+        Long expectedSerial = certs.getFirst().getSerial().getSerial();
+        OffsetDateTime expectedUpdateDate = certs.getFirst().getSerial().getUpdated();
 
         certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs)
             .singleElement()
             .extracting(CertificateDTO::getSerial)
             .isNotNull();
-        Long updatedSerial = certs.get(0).getSerial().getSerial();
-        OffsetDateTime updatedUpdateDate = certs.get(0).getSerial().getUpdated();
+        Long updatedSerial = certs.getFirst().getSerial().getSerial();
+        OffsetDateTime updatedUpdateDate = certs.getFirst().getSerial().getUpdated();
 
         assertThat(updatedSerial).isEqualTo(expectedSerial);
         assertThat(updatedUpdateDate).isEqualTo(expectedUpdateDate);
@@ -1346,7 +1346,7 @@ public class ContentAccessSpecTest {
             .singleElement()
             .doesNotReturn(null, CertificateDTO::getSerial);
 
-        Long expectedSerial = certs.get(0).getSerial().getSerial();
+        Long expectedSerial = certs.getFirst().getSerial().getSerial();
         List<CertificateSerialDTO> certSerials = consumerClient.consumers()
             .getEntitlementCertificateSerials(consumer.getUuid());
         assertThat(certSerials)
@@ -1441,7 +1441,7 @@ public class ContentAccessSpecTest {
         assertThat(certs).singleElement();
 
         Date expectedBefore = Date.from(OffsetDateTime.now().minusHours(1).minusMinutes(1).toInstant());
-        Date actualNotBefore = CertificateUtil.getCertNotBefore(certs.get(0));
+        Date actualNotBefore = CertificateUtil.getCertNotBefore(certs.getFirst());
         assertThat(actualNotBefore)
             .isAfter(expectedBefore);
     }
@@ -1475,7 +1475,7 @@ public class ContentAccessSpecTest {
         // and only a content access cert
         List<JsonNode> certs = consumerClient.consumers().exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(certs).singleElement();
-        JsonNode certContent = certs.get(0).get("products").get(0).get("content");
+        JsonNode certContent = certs.getFirst().get("products").get(0).get("content");
         assertThat(certContent).singleElement();
         compareCertContent(content, certContent.get(0));
         verifyCertContentPath(owner.getContentPrefix(), content.getContentUrl(), null,
@@ -1501,14 +1501,14 @@ public class ContentAccessSpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<CertificateDTO> certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String initialCert = certs.get(0).getCert();
+        String initialCert = certs.getFirst().getCert();
 
         content.contentUrl("/updated/path");
         adminClient.ownerContent().updateContent(ownerKey, content.getId(), content);
 
         certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String updatedCert = certs.get(0).getCert();
+        String updatedCert = certs.getFirst().getCert();
 
         assertThat(updatedCert).isNotEqualTo(initialCert);
     }
@@ -1539,13 +1539,13 @@ public class ContentAccessSpecTest {
             .exportCertificatePayloads(consumer.getUuid(), null);
 
         assertThat(entCerts).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .containsExactlyInAnyOrder(enabledContent.getId(), disabledContent.getId());
 
-        JsonNode content = entCerts.get(0).get("products").get(0).get("content");
+        JsonNode content = entCerts.getFirst().get("products").get(0).get("content");
         JsonNode certEnabledContent = enabledContent.getId().equals(content.get(0).get("id").asString()) ?
             content.get(0) : content.get(1);
         JsonNode certDisabledContent = disabledContent.getId().equals(content.get(0).get("id").asString()) ?
@@ -1582,20 +1582,20 @@ public class ContentAccessSpecTest {
         List<JsonNode> certs = CertificateUtil
             .extractEntitlementCertificatesFromPayload(export, ApiClient.MAPPER);
         assertThat(certs).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(1)
             .containsExactlyInAnyOrder(promotedContent.getId());
 
-        JsonNode actual = certs.get(0).get("products").get(0).get("content").get(0);
+        JsonNode actual = certs.getFirst().get("products").get(0).get("content").get(0);
         assertThat(actual.get("id").asString()).isEqualTo(promotedContent.getId());
         assertFalse(actual.get("enabled").asBoolean());
 
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .hasVersion("3.4");
     }
 
@@ -1631,14 +1631,14 @@ public class ContentAccessSpecTest {
         List<JsonNode> entCerts = consumerClient.consumers()
             .exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(entCerts).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
             .hasSize(3)
             .containsExactlyInAnyOrder(cont1.getId(), cont2.getId(), cont3.getId());
 
-        JsonNode content = entCerts.get(0).get("products").get(0).get("content");
+        JsonNode content = entCerts.getFirst().get("products").get(0).get("content");
         content.iterator().forEachRemaining(cont -> {
             if (cont1.getId().equals(cont.get("id").asString())) {
                 assertNull(cont.get("enabled"));
@@ -1681,7 +1681,7 @@ public class ContentAccessSpecTest {
             .exportCertificatePayloads(consumer.getUuid(), null);
 
         assertThat(entCerts).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -1726,7 +1726,7 @@ public class ContentAccessSpecTest {
         List<JsonNode> entCerts = consumerClient.consumers()
             .exportCertificatePayloads(consumer.getUuid(), null);
         assertThat(entCerts).singleElement();
-        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.get(0));
+        Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(entCerts.getFirst());
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
@@ -1749,14 +1749,14 @@ public class ContentAccessSpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<CertificateDTO> certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String initialCert = certs.get(0).getCert();
+        String initialCert = certs.getFirst().getCert();
 
         content.contentUrl("/updated/path");
         adminClient.ownerContent().updateContent(ownerKey, content.getId(), content);
 
         certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String updatedCert = certs.get(0).getCert();
+        String updatedCert = certs.getFirst().getCert();
 
         assertThat(updatedCert).isNotEqualTo(initialCert);
     }
@@ -1776,13 +1776,13 @@ public class ContentAccessSpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<CertificateDTO> certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String initialCert = certs.get(0).getCert();
+        String initialCert = certs.getFirst().getCert();
 
         adminClient.ownerProducts().removeContentFromProduct(ownerKey, prod.getId(), content.getId());
 
         certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String updatedCert = certs.get(0).getCert();
+        String updatedCert = certs.getFirst().getCert();
 
         assertThat(updatedCert).isNotEqualTo(initialCert);
     }
@@ -1803,14 +1803,14 @@ public class ContentAccessSpecTest {
 
         List<CertificateDTO> certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String initialCert = certs.get(0).getCert();
+        String initialCert = certs.getFirst().getCert();
 
         pool.startDate(OffsetDateTime.now().plusDays(1));
         adminClient.owners().updatePool(ownerKey, pool);
 
         certs = consumerClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        String updatedCert = certs.get(0).getCert();
+        String updatedCert = certs.getFirst().getCert();
 
         assertThat(updatedCert).isNotEqualTo(initialCert);
     }
@@ -1846,9 +1846,9 @@ public class ContentAccessSpecTest {
 
         List<CertificateDTO> certs = adminClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        assertNotNull(certs.get(0).getSerial());
-        Long expectedSerial = certs.get(0).getSerial().getSerial();
-        boolean revoked = certs.get(0).getSerial().getRevoked();
+        assertNotNull(certs.getFirst().getSerial());
+        Long expectedSerial = certs.getFirst().getSerial().getSerial();
+        boolean revoked = certs.getFirst().getSerial().getRevoked();
         assertFalse(revoked);
 
         consumerClient.consumers().deleteConsumer(consumer.getUuid());
@@ -1882,7 +1882,7 @@ public class ContentAccessSpecTest {
             .singleElement()
             .extracting(CertificateDTO::getSerial)
             .isNotNull();
-        Long initialSerial = oldCerts.get(0).getSerial().getSerial();
+        Long initialSerial = oldCerts.getFirst().getSerial().getSerial();
 
         adminClient.environments().deleteEnvironment(env1.getId(), true);
 
@@ -1965,7 +1965,7 @@ public class ContentAccessSpecTest {
             return null;
         }
 
-        return certs.get(0).get("updated");
+        return certs.getFirst().get("updated");
     }
 
     private List<String> extractCertsFromPayload(Object jsonPayload) {

@@ -78,7 +78,7 @@ public class ModifierTestDataGenerator {
             Content content = TestUtil.createContent("fakecontent-" + i);
             Set<String> modified = new HashSet<>();
 
-            /**
+            /*
              * Content 0 modifies every product
              */
             if (i == 0) {
@@ -87,13 +87,13 @@ public class ModifierTestDataGenerator {
                 }
             }
             else if (i == 1) {
-                /**
+                /*
                  * Content 1 modify product 3
                  */
                 modified.add(engProducts.get(3).getId());
             }
             else if (i == 4 || i == 5) {
-                /**
+                /*
                  * Content 4,5 modify products 7,8,9
                  */
                 modified.add(engProducts.get(7).getId());
@@ -101,7 +101,7 @@ public class ModifierTestDataGenerator {
                 modified.add(engProducts.get(9).getId());
             }
             else if (i == 6) {
-                /**
+                /*
                  * Content 6 modifies marketing product 2 and 3
                  */
                 modified.add("M2");
@@ -113,7 +113,7 @@ public class ModifierTestDataGenerator {
             contents.add(content);
         }
 
-        /**
+        /*
          * Attach engineering products to content
          */
         for (int i = 0; i < 10; i++) {
@@ -135,7 +135,7 @@ public class ModifierTestDataGenerator {
             Date start = TestUtil.createDate(2000, 1, 1);
             Date end = null;
 
-            /**
+            /*
              * First 3 pools are expired
              */
             if (i < 3) {
@@ -162,13 +162,13 @@ public class ModifierTestDataGenerator {
             Entitlement e = null;
 
 
-            /**
+            /*
              * Consumer 0 owns entitlements from 0-9 to every pool
              * Consumer 1 owns only one entitlement - 18, to pool 8
              * Consumer 2 owns entitlements to pool 0-9 without 8 and 4
              */
             if (i <= 9) {
-                e = createEntitlement(consumers.get(0), pools.get(i % 10));
+                e = createEntitlement(consumers.getFirst(), pools.get(i % 10));
             }
             else if (i == 18) {
                 e = createEntitlement(consumers.get(1), pools.get(i % 10));
@@ -240,7 +240,7 @@ public class ModifierTestDataGenerator {
 
 
     public String getEntitlementId(int i) {
-        return getEntitlements(i).get(0).getId();
+        return getEntitlements(i).getFirst().getId();
     }
 
 }

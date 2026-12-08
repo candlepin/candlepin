@@ -691,7 +691,7 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         assertEquals(jsonData, lookedUp.getAttributeValue("content_sets"));
 
         data = mapper.readValue(lookedUp.getAttributeValue("content_sets"), new TypeReference<>() {});
-        Map<String, String> cs1 = data.get(0);
+        Map<String, String> cs1 = data.getFirst();
         assertEquals("cs1", cs1.get("name"));
 
         Map<String, String> cs2 = data.get(1);

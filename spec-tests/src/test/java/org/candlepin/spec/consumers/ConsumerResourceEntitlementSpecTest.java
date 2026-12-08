@@ -108,7 +108,7 @@ public class ConsumerResourceEntitlementSpecTest {
         assertEquals(200, response.getCode());
         List<EntitlementDTO> ents = response.deserialize(new TypeReference<List<EntitlementDTO>>() {});
         assertThat(ents).hasSize(2);
-        assertThat(ents.get(0).getId()).isLessThan(ents.get(1).getId());
+        assertThat(ents.getFirst().getId()).isLessThan(ents.get(1).getId());
 
         response = Request.from(adminClient)
             .setPath(LIST_ENTS_PATH)
@@ -122,7 +122,7 @@ public class ConsumerResourceEntitlementSpecTest {
         assertEquals(200, response.getCode());
         ents = response.deserialize(new TypeReference<List<EntitlementDTO>>() {});
         assertThat(ents).hasSize(2);
-        assertThat(ents.get(0).getId()).isLessThan(ents.get(1).getId());
+        assertThat(ents.getFirst().getId()).isLessThan(ents.get(1).getId());
 
         response = Request.from(adminClient)
             .setPath(LIST_ENTS_PATH)
@@ -162,7 +162,7 @@ public class ConsumerResourceEntitlementSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        EntitlementDTO result = ents.get(0);
+        EntitlementDTO result = ents.getFirst();
         assertNotNull(result.getCreated());
         assertNotNull(result.getUpdated());
     }
@@ -314,7 +314,7 @@ public class ConsumerResourceEntitlementSpecTest {
         List<PoolDTO> pools = adminClient.owners().listOwnerPools(owner.getKey());
         assertThat(pools).singleElement();
 
-        adminClient.consumers().bindPool(consumer.getUuid(), pools.get(0).getId(), 1);
+        adminClient.consumers().bindPool(consumer.getUuid(), pools.getFirst().getId(), 1);
         consumer = adminClient.consumers().getConsumer(consumer.getUuid());
         assertThat(consumer)
             .isNotNull()
@@ -559,7 +559,7 @@ public class ConsumerResourceEntitlementSpecTest {
         // so 'Ultra-VIP' & 'VIP' both pools are considered and eligible during auto attach.
         List<PoolQuantityDTO> pools = adminClient.consumers().dryBind(consumer.getUuid(), null);
         assertThat(pools).hasSize(2);
-        assertThat(pools.get(0))
+        assertThat(pools.getFirst())
             .returns(pool1.getId(), x -> x.getPool().getId())
             .returns(serviceLevel1, x -> getProductAttributeValue(x.getPool(), "support_level"));
         assertThat(pools.get(1))
@@ -660,7 +660,7 @@ public class ConsumerResourceEntitlementSpecTest {
         adminClient.owners().createPool(owner.getKey(), Pools.random(product)
             .startDate(OffsetDateTime.now().minusSeconds(3)));
 
-        PoolDTO pool =  consumerClient.pools().listPoolsByConsumer(consumer.getUuid()).get(0);
+        PoolDTO pool =  consumerClient.pools().listPoolsByConsumer(consumer.getUuid()).getFirst();
         assertThat(pool).
             returns(0L, PoolDTO::getConsumed);
         consumerClient.consumers().bindPool(consumer.getUuid(), pool.getId(), 1);

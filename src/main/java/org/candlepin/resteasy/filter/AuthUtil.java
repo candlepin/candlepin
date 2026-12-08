@@ -45,7 +45,7 @@ public class AuthUtil {
                 }
             }
             if (null != header && header.size() > 0) {
-                headerValue = header.get(0);
+                headerValue = header.getFirst();
             }
         }
         return headerValue;

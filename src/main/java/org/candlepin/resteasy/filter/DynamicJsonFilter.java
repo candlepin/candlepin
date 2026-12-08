@@ -52,7 +52,7 @@ public class DynamicJsonFilter implements ContainerRequestFilter {
         if (queryParams.containsKey("filtermode")) {
             List<String> values = queryParams.get("filtermode");
             filterData.setAllowlistMode(
-                "whitelist".equalsIgnoreCase(values.get(0)) || "allowlist".equalsIgnoreCase(values.get(0)));
+                "whitelist".equalsIgnoreCase(values.getFirst()) || "allowlist".equalsIgnoreCase(values.getFirst()));
         }
         else {
             // We want the list to be a blocklist by default when neither include nor exclude is

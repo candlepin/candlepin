@@ -165,7 +165,7 @@ public class X509V3ExtensionUtil extends X509Util {
                 productId, pool.getContractNumber(), pool.getOwner().getKey());
         }
 
-        return branding.get(0);
+        return branding.getFirst();
     }
 
     /*

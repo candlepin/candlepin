@@ -157,7 +157,7 @@ public class PostEntitlementRulesTest {
 
         List<Pool> pools = poolOperations.creations();
         assertEquals(1, pools.size());
-        assertEquals(10L, pools.get(0).getQuantity().longValue());
+        assertEquals(10L, pools.getFirst().getQuantity().longValue());
     }
 
     @Test
@@ -184,7 +184,7 @@ public class PostEntitlementRulesTest {
 
         List<Pool> pools = poolOperations.creations();
         assertEquals(2, pools.size());
-        assertEquals(10L, pools.get(0).getQuantity().longValue());
+        assertEquals(10L, pools.getFirst().getQuantity().longValue());
         assertEquals(10L, pools.get(1).getQuantity().longValue());
     }
 
@@ -206,7 +206,7 @@ public class PostEntitlementRulesTest {
         // Pool quantity should be virt_limit:
         List<Pool> pools = poolOperations.creations();
         assertEquals(1, pools.size());
-        assertEquals(-1L, pools.get(0).getQuantity().longValue());
+        assertEquals(-1L, pools.getFirst().getQuantity().longValue());
     }
 
     @Test
@@ -233,7 +233,7 @@ public class PostEntitlementRulesTest {
         // Pool quantity should be virt_limit:
         List<Pool> pools = poolOperations.creations();
         assertEquals(2, pools.size());
-        assertEquals(-1L, pools.get(0).getQuantity().longValue());
+        assertEquals(-1L, pools.getFirst().getQuantity().longValue());
         assertEquals(-1L, pools.get(1).getQuantity().longValue());
     }
 

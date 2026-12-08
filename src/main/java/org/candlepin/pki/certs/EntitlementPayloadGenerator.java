@@ -200,7 +200,7 @@ public class EntitlementPayloadGenerator extends X509Util {
 
     private byte[] processPayload(String payload) {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
-             DeflaterOutputStream dos = new DeflaterOutputStream(baos);
+             DeflaterOutputStream dos = new DeflaterOutputStream(baos)
         ) {
             dos.write(payload.getBytes(StandardCharsets.UTF_8));
             dos.finish();

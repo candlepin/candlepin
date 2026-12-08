@@ -216,7 +216,7 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(consumer);
 
         GuestId result = guestIdCurator.findByConsumerAndId(consumer, guestId.toUpperCase());
-        /**
+        /*
          * Note that we keep the original case of the guestId, we only search in case insensitive way
          */
         assertEquals(new GuestId(guestId), result);
@@ -234,7 +234,7 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(consumer);
 
         GuestId result = guestIdCurator.findByGuestIdAndOrg(guestId.toUpperCase(), owner.getId());
-        /**
+        /*
          * Note that we keep the original case of the guestId, we only search in case insensitive way
          */
         assertEquals(new GuestId(guestId), result);

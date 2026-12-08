@@ -548,7 +548,7 @@ public class ConfigProperties {
             this.put(PREFIX_APIURL, "localhost:8443/candlepin");
             this.put(PASSPHRASE_SECRET_FILE, "/etc/katello/secure/passphrase");
 
-            /**
+            /*
              *  Defines the maximum number of products allowed in the product cache.
              *  On deployments with a large number of products, it might be better
              *  to set this to a large number, keeping in mind that it will yield
@@ -556,7 +556,7 @@ public class ConfigProperties {
              */
             this.put(PRODUCT_CACHE_MAX, "100");
 
-            /** As we do math on some facts and attributes, we need to constrain some values */
+            /* As we do math on some facts and attributes, we need to constrain some values */
             this.put(INTEGER_FACTS, INTEGER_FACT_LIST);
             this.put(NON_NEG_INTEGER_FACTS, NON_NEG_INTEGER_FACT_LIST);
             this.put(INTEGER_ATTRIBUTES, INTEGER_ATTRIBUTE_LIST);

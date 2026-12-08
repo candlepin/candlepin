@@ -189,11 +189,11 @@ public class ConsumerType extends AbstractHibernateObject<ConsumerType> {
             return true;
         }
 
-        if (!(obj instanceof ConsumerType)) {
+        if (!(obj instanceof ConsumerType consumerType)) {
             return false;
         }
 
-        return Objects.equals(this.getLabel(), ((ConsumerType) obj).getLabel());
+        return Objects.equals(this.getLabel(), consumerType.getLabel());
     }
 
     /**

@@ -89,8 +89,7 @@ public class OwnerDTO extends CandlepinDTO<OwnerDTO> {
             return true;
         }
 
-        if (obj instanceof OwnerDTO) {
-            OwnerDTO that = (OwnerDTO) obj;
+        if (obj instanceof OwnerDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

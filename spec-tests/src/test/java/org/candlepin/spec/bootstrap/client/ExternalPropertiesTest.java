@@ -25,7 +25,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -82,7 +81,7 @@ class ExternalPropertiesTest {
         try {
             Files.createDirectories(path.getParent());
             Files.createFile(path);
-            Files.write(path, List.of(content), StandardCharsets.UTF_8);
+            Files.write(path, List.of(content));
         }
         catch (IOException e) {
             throw new RuntimeException(e);

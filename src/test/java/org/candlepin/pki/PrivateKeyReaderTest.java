@@ -408,7 +408,7 @@ public abstract class PrivateKeyReaderTest {
         String keyFile = "keys/pkcs8-unencrypted.pem";
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
-            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile));
+            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile))
         ) {
             PrivateKey actualKey = this.buildPrivateKeyReader().read(keyStream, null);
             PrivateKeyInfo expected = (PrivateKeyInfo) new PEMParser(expectedReader).readObject();
@@ -424,7 +424,7 @@ public abstract class PrivateKeyReaderTest {
         String keyFile = "keys/pkcs8-aes256-encrypted.pem";
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
-            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile));
+            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile))
         ) {
             PrivateKey actualKey = this.buildPrivateKeyReader().read(keyStream, "password");
 
@@ -448,7 +448,7 @@ public abstract class PrivateKeyReaderTest {
         String keyFile = "keys/pkcs1-unencrypted.pem";
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
-            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile));
+            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile))
         ) {
             PrivateKey actualKey = this.buildPrivateKeyReader().read(keyStream, null);
             PEMKeyPair expected = (PEMKeyPair) new PEMParser(expectedReader).readObject();
@@ -473,7 +473,7 @@ public abstract class PrivateKeyReaderTest {
     private void openPKCS1(String keyFile, String password) throws Exception {
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
-            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile));
+            Reader expectedReader = new InputStreamReader(this.getResourceAsStream(keyFile))
         ) {
             PrivateKey actualKey = this.buildPrivateKeyReader().read(keyStream, password);
             PEMEncryptedKeyPair expected = (PEMEncryptedKeyPair) new PEMParser(expectedReader).readObject();

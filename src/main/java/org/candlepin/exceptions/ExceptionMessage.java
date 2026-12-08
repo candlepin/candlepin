@@ -18,6 +18,7 @@ import org.candlepin.logging.LoggingUtil;
 
 import org.slf4j.MDC;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -31,6 +32,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class ExceptionMessage implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 6758808334936389511L;
 
     private String displayMessage;

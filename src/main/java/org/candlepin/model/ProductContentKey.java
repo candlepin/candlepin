@@ -17,14 +17,15 @@ package org.candlepin.model;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import java.io.Serial;
 import java.io.Serializable;
-
 
 
 /**
  * Class representing the composite key for OwnerProduct instances
  */
 public class ProductContentKey implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private String productUuid;

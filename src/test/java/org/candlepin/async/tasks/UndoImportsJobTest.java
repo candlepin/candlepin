@@ -153,9 +153,9 @@ public class UndoImportsJobTest extends DatabaseTestFixture {
 
         List<ImportRecord> records = this.importRecordCurator.findRecords(owner1);
         assertEquals(1, records.size());
-        assertEquals(ImportRecord.Status.DELETE, records.get(0).getStatus());
+        assertEquals(ImportRecord.Status.DELETE, records.getFirst().getStatus());
 
-        assertThat(records.get(0).getUpstreamConsumer())
+        assertThat(records.getFirst().getUpstreamConsumer())
             .returns(expectedApiUrl, ImportUpstreamConsumer::getApiUrl)
             .returns(expectedCdnUrl, ImportUpstreamConsumer::getCdnUrl);
 

@@ -1116,8 +1116,7 @@ public class Product extends AbstractHibernateObject implements SharedEntity, Li
 
         boolean equals = false;
 
-        if (obj instanceof Product) {
-            Product that = (Product) obj;
+        if (obj instanceof Product that) {
 
             // - If the objects have the same non-null UUID, they are equal
             // - If the objects have different entity versions, they cannot be equal

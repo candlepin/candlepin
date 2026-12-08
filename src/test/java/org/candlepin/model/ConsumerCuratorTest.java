@@ -884,7 +884,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         assertEquals(0, guests1.size());
         assertEquals(1, guests2.size());
-        assertEquals("guestConsumer2", guests2.get(0).getName());
+        assertEquals("guestConsumer2", guests2.getFirst().getName());
     }
 
     @Test
@@ -1871,7 +1871,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<Consumer> results = consumerCurator.getHypervisorsBulk(owner.getId(), hypervisorIds);
 
         assertEquals(1, results.size());
-        assertEquals(consumer, results.get(0));
+        assertEquals(consumer, results.getFirst());
     }
 
     @Test
@@ -1884,7 +1884,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<Consumer> results = consumerCurator.getHypervisorsBulk(owner.getId(), hypervisorIds);
 
         assertEquals(1, results.size());
-        assertEquals(consumer, results.get(0));
+        assertEquals(consumer, results.getFirst());
     }
 
     @Test
@@ -1912,7 +1912,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<Consumer> results = consumerCurator.getHypervisorsForOwner(owner.getId());
         assertEquals(1, results.size());
-        assertEquals(hypervisor1, results.get(0));
+        assertEquals(hypervisor1, results.getFirst());
     }
 
     @Test
@@ -1988,7 +1988,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<Consumer> results = consumerCurator.getHypervisorsForOwner(owner.getId(), pageRequest);
         assertEquals(1, results.size());
-        assertEquals(hypervisor1, results.get(0));
+        assertEquals(hypervisor1, results.getFirst());
     }
 
     @Test
@@ -2404,7 +2404,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<String> results = consumerCurator.getConsumerIdsWithStartedEnts();
         assertEquals(1, results.size());
-        assertEquals(consumer.getId(), results.get(0));
+        assertEquals(consumer.getId(), results.getFirst());
     }
 
     @Test

@@ -79,8 +79,7 @@ public class PoolDTO extends CandlepinDTO<PoolDTO> {
                 return true;
             }
 
-            if (obj instanceof ProvidedProductDTO) {
-                ProvidedProductDTO that = (ProvidedProductDTO) obj;
+            if (obj instanceof ProvidedProductDTO that) {
 
                 EqualsBuilder builder = new EqualsBuilder()
                     .append(this.getProductId(), that.getProductId())
@@ -635,8 +634,7 @@ public class PoolDTO extends CandlepinDTO<PoolDTO> {
             return true;
         }
 
-        if (obj instanceof PoolDTO) {
-            PoolDTO that = (PoolDTO) obj;
+        if (obj instanceof PoolDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

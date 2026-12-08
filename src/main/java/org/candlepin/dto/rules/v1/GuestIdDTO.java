@@ -147,8 +147,7 @@ public class GuestIdDTO extends CandlepinDTO<GuestIdDTO> {
             return true;
         }
 
-        if (obj instanceof GuestIdDTO) {
-            GuestIdDTO that = (GuestIdDTO) obj;
+        if (obj instanceof GuestIdDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

@@ -182,8 +182,8 @@ public class X509Cert {
                 return null;
             }
             ASN1Primitive value = ASN1Primitive.fromByteArray(derValue);
-            if (value instanceof DEROctetString) {
-                byte[] octetString = ((DEROctetString) value).getOctets();
+            if (value instanceof DEROctetString string) {
+                byte[] octetString = string.getOctets();
                 return DEROctetString.fromByteArray(octetString);
             }
             else if (value instanceof DERUTF8String) {

@@ -205,7 +205,7 @@ public class DerivedProductSpecTest {
         List<PoolDTO> guestPools = guestClient.pools().listPoolsByConsumerAndProduct(
             guestSystem.getUuid(), mainPool.getDerivedProductId());
         assertThat(guestPools).singleElement();
-        guestClient.consumers().bindPool(guestSystem.getUuid(), guestPools.get(0).getId(), 1);
+        guestClient.consumers().bindPool(guestSystem.getUuid(), guestPools.getFirst().getId(), 1);
         assertThat(guestClient.consumers().listEntitlements(guestSystem.getUuid())).singleElement();
     }
 
@@ -290,7 +290,7 @@ public class DerivedProductSpecTest {
             .singleElement()
             .returns(3, x -> x.get("products").size());
 
-        assertProductContent(certs.get(0).get("products"), engProduct1, engProductContent1);
+        assertProductContent(certs.getFirst().get("products"), engProduct1, engProductContent1);
     }
 
     @Test
@@ -331,7 +331,7 @@ public class DerivedProductSpecTest {
             .singleElement()
             .returns(4, x -> x.get("products").size());
 
-        assertProductContent(certs.get(0).get("products"), engProduct2, productModifierContent);
+        assertProductContent(certs.getFirst().get("products"), engProduct2, productModifierContent);
     }
 
     @Test
@@ -492,8 +492,8 @@ public class DerivedProductSpecTest {
         assertThat(mainPools).singleElement(); // We're expecting the base pool
 
         EntitlementDTO ent = distributorClient.consumers()
-            .bindPoolSync(distributor.getUuid(), mainPools.get(0).getId(), 1)
-            .get(0);
+            .bindPoolSync(distributor.getUuid(), mainPools.getFirst().getId(), 1)
+            .getFirst();
 
         List<JsonNode> certs = distributorClient.consumers()
             .exportCertificatePayloads(distributor.getUuid(), null);
@@ -503,7 +503,7 @@ public class DerivedProductSpecTest {
             .extracting(node -> node.get("products"))
             .returns(1, JsonNode::size);
 
-        assertProductContent(certs.get(0).get("products"), derivedEngProduct, derivedContent);
+        assertProductContent(certs.getFirst().get("products"), derivedEngProduct, derivedContent);
 
         // Add content to the derived product upstream
         ContentDTO newDerivedContent = hostedTestApi.createContent(Contents.random().name("dcont-2"));
@@ -530,15 +530,15 @@ public class DerivedProductSpecTest {
             .extracting(node -> node.get("products"))
             .returns(1, JsonNode::size);
 
-        assertProductContent(certs.get(0).get("products"), derivedEngProduct, derivedContent,
+        assertProductContent(certs.getFirst().get("products"), derivedEngProduct, derivedContent,
             newDerivedContent);
 
         // FIXME: What is being tested beyond this point?
         distributorClient.consumers().unbindByEntitlementId(distributor.getUuid(), ent.getId());
 
         ent = distributorClient.consumers()
-            .bindPoolSync(distributor.getUuid(), mainPools.get(0).getId(), 1)
-            .get(0);
+            .bindPoolSync(distributor.getUuid(), mainPools.getFirst().getId(), 1)
+            .getFirst();
 
         certs = distributorClient.consumers().exportCertificatePayloads(distributor.getUuid(), null);
         assertThat(certs)
@@ -546,7 +546,7 @@ public class DerivedProductSpecTest {
             .extracting(node -> node.get("products"))
             .returns(1, JsonNode::size);
 
-        assertProductContent(certs.get(0).get("products"), derivedEngProduct, derivedContent,
+        assertProductContent(certs.getFirst().get("products"), derivedEngProduct, derivedContent,
             newDerivedContent);
     }
 
@@ -621,11 +621,11 @@ public class DerivedProductSpecTest {
             .returns(2, x -> x.get("products").size());
 
         if (contentShouldExist) {
-            assertProductContent(certs.get(0).get("products"), (ProductDTO) data.get("engProduct2"),
+            assertProductContent(certs.getFirst().get("products"), (ProductDTO) data.get("engProduct2"),
                 (ContentDTO) data.get("productModifierContent"));
         }
         else {
-            assertThat(certs.get(0).get("products"))
+            assertThat(certs.getFirst().get("products"))
                 .filteredOn(product -> ((ProductDTO) data.get("engProduct2")).getId().equals(
                     product.get("id").asText()))
                 .map(product -> product.get("content"))

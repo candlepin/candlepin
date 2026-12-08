@@ -165,7 +165,7 @@ public class RefreshPoolsSpecTest {
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
 
-        PoolDTO actualPool = pools.get(0);
+        PoolDTO actualPool = pools.getFirst();
         Set<String> expectedProvProdIds = Set.of(prod1.getId(), prod2.getId());
         assertThat(actualPool.getProvidedProducts())
             .isNotNull()
@@ -184,7 +184,7 @@ public class RefreshPoolsSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        assertThat(pools.get(0).getProvidedProducts())
+        assertThat(pools.getFirst().getProvidedProducts())
             .isNotNull()
             .singleElement()
             .returns(prod3.getId(), from(ProvidedProductDTO::getProductId));
@@ -202,8 +202,8 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, ownerKey);
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        assertEquals(1, pools.get(0).getBranding().size());
-        compareBrandings(brand1, pools.get(0).getBranding().stream().iterator().next());
+        assertEquals(1, pools.getFirst().getBranding().size());
+        compareBrandings(brand1, pools.getFirst().getBranding().stream().iterator().next());
 
         // Check the branding set is visible on the product.
         ProductDTO actualProduct = adminClient.ownerProducts().getProductById(ownerKey, product.getId());
@@ -221,7 +221,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, ownerKey);
         pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        compareBrandings(expectedBranding, pools.get(0).getBranding());
+        compareBrandings(expectedBranding, pools.getFirst().getBranding());
 
         // Check the updated branding set is visible on the product.
         actualProduct = adminClient.ownerProducts().getProductById(ownerKey, product.getId());
@@ -239,7 +239,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, ownerKey);
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO user = Consumers.random(owner, ConsumerTypes.System);
         user.setUsername("admin");
@@ -276,7 +276,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, ownerKey);
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO user = Consumers.random(owner, ConsumerTypes.System);
         user.setUsername("admin");
@@ -399,7 +399,7 @@ public class RefreshPoolsSpecTest {
         assertEquals(1, pools.size());
 
         // We'll consume quantity 2, later we will reduce the pool to 1 forcing revokation of this entitlement
-        JsonNode root = consumerClient.consumers().bindPool(user.getUuid(), pools.get(0).getId(), 2);
+        JsonNode root = consumerClient.consumers().bindPool(user.getUuid(), pools.getFirst().getId(), 2);
         assertEquals(1, root.size());
 
         // Is this correct? Should it be just one?
@@ -420,7 +420,7 @@ public class RefreshPoolsSpecTest {
         pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
 
-        assertThat(pools.get(0).getProductAttributes())
+        assertThat(pools.getFirst().getProductAttributes())
             .hasSize(2)
             .containsExactlyInAnyOrderElementsOf(prod.getAttributes());
 
@@ -459,7 +459,7 @@ public class RefreshPoolsSpecTest {
         owner.getKey(), null, true);
         ApiClient consumerClient = ApiClients.ssl(user);
 
-        JsonNode ents = consumerClient.consumers().bindPool(user.getUuid(), pools.get(0).getId(), 1);
+        JsonNode ents = consumerClient.consumers().bindPool(user.getUuid(), pools.getFirst().getId(), 1);
         assertEquals(1, ents.size());
         JsonNode ent = ents.get(0);
         user = adminClient.consumers().getConsumer(user.getUuid());
@@ -523,7 +523,7 @@ public class RefreshPoolsSpecTest {
         List<JsonNode> certificates = consumerClient.consumers()
             .exportCertificatePayloads(user.getUuid(), null);
         assertEquals(1, certificates.size());
-        JsonNode body = certificates.get(0);
+        JsonNode body = certificates.getFirst();
         Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(body);
         assertThat(prodIdToContentIds)
             .isNotNull()
@@ -553,7 +553,7 @@ public class RefreshPoolsSpecTest {
         // Verify the SCA cert has changed as a result
         certificates = consumerClient.consumers().exportCertificatePayloads(user.getUuid(), null);
         assertEquals(1, certificates.size());
-        body = certificates.get(0);
+        body = certificates.getFirst();
         prodIdToContentIds = CertificateUtil.toProductContentIdMap(body);
         assertThat(prodIdToContentIds)
             .isNotNull()
@@ -588,7 +588,7 @@ public class RefreshPoolsSpecTest {
         ownerKey, null, true);
         ApiClient consumerClient = ApiClients.ssl(user);
 
-        JsonNode ents = consumerClient.consumers().bindPool(user.getUuid(), pools.get(0).getId(), 1);
+        JsonNode ents = consumerClient.consumers().bindPool(user.getUuid(), pools.getFirst().getId(), 1);
         assertNotNull(ents);
         assertEquals(1, ents.size());
         user = adminClient.consumers().getConsumer(user.getUuid());
@@ -645,8 +645,8 @@ public class RefreshPoolsSpecTest {
         assertThat(pools).map(PoolDTO::getSubscriptionId)
             .containsExactlyInAnyOrder(sub1.getId(), sub2.getId());
 
-        PoolDTO pool1 = pools.get(0).getSubscriptionId().equals(sub1.getId()) ? pools.get(0) : pools.get(1);
-        PoolDTO pool2 = pools.get(0).getSubscriptionId().equals(sub2.getId()) ? pools.get(0) : pools.get(1);
+        PoolDTO pool1 = pools.getFirst().getSubscriptionId().equals(sub1.getId()) ? pools.getFirst() : pools.get(1);
+        PoolDTO pool2 = pools.getFirst().getSubscriptionId().equals(sub2.getId()) ? pools.getFirst() : pools.get(1);
 
         List<String> pids = Stream.of(engProd1, engProd2, skuProd1, skuProd2)
             .map(ProductDTO::getId)
@@ -694,11 +694,11 @@ public class RefreshPoolsSpecTest {
         assertEquals(1, bindEnt1Certs.size());
         assertEquals(1, bindEnt2Certs.size());
 
-        assertThat(CertificateUtil.toProductContentIdMap(bindEnt1Certs.get(0)))
+        assertThat(CertificateUtil.toProductContentIdMap(bindEnt1Certs.getFirst()))
             .isNotNull()
             .containsExactly(entry(engProd1.getId(), List.of(content1.getId())));
 
-        assertThat(CertificateUtil.toProductContentIdMap(bindEnt2Certs.get(0)))
+        assertThat(CertificateUtil.toProductContentIdMap(bindEnt2Certs.getFirst()))
             .isNotNull()
             .containsOnlyKeys(engProd2.getId())
             .extractingByKey(engProd2.getId(), as(collection(String.class)))
@@ -772,7 +772,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         // Verify the product exists in its initial state
         ProductDTO actualProd = adminClient.ownerProducts().getProductById(ownerKey, prod.getId());
@@ -831,8 +831,8 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        assertEquals(sub.getQuantity(), pools.get(0).getQuantity());
-        PoolDTO pool = pools.get(0);
+        assertEquals(sub.getQuantity(), pools.getFirst().getQuantity());
+        PoolDTO pool = pools.getFirst();
 
         // Verify the product exists in its initial state
         ProductDTO fetchedProd = adminClient.ownerProducts().getProductById(ownerKey, prod.getId());
@@ -864,7 +864,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertEquals(1, pools.size());
-        pool = pools.get(0);
+        pool = pools.getFirst();
         assertEquals(sub.getQuantity(), pool.getQuantity());
 
         // Verify the entitlement count has changed
@@ -909,12 +909,12 @@ public class RefreshPoolsSpecTest {
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
 
-        JsonNode ents = guestClient.consumers().bindPool(guestUser.getUuid(), bonusPools.get(0).getId(), 1);
+        JsonNode ents = guestClient.consumers().bindPool(guestUser.getUuid(), bonusPools.getFirst().getId(), 1);
         assertEquals(1, ents.size());
 
         // Verify the entitlement count for the two bonus pools
         List<EntitlementDTO> bonusPoolEnts = adminClient.pools()
-            .getPoolEntitlements(bonusPools.get(0).getId());
+            .getPoolEntitlements(bonusPools.getFirst().getId());
         assertThat(bonusPoolEnts).hasSize(1);
         bonusPoolEnts = adminClient.pools().getPoolEntitlements(bonusPools.get(1).getId());
         assertThat(bonusPoolEnts).hasSize(0);
@@ -960,8 +960,8 @@ public class RefreshPoolsSpecTest {
             .map(PoolDTO::getQuantity)
             .containsOnly(subQuantity);
 
-        PoolDTO primaryPool = pools.get(0).getType().equals("NORMAL") ? pools.get(0) : pools.get(1);
-        PoolDTO bonusPool = pools.get(0).getType().equals("BONUS") ? pools.get(0) : pools.get(1);
+        PoolDTO primaryPool = pools.getFirst().getType().equals("NORMAL") ? pools.getFirst() : pools.get(1);
+        PoolDTO bonusPool = pools.getFirst().getType().equals("BONUS") ? pools.getFirst() : pools.get(1);
 
         // Verify the product exists in its initial state
         prod = adminClient.hosted().getProduct(prod.getId());
@@ -998,8 +998,8 @@ public class RefreshPoolsSpecTest {
             .map(PoolDTO::getType)
             .containsExactlyInAnyOrder("NORMAL", "BONUS");
 
-        primaryPool = pools.get(0).getType().equals("NORMAL") ? pools.get(0) : pools.get(1);
-        bonusPool = pools.get(0).getType().equals("BONUS") ? pools.get(0) : pools.get(1);
+        primaryPool = pools.getFirst().getType().equals("NORMAL") ? pools.getFirst() : pools.get(1);
+        bonusPool = pools.getFirst().getType().equals("BONUS") ? pools.getFirst() : pools.get(1);
 
         // Verify the entitlement count has changed
         assertThat(adminClient.pools().getPoolEntitlements(primaryPool.getId()))
@@ -1032,9 +1032,9 @@ public class RefreshPoolsSpecTest {
             .map(PoolDTO::getType)
             .containsExactlyInAnyOrder("NORMAL", "BONUS");
 
-        PoolDTO primaryPool = pools.get(0).getType().equals("NORMAL") ? pools.get(0) : pools.get(1);
+        PoolDTO primaryPool = pools.getFirst().getType().equals("NORMAL") ? pools.getFirst() : pools.get(1);
         assertThat(primaryPool).returns(1L, PoolDTO::getQuantity);
-        PoolDTO bonusPool = pools.get(0).getType().equals("BONUS") ? pools.get(0) : pools.get(1);
+        PoolDTO bonusPool = pools.getFirst().getType().equals("BONUS") ? pools.getFirst() : pools.get(1);
         assertThat(bonusPool).returns(virtLimit, PoolDTO::getQuantity);
 
         // Verify the product exists in its initial state
@@ -1073,9 +1073,9 @@ public class RefreshPoolsSpecTest {
             .containsExactlyInAnyOrder("NORMAL", "BONUS");
 
         // Verify the entitlement count has changed
-        primaryPool = pools.get(0).getType().equals("NORMAL") ? pools.get(0) : pools.get(1);
+        primaryPool = pools.getFirst().getType().equals("NORMAL") ? pools.getFirst() : pools.get(1);
         assertThat(primaryPool).returns(1L, PoolDTO::getQuantity);
-        bonusPool = pools.get(0).getType().equals("BONUS") ? pools.get(0) : pools.get(1);
+        bonusPool = pools.getFirst().getType().equals("BONUS") ? pools.getFirst() : pools.get(1);
         assertThat(bonusPool).returns(1L, PoolDTO::getQuantity);
     }
 
@@ -1090,7 +1090,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1136,7 +1136,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1193,7 +1193,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1233,7 +1233,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1282,7 +1282,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1323,7 +1323,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1364,7 +1364,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1405,7 +1405,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1444,7 +1444,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1485,7 +1485,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1523,7 +1523,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1562,7 +1562,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1605,7 +1605,7 @@ public class RefreshPoolsSpecTest {
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
 
-        JsonNode ents = guestClient.consumers().bindPool(guestUser.getUuid(), pools.get(0).getId(), 1);
+        JsonNode ents = guestClient.consumers().bindPool(guestUser.getUuid(), pools.getFirst().getId(), 1);
         assertEquals(1, ents.size());
         assertEquals(1, ents.get(0).get("certificates").size());
         JsonNode cert = ents.get(0).get("certificates").get(0);
@@ -1670,7 +1670,7 @@ public class RefreshPoolsSpecTest {
         refreshPools(adminClient, owner.getKey());
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools).hasSize(1);
-        PoolDTO pool = pools.get(0);
+        PoolDTO pool = pools.getFirst();
 
         ConsumerDTO guestUser = createGuestUser();
         ApiClient guestClient = ApiClients.ssl(guestUser);
@@ -1733,7 +1733,7 @@ public class RefreshPoolsSpecTest {
                 .isNotNull()
                 .hasSize(1);
 
-            ProductDTO actualProd = adminClient.hosted().getProduct(pools.get(0).getProductId());
+            ProductDTO actualProd = adminClient.hosted().getProduct(pools.getFirst().getProductId());
             assertNotNull(actualProd);
             actualProdUuids.add(actualProd.getUuid());
         }
@@ -1773,19 +1773,19 @@ public class RefreshPoolsSpecTest {
 
         // Consume both pools so we get an entitlement
         List<EntitlementDTO> owner1Entitlements = adminClient.consumers()
-            .bindPoolSync(owner1Consumer.getUuid(), owner1Pools.get(0).getId(), 1);
+            .bindPoolSync(owner1Consumer.getUuid(), owner1Pools.getFirst().getId(), 1);
         assertThat(owner1Entitlements).hasSize(1);
 
-        EntitlementDTO owner1Entitlement = owner1Entitlements.get(0);
+        EntitlementDTO owner1Entitlement = owner1Entitlements.getFirst();
         CertificateDTO owner1EntCertificate = owner1Entitlement.getCertificates()
             .iterator()
             .next();
 
         List<EntitlementDTO> owner2Entitlements = adminClient.consumers()
-            .bindPoolSync(owner2Consumer.getUuid(), owner2Pools.get(0).getId(), 1);
+            .bindPoolSync(owner2Consumer.getUuid(), owner2Pools.getFirst().getId(), 1);
         assertThat(owner2Entitlements).hasSize(1);
 
-        EntitlementDTO owner2Entitlement = owner2Entitlements.get(0);
+        EntitlementDTO owner2Entitlement = owner2Entitlements.getFirst();
         CertificateDTO owner2EntCertificate = owner2Entitlement.getCertificates()
             .iterator()
             .next();
@@ -1886,8 +1886,8 @@ public class RefreshPoolsSpecTest {
             .random(owner2, ConsumerTypes.Candlepin)
             .putFactsItem("distributor_version", distVersion));
 
-        adminClient.consumers().bindPoolSync(owner1Consumer.getUuid(), owner1Pools.get(0).getId(), 1);
-        adminClient.consumers().bindPoolSync(owner2Consumer.getUuid(), owner2Pools.get(0).getId(), 1);
+        adminClient.consumers().bindPoolSync(owner1Consumer.getUuid(), owner1Pools.getFirst().getId(), 1);
+        adminClient.consumers().bindPoolSync(owner2Consumer.getUuid(), owner2Pools.getFirst().getId(), 1);
 
         assertThat(this.consumerContentPaths(owner2Consumer.getUuid(), engProduct.getId(), content.getId()))
             .singleElement()
@@ -1979,8 +1979,8 @@ public class RefreshPoolsSpecTest {
             .random(owner2, ConsumerTypes.Candlepin)
             .putFactsItem("distributor_version", distVersion));
 
-        adminClient.consumers().bindPoolSync(owner1Consumer.getUuid(), owner1Pools.get(0).getId(), 1);
-        adminClient.consumers().bindPoolSync(owner2Consumer.getUuid(), owner2Pools.get(0).getId(), 1);
+        adminClient.consumers().bindPoolSync(owner1Consumer.getUuid(), owner1Pools.getFirst().getId(), 1);
+        adminClient.consumers().bindPoolSync(owner2Consumer.getUuid(), owner2Pools.getFirst().getId(), 1);
 
         assertThat(this.consumerContentPaths(owner2Consumer.getUuid(), engProduct2.getId(), content.getId()))
             .singleElement()
@@ -2228,7 +2228,7 @@ public class RefreshPoolsSpecTest {
                 .random(owner, ConsumerTypes.Candlepin)
                 .putFactsItem("distributor_version", this.distVersion));
 
-            adminClient.consumers().bindPoolSync(this.consumer.getUuid(), pools.get(0).getId(), 1);
+            adminClient.consumers().bindPoolSync(this.consumer.getUuid(), pools.getFirst().getId(), 1);
 
             // Create another owner that has a subscription to this SKU product.
             // We will validate that this owner's entitlement certificates are also updated when there are
@@ -2244,7 +2244,7 @@ public class RefreshPoolsSpecTest {
 
             pools = adminClient.pools().listPoolsByOwner(otherOwner.getId());
             assertThat(pools).singleElement();
-            adminClient.consumers().bindPoolSync(otherConsumer.getUuid(), pools.get(0).getId(), 1);
+            adminClient.consumers().bindPoolSync(otherConsumer.getUuid(), pools.getFirst().getId(), 1);
 
             // Add the manifest consumers to sharedProductConsumers so their manifests will be validated
             this.sharedProductConsumers.add(this.consumer);
@@ -2618,7 +2618,7 @@ public class RefreshPoolsSpecTest {
                 .random(otherOwner, ConsumerTypes.Candlepin)
                 .putFactsItem("distributor_version", distVersion));
 
-            adminClient.consumers().bindPoolSync(otherConsumer.getUuid(), pools.get(0).getId(), 1);
+            adminClient.consumers().bindPoolSync(otherConsumer.getUuid(), pools.getFirst().getId(), 1);
 
             return otherConsumer;
         }

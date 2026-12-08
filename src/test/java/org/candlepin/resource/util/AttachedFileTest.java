@@ -222,7 +222,7 @@ public class AttachedFileTest {
         assertNotNull(attachedList);
         assertEquals(1, attachedList.size());
 
-        this.verifyAttachedFile(attachedList.get(0), "part1.txt", "this is part 1");
+        this.verifyAttachedFile(attachedList.getFirst(), "part1.txt", "this is part 1");
     }
 
     @Test
@@ -237,7 +237,7 @@ public class AttachedFileTest {
         assertEquals(3, attachedList.size());
 
         // These should be received in the order they're defined in the request
-        this.verifyAttachedFile(attachedList.get(0), "part1.txt", "this is part 1");
+        this.verifyAttachedFile(attachedList.getFirst(), "part1.txt", "this is part 1");
         this.verifyAttachedFile(attachedList.get(1), "part2.txt", "this is part 2");
         this.verifyAttachedFile(attachedList.get(2), "part3.txt", "this is part 3");
     }

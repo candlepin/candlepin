@@ -84,8 +84,7 @@ public class ConsumerTypeDTO extends CandlepinDTO<ConsumerTypeDTO> {
             return true;
         }
 
-        if (obj instanceof ConsumerTypeDTO) {
-            ConsumerTypeDTO that = (ConsumerTypeDTO) obj;
+        if (obj instanceof ConsumerTypeDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getLabel(), that.getLabel())

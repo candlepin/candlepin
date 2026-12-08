@@ -179,7 +179,7 @@ public class ImportUpdateSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        SubscriptionDTO importedSubscription = importedSubscriptions.get(0);
+        SubscriptionDTO importedSubscription = importedSubscriptions.getFirst();
         Long importedSubscriptionSerial = importedSubscription.getCertificate()
             .getSerial()
             .getId();
@@ -413,7 +413,7 @@ public class ImportUpdateSpecTest {
             .returns(product.getId(), PoolDTO::getProductId)
             .returns(10L, PoolDTO::getQuantity);
 
-        PoolDTO subPool = distributorPools.get(0);
+        PoolDTO subPool = distributorPools.getFirst();
 
         // We want to consume the subscription pool twice so we end up with two entitlements for it
         ConsumerDTO distributor = this.buildDistributorConsumer(distributorOwner);

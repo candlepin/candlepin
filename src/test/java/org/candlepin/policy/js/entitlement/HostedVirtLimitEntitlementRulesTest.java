@@ -218,7 +218,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool = pools.get(0);
+        Pool physicalPool = pools.getFirst();
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
@@ -272,7 +272,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool = pools.get(0);
+        Pool physicalPool = pools.getFirst();
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
@@ -292,7 +292,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools2 = poolRules.createAndEnrichPools(p2, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool2 = pools2.get(0);
+        Pool physicalPool2 = pools2.getFirst();
         physicalPool2.setId("physical2");
         Pool virtBonusPool2 = pools2.get(1);
         virtBonusPool2.setId("virt2");
@@ -361,7 +361,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool = pools.get(0);
+        Pool physicalPool = pools.getFirst();
         physicalPool.setId("physical");
 
         assertEquals(10L, physicalPool.getQuantity());
@@ -386,7 +386,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool = pools.get(0);
+        Pool physicalPool = pools.getFirst();
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
@@ -431,7 +431,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool = pools.get(0);
+        Pool physicalPool = pools.getFirst();
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
@@ -472,7 +472,7 @@ public class HostedVirtLimitEntitlementRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
         assertEquals(2, pools.size());
 
-        Pool physicalPool = pools.get(0);
+        Pool physicalPool = pools.getFirst();
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");

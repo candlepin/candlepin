@@ -846,7 +846,7 @@ public class PoolManager {
                 if (retries > 0) {
                     for (String poolId : e.getResults().keySet()) {
                         List<ValidationError> errors = e.getResults().get(poolId).getErrors();
-                        if (errors.size() == 1 && errors.get(0).getResourceKey()
+                        if (errors.size() == 1 && errors.getFirst().getResourceKey()
                             .equals("rulefailed.no.entitlements.available")) {
                             retry = true;
                             break;

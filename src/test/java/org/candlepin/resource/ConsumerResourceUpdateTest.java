@@ -754,7 +754,7 @@ public class ConsumerResourceUpdateTest {
         this.resource.updateConsumer(existing.getUuid(), updated);
 
         assertEquals(1, existing.getGuestIds().size());
-        GuestId actualGID = existing.getGuestIds().iterator().next();
+        GuestId actualGID = existing.getGuestIds().getFirst();
         assertNotNull(actualGID);
         assertEquals(actualGID.getGuestId(), expectedGuestId.getGuestId());
         assertEquals(actualGID.getAttributes(), expectedGuestId.getAttributes());
@@ -1077,7 +1077,7 @@ public class ConsumerResourceUpdateTest {
         assertEquals(Util.toDateTime(actualCIP.getEndDate()), expectedInstalledProduct.getEndDate());
 
         assertEquals(1, existing.getGuestIds().size());
-        GuestId actualGID = existing.getGuestIds().iterator().next();
+        GuestId actualGID = existing.getGuestIds().getFirst();
         assertNotNull(actualGID);
         assertEquals(actualGID.getGuestId(), expectedGuestId.getGuestId());
         assertEquals(actualGID.getAttributes(), expectedGuestId.getAttributes());
@@ -1437,7 +1437,7 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(env4.getId())).thenReturn(true);
 
         resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(existing.getEnvironmentIds().get(0), env4.getId());
+        assertEquals(existing.getEnvironmentIds().getFirst(), env4.getId());
         assertEquals(existing.getEnvironmentIds().get(1), env3.getId());
     }
 
@@ -1549,7 +1549,7 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(env111.getId())).thenReturn(true);
 
         resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(existing.getEnvironmentIds().get(0), env1.getId());
+        assertEquals(existing.getEnvironmentIds().getFirst(), env1.getId());
         assertEquals(existing.getEnvironmentIds().get(1), env3.getId());
         assertEquals(existing.getEnvironmentIds().get(2), env4.getId());
         assertEquals(existing.getEnvironmentIds().get(3), env11.getId());

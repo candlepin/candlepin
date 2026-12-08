@@ -584,15 +584,13 @@ public class ContentData extends CandlepinDTO implements ContentInfo {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null || !(obj instanceof ContentData)) {
+        if (obj == null || !(obj instanceof ContentData that)) {
             return false;
         }
 
         if (obj == this) {
             return true;
         }
-
-        ContentData that = (ContentData) obj;
 
         EqualsBuilder builder = new EqualsBuilder()
             .append(this.uuid, that.uuid)

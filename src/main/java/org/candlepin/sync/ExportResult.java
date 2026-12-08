@@ -14,6 +14,7 @@
  */
 package org.candlepin.sync;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -22,6 +23,7 @@ import java.io.Serializable;
  */
 public class ExportResult implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -352738548332088053L;
 
     private String exportedConsumer;

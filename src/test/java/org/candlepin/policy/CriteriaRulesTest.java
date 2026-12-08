@@ -72,7 +72,7 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
             .getPageData();
 
         assertEquals(1, results.size());
-        assertEquals(physicalPool.getId(), results.get(0).getId());
+        assertEquals(physicalPool.getId(), results.getFirst().getId());
 
         // Make the consumer a guest and try again:
         consumer.setFact("virt.is_guest", "true");
@@ -153,7 +153,7 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
             .getPageData();
 
         assertEquals(1, results.size());
-        assertEquals(virtPool.getId(), results.get(0).getId());
+        assertEquals(virtPool.getId(), results.getFirst().getId());
     }
 
     @Test

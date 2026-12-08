@@ -63,9 +63,9 @@ public class RuntimeExceptionMapperTest extends TestExceptionMapperBase {
         assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
         MultivaluedMap<String, Object> mm =  r.getMetadata();
         assertNotNull(mm);
-        assertEquals(MediaType.APPLICATION_JSON_TYPE, mm.get("Content-Type").get(0));
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, mm.get("Content-Type").getFirst());
         assertEquals("${version}-${release}",
-            r.getMetadata().get(VersionUtil.VERSION_HEADER).get(0));
+            r.getMetadata().get(VersionUtil.VERSION_HEADER).getFirst());
         verifyMessage(r, rtmsg("test exception"));
     }
 
@@ -86,9 +86,9 @@ public class RuntimeExceptionMapperTest extends TestExceptionMapperBase {
         assertNotNull(r);
         MultivaluedMap<String, Object> mm = r.getMetadata();
         assertNotNull(mm);
-        assertEquals(MediaType.APPLICATION_JSON_TYPE, mm.get("Content-Type").get(0));
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, mm.get("Content-Type").getFirst());
         assertEquals("${version}-${release}",
-            r.getMetadata().get(VersionUtil.VERSION_HEADER).get(0));
+            r.getMetadata().get(VersionUtil.VERSION_HEADER).getFirst());
         verifyMessage(r, rtmsg("null accept header"));
     }
 

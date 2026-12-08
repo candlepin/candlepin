@@ -85,7 +85,7 @@ class SCACertificateCuratorTest extends DatabaseTestFixture {
         List<CertSerial> expiredCertificates = this.caCertCurator.listAllExpired();
 
         assertEquals(1, expiredCertificates.size());
-        assertEquals(consumer1.getContentAccessCert().getId(), expiredCertificates.get(0).certId());
+        assertEquals(consumer1.getContentAccessCert().getId(), expiredCertificates.getFirst().certId());
     }
 
     @Test
@@ -93,7 +93,7 @@ class SCACertificateCuratorTest extends DatabaseTestFixture {
         List<CertSerial> expiredCertificates = this.caCertCurator.listAllExpired();
 
         assertEquals(1, expiredCertificates.size());
-        assertEquals(consumer1.getContentAccessCert().getId(), expiredCertificates.get(0).certId());
+        assertEquals(consumer1.getContentAccessCert().getId(), expiredCertificates.getFirst().certId());
     }
 
 

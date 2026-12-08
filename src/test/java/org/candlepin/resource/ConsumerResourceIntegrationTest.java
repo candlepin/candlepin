@@ -311,7 +311,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         assertThat(certificates)
             .hasSize(4);
 
-        Long serial1 = certificates.get(0).getSerial().getId();
+        Long serial1 = certificates.getFirst().getSerial().getId();
         Long serial2 = certificates.get(3).getSerial().getId();
 
         String serialsToFilter = serial1 + "," + serial2;
@@ -326,7 +326,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         assertThat(certificates)
             .hasSize(2);
 
-        assertEquals(serial1, certificates.get(0).getSerial().getId());
+        assertEquals(serial1, certificates.getFirst().getSerial().getId());
         assertEquals(serial2, certificates.get(1).getSerial().getId());
     }
 
@@ -555,10 +555,10 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         pool = poolService.get(pool.getId());
         assertEquals(Long.valueOf(1), pool.getConsumed());
         assertEquals(1, resultList.size());
-        assertEquals(pool.getId(), resultList.get(0).getPool().getId());
+        assertEquals(pool.getId(), resultList.getFirst().getPool().getId());
 
         Entitlement ent = new Entitlement();
-        ent.setId(resultList.get(0).getId());
+        ent.setId(resultList.getFirst().getId());
 
         assertEquals(1, entitlementCertificateCurator.listForEntitlement(ent).size());
     }
@@ -613,7 +613,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         assertEquals(1, certificates.size());
 
         this.consumerResource.unbindBySerial(consumer.getUuid(),
-            Long.valueOf(certificates.get(0).getSerial().getId()));
+            Long.valueOf(certificates.getFirst().getSerial().getId()));
         assertEquals(0, consumerResource.listEntitlements(
             consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null).size());
     }
@@ -858,7 +858,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             null, false, null, null);
 
         List<EntitlementDTO> resultList = (List<EntitlementDTO>) rsp.getEntity();
-        EntitlementDTO ent = resultList.get(0);
+        EntitlementDTO ent = resultList.getFirst();
         assertEquals(1, ent.getCertificates().size());
         CertificateDTO entCertBefore = ent.getCertificates().iterator().next();
 
@@ -951,7 +951,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         List<CertificateDTO> certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
         assertEquals(1, certificates.size());
 
-        CertificateDTO original = certificates.get(0);
+        CertificateDTO original = certificates.getFirst();
         CertificateSerialDTO serialDTO = original.getSerial();
         CertificateSerial serial = new CertificateSerial(serialDTO.getId(),
             Util.toDate(serialDTO.getExpiration()));
@@ -973,7 +973,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
         assertEquals(1, certificates.size());
 
-        assertThat(certificates.get(0))
+        assertThat(certificates.getFirst())
             .isInstanceOf(CertificateDTO.class)
             .extracting(CertificateDTO::getSerial)
             .extracting(CertificateSerialDTO::getId)

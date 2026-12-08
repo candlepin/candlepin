@@ -56,11 +56,9 @@ public class Release extends AbstractHibernateObject {
             return true;
         }
 
-        if (!(anObject instanceof Release)) {
+        if (!(anObject instanceof Release another)) {
             return false;
         }
-
-        Release another = (Release) anObject;
         if (releaseVer == null) {
             return releaseVer == another.getReleaseVer();
         }

@@ -154,11 +154,9 @@ public class AutobindData {
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof AutobindData)) {
+        if (!(other instanceof AutobindData that)) {
             return false;
         }
-
-        AutobindData that = (AutobindData) other;
 
         // TODO: FIXME: Why is owner not part of this!?
 

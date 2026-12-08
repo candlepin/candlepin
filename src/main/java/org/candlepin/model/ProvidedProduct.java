@@ -16,6 +16,7 @@ package org.candlepin.model;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -24,6 +25,7 @@ import java.io.Serializable;
  */
 public class ProvidedProduct implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -6596019311091733072L;
 
     private String productId;
@@ -73,11 +75,9 @@ public class ProvidedProduct implements Serializable {
             return true;
         }
 
-        if (!(anObject instanceof ProvidedProduct)) {
+        if (!(anObject instanceof ProvidedProduct another)) {
             return false;
         }
-
-        ProvidedProduct another = (ProvidedProduct) anObject;
 
         return productId.equals(another.getProductId()) &&
             productName.equals(another.getProductName());

@@ -120,8 +120,7 @@ public class CloudRegistrationData implements CloudRegistrationInfo {
             return true;
         }
 
-        if (obj instanceof CloudRegistrationData) {
-            CloudRegistrationData that = (CloudRegistrationData) obj;
+        if (obj instanceof CloudRegistrationData that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getType(), that.getType())

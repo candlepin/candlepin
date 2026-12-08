@@ -18,6 +18,7 @@ import org.candlepin.exceptions.CandlepinException;
 
 import jakarta.ws.rs.core.Response.Status;
 
+import java.io.Serial;
 
 
 /**
@@ -25,6 +26,7 @@ import jakarta.ws.rs.core.Response.Status;
  * key or value.
  */
 public class PropertyValidationException extends CandlepinException {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     public PropertyValidationException(String message) {

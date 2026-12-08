@@ -47,11 +47,11 @@ public class NodePair implements Comparable<NodePair> {
             return true;
         }
 
-        if (!(other instanceof NodePair)) {
+        if (!(other instanceof NodePair pair)) {
             return false;
         }
 
-        return this.name.equals(((NodePair) other).getName());
+        return this.name.equals(pair.getName());
     }
 
     @Override

@@ -28,6 +28,7 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.NaturalId;
 import org.slf4j.event.Level;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Date;
@@ -58,6 +59,7 @@ public class Owner extends AbstractHibernateObject<Owner>
 
     /** Name of the table backing this object in the database */
     public static final String DB_TABLE = "cp_owner";
+    @Serial
     private static final long serialVersionUID = -7059065874812188165L;
 
     @OneToOne
@@ -625,14 +627,12 @@ public class Owner extends AbstractHibernateObject<Owner>
             return true;
         }
 
-        if (!(obj instanceof Owner)) {
+        if (!(obj instanceof Owner that)) {
             return false;
         }
 
         // Note: if we update the hierarchy such that the parent class has an equals method, we
         // should update this line to also likely check the parent's equality bits.
-        Owner that = (Owner) obj;
-
         // Pull the parent owner IDs, as we're not interested in verifying that the parent owners
         // themselves are equal; just so long as they point to the same parent owner.
         String lpoid = this.getParentOwner() != null ? this.getParentOwner().getId() : null;

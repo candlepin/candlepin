@@ -100,7 +100,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -140,7 +140,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -178,7 +178,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -215,7 +215,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -251,7 +251,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -288,7 +288,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -328,7 +328,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -368,7 +368,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -408,7 +408,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -446,7 +446,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -484,7 +484,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -522,7 +522,7 @@ public class EnvironmentPrioritySpecTest {
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
         EntitlementDTO entitlement = consumerClient.consumers()
-            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).get(0);
+            .bindPoolSync(consumer.getUuid(), pool.getId(), 1).getFirst();
         CertificateDTO firstCert = findFirstCert(entitlement);
         Long oldSerial = firstCert.getSerial().getSerial();
 
@@ -588,7 +588,7 @@ public class EnvironmentPrioritySpecTest {
             .putFactsItem(Facts.CertificateVersion.key(), "3.4")
             .environments(Arrays.asList(env1, env2)));
         assertThat(consumer.getEnvironments()).hasSize(2);
-        assertThat(consumer.getEnvironments().get(0).getName()).isEqualTo(env1.getName());
+        assertThat(consumer.getEnvironments().getFirst().getName()).isEqualTo(env1.getName());
         assertThat(consumer.getEnvironments().get(1).getName()).isEqualTo(env2.getName());
 
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -597,7 +597,7 @@ public class EnvironmentPrioritySpecTest {
         Object export = consumerApi.exportCertificates(consumer.getUuid(), null);
         List<String> payloadCerts = CertificateUtil.extractEncodedCertsFromPayload(export);
         assertThat(payloadCerts).hasSize(1);
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(
                 contentUrl(owner1.getKey(), env1)
@@ -607,13 +607,13 @@ public class EnvironmentPrioritySpecTest {
         consumerApi.updateConsumer(consumer.getUuid(), consumer.environments(List.of(env2, env1)));
         consumer = consumerApi.getConsumer(consumer.getUuid());
         assertThat(consumer.getEnvironments()).hasSize(2);
-        assertThat(consumer.getEnvironments().get(0).getName()).isEqualTo(env2.getName());
+        assertThat(consumer.getEnvironments().getFirst().getName()).isEqualTo(env2.getName());
         assertThat(consumer.getEnvironments().get(1).getName()).isEqualTo(env1.getName());
 
         export = consumerApi.exportCertificates(consumer.getUuid(), null);
         payloadCerts = CertificateUtil.extractEncodedCertsFromPayload(export);
         assertThat(payloadCerts).hasSize(1);
-        assertThatCert(X509Cert.from(payloadCerts.get(0)))
+        assertThatCert(X509Cert.from(payloadCerts.getFirst()))
             .extractingEntitlementPayload()
             .containsOnly(
                 contentUrl(owner1.getKey(), env1)

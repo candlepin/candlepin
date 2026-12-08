@@ -453,7 +453,7 @@ public class ConsumerTest extends DatabaseTestFixture {
 
         lookedUp = consumerCurator.get(consumer.getId());
         assertEquals(2, lookedUp.getGuestIds().size());
-        GuestId installed = lookedUp.getGuestIds().iterator().next();
+        GuestId installed = lookedUp.getGuestIds().getFirst();
         lookedUp.removeGuestId(installed);
 
         consumerCurator.update(lookedUp);

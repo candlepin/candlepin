@@ -91,8 +91,7 @@ public class ActivationKeyDTO extends CandlepinDTO<ActivationKeyDTO> {
                 return true;
             }
 
-            if (obj instanceof ActivationKeyPoolDTO) {
-                ActivationKeyPoolDTO that = (ActivationKeyPoolDTO) obj;
+            if (obj instanceof ActivationKeyPoolDTO that) {
 
                 EqualsBuilder builder = new EqualsBuilder()
                     .append(this.getPool(), that.getPool())
@@ -234,8 +233,7 @@ public class ActivationKeyDTO extends CandlepinDTO<ActivationKeyDTO> {
                 return true;
             }
 
-            if (obj instanceof PoolDTO) {
-                PoolDTO that = (PoolDTO) obj;
+            if (obj instanceof PoolDTO that) {
 
                 EqualsBuilder builder = new EqualsBuilder()
                     .append(this.getId(), that.getId())
@@ -366,8 +364,7 @@ public class ActivationKeyDTO extends CandlepinDTO<ActivationKeyDTO> {
             return true;
         }
 
-        if (obj instanceof ActivationKeyDTO) {
-            ActivationKeyDTO that = (ActivationKeyDTO) obj;
+        if (obj instanceof ActivationKeyDTO that) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

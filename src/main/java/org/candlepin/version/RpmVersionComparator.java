@@ -14,6 +14,7 @@
  */
 package org.candlepin.version;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Comparator;
 
@@ -27,6 +28,7 @@ import java.util.Comparator;
  * check the test.
  */
 public class RpmVersionComparator implements Comparator<String>, Serializable {
+    @Serial
     private static final long serialVersionUID = 4036652892664704660L;
 
     /**

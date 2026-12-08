@@ -266,7 +266,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
         assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertEquals(pool2.getId(), results.getFirst().getId());
     }
 
     @Test
@@ -294,7 +294,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = page.getPageData();
 
         assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertEquals(pool2.getId(), results.getFirst().getId());
     }
 
     @Test
@@ -321,7 +321,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
         assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertEquals(pool2.getId(), results.getFirst().getId());
 
         qualifier.addId(pool1.getId());
 
@@ -360,7 +360,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = page.getPageData();
 
         assertEquals(1, results.size());
-        assertEquals(pool1, results.get(0));
+        assertEquals(pool1, results.getFirst());
     }
 
     @Test
@@ -392,7 +392,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
         assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertEquals(pool2.getId(), results.getFirst().getId());
     }
 
     @Test
@@ -422,7 +422,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
         assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertEquals(pool2.getId(), results.getFirst().getId());
     }
 
     @Test
@@ -450,7 +450,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
         assertEquals(1, results.size());
-        assertEquals(pool, results.get(0));
+        assertEquals(pool, results.getFirst());
     }
 
     @ParameterizedTest
@@ -583,7 +583,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
         assertEquals(1, results.size());
-        assertEquals(pool, results.get(0));
+        assertEquals(pool, results.getFirst());
     }
 
     /**
@@ -657,7 +657,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool);
 
         List<Pool> results = listPoolsByOwnerAndProduct(p, owner);
-        Pool onlyPool = results.get(0);
+        Pool onlyPool = results.getFirst();
 
         assertEquals("An Extremely Great Product", onlyPool.getProductName());
     }
@@ -739,11 +739,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         sub.setEndDate(TestUtil.createDate(2020, 1, 1));
         sub.setModified(new Date());
 
-        Pool newPool = poolManager.createAndEnrichPools(sub).get(0);
+        Pool newPool = poolManager.createAndEnrichPools(sub).getFirst();
         List<Pool> pools = poolCurator.getBySubscriptionId(owner, sub.getId());
 
-        assertEquals(160L, pools.get(0).getQuantity().longValue());
-        assertEquals(newPool.getQuantity(), pools.get(0).getQuantity());
+        assertEquals(160L, pools.getFirst().getQuantity().longValue());
+        assertEquals(newPool.getQuantity(), pools.getFirst().getQuantity());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
@@ -1762,7 +1762,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         sub.setEndDate(TestUtil.createDate(2020, 1, 1));
         sub.setModified(new Date());
 
-        Pool sourcePool = poolManager.createAndEnrichPools(sub).get(0);
+        Pool sourcePool = poolManager.createAndEnrichPools(sub).getFirst();
         poolCurator.create(sourcePool);
         Entitlement e = new Entitlement(sourcePool, consumer, owner, 1);
         e.setId(Util.generateDbUUID());
@@ -1875,7 +1875,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             this.createPool(owner, "pool3"));
 
         List<Pool> pools = Arrays.asList(
-            existing.get(0),
+            existing.getFirst(),
             null,
             existing.get(2));
 
@@ -1917,7 +1917,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Pool> result = poolCurator.getPoolsBySubscriptionId(pool.getSubscriptionId());
         assertEquals(1, result.size());
-        assertEquals(pool, result.get(0));
+        assertEquals(pool, result.getFirst());
     }
 
     @Test
@@ -1986,7 +1986,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> result = this.poolCurator.listAvailableEntitlementPools(qualifier);
         assertEquals(1, result.getPageData().size());
-        assertEquals("subscriptionId-phil", result.getPageData().get(0).getSubscriptionId());
+        assertEquals("subscriptionId-phil", result.getPageData().getFirst().getSubscriptionId());
     }
 
     @Test
@@ -2164,7 +2164,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> pools = this.setupPrimaryPoolsTests();
 
         Pool actual = getPrimaryPoolBySubscriptionId("sub1");
-        assertEquals(pools.get(0), actual);
+        assertEquals(pools.getFirst(), actual);
 
         actual = getPrimaryPoolBySubscriptionId("sub2");
         assertEquals(pools.get(1), actual);
@@ -2177,7 +2177,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> pools = this.setupPrimaryPoolsTests();
         List<Pool> expected = new LinkedList<>();
 
-        expected.add(pools.get(0));
+        expected.add(pools.getFirst());
         expected.add(pools.get(1));
         expected.add(pools.get(4));
 
@@ -3299,7 +3299,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = listPoolsByOwnerAndProduct(childProduct, owner);
 
         assertEquals(1, results.size());
-        assertEquals(pool.getId(), results.get(0).getId());
+        assertEquals(pool.getId(), results.getFirst().getId());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
@@ -3737,7 +3737,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         sub1.setStartDate(Date.from(Instant.now().minus(3, ChronoUnit.DAYS)));
         sub1.setEndDate(Date.from(Instant.now().plus(3, ChronoUnit.DAYS)));
         sub1.setModified(new Date());
-        Pool pool1 = poolManager.createAndEnrichPools(sub1).get(0);
+        Pool pool1 = poolManager.createAndEnrichPools(sub1).getFirst();
 
         Subscription sub2 = TestUtil.createSubscription(owner2, prod2);
         sub2.setId(Util.generateDbUUID());
@@ -3745,7 +3745,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         sub2.setStartDate(Date.from(Instant.now().minus(3, ChronoUnit.DAYS)));
         sub2.setEndDate(Date.from(Instant.now().plus(3, ChronoUnit.DAYS)));
         sub2.setModified(new Date());
-        Pool pool2 = poolManager.createAndEnrichPools(sub2).get(0);
+        Pool pool2 = poolManager.createAndEnrichPools(sub2).getFirst();
 
         Subscription sub3 = TestUtil.createSubscription(owner3, prod3);
         sub3.setId(Util.generateDbUUID());
@@ -3753,7 +3753,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         sub3.setStartDate(Date.from(Instant.now().minus(3, ChronoUnit.DAYS)));
         sub3.setEndDate(Date.from(Instant.now().plus(3, ChronoUnit.DAYS)));
         sub3.setModified(new Date());
-        poolManager.createAndEnrichPools(sub3).get(0);
+        poolManager.createAndEnrichPools(sub3).getFirst();
 
         String sourceSubId1 = pool1.getSourceSubscription().getSubscriptionId();
         String sourceSubId2 = pool2.getSourceSubscription().getSubscriptionId();

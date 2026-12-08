@@ -58,7 +58,7 @@ public class CustomizableModules {
                 log.info("Found custom module {}", entry.getKey());
                 Class<? extends Module> c = (Class<? extends Module>)
                     Class.forName(entry.getValue());
-                toReturn.add(c.newInstance());
+                toReturn.add(c.getDeclaredConstructor().newInstance());
             }
 
             return toReturn;

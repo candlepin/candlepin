@@ -207,7 +207,7 @@ public class PoolHelperTest {
 
         List<Pool> hostRestrictedPools = poolOperations.creations();
         assertEquals(1, hostRestrictedPools.size());
-        Pool hostRestrictedPool = hostRestrictedPools.get(0);
+        Pool hostRestrictedPool = hostRestrictedPools.getFirst();
         assertEquals(targetPool.getId(), hostRestrictedPool.getAttributeValue("source_pool_id"));
         assertEquals(-1L, (long) hostRestrictedPool.getQuantity());
         assertEquals(2, hostRestrictedPool.getProduct().getAttributes().size());

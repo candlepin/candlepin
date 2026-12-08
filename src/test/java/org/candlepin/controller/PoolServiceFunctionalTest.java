@@ -207,7 +207,7 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
         List<Pool> pools = poolCurator.listByOwner(o);
         assertEquals(5, poolCurator.listByOwner(o).size());
 
-        this.poolService.deletePools(Arrays.asList(pool, pools.get(0)));
+        this.poolService.deletePools(Arrays.asList(pool, pools.getFirst()));
 
         pools = poolCurator.listByOwner(o);
         assertEquals(3, pools.size());
@@ -224,7 +224,7 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
             .on(new Date())
             .forProducts(Set.of(monitoring.getId()));
 
-        Entitlement e = poolManager.entitleByProducts(data).get(0);
+        Entitlement e = poolManager.entitleByProducts(data).getFirst();
         this.poolService.revokeEntitlement(e);
 
         List<Entitlement> entitlements = entitlementCurator.listByConsumer(parentSystem);
@@ -239,7 +239,7 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
 
         Pool monitoringPool = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData()
-            .get(0);
+            .getFirst();
         assertEquals(Long.valueOf(5), monitoringPool.getQuantity());
 
         Map<String, Integer> poolQuantities = new HashMap<>();
@@ -250,7 +250,7 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
         consumerCurator.get(parentSystem.getId());
         assertEquals(3, parentSystem.getEntitlementCount());
 
-        this.poolService.revokeEntitlement(eList.get(0));
+        this.poolService.revokeEntitlement(eList.getFirst());
         assertEquals(Long.valueOf(0), monitoringPool.getConsumed());
         consumerCurator.get(parentSystem.getId());
         assertEquals(0, parentSystem.getEntitlementCount());
@@ -275,7 +275,7 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
             .on(new Date())
             .forProducts(Set.of(monitoring.getId()));
 
-        Entitlement e = poolManager.entitleByProducts(data).get(0);
+        Entitlement e = poolManager.entitleByProducts(data).getFirst();
         CertificateSerial serial = e.getCertificates().iterator().next().getSerial();
         this.poolService.revokeEntitlement(e);
 

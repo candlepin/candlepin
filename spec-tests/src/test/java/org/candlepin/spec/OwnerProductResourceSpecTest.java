@@ -246,7 +246,7 @@ public class OwnerProductResourceSpecTest {
         prod = ownerProductApi.updateProduct(owner.getKey(), prod.getId(), prod);
         assertEquals(prod.getMultiplier(), prod2.getMultiplier());
         assertEquals(tempAttributes.size(), prod.getAttributes().size());
-        assertEquals(prod.getAttributes().get(0), tempAttributes.get(0));
+        assertEquals(prod.getAttributes().getFirst(), tempAttributes.getFirst());
 
         // Verify dependent products update
         prod.setDependentProductIds(prod2.getDependentProductIds());
@@ -254,7 +254,7 @@ public class OwnerProductResourceSpecTest {
         assertEquals(prod.getDependentProductIds(), prod2.getDependentProductIds());
         assertEquals(prod.getMultiplier(), prod2.getMultiplier());
         assertEquals(tempAttributes.size(), prod.getAttributes().size());
-        assertEquals(prod.getAttributes().get(0), tempAttributes.get(0));
+        assertEquals(prod.getAttributes().getFirst(), tempAttributes.getFirst());
     }
 
     @Test
@@ -933,14 +933,14 @@ public class OwnerProductResourceSpecTest {
                 }
 
                 // Create an active and inactive global subscription for this org
-                subscriptions.add(this.createSubscription(owner, globalProducts.get(0), true));
+                subscriptions.add(this.createSubscription(owner, globalProducts.getFirst(), true));
                 subscriptions.add(this.createSubscription(owner, globalProducts.get(1), false));
-                this.mapProductInfo(globalProducts.get(0), null, owner);
+                this.mapProductInfo(globalProducts.getFirst(), null, owner);
 
                 // Create an active and inactive custom subscription
-                this.createPool(owner, ownerProducts.get(0), true);
+                this.createPool(owner, ownerProducts.getFirst(), true);
                 this.createPool(owner, ownerProducts.get(1), false);
-                this.mapProductInfo(ownerProducts.get(0), owner, owner);
+                this.mapProductInfo(ownerProducts.getFirst(), owner, owner);
             }
 
             this.commitGlobalSubscriptions(subscriptions);
@@ -1589,9 +1589,9 @@ public class OwnerProductResourceSpecTest {
                     prod - p20
             */
 
-            products.get(0).setDerivedProduct(products.get(1));
-            products.get(0).addProvidedProductsItem(products.get(5));
-            products.get(0).addProvidedProductsItem(products.get(6));
+            products.getFirst().setDerivedProduct(products.get(1));
+            products.getFirst().addProvidedProductsItem(products.get(5));
+            products.getFirst().addProvidedProductsItem(products.get(6));
 
             products.get(1).addProvidedProductsItem(products.get(2));
             products.get(1).addProvidedProductsItem(products.get(3));
@@ -1620,7 +1620,7 @@ public class OwnerProductResourceSpecTest {
             }
 
             // create some pools to link to our product tree
-            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(0)));
+            this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.getFirst()));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(7)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(8)));
             this.adminClient.owners().createPool(owner.getKey(), Pools.random(products.get(19)));

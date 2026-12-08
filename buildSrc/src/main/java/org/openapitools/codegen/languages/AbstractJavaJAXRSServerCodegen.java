@@ -175,7 +175,7 @@ public abstract class AbstractJavaJAXRSServerCodegen extends AbstractJavaCodegen
                                 tags.add(value);
                             }
                             if (operation.getTags().size() > 0) {
-                                String tag = operation.getTags().get(0);
+                                String tag = operation.getTags().getFirst();
                                 operation.setTags(Arrays.asList(tag));
                             }
                             operation.addExtension("x-tags", tags);
@@ -206,7 +206,7 @@ public abstract class AbstractJavaJAXRSServerCodegen extends AbstractJavaCodegen
             List<CodegenOperation> ops = operations.getOperation();
             for (CodegenOperation operation : ops) {
                 if (operation.hasConsumes == Boolean.TRUE) {
-                    Map<String, String> firstType = operation.consumes.get(0);
+                    Map<String, String> firstType = operation.consumes.getFirst();
                     if (firstType != null) {
                         if ("multipart/form-data".equals(firstType.get("mediaType"))) {
                             operation.isMultipart = Boolean.TRUE;

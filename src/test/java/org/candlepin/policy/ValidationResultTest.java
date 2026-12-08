@@ -45,7 +45,7 @@ public class ValidationResultTest {
     public void addErrorsNull() {
         vr.addError((ValidationError) null);
         assertFalse(vr.getErrors().isEmpty());
-        assertTrue(null == vr.getErrors().get(0));
+        assertTrue(null == vr.getErrors().getFirst());
     }
 
     @Test
@@ -60,7 +60,7 @@ public class ValidationResultTest {
         ValidationError ve = mock(ValidationError.class);
         vr.addError(ve);
         assertFalse(vr.getErrors().isEmpty());
-        assertEquals(ve, vr.getErrors().get(0));
+        assertEquals(ve, vr.getErrors().getFirst());
     }
 
     @Test
@@ -73,7 +73,7 @@ public class ValidationResultTest {
     public void addErrorKeyNull() {
         vr.addError((RulesValidationError) null);
         assertFalse(vr.getErrorKeys().isEmpty());
-        assertNull(vr.getErrorKeys().get(0));
+        assertNull(vr.getErrorKeys().getFirst());
     }
 
     @Test
@@ -81,7 +81,7 @@ public class ValidationResultTest {
         RulesValidationError ve = mock(RulesValidationError.class);
         vr.addError(ve);
         assertFalse(vr.getErrorKeys().isEmpty());
-        assertEquals(ve, vr.getErrorKeys().get(0));
+        assertEquals(ve, vr.getErrorKeys().getFirst());
     }
 
     @Test
@@ -101,14 +101,14 @@ public class ValidationResultTest {
         ValidationWarning vw = mock(ValidationWarning.class);
         vr.addWarning(vw);
         assertFalse(vr.getWarnings().isEmpty());
-        assertEquals(vw, vr.getWarnings().get(0));
+        assertEquals(vw, vr.getWarnings().getFirst());
     }
 
     @Test
     public void addWarningString() {
         vr.addWarning("warning");
         assertFalse(vr.getWarnings().isEmpty());
-        assertEquals("warning", vr.getWarnings().get(0).getResourceKey());
+        assertEquals("warning", vr.getWarnings().getFirst().getResourceKey());
     }
 
     @Test

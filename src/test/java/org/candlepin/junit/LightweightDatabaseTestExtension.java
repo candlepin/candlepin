@@ -106,12 +106,8 @@ public class LightweightDatabaseTestExtension extends AbstractDatabaseTestExtens
             this.em.close();
         }
 
-        Connection connection = DriverManager.getConnection(this.getJdbcUrl(), "sa", "");
-        try (Statement stmt = connection.createStatement()) {
+        try (Connection connection = DriverManager.getConnection(this.getJdbcUrl(), "sa", ""); Statement stmt = connection.createStatement()) {
             stmt.executeUpdate(String.format(TRUNCATE_SQL, "PUBLIC"));
-        }
-        finally {
-            connection.close();
         }
     }
 

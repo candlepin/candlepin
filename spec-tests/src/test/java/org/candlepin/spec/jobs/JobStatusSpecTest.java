@@ -214,7 +214,7 @@ class JobStatusSpecTest {
             Set.of(job1.getId(), job2.getId(), job3.getId()), null, null, Set.of(owner.getKey()), null,
             null, null, null, null, 3, 1, "desc", "id");
         assertEquals(1, jobs.size());
-        assertEquals(job1.getId(), jobs.get(0).getId());
+        assertEquals(job1.getId(), jobs.getFirst().getId());
     }
 
     @Test

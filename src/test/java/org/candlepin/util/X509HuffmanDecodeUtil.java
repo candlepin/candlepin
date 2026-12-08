@@ -232,11 +232,11 @@ public class X509HuffmanDecodeUtil {
                 return true;
             }
 
-            if (!(other instanceof NodePair)) {
+            if (!(other instanceof NodePair pair)) {
                 return false;
             }
 
-            return this.name.equals(((NodePair) other).getName());
+            return this.name.equals(pair.getName());
         }
 
         /**
@@ -259,8 +259,8 @@ public class X509HuffmanDecodeUtil {
 
     private HuffNode makeTrie(List<HuffNode> nodesList) {
         // drop the first node if path node value, it is not needed
-        if (nodesList.get(0).getValue() instanceof PathNode) {
-            nodesList.remove(0);
+        if (nodesList.getFirst().getValue() instanceof PathNode) {
+            nodesList.removeFirst();
         }
 
         while (nodesList.size() > 1) {
@@ -274,7 +274,7 @@ public class X509HuffmanDecodeUtil {
             nodesList.add(merged);
         }
 
-        return nodesList.get(0);
+        return nodesList.getFirst();
     }
 
     private int findSmallest(int exclude, List<HuffNode> nodes) {

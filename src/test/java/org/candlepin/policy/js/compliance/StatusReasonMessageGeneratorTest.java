@@ -48,7 +48,7 @@ public class StatusReasonMessageGeneratorTest {
 
     @BeforeEach
     public void setUp() {
-        Locale locale = new Locale("en_US");
+        Locale locale = Locale.of("en_US");
         I18n i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale,
             I18nFactory.FALLBACK);
         generator = new StatusReasonMessageGenerator(i18n);

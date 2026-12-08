@@ -108,7 +108,7 @@ public class PoolUnlimitedPrimarySpecTest {
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), poolNoVirt.getId(), 300);
         List<EntitlementDTO> ents = physicalClient.consumers().listEntitlements(physicalSystem.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(300, ents.get(0).getQuantity());
+        assertEquals(300, ents.getFirst().getQuantity());
     }
 
     @Test
@@ -119,7 +119,7 @@ public class PoolUnlimitedPrimarySpecTest {
         // primary pool quantity expected to be -1
         PoolDTO primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolVirtProductMuliplier.getId()))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, primaryPool.getQuantity());
 
         // consume primary pool with physical client in any quantity
@@ -127,13 +127,13 @@ public class PoolUnlimitedPrimarySpecTest {
         pools = ownerApi.listOwnerPools(owner.getKey());
         primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolVirtProductMuliplier.getId()))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, primaryPool.getQuantity());
 
         PoolDTO subPool = pools.stream()
             .filter(x -> x.getSubscriptionId().equals(poolVirtProductMuliplier.getSubscriptionId()) &&
                 ("UNMAPPED_GUEST".equals(x.getType()) || "BONUS".equals(x.getType())))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, subPool.getQuantity());
     }
 
@@ -146,7 +146,7 @@ public class PoolUnlimitedPrimarySpecTest {
         // primary pool quantity expected to be -1
         PoolDTO primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, primaryPool.getQuantity());
 
         // consume primary pool with physical client in any quantity
@@ -154,14 +154,14 @@ public class PoolUnlimitedPrimarySpecTest {
         pools = ownerApi.listOwnerPools(owner.getKey());
         primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, primaryPool.getQuantity());
 
         final String subId = poolVirtInstanceMuliplier.getSubscriptionId();
         PoolDTO subPool = pools.stream()
             .filter(x -> x.getSubscriptionId().equals(subId) &&
                 ("UNMAPPED_GUEST".equals(x.getType()) || "BONUS".equals(x.getType())))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, subPool.getQuantity());
     }
 
@@ -185,14 +185,14 @@ public class PoolUnlimitedPrimarySpecTest {
         // primary pool quantity expected to be -1
         PoolDTO primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, primaryPool.getQuantity());
 
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), primaryPool.getId(), 1000);
         pools = ownerApi.listOwnerPools(owner.getKey());
         primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
-            .toList().get(0);
+            .toList().getFirst();
         assertEquals(-1L, primaryPool.getQuantity());
     }
 
@@ -205,11 +205,11 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO guestPool = pools.stream()
             .filter(x -> "true".equals(getAttributeValue("pool_derived", x.getAttributes())) &&
                 "UNMAPPED_GUEST".equals(x.getType()))
-            .toList().get(0);
+            .toList().getFirst();
         guestUnmappedClient.consumers().bindPool(guestUnmapped.getUuid(), guestPool.getId(), 4000);
         List<EntitlementDTO> ents = guestUnmappedClient.consumers().listEntitlements(guestUnmapped.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(4000, ents.get(0).getQuantity());
+        assertEquals(4000, ents.getFirst().getQuantity());
     }
 
     @Test
@@ -223,12 +223,12 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO guestPool = pools.stream()
             .filter(x -> "true".equals(getAttributeValue("pool_derived", x.getAttributes())) &&
                 "ENTITLEMENT_DERIVED".equals(x.getType()))
-            .toList().get(0);
+            .toList().getFirst();
 
         guestClient.consumers().bindPool(guest.getUuid(), guestPool.getId(), 5000);
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(5000, ents.get(0).getQuantity());
+        assertEquals(5000, ents.getFirst().getQuantity());
     }
 
     @Test
@@ -242,12 +242,12 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO guestPool = pools.stream()
             .filter(x -> "true".equals(getAttributeValue("pool_derived", x.getAttributes())) &&
                 "ENTITLEMENT_DERIVED".equals(x.getType()))
-            .toList().get(0);
+            .toList().getFirst();
 
         guestClient.consumers().bindPool(guest.getUuid(), guestPool.getId(), 4);
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(4, ents.get(0).getQuantity());
+        assertEquals(4, ents.getFirst().getQuantity());
     }
 
     @Test
@@ -260,12 +260,12 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO guestPool = pools.stream()
             .filter(x -> "true".equals(getAttributeValue("pool_derived", x.getAttributes())) &&
                 "UNMAPPED_GUEST".equals(x.getType()))
-            .toList().get(0);
+            .toList().getFirst();
 
         guestUnmappedClient.consumers().bindPool(guestUnmapped.getUuid(), guestPool.getId(), 600);
         List<EntitlementDTO> ents = guestUnmappedClient.consumers().listEntitlements(guestUnmapped.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(600, ents.get(0).getQuantity());
+        assertEquals(600, ents.getFirst().getQuantity());
     }
 
     private PoolDTO createUnlimitedPool(ProductDTO product) throws ApiException {
@@ -282,7 +282,7 @@ public class PoolUnlimitedPrimarySpecTest {
             .filter(x -> name.equals(x.getName()))
             .toList();
         if (matches.size() > 0) {
-            return matches.get(0).getValue();
+            return matches.getFirst().getValue();
         }
         return null;
     }

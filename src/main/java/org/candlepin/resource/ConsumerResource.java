@@ -1292,7 +1292,7 @@ public class ConsumerResource implements ConsumerApi {
         if (httpRequest != null) {
             List<String> userAgent = httpRequest.getHttpHeaders().getRequestHeader("user-agent");
             if (type.isManifest() && userAgent != null &&
-                userAgent.size() > 0 && userAgent.get(0).startsWith("RHSM/")) {
+                userAgent.size() > 0 && userAgent.getFirst().startsWith("RHSM/")) {
                 throw new BadRequestException(
                     i18n.tr("You may not create a manifest consumer via Subscription Manager."));
             }
@@ -1489,33 +1489,31 @@ public class ConsumerResource implements ConsumerApi {
         // rights for. If more than one, we have to error out. In case of autoregistration principals, they
         // have the owner key set from the token itself.
         if (ownerKey == null) {
-            if (principal instanceof UserPrincipal) {
-                // check for this cast?
-                List<String> ownerKeys = ((UserPrincipal) principal).getOwnerKeys();
+            switch (principal) {
+                case UserPrincipal userPrincipal -> {
+                    // check for this cast?
+                    List<String> ownerKeys = userPrincipal.getOwnerKeys();
 
-                if (ownerKeys.size() != 1) {
-                    OwnerInfo primary = ((UserPrincipal) principal).getPrimaryOwner();
-                    if (primary == null) {
-                        throw new BadRequestException(
-                            i18n.tr("You must specify an organization for new units."));
+                    if (ownerKeys.size() != 1) {
+                        OwnerInfo primary = userPrincipal.getPrimaryOwner();
+                        if (primary == null) {
+                            throw new BadRequestException(
+                                i18n.tr("You must specify an organization for new units."));
+                        }
+                        ownerKey = primary.getKey();
                     }
-                    ownerKey = primary.getKey();
+                    else {
+                        ownerKey = ownerKeys.getFirst();
+                    }
                 }
-                else {
-                    ownerKey = ownerKeys.get(0);
+                case AnonymousCloudConsumerPrincipal anonymPrincipal -> ownerKey = anonymPrincipal.getAnonymousCloudConsumer().getOwnerKey();
+                case CloudConsumerPrincipal cloudConsumerPrincipal -> ownerKey = cloudConsumerPrincipal.getOwnerKey();
+                case null, default -> {
+                    // There's no resolution we can perform here.
+                    log.warn("Cannot determine organization with which to register client: {}", principal);
+                    String errmsg = i18n.tr("Client is not authorized to register with any organization");
+                    throw new BadRequestException(errmsg);
                 }
-            }
-            else if (principal instanceof AnonymousCloudConsumerPrincipal anonymPrincipal) {
-                ownerKey = anonymPrincipal.getAnonymousCloudConsumer().getOwnerKey();
-            }
-            else if (principal instanceof CloudConsumerPrincipal cloudConsumerPrincipal) {
-                ownerKey = cloudConsumerPrincipal.getOwnerKey();
-            }
-            else {
-                // There's no resolution we can perform here.
-                log.warn("Cannot determine organization with which to register client: {}", principal);
-                String errmsg = i18n.tr("Client is not authorized to register with any organization");
-                throw new BadRequestException(errmsg);
             }
         }
 
@@ -1552,13 +1550,13 @@ public class ConsumerResource implements ConsumerApi {
         }
 
         // Check permissions for current principal on the owner:
-        if ((principal instanceof UserPrincipal) &&
+        if ((principal instanceof UserPrincipal userPrincipal1) &&
             !principal.canAccess(owner, SubResource.CONSUMERS, Access.CREATE)) {
 
             log.warn("User {} does not have access to create consumers in org {}",
                 principal.getPrincipalName(), owner.getKey());
 
-            List<Owner> owners = ((UserPrincipal) principal).getOwners();
+            List<Owner> owners = userPrincipal1.getOwners();
             boolean isOwnerContained = owners != null && owners.stream()
                 .anyMatch(t -> t != null && t.getOwnerId().equals(owner.getOwnerId()));
             if (isOwnerContained) {

@@ -10,7 +10,6 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,7 +29,7 @@ public class SpecVersion implements Plugin<Project> {
 
         // Read the spec file from (projectRoot)/candlepin.spec.tmpl
         String absPath = project.getRootProject().getProjectDir().getAbsolutePath();
-        Path specFilePath = Paths.get(absPath, "candlepin.spec.tmpl");
+        Path specFilePath = Path.of(absPath, "candlepin.spec.tmpl");
 
         try (BufferedReader bufferedReader = new BufferedReader(new FileReader(specFilePath.toFile()))) {
             String line;

@@ -16,6 +16,8 @@ package org.candlepin.exceptions;
 
 import jakarta.ws.rs.core.Response.Status;
 
+import java.io.Serial;
+
 /**
  * IseException
  */
@@ -29,6 +31,7 @@ public class IseException extends CandlepinException {
         super(Status.INTERNAL_SERVER_ERROR, message, t);
     }
 
+    @Serial
     private static final long serialVersionUID = 4256788923174204495L;
 
 }

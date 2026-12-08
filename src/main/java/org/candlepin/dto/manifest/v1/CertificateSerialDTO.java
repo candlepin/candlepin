@@ -119,8 +119,7 @@ public class CertificateSerialDTO extends TimestampedCandlepinDTO<CertificateSer
             return true;
         }
 
-        if (obj instanceof CertificateSerialDTO && super.equals(obj)) {
-            CertificateSerialDTO that = (CertificateSerialDTO) obj;
+        if (obj instanceof CertificateSerialDTO that && super.equals(obj)) {
 
             EqualsBuilder builder = new EqualsBuilder()
                 .append(this.getId(), that.getId())

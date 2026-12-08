@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import tools.jackson.core.JacksonException;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +35,7 @@ import java.util.List;
  * An entity interacting with Candlepin
  */
 public abstract class Principal implements Serializable, java.security.Principal {
+    @Serial
     private static final long serialVersionUID = 907789978604269132L;
 
     private static Logger log = LoggerFactory.getLogger(Principal.class);

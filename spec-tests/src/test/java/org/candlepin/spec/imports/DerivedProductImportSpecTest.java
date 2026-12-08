@@ -106,7 +106,7 @@ public class DerivedProductImportSpecTest {
             .extracting(PoolDTO::getProductId)
             .isEqualTo(sdcProduct.getId());
 
-        PoolDTO sdcPool = pools1.get(0);
+        PoolDTO sdcPool = pools1.getFirst();
 
         // Everything from this point on has nothing to do with import or manifests! Why is it here?
 
@@ -154,7 +154,7 @@ public class DerivedProductImportSpecTest {
             .isNotNull()
             .hasSize(1);
 
-        assertThat(adminClient.entitlements().getUpstreamCert(guestEnts.get(0).getId()))
+        assertThat(adminClient.entitlements().getUpstreamCert(guestEnts.getFirst().getId()))
             .startsWith("-----BEGIN CERTIFICATE-----");
     }
 }

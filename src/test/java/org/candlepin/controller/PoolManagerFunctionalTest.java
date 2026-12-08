@@ -235,13 +235,13 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
         List<Pool> pools = poolCurator.listByOwner(o);
         assertTrue(pools.size() > 0);
 
-        Pool virtHostPool = listPoolsByOwnerAndProduct(o, virtHost.getId()).get(0);
+        Pool virtHostPool = listPoolsByOwnerAndProduct(o, virtHost.getId()).getFirst();
         assertNotNull(virtHostPool);
     }
 
     @Test
     public void testQuantityCheck() throws Exception {
-        Pool monitoringPool = listPoolsByOwnerAndProduct(o, monitoring.getId()).get(0);
+        Pool monitoringPool = listPoolsByOwnerAndProduct(o, monitoring.getId()).getFirst();
         assertEquals(Long.valueOf(5), monitoringPool.getQuantity());
         AutobindData data = new AutobindData(parentSystem, o)
             .on(new Date())
@@ -263,7 +263,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
             .on(new Date())
             .forProducts(Set.of(provisioning.getId()));
 
-        this.entitlementCurator.refresh(poolManager.entitleByProducts(data).get(0));
+        this.entitlementCurator.refresh(poolManager.entitleByProducts(data).getFirst());
         regenerateECAndAssertNotSameCertificates();
     }
 
@@ -290,9 +290,9 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
         ArrayList<org.candlepin.dto.api.server.v1.BrandingDTO> list = new ArrayList<>(brandingSet);
         list.sort(Comparator.comparing(org.candlepin.dto.api.server.v1.BrandingDTO::getName));
 
-        assertEquals("branding1", list.get(0).getName());
-        assertEquals("product1", list.get(0).getProductId());
-        assertEquals("type1", list.get(0).getType());
+        assertEquals("branding1", list.getFirst().getName());
+        assertEquals("product1", list.getFirst().getProductId());
+        assertEquals("type1", list.getFirst().getType());
         assertEquals("branding2", list.get(1).getName());
         assertEquals("product2", list.get(1).getProductId());
         assertEquals("type2", list.get(1).getType());
@@ -306,8 +306,8 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
             .on(new Date())
             .forProducts(Set.of(provisioning.getId()));
 
-        this.entitlementCurator.refresh(poolManager.entitleByProducts(data).get(0));
-        this.entitlementCurator.refresh(poolManager.entitleByProducts(data).get(0));
+        this.entitlementCurator.refresh(poolManager.entitleByProducts(data).getFirst());
+        this.entitlementCurator.refresh(poolManager.entitleByProducts(data).getFirst());
         regenerateECAndAssertNotSameCertificates();
     }
 
@@ -632,9 +632,9 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
             assertNotNull(e.getResults());
             assertEquals(2, e.getResults().entrySet().size());
             assertEquals("rulefailed.no.entitlements.available", e.getResults().get(pool1.getId())
-                .getErrors().get(0).getResourceKey());
+                .getErrors().getFirst().getResourceKey());
             assertEquals("rulefailed.no.entitlements.available", e.getResults().get(pool2.getId())
-                .getErrors().get(0).getResourceKey());
+                .getErrors().getFirst().getResourceKey());
         }
 
     }
@@ -673,7 +673,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
 
         List<Entitlement> results = poolManager.entitleByPools(system, poolQuantities);
         assertEquals(2, results.size());
-        assertEquals(1, results.get(0).getQuantity().intValue());
+        assertEquals(1, results.getFirst().getQuantity().intValue());
         assertEquals(1, results.get(1).getQuantity().intValue());
     }
 
@@ -724,11 +724,11 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
             pools.add(pool);
         }
 
-        entitlements.add(this.createEntitlement(owner, consumers.get(0), pools.get(2), null));
+        entitlements.add(this.createEntitlement(owner, consumers.getFirst(), pools.get(2), null));
         entitlements.add(this.createEntitlement(owner, consumers.get(1), pools.get(3), null));
         entitlements.add(this.createEntitlement(owner, consumers.get(2), pools.get(4), null));
         entitlements.add(this.createEntitlement(owner, consumers.get(3), pools.get(5), null));
-        entitlements.get(0).setEndDateOverride(activeEnd);
+        entitlements.getFirst().setEndDateOverride(activeEnd);
         entitlements.get(1).setEndDateOverride(activeEnd);
         entitlements.get(2).setEndDateOverride(expiredEnd);
         entitlements.get(3).setEndDateOverride(expiredEnd);
@@ -740,7 +740,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
 
         this.poolManager.cleanupExpiredPools();
 
-        assertNotNull(this.poolCurator.get(pools.get(0).getId())); // Active pool, no ent
+        assertNotNull(this.poolCurator.get(pools.getFirst().getId())); // Active pool, no ent
         assertNull(this.poolCurator.get(pools.get(1).getId())); // Expired pool, no ent
         assertNotNull(this.poolCurator.get(pools.get(2).getId())); // Active pool, active ent
         assertNotNull(this.poolCurator.get(pools.get(3).getId())); // Expired pool, active ent
@@ -842,7 +842,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
         this.refresherFactory.getRefresher(subAdapter).add(owner).run();
         List<Pool> pools = listPoolsByOwnerAndProduct(owner, prod.getId());
         assertEquals(1, pools.size());
-        Pool newPool = pools.get(0);
+        Pool newPool = pools.getFirst();
 
         assertEquals(sub.getId(), newPool.getSubscriptionId());
         assertEquals(sub.getQuantity(), newPool.getQuantity());
@@ -919,7 +919,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
 
         List<Pool> pools = listPoolsByOwnerAndProduct(owner, prod.getId());
         assertEquals(1, pools.size());
-        Pool newPool = pools.get(0);
+        Pool newPool = pools.getFirst();
         String poolId = newPool.getId();
 
         // Now delete the subscription:
@@ -1137,7 +1137,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
 
         List<Pool> pools = poolManager.createAndEnrichPools(sub);
         assertTrue(pools.size() > 0);
-        Pool pool = pools.get(0);
+        Pool pool = pools.getFirst();
 
         sub.setQuantity(subQ);
 
@@ -1229,7 +1229,7 @@ public class PoolManagerFunctionalTest extends DatabaseTestFixture {
         poolQuantities.put(consumerPool.getId(), 3);
         List<Entitlement> entitlements = poolManager.entitleByPools(consumer, poolQuantities);
 
-        Entitlement ent = entitlements.get(0);
+        Entitlement ent = entitlements.getFirst();
         assertEquals(3, (int) ent.getQuantity());
 
         poolManager.adjustEntitlementQuantity(consumer, ent, 5);

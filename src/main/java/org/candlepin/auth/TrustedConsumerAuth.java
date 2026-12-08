@@ -49,7 +49,7 @@ public class TrustedConsumerAuth extends ConsumerAuth {
         String consumerUUID = null;
 
         if (null != header && header.size() > 0) {
-            consumerUUID = header.get(0);
+            consumerUUID = header.getFirst();
         }
 
         if (consumerUUID != null) {

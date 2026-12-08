@@ -241,8 +241,8 @@ public class JobManagerTest {
                     }
                 }
 
-                if (args[1] instanceof CronTrigger) {
-                    schedule = ((CronTrigger) args[1]).getCronExpression();
+                if (args[1] instanceof CronTrigger trigger) {
+                    schedule = trigger.getCronExpression();
                 }
                 else {
                     schedule = "unknown trigger: " +

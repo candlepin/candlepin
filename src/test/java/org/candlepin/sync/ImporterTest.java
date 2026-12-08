@@ -830,8 +830,8 @@ public class ImporterTest extends DatabaseTestFixture {
         List<SubscriptionDTO> subscriptions = importer.importObjects(owner, importFiles, co);
 
         assertEquals(1, subscriptions.size());
-        assertEquals("prodId", subscriptions.get(0).getProduct().getId());
-        assertEquals(2, subscriptions.get(0).getQuantity().longValue());
+        assertEquals("prodId", subscriptions.getFirst().getProduct().getId());
+        assertEquals(2, subscriptions.getFirst().getQuantity().longValue());
     }
 
     @Test

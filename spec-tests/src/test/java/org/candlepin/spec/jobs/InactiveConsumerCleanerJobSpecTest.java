@@ -214,7 +214,7 @@ public class InactiveConsumerCleanerJobSpecTest {
         assertThat(firstDeletionForUuid)
             .hasSize(1);
 
-        OffsetDateTime firstDeletedCreated = firstDeletionForUuid.get(0).getCreated();
+        OffsetDateTime firstDeletedCreated = firstDeletionForUuid.getFirst().getCreated();
 
         // create Consumer2 with the SAME UUID, make it inactive
         ConsumerDTO c2 = Consumers.random(owner)

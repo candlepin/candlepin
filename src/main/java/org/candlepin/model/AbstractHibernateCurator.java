@@ -409,7 +409,7 @@ public abstract class AbstractHibernateCurator<E extends Persisted> {
             if (!predicates.isEmpty()) {
                 predicate = predicates.size() > 1 ?
                     builder.or(predicates.toArray(new Predicate[0])) :
-                    predicates.get(0);
+                    predicates.getFirst();
             }
         }
 

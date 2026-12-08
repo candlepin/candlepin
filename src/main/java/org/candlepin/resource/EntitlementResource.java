@@ -338,7 +338,7 @@ public class EntitlementResource implements EntitlementsApi {
                     throw new BadRequestException(i18n.tr(
                         "The entitlement cannot be utilized by the destination unit: ") +
                         messageTranslator.poolErrorToMessage(entitlement.getPool(),
-                            result.getErrors().get(0)));
+                            result.getErrors().getFirst()));
                 }
 
                 if (quantity.intValue() == entitlement.getQuantity()) {

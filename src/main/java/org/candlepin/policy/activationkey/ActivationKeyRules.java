@@ -137,7 +137,7 @@ public class ActivationKeyRules {
         ValidationResult validation = runPoolValidationForActivationKey(key, pool, quantity);
         if (!validation.getErrorKeys().isEmpty()) {
             // Use the first error
-            return validation.getErrorKeys().get(0).buildErrorMessage(i18n, pool);
+            return validation.getErrorKeys().getFirst().buildErrorMessage(i18n, pool);
         }
         return null;
     }

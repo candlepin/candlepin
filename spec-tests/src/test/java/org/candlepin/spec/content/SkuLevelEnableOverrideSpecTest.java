@@ -93,7 +93,7 @@ public class SkuLevelEnableOverrideSpecTest {
         List<JsonNode> result = consumerClient.consumers()
             .exportCertificatePayloads(consumer.getUuid(), null);
 
-        JsonNode products = result.get(0).get("products");
+        JsonNode products = result.getFirst().get("products");
         assertThat(products)
             .hasSize(2);
         assertThat(products)
@@ -126,7 +126,7 @@ public class SkuLevelEnableOverrideSpecTest {
         List<JsonNode> result = consumerClient.consumers()
             .exportCertificatePayloads(consumer.getUuid(), null);
 
-        JsonNode products = result.get(0).get("products");
+        JsonNode products = result.getFirst().get("products");
         assertThat(products)
             .hasSize(2);
         assertThat(products)
@@ -173,7 +173,7 @@ public class SkuLevelEnableOverrideSpecTest {
         List<JsonNode> result = consumerClient.consumers()
             .exportCertificatePayloads(consumer.getUuid(), null);
 
-        JsonNode products = result.get(0).get("products");
+        JsonNode products = result.getFirst().get("products");
         assertThat(products)
             .hasSize(2);
         assertThat(products)
@@ -204,7 +204,7 @@ public class SkuLevelEnableOverrideSpecTest {
         PoolDTO pool = ownerClient.createPool(owner.getKey(), Pools.random(product));
         consumerClient.consumers().bindPool(consumer.getUuid(), pool.getId(), 1);
 
-        EntitlementDTO ent = consumerClient.consumers().listEntitlements(consumer.getUuid()).get(0);
+        EntitlementDTO ent = consumerClient.consumers().listEntitlements(consumer.getUuid()).getFirst();
         CertificateDTO cert = ent.getCertificates().iterator().next();
         assertThatCert(cert).hasContentRepoEnabled(content1);
     }
@@ -229,7 +229,7 @@ public class SkuLevelEnableOverrideSpecTest {
         PoolDTO pool = ownerClient.createPool(owner.getKey(), Pools.random(product));
         consumerClient.consumers().bindPool(consumer.getUuid(), pool.getId(), 1);
 
-        EntitlementDTO ent = consumerClient.consumers().listEntitlements(consumer.getUuid()).get(0);
+        EntitlementDTO ent = consumerClient.consumers().listEntitlements(consumer.getUuid()).getFirst();
         CertificateDTO cert = ent.getCertificates().iterator().next();
         assertThatCert(cert).hasContentRepoDisabled(content1);
     }
@@ -267,7 +267,7 @@ public class SkuLevelEnableOverrideSpecTest {
         assertThatJob(job).isFinished();
 
         consumerClient.consumers().bindPool(consumer.getUuid(), pool.getId(), 1);
-        EntitlementDTO ent = consumerClient.consumers().listEntitlements(consumer.getUuid()).get(0);
+        EntitlementDTO ent = consumerClient.consumers().listEntitlements(consumer.getUuid()).getFirst();
         CertificateDTO cert = ent.getCertificates().iterator().next();
         assertThatCert(cert).hasContentRepoEnabled(content1);
     }

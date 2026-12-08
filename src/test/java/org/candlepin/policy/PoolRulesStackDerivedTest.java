@@ -127,7 +127,7 @@ public class PoolRulesStackDerivedTest {
 
         poolRules = new PoolRules(configMock, entCurMock, poolConverter);
         principal = TestUtil.createOwnerPrincipal();
-        owner = principal.getOwners().get(0);
+        owner = principal.getOwners().getFirst();
 
         ConsumerType ctype = new ConsumerType(ConsumerTypeEnum.SYSTEM);
         ctype.setId("test-ctype");
@@ -192,12 +192,12 @@ public class PoolRulesStackDerivedTest {
         List<Pool> reqPools = new ArrayList<>();
         reqPools.add(pool2);
         Map<String, Entitlement> entitlements = new HashMap<>();
-        entitlements.put(pool2.getId(), stackedEnts.get(0));
+        entitlements.put(pool2.getId(), stackedEnts.getFirst());
         Map<String, Map<String, String>> attributes = new HashMap<>();
         attributes.put(pool2.getId(), PoolHelper.getFlattenedAttributes(pool2));
         PoolOperations poolOperations = PoolHelper.createHostRestrictedPools(poolService,
             consumer, reqPools, entitlements, attributes);
-        stackDerivedPool = poolOperations.creations().get(0);
+        stackDerivedPool = poolOperations.creations().getFirst();
 
         reqPools.clear();
         reqPools.add(pool4);
@@ -319,7 +319,7 @@ public class PoolRulesStackDerivedTest {
         poolRules.updatePoolFromStack(stackDerivedPool, null);
 
         // Should change a variety of settings on the pool.
-        stackedEnts.remove(0);
+        stackedEnts.removeFirst();
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
         assertTrue(update.changed());
         assertFalse(update.getDatesChanged());
@@ -369,7 +369,7 @@ public class PoolRulesStackDerivedTest {
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
         assertEquals((Long) 2L, stackDerivedPool.getQuantity());
 
-        stackedEnts.remove(0);
+        stackedEnts.removeFirst();
         update = poolRules.updatePoolFromStack(stackDerivedPool, null);
         assertTrue(update.changed());
         assertTrue(update.getQuantityChanged());
@@ -392,7 +392,7 @@ public class PoolRulesStackDerivedTest {
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
         assertEquals(-1L, stackDerivedPool.getQuantity());
 
-        stackedEnts.remove(0);
+        stackedEnts.removeFirst();
         update = poolRules.updatePoolFromStack(stackDerivedPool, null);
         assertTrue(update.changed());
         assertTrue(update.getDatesChanged());

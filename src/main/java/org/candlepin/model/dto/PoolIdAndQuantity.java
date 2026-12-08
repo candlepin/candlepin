@@ -14,6 +14,7 @@
  */
 package org.candlepin.model.dto;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -26,6 +27,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 @XmlRootElement
 @XmlAccessorType(XmlAccessType.PROPERTY)
 public class PoolIdAndQuantity implements Serializable {
+    @Serial
     private static final long serialVersionUID = 2968171615393788401L;
 
     private String poolId;

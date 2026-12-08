@@ -17,6 +17,7 @@ package org.candlepin.auth.permissions;
 import org.candlepin.auth.Access;
 import org.candlepin.auth.SubResource;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -25,6 +26,7 @@ import java.io.Serializable;
  * @param <T> The type of target that this permission addresses.
  */
 public abstract class TypedPermission<T> implements Permission, Serializable {
+    @Serial
     private static final long serialVersionUID = 5318420454223766039L;
     protected Access access;
 

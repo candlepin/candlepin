@@ -29,5 +29,5 @@ public enum SubResource {
     HYPERVISOR,
 
     /** Used for explicit permissions surrounding activation keys in an org */
-    ACTIVATION_KEYS;
+    ACTIVATION_KEYS
 }

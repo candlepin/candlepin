@@ -72,9 +72,9 @@ public class RoleTest extends DatabaseTestFixture {
 
         List<Role> roles = roleCurator.listForOwner(owner);
         assertEquals(1, roles.size());
-        assertEquals(r1, roles.get(0));
-        assertEquals(1, roles.get(0).getUsers().size());
-        assertEquals(1, roles.get(0).getPermissions().size());
+        assertEquals(r1, roles.getFirst());
+        assertEquals(1, roles.getFirst().getUsers().size());
+        assertEquals(1, roles.getFirst().getPermissions().size());
     }
 
     @Test

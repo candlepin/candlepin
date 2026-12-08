@@ -94,7 +94,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
 
     public T getDTOInstance() {
         try {
-            return this.dtoClass.newInstance();
+            return this.dtoClass.getDeclaredConstructor().newInstance();
         }
         catch (Exception e) {
             throw new RuntimeException("Unable to instantiate DTO test instance", e);
@@ -183,11 +183,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         Object expected = this.getOutputValueForAccessor(field, null);
         Object actual = methods[0].invoke(dto);
 
-        if (expected instanceof Collection) {
+        if (expected instanceof Collection collection) {
             // The collectionsAreEquals method does a more accurate comparison than assertEquals,
             // but it's still only a binary check. We'll fall back to assertEquals if it fails to
             // try to get some info as to what doesn't match.
-            if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
+            if (!Util.collectionsAreEqual(collection, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
                 assertEquals(expected, actual);
             }
@@ -213,11 +213,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         expected = this.getOutputValueForAccessor(field, input);
         actual = methods[0].invoke(dto);
 
-        if (expected instanceof Collection) {
+        if (expected instanceof Collection collection1) {
             // The collectionsAreEquals method does a more accurate comparison than assertEquals,
             // but it's still only a binary check. We'll fall back to assertEquals if it fails to
             // try to get some info as to what doesn't match.
-            if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
+            if (!Util.collectionsAreEqual(collection1, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
                 assertEquals(expected, actual);
             }
@@ -382,11 +382,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         Object expected = methods[0].invoke(dto);
         Object actual = methods[0].invoke(copy);
 
-        if (expected instanceof Collection) {
+        if (expected instanceof Collection collection) {
             // The collectionsAreEquals method does a more accurate comparison than assertEquals,
             // but it's still only a binary check. We'll fall back to assertEquals if it fails to
             // try to get some info as to what doesn't match.
-            if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
+            if (!Util.collectionsAreEqual(collection, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
                 assertEquals(expected, actual, "field equality check failed for method " +
                     methods[0].getName());
@@ -417,11 +417,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             Object expected = methods[0].invoke(dto);
             Object actual = methods[0].invoke(copy);
 
-            if (expected instanceof Collection) {
+            if (expected instanceof Collection collection) {
                 // The collectionsAreEquals method does a more accurate comparison than assertEquals,
                 // but it's still only a binary check. We'll fall back to assertEquals if it fails to
                 // try to get some info as to what doesn't match.
-                if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
+                if (!Util.collectionsAreEqual(collection, (Collection) actual)) {
                     // This should fail, but will hopefully give us some indication as to why it failed
                     assertEquals(expected, actual, "field equality check failed for method " +
                         methods[0].getName());
@@ -463,11 +463,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         Object expected = methods[0].invoke(dto);
         Object actual = methods[0].invoke(copy);
 
-        if (expected instanceof Collection) {
+        if (expected instanceof Collection collection) {
             // The collectionsAreEquals method does a more accurate comparison than assertEquals,
             // but it's still only a binary check. We'll fall back to assertEquals if it fails to
             // try to get some info as to what doesn't match.
-            if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
+            if (!Util.collectionsAreEqual(collection, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
                 assertEquals(expected, actual);
             }
@@ -499,11 +499,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             Object expected = methods[0].invoke(dto);
             Object actual = methods[0].invoke(copy);
 
-            if (expected instanceof Collection) {
+            if (expected instanceof Collection collection) {
                 // The collectionsAreEquals method does a more accurate comparison than assertEquals,
                 // but it's still only a binary check. We'll fall back to assertEquals if it fails to
                 // try to get some info as to what doesn't match.
-                if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
+                if (!Util.collectionsAreEqual(collection, (Collection) actual)) {
                     // This should fail, but will hopefully give us some indication as to why it failed
                     assertEquals(expected, actual);
                 }

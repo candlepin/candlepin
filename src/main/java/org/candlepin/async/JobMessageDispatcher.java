@@ -173,9 +173,9 @@ public class JobMessageDispatcher {
                 return true;
             }
 
-            if (cmp instanceof ThreadReference) {
+            if (cmp instanceof ThreadReference reference) {
                 Thread lhs = this.get();
-                Thread rhs = ((ThreadReference) cmp).get();
+                Thread rhs = reference.get();
 
                 return lhs != null ? lhs.equals(rhs) : rhs == null && this.hashCode() == cmp.hashCode();
             }
