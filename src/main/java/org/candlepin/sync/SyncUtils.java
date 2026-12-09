@@ -18,10 +18,15 @@ import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.Configuration;
 import org.candlepin.exceptions.IseException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.xnap.commons.i18n.I18n;
+
 import java.io.File;
 import java.io.IOException;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 
 
 
@@ -29,12 +34,17 @@ import jakarta.inject.Inject;
  * SyncUtils
  */
 public class SyncUtils {
-    private Configuration config;
+    private static final Logger log = LoggerFactory.getLogger(SyncUtils.class);
+
+    private final Configuration config;
+    private final Provider<I18n> i18nProvider;
 
     File makeTempDir(String baseName) throws IOException {
         File baseDir = new File(config.getString(ConfigProperties.SYNC_WORK_DIR));
         if (!baseDir.exists() && !baseDir.mkdirs()) {
-            throw new IseException("Unable to create base dir for sync: " + baseDir);
+            log.error("Unable to create base dir for sync: {}", baseDir);
+            throw new IseException(this.i18nProvider.get().tr(
+                "Unable to create the working directory for import or export."));
         }
 
         File tmp = File.createTempFile(baseName, Long.toString(System.nanoTime()), baseDir);
@@ -51,7 +61,8 @@ public class SyncUtils {
     }
 
     @Inject
-    public SyncUtils(Configuration config) {
+    public SyncUtils(Configuration config, Provider<I18n> i18nProvider) {
         this.config = config;
+        this.i18nProvider = i18nProvider;
     }
 }

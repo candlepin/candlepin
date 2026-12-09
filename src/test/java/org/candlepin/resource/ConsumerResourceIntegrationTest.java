@@ -46,6 +46,7 @@ import org.candlepin.exceptions.BadRequestException;
 import org.candlepin.exceptions.ConflictException;
 import org.candlepin.exceptions.ForbiddenException;
 import org.candlepin.exceptions.NotFoundException;
+import org.candlepin.exceptions.mappers.RuntimeExceptionMapper;
 import org.candlepin.guice.PrincipalProvider;
 import org.candlepin.model.CertificateSerial;
 import org.candlepin.model.CloudIdentifierFacts;
@@ -63,13 +64,23 @@ import org.candlepin.model.User;
 import org.candlepin.pki.OidUtil;
 import org.candlepin.pki.Scheme;
 import org.candlepin.pki.certs.IdentityCertificateGenerator;
+import org.candlepin.resteasy.JsonProvider;
+import org.candlepin.resteasy.converter.OffsetDateTimeParamConverterProvider;
+import org.candlepin.sync.SyncUtils;
 import org.candlepin.test.CryptoUtil;
 import org.candlepin.test.DatabaseTestFixture;
+import org.candlepin.test.TestLogCapture;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.Util;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+
 import org.jboss.resteasy.core.ResteasyContext;
+import org.jboss.resteasy.mock.MockDispatcherFactory;
 import org.jboss.resteasy.mock.MockHttpRequest;
+import org.jboss.resteasy.mock.MockHttpResponse;
+import org.jboss.resteasy.spi.Dispatcher;
 import org.jboss.resteasy.spi.HttpRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -80,6 +91,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
@@ -94,6 +106,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 
 
@@ -520,6 +533,36 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
 
         assertEquals(USER_NAME, consumer.getUsername());
+    }
+
+    @Test
+    public void testExportResponseOmitUnavailableWorkingDirectory() throws Exception {
+        Path parentFile = Files.createFile(this.exportDirectory.resolve("file"));
+        Path workDir = parentFile.resolve("sync");
+        this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, workDir.toString());
+        this.consumer.setType(this.consumerTypeCurator.create(new ConsumerType(ConsumerTypeEnum.CANDLEPIN)));
+        this.consumerCurator.update(this.consumer);
+
+        Dispatcher dispatcher = MockDispatcherFactory.createDispatcher();
+        dispatcher.getProviderFactory().register(OffsetDateTimeParamConverterProvider.class);
+        dispatcher.getProviderFactory().register(this.injector.getInstance(RuntimeExceptionMapper.class));
+        dispatcher.getProviderFactory().register(new JsonProvider(this.config));
+        dispatcher.getRegistry().addSingletonResource(this.consumerResource);
+        MockHttpRequest request = MockHttpRequest.get("/consumers/" + this.consumer.getUuid() + "/export")
+            .header(HttpHeaders.ACCEPT, "application/json, application/zip");
+        MockHttpResponse response = new MockHttpResponse();
+        try (TestLogCapture logs = new TestLogCapture(SyncUtils.class)) {
+            dispatcher.invoke(request, response);
+
+            assertThat(logs.getEvents(Level.ERROR))
+                .extracting(ILoggingEvent::getFormattedMessage)
+                .contains("Unable to create base dir for sync: " + workDir);
+        }
+
+        assertThat(response.getStatus()).isEqualTo(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
+        assertThat(response.getContentAsString())
+            .contains("Unable to create the working directory for import or export.")
+            .doesNotContain(workDir.toString());
     }
 
     @Test
