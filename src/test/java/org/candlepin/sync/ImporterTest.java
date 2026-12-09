@@ -233,7 +233,7 @@ public class ImporterTest extends DatabaseTestFixture {
             this.mockEnvironmentCurator, this.mockOwnerCurator);
 
         this.mapper = ObjectMapperFactory.getSyncObjectMapper(config);
-        this.syncUtils = new SyncUtils(this.config);
+        this.syncUtils = new SyncUtils(this.config, () -> this.i18n);
         this.mockJsPath = new File(this.tmpFolder, "empty.js").getPath();
 
         this.updateReleaseVersion("0.0.3", "1");
@@ -1591,7 +1591,7 @@ public class ImporterTest extends DatabaseTestFixture {
             new DistributorVersionExporter(translator),
             this.cdnCurator,
             new CdnExporter(translator),
-            new SyncUtils(this.config),
+            this.syncUtils,
             this.mapper,
             translator,
             this.createSCACertificateGenerator(cryptoManager),
