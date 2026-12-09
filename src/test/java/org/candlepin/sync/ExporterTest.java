@@ -80,6 +80,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.xnap.commons.i18n.I18n;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -149,6 +150,8 @@ public class ExporterTest {
     private PrincipalProvider principalProvider;
     @Mock
     private SCACertificateGenerator scaCertificateGenerator;
+    @Mock
+    private I18n i18n;
 
     private DevConfig config;
     private CryptoManager cryptoManager;
@@ -182,7 +185,7 @@ public class ExporterTest {
         distributorVersionExporter = new DistributorVersionExporter(translator);
         schemeFileExporter = new SchemeFileExporter(mapper);
         cdnExporter = new CdnExporter(translator);
-        syncUtil = new SyncUtils(config);
+        syncUtil = new SyncUtils(config, () -> i18n);
         when(exportRules.canExport(any(Entitlement.class))).thenReturn(Boolean.TRUE);
     }
 
