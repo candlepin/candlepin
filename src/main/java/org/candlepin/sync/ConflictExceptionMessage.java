@@ -31,16 +31,16 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class ConflictExceptionMessage extends ExceptionMessage {
 
-    private Set<Importer.Conflict> conflicts;
+    private Set<ImportController.Conflict> conflicts;
 
     public ConflictExceptionMessage(String displayMessage,
-        Set<Importer.Conflict> conflicts) {
+        Set<ImportController.Conflict> conflicts) {
         super(displayMessage);
         this.conflicts = conflicts;
     }
 
     public ConflictExceptionMessage(String displayMessage,
-        Importer.Conflict conflict) {
+        ImportController.Conflict conflict) {
         super(displayMessage);
         this.conflicts = new HashSet<>();
         this.conflicts.add(conflict);
@@ -51,7 +51,7 @@ public class ConflictExceptionMessage extends ExceptionMessage {
         this.conflicts = new HashSet<>();
     }
 
-    public Set<Importer.Conflict> getConflicts() {
+    public Set<ImportController.Conflict> getConflicts() {
         return this.conflicts;
     }
 }

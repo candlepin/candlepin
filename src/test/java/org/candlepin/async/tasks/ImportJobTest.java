@@ -45,7 +45,7 @@ import org.candlepin.model.ImportRecord;
 import org.candlepin.model.Owner;
 import org.candlepin.model.OwnerCurator;
 import org.candlepin.sync.ConflictOverrides;
-import org.candlepin.sync.Importer;
+import org.candlepin.sync.ImportController;
 import org.candlepin.sync.ImporterException;
 import org.candlepin.test.TestUtil;
 
@@ -137,7 +137,7 @@ public class ImportJobTest {
     @Test
     public void testJobConfigSetConflictOverrides() {
         ConflictOverrides conflictOverrides = new ConflictOverrides(
-            Importer.Conflict.DISTRIBUTOR_CONFLICT, Importer.Conflict.MANIFEST_SAME);
+            ImportController.Conflict.DISTRIBUTOR_CONFLICT, ImportController.Conflict.MANIFEST_SAME);
 
         JobConfig config = ImportJob.createJobConfig()
             .setConflictOverrides(conflictOverrides);
@@ -214,7 +214,7 @@ public class ImportJobTest {
         String uploadFileName = "upload_file_name_1";
         String storedFieldId = "stored_field_id_1";
         ConflictOverrides conflictOverrides = new ConflictOverrides(
-            Importer.Conflict.SIGNATURE_CONFLICT, Importer.Conflict.MANIFEST_OLD);
+            ImportController.Conflict.SIGNATURE_CONFLICT, ImportController.Conflict.MANIFEST_OLD);
 
         ImportRecord importRecord = new ImportRecord(owner);
         importRecord.setFileName(uploadFileName);
@@ -252,7 +252,7 @@ public class ImportJobTest {
         doReturn(owner).when(ownerCurator).getByKey(eq("my-test-owner"));
 
         String archiveFilePath = "/path/to/some/file.zip";
-        ConflictOverrides co = new ConflictOverrides(Importer.Conflict.SIGNATURE_CONFLICT);
+        ConflictOverrides co = new ConflictOverrides(ImportController.Conflict.SIGNATURE_CONFLICT);
         String uploadedFileName = "test.zip";
         String expectedMessage = "Expected Exception Message";
 
@@ -284,7 +284,7 @@ public class ImportJobTest {
         doReturn(null).when(ownerCurator).getByKey(eq("my-test-owner"));
 
         String archiveFilePath = "/path/to/some/file.zip";
-        ConflictOverrides co = new ConflictOverrides(Importer.Conflict.SIGNATURE_CONFLICT);
+        ConflictOverrides co = new ConflictOverrides(ImportController.Conflict.SIGNATURE_CONFLICT);
         String uploadedFileName = "test.zip";
         String expectedMessage = String.format("Owner %s was not found.", owner.getKey());
 
