@@ -14,8 +14,7 @@
  */
 package org.candlepin.hibernate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.junit.LightweightDatabaseTestExtension;
 
@@ -62,7 +61,7 @@ public class EmptyStringInterceptorTest {
     }
 
     @Nested
-    public class WithoutInterceptor {
+    class WithoutInterceptor {
 
         @RegisterExtension
         private static LightweightDatabaseTestExtension db =
@@ -71,12 +70,12 @@ public class EmptyStringInterceptorTest {
         private EntityManager em;
 
         @BeforeEach
-        private void setUp() {
+        void setUp() {
             this.em = db.getEntityManager();
         }
 
         @Test
-        public void testNormalEmptyStringPersistence() {
+        void normalEmptyStringPersistence() {
             Person p = new Person();
             p.setName("");
             p.setId(1);
@@ -88,12 +87,12 @@ public class EmptyStringInterceptorTest {
             em.clear();
 
             p = em.find(Person.class, 1);
-            assertEquals("", p.getName());
+            assertThat(p.getName()).isEmpty();
         }
     }
 
     @Nested
-    public class WithInterceptor {
+    class WithInterceptor {
 
         @RegisterExtension
         private static LightweightDatabaseTestExtension db = new LightweightDatabaseTestExtension(
@@ -104,12 +103,12 @@ public class EmptyStringInterceptorTest {
         private EntityManager em;
 
         @BeforeEach
-        private void setUp() {
+        void setUp() {
             this.em = db.getEntityManager();
         }
 
         @Test
-        public void testInterceptedEmptyStringPersistence() {
+        void interceptedEmptyStringPersistence() {
             Person p = new Person();
             p.setName("");
             p.setId(1);
@@ -121,11 +120,11 @@ public class EmptyStringInterceptorTest {
             em.clear();
 
             p = em.find(Person.class, 1);
-            assertNull(p.getName());
+            assertThat(p.getName()).isNull();
         }
 
         @Test
-        public void testInterceptedNullStringPersistence() {
+        void interceptedNullStringPersistence() {
             Person p = new Person();
             p.setName(null);
             p.setId(1);
@@ -137,7 +136,7 @@ public class EmptyStringInterceptorTest {
             em.clear();
 
             p = em.find(Person.class, 1);
-            assertNull(p.getName());
+            assertThat(p.getName()).isNull();
         }
     }
 }

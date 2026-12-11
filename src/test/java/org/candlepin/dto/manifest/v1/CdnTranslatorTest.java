@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import java.util.Date;
 /**
  * Test suite for the CdnTranslator (manifest import/export) class
  */
-public class CdnTranslatorTest extends AbstractTranslatorTest<Cdn, CdnDTO, CdnTranslator> {
+class CdnTranslatorTest extends AbstractTranslatorTest<Cdn, CdnDTO, CdnTranslator> {
 
     protected CdnTranslator translator = new CdnTranslator();
 
@@ -76,21 +75,21 @@ public class CdnTranslatorTest extends AbstractTranslatorTest<Cdn, CdnDTO, CdnTr
     @Override
     protected void verifyOutput(Cdn source, CdnDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getLabel(), dest.getLabel());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getUrl(), dest.getUrl());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getLabel()).isEqualTo(source.getLabel());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getUrl()).isEqualTo(source.getUrl());
 
             if (childrenGenerated) {
                 this.certificateTranslatorTest.verifyOutput(
                     source.getCertificate(), dest.getCertificate(), true);
             }
             else {
-                assertNull(dest.getCertificate());
+                assertThat(dest.getCertificate()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

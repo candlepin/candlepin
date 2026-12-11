@@ -33,7 +33,7 @@ import org.mockito.quality.Strictness;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ContentMapperTest extends AbstractEntityMapperTest<Content, ContentInfo> {
+class ContentMapperTest extends AbstractEntityMapperTest<Content, ContentInfo> {
 
     /** Used to ensure generated instances have some differences between them */
     private static int generatedEntityCount = 0;

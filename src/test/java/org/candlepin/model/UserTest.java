@@ -14,16 +14,16 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 
 import org.junit.jupiter.api.Test;
 
-public class UserTest extends DatabaseTestFixture {
+class UserTest extends DatabaseTestFixture {
 
     @Test
-    public void testCreate() throws Exception {
+    void create() throws Exception {
         String username = "TESTUSER";
         String password = "sekretpassword";
         User user = new User(username, password);
@@ -33,8 +33,8 @@ public class UserTest extends DatabaseTestFixture {
         commitTransaction();
 
         User lookedUp = this.getEntityManager().find(User.class, user.getId());
-        assertEquals(username, lookedUp.getUsername());
-        assertEquals(password, lookedUp.getHashedPassword());
+        assertThat(lookedUp.getUsername()).isEqualTo(username);
+        assertThat(lookedUp.getHashedPassword()).isEqualTo(password);
     }
 
 }

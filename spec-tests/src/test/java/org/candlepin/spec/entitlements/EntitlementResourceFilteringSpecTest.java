@@ -17,7 +17,6 @@ package org.candlepin.spec.entitlements;
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.CertificateDTO;
@@ -50,7 +49,7 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class EntitlementResourceFilteringSpecTest {
+class EntitlementResourceFilteringSpecTest {
 
     private static ConsumerClient consumerClient;
     private static EntitlementsApi entitlementsApi;
@@ -58,7 +57,7 @@ public class EntitlementResourceFilteringSpecTest {
     private static ProductDTO monitoring;
 
     @BeforeAll
-    public static void beforeAll() throws ApiException {
+    static void beforeAll() throws ApiException {
         ApiClient client = ApiClients.admin();
         OwnerClient ownerClient = client.owners();
         OwnerProductApi ownerProductApi = client.ownerProducts();
@@ -84,14 +83,14 @@ public class EntitlementResourceFilteringSpecTest {
     }
 
     @Test
-    public void shouldFilterEntitlementsWithMatches() {
+    void shouldFilterEntitlementsWithMatches() {
         List<EntitlementDTO> ents = entitlementsApi.listAllForConsumer(
             consumer.getUuid(), "virtualization", null, null, null, null, null);
         assertThat(ents).hasSize(1);
     }
 
     @Test
-    public void shouldFilterEntitlementsByProductAttribute() {
+    void shouldFilterEntitlementsByProductAttribute() {
         List<EntitlementDTO> ents = entitlementsApi.listAllForConsumer(consumer.getUuid(), null,
             List.of("variant:Satellite Starter Pack"), null, null, null, null);
 
@@ -107,7 +106,7 @@ public class EntitlementResourceFilteringSpecTest {
     }
 
     @Test
-    public void shouldFilterConsumerEntitlementsByProductAttribute() {
+    void shouldFilterConsumerEntitlementsByProductAttribute() {
         List<EntitlementDTO> ents = consumerClient.listEntitlements(
             consumer.getUuid(), null, null, null, null, null, null, null);
         assertThat(ents).hasSize(2);
@@ -116,12 +115,11 @@ public class EntitlementResourceFilteringSpecTest {
             null, null, List.of("variant:Satellite Starter Pack"), null, null, null, null);
         assertThat(ents).hasSize(1);
 
-        assertEquals("Satellite Starter Pack",
-            ents.get(0).getPool().getProductAttributes().get(0).getValue());
+        assertThat(ents.get(0).getPool().getProductAttributes().get(0).getValue()).isEqualTo("Satellite Starter Pack");
     }
 
     @Test
-    public void shouldAllowFilteringCertsBySerial() {
+    void shouldAllowFilteringCertsBySerial() {
         List<EntitlementDTO> ents = consumerClient.listEntitlements(
             consumer.getUuid(), monitoring.getId(), null, null, null, null, null, null);
         assertThat(ents).hasSize(1);

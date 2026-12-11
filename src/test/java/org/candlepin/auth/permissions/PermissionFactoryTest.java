@@ -15,7 +15,7 @@
 package org.candlepin.auth.permissions;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 
 import org.candlepin.auth.Access;
@@ -39,25 +39,25 @@ import java.util.Set;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PermissionFactoryTest {
+class PermissionFactoryTest {
 
     @Mock
     private OwnerCurator ownerCurator;
 
     @Test
-    public void testCreatePermissionsWithNullUser() {
+    void createPermissionsWithNullUser() {
         PermissionFactory factory = new PermissionFactory(ownerCurator);
         PermissionBlueprint blueprint = new PermissionBlueprint();
         List<PermissionBlueprint> blueprints = List.of(blueprint);
 
-        assertThrows(IllegalArgumentException.class, () -> factory.createPermissions(null));
-        assertThrows(IllegalArgumentException.class, () -> factory.createPermissions(null, blueprint));
-        assertThrows(IllegalArgumentException.class, () -> factory
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.createPermissions(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.createPermissions(null, blueprint));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory
             .createPermissions(null, blueprints));
     }
 
     @Test
-    public void testCreatePermissionsWithNullBlueprints() {
+    void createPermissionsWithNullBlueprints() {
         PermissionFactory factory = new PermissionFactory(ownerCurator);
         User user = new User();
         PermissionBlueprint blueprint = null;
@@ -65,18 +65,16 @@ public class PermissionFactoryTest {
 
         List<Permission> actual = factory.createPermissions(user, blueprint);
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
 
         actual = factory.createPermissions(user, blueprints);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testCreatePermissionWithUserThatHasNoRole() {
+    void createPermissionWithUserThatHasNoRole() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner()
             .setKey(ownerKey);
@@ -88,12 +86,11 @@ public class PermissionFactoryTest {
             .createPermissions(user);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testCreatePermissionWithPermissionThatHasNoOwner() {
+    void createPermissionWithPermissionThatHasNoOwner() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setId(TestUtil.randomString());
@@ -125,7 +122,7 @@ public class PermissionFactoryTest {
     }
 
     @Test
-    public void testCreatePermissionWithUnsupportedPermissionType() {
+    void createPermissionWithUnsupportedPermissionType() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner()
             .setKey(ownerKey);
@@ -146,12 +143,11 @@ public class PermissionFactoryTest {
             .createPermissions(user);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testCreatePermissionsWithUserThatHasARole() {
+    void createPermissionsWithUserThatHasARole() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setId(TestUtil.randomString());
@@ -203,14 +199,13 @@ public class PermissionFactoryTest {
             .createPermissions(user);
 
         assertThat(actual)
-            .isNotNull()
             // PermissionType.MANAGE_ACTIVATION_KEYS includes two permissions:
             // ActivationKeyPermission and OwnerActivationKeyPermission
             .hasSize(blueprints.size() + 1);
     }
 
     @Test
-    public void testCreatePermissionsWithNoExistingOwner() {
+    void createPermissionsWithNoExistingOwner() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setId(TestUtil.randomString());
@@ -260,7 +255,6 @@ public class PermissionFactoryTest {
             .createPermissions(user);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 

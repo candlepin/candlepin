@@ -66,10 +66,10 @@ public class LightweightDatabaseTestExtensionTest {
     }
 
     @Nested
-    public class JdbcUrlGeneration {
+    class JdbcUrlGeneration {
 
         @Test
-        public void testGeneratesDistinctUrlPerTestClass() throws Exception {
+        void generatesDistinctUrlPerTestClass() throws Exception {
             LightweightDatabaseTestExtension extension1 = new LightweightDatabaseTestExtension(PERSISTENCE_UNIT);
             LightweightDatabaseTestExtension extension2 = new LightweightDatabaseTestExtension(PERSISTENCE_UNIT);
             ExtensionContext context1 = contextFor(JdbcUrlGeneration.class);
@@ -89,10 +89,10 @@ public class LightweightDatabaseTestExtensionTest {
     }
 
     @Nested
-    public class SchemaCreationAndExtraProperties {
+    class SchemaCreationAndExtraProperties {
 
         @Test
-        public void testCreateDropSchemaIsUsableImmediatelyAfterBeforeAll() throws Exception {
+        void createDropSchemaIsUsableImmediatelyAfterBeforeAll() throws Exception {
             LightweightDatabaseTestExtension extension = new LightweightDatabaseTestExtension(PERSISTENCE_UNIT);
             ExtensionContext context = contextFor(SchemaCreationAndExtraProperties.class);
 
@@ -114,7 +114,7 @@ public class LightweightDatabaseTestExtensionTest {
         }
 
         @Test
-        public void testExtraPropertiesAreMergedIntoEntityManagerFactory() throws Exception {
+        void extraPropertiesAreMergedIntoEntityManagerFactory() throws Exception {
             LightweightDatabaseTestExtension extension = new LightweightDatabaseTestExtension(
                 PERSISTENCE_UNIT,
                 Map.of("hibernate.session_factory.interceptor",
@@ -140,10 +140,10 @@ public class LightweightDatabaseTestExtensionTest {
     }
 
     @Nested
-    public class AfterEachCleanup {
+    class AfterEachCleanup {
 
         @Test
-        public void testRollsBackActiveTransactionClosesEntityManagerAndTruncatesData() throws Exception {
+        void rollsBackActiveTransactionClosesEntityManagerAndTruncatesData() throws Exception {
             LightweightDatabaseTestExtension extension = new LightweightDatabaseTestExtension(PERSISTENCE_UNIT);
             ExtensionContext context = contextFor(AfterEachCleanup.class);
 
@@ -178,10 +178,10 @@ public class LightweightDatabaseTestExtensionTest {
     }
 
     @Nested
-    public class AfterAllCleanup {
+    class AfterAllCleanup {
 
         @Test
-        public void testClosesEntityManagerFactoryAndRejectsFurtherUsage() throws Exception {
+        void closesEntityManagerFactoryAndRejectsFurtherUsage() throws Exception {
             LightweightDatabaseTestExtension extension = new LightweightDatabaseTestExtension(PERSISTENCE_UNIT);
             ExtensionContext context = contextFor(AfterAllCleanup.class);
 

@@ -18,8 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -76,7 +74,7 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class ProductResourceSpecTest {
+class ProductResourceSpecTest {
 
     private ProductDTO createProduct(ApiClient client, String productId, String ownerKey,
         ProductDTO derivedProduct, Collection<ProductDTO> providedProducts) {
@@ -184,7 +182,7 @@ public class ProductResourceSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldRefreshPoolsForOrgsOwningProducts() throws Exception {
+    void shouldRefreshPoolsForOrgsOwningProducts() throws Exception {
         ApiClient client = ApiClients.admin();
         Map<String, Map<String, ProductDTO>> data = this.setupDataForRefreshProductPoolsTests(client);
 
@@ -196,7 +194,6 @@ public class ProductResourceSpecTest {
                 .refreshPoolsForProducts(List.of(pid), true);
 
             assertThat(jobs)
-                .isNotNull()
                 .hasSize(orgProductMap.size())
                 .allSatisfy(job -> assertThatJob(job)
                     .isNotNull()
@@ -208,7 +205,7 @@ public class ProductResourceSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldRefreshPoolsForAllOrgsOwningMultipleProducts() throws Exception {
+    void shouldRefreshPoolsForAllOrgsOwningMultipleProducts() throws Exception {
         ApiClient client = ApiClients.admin();
         Map<String, Map<String, ProductDTO>> data = this.setupDataForRefreshProductPoolsTests(client);
 
@@ -228,7 +225,6 @@ public class ProductResourceSpecTest {
             .refreshPoolsForProducts(pids, true);
 
         assertThat(jobs)
-            .isNotNull()
             .hasSize(expectedJobCount)
             .allSatisfy(job -> assertThatJob(job)
                 .isNotNull()
@@ -239,7 +235,7 @@ public class ProductResourceSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldNotCreateRefreshPoolsJobForUnknownProducts() throws Exception {
+    void shouldNotCreateRefreshPoolsJobForUnknownProducts() throws Exception {
         ApiClient client = ApiClients.admin();
         Map<String, Map<String, ProductDTO>> data = this.setupDataForRefreshProductPoolsTests(client);
 
@@ -247,19 +243,18 @@ public class ProductResourceSpecTest {
             .refreshPoolsForProducts(List.of("unknown_pid"), true);
 
         assertThat(jobs)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void shouldRaiseBadRequestOnRefreshWithNoProducts() {
+    void shouldRaiseBadRequestOnRefreshWithNoProducts() {
         ApiClient client = ApiClients.admin();
 
         assertBadRequest(() -> client.products().refreshPoolsForProducts(List.of(), false));
     }
 
     @Test
-    public void shouldRaiseNotFoundForNonExistingProducts() {
+    void shouldRaiseNotFoundForNonExistingProducts() {
         ApiClient client = ApiClients.admin();
 
         assertNotFound(() -> client.products().getProductByUuid("unknown-product-id"));
@@ -269,7 +264,7 @@ public class ProductResourceSpecTest {
     @Isolated
     @TestInstance(Lifecycle.PER_CLASS)
     @Execution(ExecutionMode.SAME_THREAD)
-    public class ProductQueryTests {
+    class ProductQueryTests {
 
         private static final String QUERY_PATH = "/products";
 
@@ -396,7 +391,7 @@ public class ProductResourceSpecTest {
         }
 
         @BeforeAll
-        public void setup() throws Exception {
+        void setup() throws Exception {
             // Ensure we have our required test extensions or we'll be very broken...
             this.checkRequiredExtensions();
 
@@ -473,7 +468,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowQueryingWithoutAnyFilters() {
+        void shouldAllowQueryingWithoutAnyFilters() {
             List<ProductDTO> output = this.adminClient.products()
                 .getProducts(null, null, null, INCLUSION_INCLUDE, INCLUSION_INCLUDE);
 
@@ -484,7 +479,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldDefaultToActiveExclusiveCustomInclusive() {
+        void shouldDefaultToActiveExclusiveCustomInclusive() {
             List<String> expectedPids = this.productMap.values()
                 .stream()
                 .filter(ProductInfo::active)
@@ -502,7 +497,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringOnOwnerKeys() {
+        void shouldAllowFilteringOnOwnerKeys() {
             List<String> ownerKeys = List.of(
                 this.owners.get(0).getKey(),
                 this.owners.get(1).getKey());
@@ -529,14 +524,14 @@ public class ProductResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_owner" })
         @NullAndEmptySource
-        public void shouldFailWithInvalidOwners(String ownerKey) {
+        void shouldFailWithInvalidOwners(String ownerKey) {
             List<String> ownerKeys = Arrays.asList(ownerKey);
 
             assertNotFound(() -> this.adminClient.products().getProducts(ownerKeys, null, null, null, null));
         }
 
         @Test
-        public void shouldAllowFilteringOnIDs() {
+        void shouldAllowFilteringOnIDs() {
             // Randomly seeded for consistency; seed itself chosen randomly
             Random rand = new Random(58258);
 
@@ -560,7 +555,7 @@ public class ProductResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_id" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidIds(String pid) {
+        void shouldAllowFilteringOnInvalidIds(String pid) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             ProductDTO expected = this.productMap.values()
@@ -584,7 +579,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringOnName() {
+        void shouldAllowFilteringOnName() {
             Random rand = new Random(55851);
 
             List<String> names = this.productMap.values()
@@ -613,7 +608,7 @@ public class ProductResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_name" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidNames(String name) {
+        void shouldAllowFilteringOnInvalidNames(String name) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             ProductDTO expected = this.productMap.values()
@@ -637,7 +632,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveIncluded() {
+        void shouldAllowFilteringWithActiveIncluded() {
             // This is effectively the same as no filter -- we expect everything back
 
             List<ProductDTO> output = this.adminClient.products()
@@ -650,7 +645,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExcluded() {
+        void shouldAllowFilteringWithActiveExcluded() {
             List<String> expectedPids = this.productMap.values()
                 .stream()
                 .filter(pinfo -> !pinfo.active())
@@ -668,7 +663,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExclusive() {
+        void shouldAllowFilteringWithActiveExclusive() {
             List<String> expectedPids = this.productMap.values()
                 .stream()
                 .filter(ProductInfo::active)
@@ -686,13 +681,13 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidActiveInclusion() {
+        void shouldErrorWithInvalidActiveInclusion() {
             assertBadRequest(() -> this.adminClient.products()
                 .getProducts(null, null, null, "invalid_type", INCLUSION_INCLUDE));
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomIncluded() {
+        void shouldAllowFilteringWithCustomIncluded() {
             // This is effectively the same as no filter -- we expect everything back
             List<ProductDTO> output = this.adminClient.products()
                 .getProducts(null, null, null, INCLUSION_INCLUDE, INCLUSION_INCLUDE);
@@ -704,7 +699,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExcluded() {
+        void shouldAllowFilteringWithCustomExcluded() {
             List<String> expectedPids = this.productMap.values()
                 .stream()
                 .filter(pinfo -> !pinfo.custom())
@@ -722,7 +717,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExclusive() {
+        void shouldAllowFilteringWithCustomExclusive() {
             List<String> expectedPids = this.productMap.values()
                 .stream()
                 .filter(ProductInfo::custom)
@@ -740,13 +735,13 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidCustomInclusion() {
+        void shouldErrorWithInvalidCustomInclusion() {
             assertBadRequest(() -> this.adminClient.products()
                 .getProducts(null, null, null, INCLUSION_INCLUDE, "invalid_type"));
         }
 
         @Test
-        public void shouldAllowQueryingWithMultipleFilters() {
+        void shouldAllowQueryingWithMultipleFilters() {
             Random rand = new Random(14023);
 
             // Hand pick a product to ensure that we have *something* that comes out of the filter, should
@@ -806,7 +801,7 @@ public class ProductResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-        public void shouldAllowQueryingInPages(int pageSize) {
+        void shouldAllowQueryingInPages(int pageSize) {
             List<String> ownerKeys = this.owners.stream()
                 .map(OwnerDTO::getKey)
                 .toList();
@@ -830,10 +825,10 @@ public class ProductResourceSpecTest {
                     .addQueryParam("custom", "exclusive")
                     .execute();
 
-                assertEquals(200, response.getCode());
+                assertThat(response.getCode()).isEqualTo(200);
 
                 List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
-                assertNotNull(output);
+                assertThat(output).isNotNull();
 
                 if (output.isEmpty()) {
                     break;
@@ -852,29 +847,29 @@ public class ProductResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPage(int page) {
+        void shouldFailWithInvalidPage(int page) {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("page", String.valueOf(page))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPageSize(int pageSize) {
+        void shouldFailWithInvalidPageSize(int pageSize) {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("per_page", String.valueOf(pageSize))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
             List<String> ownerKeys = this.owners.stream()
                 .map(OwnerDTO::getKey)
                 .toList();
@@ -901,7 +896,7 @@ public class ProductResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
 
@@ -913,7 +908,7 @@ public class ProductResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
             List<String> ownerKeys = this.owners.stream()
                 .map(OwnerDTO::getKey)
                 .toList();
@@ -940,7 +935,7 @@ public class ProductResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
 
@@ -951,23 +946,23 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOrderField() {
+        void shouldFailWithInvalidOrderField() {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("sort_by", "invalid field")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @Test
-        public void shouldFailWithInvalidOrderDirection() {
+        void shouldFailWithInvalidOrderDirection() {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("order", "invalid order")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         // These tests verify the definition of "active" is properly implemented, ensuring "active" is
@@ -978,7 +973,7 @@ public class ProductResourceSpecTest {
         // that is a descendant of a product attached to a non-future pool that hasn't yet expired.
 
         @Test
-        public void shouldOnlySelectActiveProductsFromActivePools() {
+        void shouldOnlySelectActiveProductsFromActivePools() {
             // "active" only considers pools which have started but have not yet expired -- that is:
             // (start time < now() < end time)
             OwnerDTO owner = this.createOwner("test_org");
@@ -1020,7 +1015,7 @@ public class ProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
+        void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
             // "active" includes descendants of products attached to an active pool
             OwnerDTO owner = this.createOwner("test_org");
 

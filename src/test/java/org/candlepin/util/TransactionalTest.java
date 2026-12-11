@@ -14,8 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -42,12 +42,11 @@ import jakarta.persistence.EntityTransaction;
 import jakarta.transaction.Status;
 
 
-
 /**
  * Test suite for the Transactional object
  */
 @Execution(ExecutionMode.CONCURRENT)
-public class TransactionalTest  {
+class TransactionalTest  {
 
     /**
      * Test class that lets us control transaction state for testing various scenarios
@@ -130,14 +129,14 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testSetCommitListener() {
+    void setCommitListener() {
         Transactional transactional = this.buildTransactional();
 
         transactional.onCommit(status -> { });
     }
 
     @Test
-    public void testSetMultipleCommitListeners() {
+    void setMultipleCommitListeners() {
         Transactional transactional = this.buildTransactional();
 
         transactional.onCommit(status -> { });
@@ -145,7 +144,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testSetSameCommitListenerRepeatedly() {
+    void setSameCommitListenerRepeatedly() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = status -> { };
 
@@ -154,29 +153,29 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testCannotSetNullCommitListener() {
+    void cannotSetNullCommitListener() {
         Transactional transactional = this.buildTransactional();
-        assertThrows(IllegalArgumentException.class, () -> transactional.onCommit(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> transactional.onCommit(null));
     }
 
     @Test
-    public void testCannotSetCommitListenerInNonExclusiveMode() {
+    void cannotSetCommitListenerInNonExclusiveMode() {
         Transactional.Listener listener = status -> { };
         Transactional transactional = this.buildTransactional()
             .allowExistingTransactions();
 
-        assertThrows(IllegalStateException.class, () -> transactional.onCommit(listener));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.onCommit(listener));
     }
 
     @Test
-    public void testSetRollbackListener() {
+    void setRollbackListener() {
         Transactional transactional = this.buildTransactional();
 
         transactional.onRollback(status -> { });
     }
 
     @Test
-    public void testSetMultipleRollbackListeners() {
+    void setMultipleRollbackListeners() {
         Transactional transactional = this.buildTransactional();
 
         transactional.onRollback(status -> { });
@@ -184,7 +183,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testSetSameRollbackListenerRepeatedly() {
+    void setSameRollbackListenerRepeatedly() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = status -> { };
 
@@ -193,29 +192,29 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testCannotSetNullRollbackListener() {
+    void cannotSetNullRollbackListener() {
         Transactional transactional = this.buildTransactional();
-        assertThrows(IllegalArgumentException.class, () -> transactional.onRollback(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> transactional.onRollback(null));
     }
 
     @Test
-    public void testCannotSetRollbackListenerInNonExclusiveMode() {
+    void cannotSetRollbackListenerInNonExclusiveMode() {
         Transactional.Listener listener = status -> { };
         Transactional transactional = this.buildTransactional()
             .allowExistingTransactions();
 
-        assertThrows(IllegalStateException.class, () -> transactional.onRollback(listener));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.onRollback(listener));
     }
 
     @Test
-    public void testSetOnCompleteListener() {
+    void setOnCompleteListener() {
         Transactional transactional = this.buildTransactional();
 
         transactional.onComplete(status -> { });
     }
 
     @Test
-    public void testSetMultipleOnCompleteListeners() {
+    void setMultipleOnCompleteListeners() {
         Transactional transactional = this.buildTransactional();
 
         transactional.onComplete(status -> { });
@@ -223,7 +222,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testSetSameOnCompleteListenerRepeatedly() {
+    void setSameOnCompleteListenerRepeatedly() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = status -> { };
 
@@ -232,13 +231,13 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testCannotSetNullCompleteListener() {
+    void cannotSetNullCompleteListener() {
         Transactional transactional = this.buildTransactional();
-        assertThrows(IllegalArgumentException.class, () -> transactional.onComplete(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> transactional.onComplete(null));
     }
 
     @Test
-    public void testExecuteWithRunnable() throws Exception {
+    void executeWithRunnable() throws Exception {
         Transactional transactional = this.buildTransactional();
         Runnable task = mock(Runnable.class);
 
@@ -248,7 +247,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteWithCheckedRunnable() throws Exception {
+    void executeWithCheckedRunnable() throws Exception {
         Transactional transactional = this.buildTransactional();
         CheckedRunnable task = mock(CheckedRunnable.class);
 
@@ -258,7 +257,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteWithSupplier() throws Exception {
+    void executeWithSupplier() throws Exception {
         Transactional transactional = this.buildTransactional();
 
         String expected = "output";
@@ -268,11 +267,11 @@ public class TransactionalTest  {
         String output = transactional.execute(task);
 
         verify(task, times(1)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecuteWithCheckedSupplier() throws Exception {
+    void executeWithCheckedSupplier() throws Exception {
         Transactional transactional = this.buildTransactional();
 
         String expected = "output";
@@ -282,51 +281,51 @@ public class TransactionalTest  {
         String output = transactional.checkedExecute(task);
 
         verify(task, times(1)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecutionOfRunnableFailsOnActiveTransaction() {
+    void executionOfRunnableFailsOnActiveTransaction() {
         Transactional transactional = this.buildTransactional();
 
         this.transaction.begin();
 
         Runnable task = () -> { };
-        assertThrows(IllegalStateException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.execute(task));
     }
 
     @Test
-    public void testExecutionOfSupplierFailsOnActiveTransaction() {
+    void executionOfSupplierFailsOnActiveTransaction() {
         Transactional transactional = this.buildTransactional();
 
         this.transaction.begin();
 
         Supplier task = () -> "generated_output";
-        assertThrows(IllegalStateException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.execute(task));
     }
 
     @Test
-    public void testExecutionOfCheckedRunnableFailsOnActiveTransaction() {
+    void executionOfCheckedRunnableFailsOnActiveTransaction() {
         Transactional transactional = this.buildTransactional();
 
         this.transaction.begin();
 
         CheckedRunnable task = () -> { };
-        assertThrows(IllegalStateException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testExecutionOfCheckedSupplierFailsOnActiveTransaction() {
+    void executionOfCheckedSupplierFailsOnActiveTransaction() {
         Transactional transactional = this.buildTransactional();
 
         this.transaction.begin();
 
         CheckedSupplier task = () -> "generated_output";
-        assertThrows(IllegalStateException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testExecutionOfRunnableCanUseActiveTransactions() {
+    void executionOfRunnableCanUseActiveTransactions() {
         Transactional transactional = this.buildTransactional()
             .allowExistingTransactions();
 
@@ -342,7 +341,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecutionOfSupplierCanUseActiveTransactions() {
+    void executionOfSupplierCanUseActiveTransactions() {
         Transactional transactional = this.buildTransactional()
             .allowExistingTransactions();
 
@@ -354,13 +353,13 @@ public class TransactionalTest  {
 
         String output = transactional.execute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(this.transaction, never()).begin();
         verify(this.transaction, never()).commit();
     }
 
     @Test
-    public void testExecutionOfCheckedRunnableCanUseActiveTransactions() {
+    void executionOfCheckedRunnableCanUseActiveTransactions() {
         Transactional transactional = this.buildTransactional()
             .allowExistingTransactions();
 
@@ -376,7 +375,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecutionOfCheckedSupplierCanUseActiveTransactions() {
+    void executionOfCheckedSupplierCanUseActiveTransactions() {
         Transactional transactional = this.buildTransactional()
             .allowExistingTransactions();
 
@@ -388,109 +387,109 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(this.transaction, never()).begin();
         verify(this.transaction, never()).commit();
     }
 
     @Test
-    public void testRollbackOnUncaughtRunnableException() throws Exception {
+    void rollbackOnUncaughtRunnableException() throws Exception {
         Transactional transactional = this.buildTransactional();
         Runnable task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(TransactionExecutionException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(TransactionExecutionException.class).isThrownBy(() -> transactional.execute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).rollback();
     }
 
     @Test
-    public void testRollbackOnUncaughtSupplierException() throws Exception {
+    void rollbackOnUncaughtSupplierException() throws Exception {
         Transactional transactional = this.buildTransactional();
         Supplier task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(TransactionExecutionException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(TransactionExecutionException.class).isThrownBy(() -> transactional.execute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).rollback();
     }
 
     @Test
-    public void testRollbackOnCheckedRunnableException() throws Exception {
+    void rollbackOnCheckedRunnableException() throws Exception {
         Transactional transactional = this.buildTransactional();
         CheckedRunnable task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(SecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(SecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).rollback();
     }
 
     @Test
-    public void testRollbackOnCheckedSupplierException() throws Exception {
+    void rollbackOnCheckedSupplierException() throws Exception {
         Transactional transactional = this.buildTransactional();
         CheckedSupplier task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(SecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(SecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).rollback();
     }
 
     @Test
-    public void testCommitOnUncaughtRunnableExceptionWithCommitOnException() throws Exception {
+    void commitOnUncaughtRunnableExceptionWithCommitOnException() throws Exception {
         Transactional transactional = this.buildTransactional()
             .commitOnException();
 
         Runnable task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(TransactionExecutionException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(TransactionExecutionException.class).isThrownBy(() -> transactional.execute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).commit();
     }
 
     @Test
-    public void testCommitOnUncaughtSupplierExceptionWithCommitOnException() throws Exception {
+    void commitOnUncaughtSupplierExceptionWithCommitOnException() throws Exception {
         Transactional transactional = this.buildTransactional()
             .commitOnException();
 
         Supplier task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(TransactionExecutionException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(TransactionExecutionException.class).isThrownBy(() -> transactional.execute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).commit();
     }
 
     @Test
-    public void testCommitOnCheckedRunnableExceptionWithCommitOnException() throws Exception {
+    void commitOnCheckedRunnableExceptionWithCommitOnException() throws Exception {
         Transactional transactional = this.buildTransactional()
             .commitOnException();
 
         CheckedRunnable task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(SecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(SecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).commit();
     }
 
     @Test
-    public void testCommitOnCheckedSupplierExceptionWithCommitOnException() throws Exception {
+    void commitOnCheckedSupplierExceptionWithCommitOnException() throws Exception {
         Transactional transactional = this.buildTransactional()
             .commitOnException();
 
         CheckedSupplier task = () -> { throw new SecurityException("kaboom"); };
 
-        assertThrows(SecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(SecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
 
         verify(this.transaction, times(1)).begin();
         verify(this.transaction, times(1)).commit();
     }
 
     @Test
-    public void testExecuteRunsCommitListenersAfterExecutionOfRunnable() {
+    void executeRunsCommitListenersAfterExecutionOfRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -503,7 +502,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsCommitListenersAfterExecutionOfSupplier() {
+    void executeRunsCommitListenersAfterExecutionOfSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -514,12 +513,12 @@ public class TransactionalTest  {
 
         String output = transactional.execute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(1)).transactionComplete(State.COMMITTED);
     }
 
     @Test
-    public void testExecuteRunsCommitListenersAfterExecutionOfCheckedRunnable() {
+    void executeRunsCommitListenersAfterExecutionOfCheckedRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -532,7 +531,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsCommitListenersAfterExecutionOfCheckedSupplier() {
+    void executeRunsCommitListenersAfterExecutionOfCheckedSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -543,12 +542,12 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(1)).transactionComplete(State.COMMITTED);
     }
 
     @Test
-    public void testExecuteRunsMultipleCommitListenersAfterExecutionOfRunnable() {
+    void executeRunsMultipleCommitListenersAfterExecutionOfRunnable() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -564,7 +563,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsMultipleCommitListenersAfterExecutionOfSupplier() {
+    void executeRunsMultipleCommitListenersAfterExecutionOfSupplier() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -577,13 +576,13 @@ public class TransactionalTest  {
 
         String output = transactional.execute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener1, times(1)).transactionComplete(State.COMMITTED);
         verify(listener2, times(1)).transactionComplete(State.COMMITTED);
     }
 
     @Test
-    public void testExecuteRunsMultipleCommitListenersAfterExecutionOfCheckedRunnable() {
+    void executeRunsMultipleCommitListenersAfterExecutionOfCheckedRunnable() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -600,7 +599,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsMultipleCommitListenersAfterExecutionOfCheckedSupplier() {
+    void executeRunsMultipleCommitListenersAfterExecutionOfCheckedSupplier() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -613,14 +612,14 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener1, times(1)).transactionComplete(State.COMMITTED);
         verify(listener2, times(1)).transactionComplete(State.COMMITTED);
     }
 
 
     @Test
-    public void testExecuteRunsIdenticalCommitListenersAfterExecutionOfRunnable() {
+    void executeRunsIdenticalCommitListenersAfterExecutionOfRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -634,7 +633,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsIdenticalCommitListenersAfterExecutionOfSupplier() {
+    void executeRunsIdenticalCommitListenersAfterExecutionOfSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -646,12 +645,12 @@ public class TransactionalTest  {
 
         String output = transactional.execute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(2)).transactionComplete(State.COMMITTED);
     }
 
     @Test
-    public void testExecuteRunsIdenticalCommitListenersAfterExecutionOfCheckedRunnable() {
+    void executeRunsIdenticalCommitListenersAfterExecutionOfCheckedRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -666,7 +665,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsIdenticalCommitListenersAfterExecutionOfCheckedSupplier() {
+    void executeRunsIdenticalCommitListenersAfterExecutionOfCheckedSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -678,13 +677,13 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
 
         verify(listener, times(2)).transactionComplete(State.COMMITTED);
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExecutionOfRunnable() {
+    void executeRunsRollbackListenersAfterExecutionOfRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -697,7 +696,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExecutionOfSupplier() {
+    void executeRunsRollbackListenersAfterExecutionOfSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -711,12 +710,12 @@ public class TransactionalTest  {
 
         String output = transactional.execute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(1)).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExecutionOfCheckedRunnable() {
+    void executeRunsRollbackListenersAfterExecutionOfCheckedRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -730,7 +729,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExecutionOfCheckedSupplier() {
+    void executeRunsRollbackListenersAfterExecutionOfCheckedSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -744,12 +743,12 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(1)).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsMultipleRollbackListenersAfterExecutionOfRunnable() {
+    void executeRunsMultipleRollbackListenersAfterExecutionOfRunnable() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -765,7 +764,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsMultipleRollbackListenersAfterExecutionOfSupplier() {
+    void executeRunsMultipleRollbackListenersAfterExecutionOfSupplier() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -781,13 +780,13 @@ public class TransactionalTest  {
 
         String output = transactional.execute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener1, times(1)).transactionComplete(State.ROLLED_BACK);
         verify(listener2, times(1)).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsMultipleRollbackListenersAfterExecutionOfCheckedRunnable() {
+    void executeRunsMultipleRollbackListenersAfterExecutionOfCheckedRunnable() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -804,7 +803,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsMultipleRollbackListenersAfterExecutionOfCheckedSupplier() {
+    void executeRunsMultipleRollbackListenersAfterExecutionOfCheckedSupplier() {
         Transactional.Listener listener1 = mock(Transactional.Listener.class);
         Transactional.Listener listener2 = mock(Transactional.Listener.class);
 
@@ -820,13 +819,13 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener1, times(1)).transactionComplete(State.ROLLED_BACK);
         verify(listener2, times(1)).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsIdenticalRollbackListenersAfterExecutionOfRunnable() {
+    void executeRunsIdenticalRollbackListenersAfterExecutionOfRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -843,7 +842,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsIdenticalRollbackListenersAfterExecutionOfSupplier() {
+    void executeRunsIdenticalRollbackListenersAfterExecutionOfSupplier() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -858,12 +857,12 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(2)).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsIdenticalRollbackListenersAfterExecutionOfCheckedRunnable() {
+    void executeRunsIdenticalRollbackListenersAfterExecutionOfCheckedRunnable() {
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Transactional transactional = this.buildTransactional()
@@ -880,7 +879,7 @@ public class TransactionalTest  {
     }
 
     @Test
-    public void testExecuteRunsIdenticalRollbackListenersAfterExecutionOfCheckedSupplier() {
+    void executeRunsIdenticalRollbackListenersAfterExecutionOfCheckedSupplier() {
 
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
@@ -896,22 +895,22 @@ public class TransactionalTest  {
 
         String output = transactional.checkedExecute(task);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
         verify(listener, times(2)).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExceptionWhenTransactionCommittedDuringExclusiveExecutionOfRunnable() {
+    void exceptionWhenTransactionCommittedDuringExclusiveExecutionOfRunnable() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Runnable task = () -> { this.transaction.rollback(); };
 
-        assertThrows(IllegalStateException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.execute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionCommittedDuringExclusiveExecutionOfSupplier() {
+    void exceptionWhenTransactionCommittedDuringExclusiveExecutionOfSupplier() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
@@ -920,21 +919,21 @@ public class TransactionalTest  {
             return "output";
         };
 
-        assertThrows(IllegalStateException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.execute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionCommittedDuringExclusiveExecutionOfCheckedRunnable() {
+    void exceptionWhenTransactionCommittedDuringExclusiveExecutionOfCheckedRunnable() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         CheckedRunnable task = () -> { this.transaction.rollback(); };
 
-        assertThrows(IllegalStateException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionCommittedDuringExclusiveExecutionOfCheckedSupplier() {
+    void exceptionWhenTransactionCommittedDuringExclusiveExecutionOfCheckedSupplier() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
@@ -943,21 +942,21 @@ public class TransactionalTest  {
             return "output";
         };
 
-        assertThrows(IllegalStateException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionRolledBackDuringExclusiveExecutionOfRunnable() {
+    void exceptionWhenTransactionRolledBackDuringExclusiveExecutionOfRunnable() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         Runnable task = () -> { this.transaction.rollback(); };
 
-        assertThrows(IllegalStateException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.execute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionRolledBackDuringExclusiveExecutionOfSupplier() {
+    void exceptionWhenTransactionRolledBackDuringExclusiveExecutionOfSupplier() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
@@ -966,21 +965,21 @@ public class TransactionalTest  {
             return "output";
         };
 
-        assertThrows(IllegalStateException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.execute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionRolledBackDuringExclusiveExecutionOfCheckedRunnable() {
+    void exceptionWhenTransactionRolledBackDuringExclusiveExecutionOfCheckedRunnable() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
         CheckedRunnable task = () -> { this.transaction.rollback(); };
 
-        assertThrows(IllegalStateException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testExceptionWhenTransactionRolledBackDuringExclusiveExecutionOfCheckedSupplier() {
+    void exceptionWhenTransactionRolledBackDuringExclusiveExecutionOfCheckedSupplier() {
         Transactional transactional = this.buildTransactional();
         Transactional.Listener listener = mock(Transactional.Listener.class);
 
@@ -989,11 +988,11 @@ public class TransactionalTest  {
             return "output";
         };
 
-        assertThrows(IllegalStateException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testExecuteRunsCommitListenersAfterExceptionInRunnableWithCommitOnException() {
+    void executeRunsCommitListenersAfterExceptionInRunnableWithCommitOnException() {
         Transactional.Listener commitListener = mock(Transactional.Listener.class);
         Transactional.Listener rollbackListener = mock(Transactional.Listener.class);
 
@@ -1004,14 +1003,14 @@ public class TransactionalTest  {
 
         Runnable task = () -> { throw new SecurityException("Kaboom"); };
 
-        assertThrows(TransactionExecutionException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(TransactionExecutionException.class).isThrownBy(() -> transactional.execute(task));
 
         verify(commitListener, times(1)).transactionComplete(State.COMMITTED);
         verify(rollbackListener, never()).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExceptionInSupplierWithCommitOnException() {
+    void executeRunsRollbackListenersAfterExceptionInSupplierWithCommitOnException() {
         Transactional.Listener commitListener = mock(Transactional.Listener.class);
         Transactional.Listener rollbackListener = mock(Transactional.Listener.class);
 
@@ -1022,14 +1021,14 @@ public class TransactionalTest  {
 
         Supplier<String> task = () -> { throw new SecurityException("Kaboom"); };
 
-        assertThrows(TransactionExecutionException.class, () -> transactional.execute(task));
+        assertThatExceptionOfType(TransactionExecutionException.class).isThrownBy(() -> transactional.execute(task));
 
         verify(commitListener, times(1)).transactionComplete(State.COMMITTED);
         verify(rollbackListener, never()).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExceptionInCheckedRunnableWithCommitOnException() {
+    void executeRunsRollbackListenersAfterExceptionInCheckedRunnableWithCommitOnException() {
         Transactional.Listener commitListener = mock(Transactional.Listener.class);
         Transactional.Listener rollbackListener = mock(Transactional.Listener.class);
 
@@ -1040,14 +1039,14 @@ public class TransactionalTest  {
 
         CheckedRunnable<RuntimeException> task = () -> { throw new SecurityException("Kaboom"); };
 
-        assertThrows(SecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(SecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
 
         verify(commitListener, times(1)).transactionComplete(State.COMMITTED);
         verify(rollbackListener, never()).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testExecuteRunsRollbackListenersAfterExceptionInCheckedSupplierWithCommitOnException() {
+    void executeRunsRollbackListenersAfterExceptionInCheckedSupplierWithCommitOnException() {
         Transactional.Listener commitListener = mock(Transactional.Listener.class);
         Transactional.Listener rollbackListener = mock(Transactional.Listener.class);
 
@@ -1058,14 +1057,14 @@ public class TransactionalTest  {
 
         CheckedSupplier<String, RuntimeException> task = () -> { throw new SecurityException("Kaboom"); };
 
-        assertThrows(SecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(SecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
 
         verify(commitListener, times(1)).transactionComplete(State.COMMITTED);
         verify(rollbackListener, never()).transactionComplete(State.ROLLED_BACK);
     }
 
     @Test
-    public void testRuntimeExceptionsInCheckedRunnableDoNotTriggerCastClassException() {
+    void runtimeExceptionsInCheckedRunnableDoNotTriggerCastClassException() {
         Transactional transactional = this.buildTransactional();
 
         CheckedRunnable<GeneralSecurityException> task = () -> {
@@ -1073,11 +1072,11 @@ public class TransactionalTest  {
             throw new GeneralSecurityException("uh oh!");
         };
 
-        assertThrows(NumberFormatException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(NumberFormatException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testRuntimeExceptionsInCheckedSupplierDoNotTriggerCastClassException() {
+    void runtimeExceptionsInCheckedSupplierDoNotTriggerCastClassException() {
         Transactional transactional = this.buildTransactional();
 
         CheckedSupplier<String, GeneralSecurityException> task = () -> {
@@ -1085,11 +1084,11 @@ public class TransactionalTest  {
             throw new GeneralSecurityException("uh oh!");
         };
 
-        assertThrows(NumberFormatException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(NumberFormatException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testCheckedExceptionsInCheckedRunnableDoNotTriggerCastClassException() {
+    void checkedExceptionsInCheckedRunnableDoNotTriggerCastClassException() {
         Transactional transactional = this.buildTransactional();
 
         CheckedRunnable genericTask = () -> {
@@ -1103,11 +1102,11 @@ public class TransactionalTest  {
 
         CheckedRunnable<IOException> task = (CheckedRunnable<IOException>) genericTask;
 
-        assertThrows(GeneralSecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(GeneralSecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
     @Test
-    public void testCheckedExceptionsInCheckedSupplierDoNotTriggerCastClassException() {
+    void checkedExceptionsInCheckedSupplierDoNotTriggerCastClassException() {
         Transactional transactional = this.buildTransactional();
 
         CheckedSupplier genericTask = () -> {
@@ -1121,7 +1120,7 @@ public class TransactionalTest  {
 
         CheckedSupplier<String, IOException> task = (CheckedSupplier<String, IOException>) genericTask;
 
-        assertThrows(GeneralSecurityException.class, () -> transactional.checkedExecute(task));
+        assertThatExceptionOfType(GeneralSecurityException.class).isThrownBy(() -> transactional.checkedExecute(task));
     }
 
 }

@@ -14,11 +14,7 @@
  */
 package org.candlepin.async.impl;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItem;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.async.JobConfig;
 import org.candlepin.async.JobConstraint;
@@ -34,11 +30,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
 /**
  * Test suite for the UniqueByArgConstraint class
  */
-public class UniqueByArgConstraintTest extends DatabaseTestFixture {
+class UniqueByArgConstraintTest extends DatabaseTestFixture {
 
     private Map<String, Object> map(String... pairs) {
         Map<String, Object> map = new HashMap<>();
@@ -76,33 +71,33 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testStandardMatching() {
+    void standardMatching() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
         AsyncJobStatus existing = this.persistJobStatus("existing", "test_key", this.map("param1", "val1"));
 
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testStandardMatchingFromCollection() {
+    void standardMatchingFromCollection() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
         AsyncJobStatus existing = this.persistJobStatus("existing", "test_key", this.map("param1", "val1"));
 
         JobConstraint constraint = new UniqueByArgConstraint(Collections.singletonList("param1"));
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMatchingOnJobsWithMultipleParams() {
+    void matchingOnJobsWithMultipleParams() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "paramA", "valA",
             "param2", "val2",
@@ -116,13 +111,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param2");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMatchingOnJobsWithMultipleParamsFromCollection() {
+    void matchingOnJobsWithMultipleParamsFromCollection() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "paramA", "valA",
             "param2", "val2",
@@ -136,13 +131,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint(Collections.singletonList("param2"));
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMultiMatchingOnJobsWithMultipleParams() {
+    void multiMatchingOnJobsWithMultipleParams() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -156,13 +151,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1", "param2", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMultiMatchingOnJobsWithMultipleParamsFromCollection() {
+    void multiMatchingOnJobsWithMultipleParamsFromCollection() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -176,13 +171,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint(Arrays.asList("param1", "param2", "param3"));
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMultiMatchingOnJobsWithMultipleParamsOutOfOrder() {
+    void multiMatchingOnJobsWithMultipleParamsOutOfOrder() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -196,13 +191,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param2", "param1", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMultiMatchingOnJobsWithMultipleParamsOutOfOrderFromCollection() {
+    void multiMatchingOnJobsWithMultipleParamsOutOfOrderFromCollection() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -216,13 +211,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint(Arrays.asList("param2", "param1", "param3"));
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testMultiMatchingOnJobsWithMultipleParamsAndExtraParams() {
+    void multiMatchingOnJobsWithMultipleParamsAndExtraParams() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "paramA", "valA",
             "param1", "val1",
@@ -244,24 +239,24 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param2", "param1", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing.getId());
     }
 
     @Test
-    public void testNoMatchOnKeyMismatch() {
+    void noMatchOnKeyMismatch() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
         AsyncJobStatus existing = this.persistJobStatus("existing", "alt_key", this.map("param1", "val1"));
 
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testNoMatchOnKeyMismatchWithMultiParam() {
+    void noMatchOnKeyMismatchWithMultiParam() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -275,22 +270,22 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1", "param2", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testNoMatchOnParamMismatch() {
+    void noMatchOnParamMismatch() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
         AsyncJobStatus existing = this.persistJobStatus("existing", "test_key", this.map("paramX", "val1"));
 
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testMultiParamsNoMatchOnParamMismatch() {
+    void multiParamsNoMatchOnParamMismatch() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -304,22 +299,22 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1", "param2", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testNoMatchOnArgMismatch() {
+    void noMatchOnArgMismatch() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
         AsyncJobStatus existing = this.persistJobStatus("existing", "test_key", this.map("param1", "valX"));
 
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testMultiParamsNoMatchOnArgMismatch() {
+    void multiParamsNoMatchOnArgMismatch() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -333,22 +328,22 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1", "param2", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testNoMatchWhenInboundJobLacksParam() {
+    void noMatchWhenInboundJobLacksParam() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param2", "val2"));
         AsyncJobStatus existing = this.persistJobStatus("existing", "test_key", this.map("param1", null));
 
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testMultiParamNoMatchWhenInboundJobLacksParam() {
+    void multiParamNoMatchWhenInboundJobLacksParam() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2"));
@@ -361,22 +356,22 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1", "param2", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testNoMatchWhenExistingJobsLackParam() {
+    void noMatchWhenExistingJobsLackParam() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", null));
         AsyncJobStatus existing = this.persistJobStatus("existing", "test_key", this.map("param2", "val2"));
 
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testMultiParamNoMatchWhenExistingJobsLackParam() {
+    void multiParamNoMatchWhenExistingJobsLackParam() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map(
             "param1", "val1",
             "param2", "val2",
@@ -389,11 +384,11 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1", "param2", "param3");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertTrue(result == null || result.isEmpty());
+        assertThat(result == null || result.isEmpty()).isTrue();
     }
 
     @Test
-    public void testMultipleExistingJobsMatchesCorrectJob() {
+    void multipleExistingJobsMatchesCorrectJob() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
 
         AsyncJobStatus existing1 = this.persistJobStatus("existing1", "test_key", this.map("param1", "val3"));
@@ -403,13 +398,13 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertThat(result, hasItem(existing2.getId()));
+        assertThat(result)
+                .hasSize(1)
+                .contains(existing2.getId());
     }
 
     @Test
-    public void testMultipleExistingJobsMatchesMultipleCorrectJobs() {
+    void multipleExistingJobsMatchesMultipleCorrectJobs() {
         AsyncJobStatus inbound = this.buildJobStatus("inbound", "test_key", this.map("param1", "val1"));
 
         AsyncJobStatus existing1 = this.persistJobStatus("existing1", "test_key", this.map("param1", "val1"));
@@ -419,10 +414,10 @@ public class UniqueByArgConstraintTest extends DatabaseTestFixture {
         JobConstraint constraint = new UniqueByArgConstraint("param1");
         Collection<String> result = constraint.test(this.asyncJobCurator, inbound);
 
-        assertNotNull(result);
-        assertEquals(2, result.size());
-        assertThat(result, hasItem(existing1.getId()));
-        assertThat(result, hasItem(existing3.getId()));
+        assertThat(result)
+                .hasSize(2)
+                .contains(existing1.getId())
+                .contains(existing3.getId());
     }
 
 }

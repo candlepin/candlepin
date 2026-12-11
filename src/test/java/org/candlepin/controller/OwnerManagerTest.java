@@ -44,7 +44,7 @@ import org.mockito.quality.Strictness;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class OwnerManagerTest {
+class OwnerManagerTest {
     @Mock
     private PoolService poolService;
     @Mock
@@ -77,7 +77,7 @@ public class OwnerManagerTest {
     }
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         doAnswer(returnsFirstArg()).when(this.mockOwnerCurator).merge(any(Owner.class));
     }
 

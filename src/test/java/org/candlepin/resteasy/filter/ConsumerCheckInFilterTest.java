@@ -14,8 +14,7 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.auth.ConsumerPrincipal;
@@ -38,6 +37,7 @@ import com.google.inject.Module;
 import org.jboss.resteasy.core.ResteasyContext;
 import org.jboss.resteasy.core.interception.jaxrs.PostMatchContainerRequestContext;
 import org.jboss.resteasy.mock.MockHttpRequest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -52,11 +52,11 @@ import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ResourceInfo;
 
 
-
 /**
  * AuthInterceptorTest
  */
-public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
+class ConsumerCheckInFilterTest extends DatabaseTestFixture {
+    private AutoCloseable mocks;
 
     @Mock
     private ResourceInfo mockInfo;
@@ -76,8 +76,8 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+    void setUp() throws Exception {
+        mocks = MockitoAnnotations.openMocks(this);
 
         Class clazz = FakeResource.class;
         when(mockInfo.getResourceClass()).thenReturn(clazz);
@@ -120,16 +120,16 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
         ConsumerPrincipal p = (ConsumerPrincipal) ResteasyContext.getContextData(Principal.class);
 
         Date updatedLastCheckin = p.getConsumer().getLastCheckin();
-        assertNotEquals(lastCheckin, updatedLastCheckin);
+        assertThat(updatedLastCheckin).isNotEqualTo(lastCheckin);
     }
 
     @Test
-    public void testUpdatesCheckinWithAnnotation() throws Exception {
+    void updatesCheckinWithAnnotation() throws Exception {
         testUpdatesCheckinWithAnnotationForResource(FakeResource.class);
     }
 
     @Test
-    public void testUpdatesCheckinWithAnnotationSpecFirst() throws Exception {
+    void updatesCheckinWithAnnotationSpecFirst() throws Exception {
         testUpdatesCheckinWithAnnotationForResource(FakeApi.class);
     }
 
@@ -145,16 +145,16 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
         ConsumerPrincipal p = (ConsumerPrincipal) ResteasyContext.getContextData(Principal.class);
 
         Date updatedLastCheckin = p.getConsumer().getLastCheckin();
-        assertEquals(lastCheckin, updatedLastCheckin);
+        assertThat(updatedLastCheckin).isEqualTo(lastCheckin);
     }
 
     @Test
-    public void testNoCheckinWithoutAnnotation() throws Exception {
+    void noCheckinWithoutAnnotation() throws Exception {
         testNoCheckinWithoutAnnotationForResource(FakeResource.class);
     }
 
     @Test
-    public void testNoCheckinWithoutAnnotationSpecFirst() throws Exception {
+    void noCheckinWithoutAnnotationSpecFirst() throws Exception {
         testNoCheckinWithoutAnnotationForResource(FakeApi.class);
     }
 
@@ -178,11 +178,11 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
 
         interceptor.filter(this.getContext());
 
-        assertNotEquals(lastCheckin, consumer.getLastCheckin());
+        assertThat(consumer.getLastCheckin()).isNotEqualTo(lastCheckin);
     }
 
     @Test
-    public void testCheckInWithCloudDataOnDirectAnnotation() throws Exception {
+    void checkInWithCloudDataOnDirectAnnotation() throws Exception {
         ConsumerCloudData cloudData = new ConsumerCloudData()
             .setCloudProviderShortName("fake_cloud")
             .setCloudAccountId("account_id")
@@ -192,7 +192,7 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCheckInWithCloudDataOnInheritedAnnotation() throws Exception {
+    void checkInWithCloudDataOnInheritedAnnotation() throws Exception {
         ConsumerCloudData cloudData = new ConsumerCloudData()
             .setCloudProviderShortName("fake_cloud")
             .setCloudAccountId("account_id")
@@ -202,7 +202,7 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCheckinWithMinimalCloudDataOnDirectAnnotation() throws Exception {
+    void checkinWithMinimalCloudDataOnDirectAnnotation() throws Exception {
         ConsumerCloudData cloudData = new ConsumerCloudData()
             .setCloudProviderShortName("fake_cloud")
             .setCloudAccountId(null)
@@ -212,7 +212,7 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCheckinWithMinimalCloudDataOnInheritedAnnotation() throws Exception {
+    void checkinWithMinimalCloudDataOnInheritedAnnotation() throws Exception {
         ConsumerCloudData cloudData = new ConsumerCloudData()
             .setCloudProviderShortName("fake_cloud")
             .setCloudAccountId(null)
@@ -268,5 +268,10 @@ public class ConsumerCheckInFilterTest extends DatabaseTestFixture {
             bind(FakeResource.class);
             bind(ConsumerCurator.class);
         }
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        mocks.close();
     }
 }

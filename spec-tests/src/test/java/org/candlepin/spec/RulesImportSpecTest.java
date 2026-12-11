@@ -14,7 +14,7 @@
  */
 package org.candlepin.spec;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.spec.bootstrap.client.ApiClient;
 import org.candlepin.spec.bootstrap.client.ApiClients;
@@ -25,13 +25,13 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 
 
 @SpecTest
-public class RulesImportSpecTest {
+class RulesImportSpecTest {
 
     @Test
     @ResourceLock("rules")
-    public void shouldGetRules() throws Exception {
+    void shouldGetRules() throws Exception {
         ApiClient adminClient = ApiClients.admin();
 
-        assertNotNull(adminClient.rules().listRules());
+        assertThat(adminClient.rules().listRules()).isNotNull();
     }
 }

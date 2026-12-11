@@ -14,8 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -32,11 +32,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * OwnerAccessTest
  */
-public class OwnerAccessControlTest extends DatabaseTestFixture {
+class OwnerAccessControlTest extends DatabaseTestFixture {
     private OwnerResource resource;
     private PrincipalProvider principalProvider;
 
@@ -52,7 +51,7 @@ public class OwnerAccessControlTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void superAdminCanCreateAnOwner() {
+    void superAdminCanCreateAnOwner() {
         setupAdminPrincipal("dude");
         securityInterceptor.enable();
 
@@ -62,12 +61,12 @@ public class OwnerAccessControlTest extends DatabaseTestFixture {
 
         dto = resource.createOwner(dto);
 
-        assertNotNull(dto.getId());
-        assertNotNull(ownerCurator.get(dto.getId()));
+        assertThat(dto.getId()).isNotNull();
+        assertThat(ownerCurator.get(dto.getId())).isNotNull();
     }
 
     @Test
-    public void ownerAdminCannotCreateAnOwner() {
+    void ownerAdminCannotCreateAnOwner() {
         Principal principal = setupPrincipal(owner, Access.ALL);
         when(this.principalProvider.get()).thenReturn(principal);
         securityInterceptor.enable();
@@ -76,11 +75,11 @@ public class OwnerAccessControlTest extends DatabaseTestFixture {
         dto.setKey("Test Owner");
         dto.setDisplayName("Test Owner");
 
-        assertThrows(ForbiddenException.class, () -> resource.createOwner(dto));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> resource.createOwner(dto));
     }
 
     @Test
-    public void consumerCannotCreateAnOwner() {
+    void consumerCannotCreateAnOwner() {
         Consumer consumer = createConsumer(owner);
         Principal principal = setupPrincipal(new ConsumerPrincipal(consumer, owner));
         when(this.principalProvider.get()).thenReturn(principal);
@@ -90,6 +89,6 @@ public class OwnerAccessControlTest extends DatabaseTestFixture {
         dto.setKey("Test Owner");
         dto.setDisplayName("Test Owner");
 
-        assertThrows(ForbiddenException.class, () -> resource.createOwner(dto));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> resource.createOwner(dto));
     }
 }

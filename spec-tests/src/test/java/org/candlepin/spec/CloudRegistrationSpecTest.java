@@ -24,10 +24,6 @@ import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.asser
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertThatStatus;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertUnauthorized;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.catchApiException;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.CertificateDTO;
@@ -106,7 +102,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldGenerateValidTokenWithValidMetadata() {
+    void shouldGenerateValidTokenWithValidMetadata() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         CloudRegistrationClient cloudRegistration = ApiClients.noAuth().cloudAuthorization();
@@ -114,11 +110,11 @@ class CloudRegistrationSpecTest {
         String token = cloudRegistration.cloudAuthorize(owner.getKey(), "test-type", "test_signature");
 
         assertTokenType(ApiClient.MAPPER, token, STANDARD_TOKEN_TYPE);
-        assertNotNull(token);
+        assertThat(token).isNotNull();
     }
 
     @Test
-    public void shouldAllowRegistrationWithValidToken() {
+    void shouldAllowRegistrationWithValidToken() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         CloudRegistrationClient cloudRegistration = ApiClients.noAuth().cloudAuthorization();
@@ -129,11 +125,11 @@ class CloudRegistrationSpecTest {
             .createConsumerWithoutOwner(Consumers.randomNoOwner());
 
         assertTokenType(ApiClient.MAPPER, token, STANDARD_TOKEN_TYPE);
-        assertNotNull(consumer);
+        assertThat(consumer).isNotNull();
     }
 
     @Test
-    public void cloudRegistrationTokenShouldNotRegisterConsumerWithDifferentOwner() {
+    void cloudRegistrationTokenShouldNotRegisterConsumerWithDifferentOwner() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -148,7 +144,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void anonymousCloudRegistrationTokenShouldNotRegisterConsumerWithDifferentOwner() {
+    void anonymousCloudRegistrationTokenShouldNotRegisterConsumerWithDifferentOwner() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         OwnerDTO owner = Owners.randomSca().anonymous(true);
@@ -181,7 +177,7 @@ class CloudRegistrationSpecTest {
 
     @Test
     @OnlyInHosted
-    public void cloudRegistrationTokenShouldNotRegisterWithClaimedOwnerOutsideItsScope() {
+    void cloudRegistrationTokenShouldNotRegisterWithClaimedOwnerOutsideItsScope() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         OwnerClient owners = adminClient.owners();
@@ -222,7 +218,7 @@ class CloudRegistrationSpecTest {
 
     @Test
     @OnlyInHosted
-    public void anonymousCloudRegistrationTokenShouldNotRegisterWithClaimedOwnerOutsideItsScope() {
+    void anonymousCloudRegistrationTokenShouldNotRegisterWithClaimedOwnerOutsideItsScope() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         OwnerClient owners = adminClient.owners();
@@ -273,7 +269,7 @@ class CloudRegistrationSpecTest {
 
     @Test
     @OnlyInHosted
-    public void anonymousCloudRegistrationTokenShouldNotRegisterWithArbitraryOwner() {
+    void anonymousCloudRegistrationTokenShouldNotRegisterWithArbitraryOwner() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         OwnerClient owners = adminClient.owners();
@@ -319,7 +315,7 @@ class CloudRegistrationSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldAllowV1TokenGenerationWithCryptoCapabilities(
+    void shouldAllowV1TokenGenerationWithCryptoCapabilities(
         CryptographicCapabilitiesDTO capabilities) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -334,7 +330,7 @@ class CloudRegistrationSpecTest {
 
         String token = cloudRegistration.cloudAuthorize(input, CloudRegistrationClient.CLOUDREG_V1);
 
-        assertNotNull(token);
+        assertThat(token).isNotNull();
         assertTokenType(ApiClient.MAPPER, token, STANDARD_TOKEN_TYPE);
 
         // There aren't any immediate impacts we can test wrt to the crypto capabilities here; we just
@@ -343,7 +339,7 @@ class CloudRegistrationSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldNotAutomaticallyPropagateCapabilitiesFromV1Token(
+    void shouldNotAutomaticallyPropagateCapabilitiesFromV1Token(
         CryptographicCapabilitiesDTO capabilities) {
 
         // Test verifies that while the token endpoint does accept capabilities, those capabilities are not
@@ -364,7 +360,7 @@ class CloudRegistrationSpecTest {
 
         String token = cloudRegistration.cloudAuthorize(registrationDto, CloudRegistrationClient.CLOUDREG_V1);
 
-        assertNotNull(token);
+        assertThat(token).isNotNull();
         assertTokenType(ApiClient.MAPPER, token, STANDARD_TOKEN_TYPE);
 
         ConsumerDTO input = Consumers.randomNoOwner()
@@ -381,13 +377,13 @@ class CloudRegistrationSpecTest {
 
     @ParameterizedTest
     @MethodSource("tokenVariation")
-    public void shouldFailCloudRegistration(String owner, String type, String signature) {
+    void shouldFailCloudRegistration(String owner, String type, String signature) {
         CloudRegistrationClient cloudRegistration = ApiClients.noAuth().cloudAuthorization();
         assertBadRequest(() -> cloudRegistration.cloudAuthorize(owner, type, signature));
     }
 
     @Test
-    public void shouldAllowRegistrationWithEmptySignature() {
+    void shouldAllowRegistrationWithEmptySignature() {
         ApiClient adminClient = ApiClients.admin();
         HostedTestApi upstreamClient = adminClient.hosted();
         CloudRegistrationClient cloudRegistration = ApiClients.noAuth().cloudAuthorization();
@@ -396,12 +392,12 @@ class CloudRegistrationSpecTest {
         String token = cloudRegistration.cloudAuthorize(owner.getKey(), "test-type", "");
         ConsumerDTO consumer = ApiClients.bearerToken(token).consumers()
             .createConsumerWithoutOwner(Consumers.randomNoOwner());
-        assertNotNull(consumer);
+        assertThat(consumer).isNotNull();
         assertTokenType(ApiClient.MAPPER, token, STANDARD_TOKEN_TYPE);
     }
 
     @Test
-    public void shouldAllowV2AuthWithExistingEntitledOwnerForCloudAccountId() {
+    void shouldAllowV2AuthWithExistingEntitledOwnerForCloudAccountId() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -429,7 +425,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldAllowV2AuthWithExistingEntitledAnonymousOwnerForCloudAccountId() {
+    void shouldAllowV2AuthWithExistingEntitledAnonymousOwnerForCloudAccountId() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random().anonymous(true));
         adminClient.hosted().createOwner(owner);
@@ -457,7 +453,7 @@ class CloudRegistrationSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldAllowV2StandardTokenGenerationWithCryptoCapabilities(
+    void shouldAllowV2StandardTokenGenerationWithCryptoCapabilities(
         CryptographicCapabilitiesDTO capabilities) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -500,7 +496,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReceiveAnonTokenForV2AuthWithExistingOwnerForCloudAccountIdAndNoEntitlement() {
+    void shouldReceiveAnonTokenForV2AuthWithExistingOwnerForCloudAccountIdAndNoEntitlement() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -523,7 +519,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReceiveAnonTokenForV2AuthWithNoOwnerForCloudAccountId() {
+    void shouldReceiveAnonTokenForV2AuthWithNoOwnerForCloudAccountId() {
         ApiClient adminClient = ApiClients.admin();
         String accountId = StringUtil.random("cloud-account-id-");
         String instanceId = StringUtil.random("cloud-instance-id-");
@@ -543,7 +539,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReceiveAnonTokenForV2AuthWithNonSyncedOwnerInCandlepin() {
+    void shouldReceiveAnonTokenForV2AuthWithNonSyncedOwnerInCandlepin() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.hosted().createOwner(Owners.random());
         ProductDTO prod = adminClient.hosted().createProduct(Products.random());
@@ -569,7 +565,7 @@ class CloudRegistrationSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldAllowV2AnonymousTokenGenerationWithCryptoCapabilities(
+    void shouldAllowV2AnonymousTokenGenerationWithCryptoCapabilities(
         CryptographicCapabilitiesDTO capabilities) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -607,7 +603,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReceiveAnonTokenForV2AuthWithNonSyncedPoolInCandlepin() {
+    void shouldReceiveAnonTokenForV2AuthWithNonSyncedPoolInCandlepin() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -642,7 +638,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReceiveDifferentAnonTokenDuringV2ReAuthenticationWithKnownOwner() {
+    void shouldReceiveDifferentAnonTokenDuringV2ReAuthenticationWithKnownOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -677,7 +673,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReceiveDifferentAnonTokenDuringV2ReAuthenticationWithUnknownOwner() {
+    void shouldReceiveDifferentAnonTokenDuringV2ReAuthenticationWithUnknownOwner() {
         ApiClient adminClient = ApiClients.admin();
         String accountId = StringUtil.random("cloud-account-id-");
         String instanceId = StringUtil.random("cloud-instance-id-");
@@ -708,7 +704,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReturnBadRequestWithMissingCloudAccountIdForV2Auth() {
+    void shouldReturnBadRequestWithMissingCloudAccountIdForV2Auth() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.hosted().createOwner(Owners.random());
         ProductDTO prod = adminClient.hosted().createProduct(Products.random());
@@ -723,7 +719,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReturnBadRequestWithMissingCloudInstanceIdForV2Auth() {
+    void shouldReturnBadRequestWithMissingCloudInstanceIdForV2Auth() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.hosted().createOwner(Owners.random());
         ProductDTO prod = adminClient.hosted().createProduct(Products.random());
@@ -738,7 +734,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldReturnBadRequestWithMissingCloudOfferingIdForV2Auth() {
+    void shouldReturnBadRequestWithMissingCloudOfferingIdForV2Auth() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.hosted().createOwner(Owners.random());
         ProductDTO prod = adminClient.hosted().createProduct(Products.random());
@@ -753,7 +749,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldThrowNotAuthorizedExceptionWithUnknownProductIdForCloudOfferingForV2Auth() {
+    void shouldThrowNotAuthorizedExceptionWithUnknownProductIdForCloudOfferingForV2Auth() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -772,8 +768,8 @@ class CloudRegistrationSpecTest {
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
-    @ValueSource(strings = {"1P", "gold", "custom"})
-    public void shouldReceiveStandardTokenWithRegistrationOnlyOfferTypesForV2Auth(String offerType) {
+    @ValueSource(strings = { "1P", "gold", "custom" })
+    void shouldReceiveStandardTokenWithRegistrationOnlyOfferTypesForV2Auth(String offerType) {
         ApiClient adminClient = ApiClients.admin();
         String accountId = StringUtil.random("cloud-account-id-");
         String offerId = StringUtil.random("cloud-offer-");
@@ -797,8 +793,8 @@ class CloudRegistrationSpecTest {
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
-    @ValueSource(strings = {"1P", "gold", "custom"})
-    public void shouldNotImplementedWithRegOnlyOfferTypesAndNoOwnerForV2Auth(String offerType) {
+    @ValueSource(strings = { "1P", "gold", "custom" })
+    void shouldNotImplementedWithRegOnlyOfferTypesAndNoOwnerForV2Auth(String offerType) {
         ApiClient adminClient = ApiClients.admin();
         String offerId = StringUtil.random("cloud-offer-");
 
@@ -825,7 +821,7 @@ class CloudRegistrationSpecTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowRegistrationWithNullDataInCloudFacts(List<String> facts) throws Exception {
+    void shouldAllowRegistrationWithNullDataInCloudFacts(List<String> facts) throws Exception {
         ApiClient adminClient = ApiClients.admin();
 
         String accountId = StringUtil.random("cloud-account-id-");
@@ -863,12 +859,12 @@ class CloudRegistrationSpecTest {
             .setBody(ApiClient.MAPPER.writeValueAsString(consumer))
             .execute();
 
-        assertEquals(200, response.getCode());
+        assertThat(response.getCode()).isEqualTo(200);
     }
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowRegistrationWithEmptyDataInCloudFacts(List<String> facts) throws Exception {
+    void shouldAllowRegistrationWithEmptyDataInCloudFacts(List<String> facts) throws Exception {
         ApiClient adminClient = ApiClients.admin();
 
         String accountId = StringUtil.random("cloud-account-id-");
@@ -906,11 +902,11 @@ class CloudRegistrationSpecTest {
             .setBody(ApiClient.MAPPER.writeValueAsString(consumer))
             .execute();
 
-        assertEquals(200, response.getCode());
+        assertThat(response.getCode()).isEqualTo(200);
     }
 
     @Test
-    public void shouldExportCertificatesWithAnonymousToken() {
+    void shouldExportCertificatesWithAnonymousToken() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -943,7 +939,6 @@ class CloudRegistrationSpecTest {
         assertThat(certs).singleElement();
         Map<String, List<String>> prodIdToContentIds = CertificateUtil.toProductContentIdMap(certs.get(0));
         assertThat(prodIdToContentIds.get("anonymous_cloud_content_access"))
-            .isNotNull()
             .hasSize(2)
             .contains(enabledContent.getId(), disabledContent.getId());
 
@@ -954,13 +949,13 @@ class CloudRegistrationSpecTest {
         JsonNode certDisabledContent = disabledContent.getId().equals(content.get(0).get("id").asText()) ?
             content.get(0) : content.get(1);
 
-        assertNull(certEnabledContent.get("enabled"));
-        assertFalse(certDisabledContent.get("enabled").asBoolean());
+        assertThat(certEnabledContent.get("enabled")).isNull();
+        assertThat(certDisabledContent.get("enabled").asBoolean()).isFalse();
     }
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldExportCertificatesWithAnonymousTokenAccordingToProvidedCapabilities(
+    void shouldExportCertificatesWithAnonymousTokenAccordingToProvidedCapabilities(
         CryptographicCapabilitiesDTO capabilities) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -1010,7 +1005,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldNotExportCertificatesWithAnonymousTokenForUnknownAnonCloudConsumer() {
+    void shouldNotExportCertificatesWithAnonymousTokenForUnknownAnonCloudConsumer() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -1036,7 +1031,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldCreateConsumerWhenUsingStandardToken() {
+    void shouldCreateConsumerWhenUsingStandardToken() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -1062,11 +1057,11 @@ class CloudRegistrationSpecTest {
         ConsumerDTO consumer = ApiClients.bearerToken(result.getToken()).consumers()
             .createConsumerWithoutOwner(Consumers.randomNoOwner());
 
-        assertNotNull(consumer);
+        assertThat(consumer).isNotNull();
     }
 
     @Test
-    public void shouldCreateConsumerWhenUsingAnonymousToken() {
+    void shouldCreateConsumerWhenUsingAnonymousToken() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerDTO = Owners.random();
         ProductDTO productDTO = Products.random();
@@ -1127,7 +1122,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldDeleteAnonymousConsumersForAccount() {
+    void shouldDeleteAnonymousConsumersForAccount() {
         ApiClient adminClient = ApiClients.admin();
         ProductDTO productDTO = Products.random();
 
@@ -1153,7 +1148,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void cannotDeleteAnonymousConsumersForAccountNotSuperAdmin() {
+    void cannotDeleteAnonymousConsumersForAccountNotSuperAdmin() {
         ApiClient adminClient = ApiClients.admin();
         ProductDTO productDTO = Products.random();
         String username = StringUtil.random("Joe");
@@ -1180,7 +1175,7 @@ class CloudRegistrationSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldMigrateConsumersRegisteredAfterClaiming() {
+    void shouldMigrateConsumersRegisteredAfterClaiming() {
         ApiClient admin = ApiClients.admin();
         OwnerClient owners = admin.owners();
         OwnerDTO anonOwner = Owners.randomSca().anonymous(true);
@@ -1258,7 +1253,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void shouldCreateOwnerWhenNoOwnerExistsForCloudAccountDuringV2Auth() {
+    void shouldCreateOwnerWhenNoOwnerExistsForCloudAccountDuringV2Auth() {
         ApiClient adminClient = ApiClients.admin();
         ProductDTO productDTO = Products.random();
 
@@ -1303,7 +1298,7 @@ class CloudRegistrationSpecTest {
         jobs = jobs.stream()
             .filter(job -> ((String) job.getResultData()).contains(offerId))
             .collect(Collectors.toList());
-        assertThat(jobs.size()).isEqualTo(1);
+        assertThat(jobs).hasSize(1);
 
         // Extract the owner key from the job's result data, and make sure the owner exists
         // and is in SCA mode
@@ -1329,7 +1324,7 @@ class CloudRegistrationSpecTest {
         Map<String, String> bodyMap = null;
         bodyMap = mapper.readValue(body, HashMap.class);
 
-        assertEquals(expectedTokenType, bodyMap.get("typ"));
+        assertThat(bodyMap).containsEntry("typ", expectedTokenType);
     }
 
     private static Stream<Arguments> tokenVariation() throws ApiException {
@@ -1408,7 +1403,7 @@ class CloudRegistrationSpecTest {
     }
 
     @Test
-    public void testRejectsUnknownCloudOrganizationWithoutRuntimeErrorDetails() {
+    void rejectsUnknownCloudOrganizationWithoutRuntimeErrorDetails() {
         assertThatStatus(() -> ApiClients.noAuth().cloudAuthorization()
             .cloudAuthorize(StringUtil.random("unknown-org-"), "test-type", "test-signature"))
             .isUnauthorized()

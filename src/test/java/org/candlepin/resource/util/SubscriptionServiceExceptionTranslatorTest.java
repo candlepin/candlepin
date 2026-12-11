@@ -15,7 +15,7 @@
 package org.candlepin.resource.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -42,7 +42,7 @@ import java.util.stream.Stream;
 
 import jakarta.ws.rs.core.Response.Status;
 
-public class SubscriptionServiceExceptionTranslatorTest {
+class SubscriptionServiceExceptionTranslatorTest {
     private final I18n i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
 
     private static Stream<Arguments> expectedFailures() {
@@ -59,7 +59,7 @@ public class SubscriptionServiceExceptionTranslatorTest {
 
     @ParameterizedTest
     @MethodSource("expectedFailures")
-    public void testLogsExpectedFailuresWithoutStackTrace(SubscriptionServiceException failure, String message) {
+    void logsExpectedFailuresWithoutStackTrace(SubscriptionServiceException failure, String message) {
         Logger logger = mock(Logger.class);
 
         CandlepinException result = SubscriptionServiceExceptionTranslator.translate(failure, this.i18n, logger);
@@ -75,7 +75,7 @@ public class SubscriptionServiceExceptionTranslatorTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "backend-secret")
-    public void testLogsUnexpectedFailuresWithCauseAndSafeResponse(String serviceMessage) {
+    void logsUnexpectedFailuresWithCauseAndSafeResponse(String serviceMessage) {
         Logger logger = mock(Logger.class);
         RuntimeException cause = new RuntimeException("nested-secret");
         SubscriptionServiceException failure = new SubscriptionServiceException(serviceMessage, cause);
@@ -93,8 +93,8 @@ public class SubscriptionServiceExceptionTranslatorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "<invalid>"})
-    public void testRetainsRejectionStatusForInvalidTags(String tag) {
+    @ValueSource(strings = { " ", "<invalid>" })
+    void retainsRejectionStatusForInvalidTags(String tag) {
         Logger logger = mock(Logger.class);
         SubscriptionInvalidTagException failure = new SubscriptionInvalidTagException(tag, "owner");
 
@@ -109,16 +109,13 @@ public class SubscriptionServiceExceptionTranslatorTest {
     }
 
     @Test
-    public void testRejectsMissingTranslationDependencies() {
+    void rejectsMissingTranslationDependencies() {
         Logger logger = mock(Logger.class);
         SubscriptionServiceException failure = new SubscriptionServiceException();
 
-        assertThrows(NullPointerException.class,
-            () -> SubscriptionServiceExceptionTranslator.translate(null, this.i18n, logger));
-        assertThrows(NullPointerException.class,
-            () -> SubscriptionServiceExceptionTranslator.translate(failure, null, logger));
-        assertThrows(NullPointerException.class,
-            () -> SubscriptionServiceExceptionTranslator.translate(failure, this.i18n, null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> SubscriptionServiceExceptionTranslator.translate(null, this.i18n, logger));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> SubscriptionServiceExceptionTranslator.translate(failure, null, logger));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> SubscriptionServiceExceptionTranslator.translate(failure, this.i18n, null));
         verifyNoMoreInteractions(logger);
     }
 }

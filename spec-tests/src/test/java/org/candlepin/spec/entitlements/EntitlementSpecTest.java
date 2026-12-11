@@ -45,9 +45,9 @@ import java.util.List;
 
 
 @SpecTest
-public class EntitlementSpecTest {
+class EntitlementSpecTest {
     @Test
-    public void shouldBypassRulesForCandlepinConsumers() throws Exception {
+    void shouldBypassRulesForCandlepinConsumers() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers()
@@ -64,7 +64,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldThrowAnErrorWhenFilteringByANonExistantProductId() throws Exception {
+    void shouldThrowAnErrorWhenFilteringByANonExistantProductId() throws Exception {
         ApiClient adminClient = ApiClients.admin();
 
         assertBadRequest(() -> adminClient.entitlements()
@@ -72,7 +72,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowAnEntitlementToBeConsumedByProduct() throws Exception {
+    void shouldAllowAnEntitlementToBeConsumedByProduct() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -87,7 +87,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowAnEntitlementToBeConsumedByPool() throws Exception {
+    void shouldAllowAnEntitlementToBeConsumedByPool() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -102,7 +102,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumptionOfQuantityTen() throws Exception {
+    void shouldAllowConsumptionOfQuantityTen() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -119,7 +119,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumptionOfQuantityZero() throws Exception {
+    void shouldAllowConsumptionOfQuantityZero() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -139,7 +139,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowMultipleProductsToBeConsumed() throws Exception {
+    void shouldAllowMultipleProductsToBeConsumed() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -159,7 +159,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldHaveTheCorrectProductIdWhenSubscribingByProduct() throws Exception {
+    void shouldHaveTheCorrectProductIdWhenSubscribingByProduct() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -176,7 +176,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldHaveTheCorrectProductIdWhenSubscribingByPool() throws Exception {
+    void shouldHaveTheCorrectProductIdWhenSubscribingByPool() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -191,7 +191,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldFilterEntitlementsByProductAttribute() throws Exception {
+    void shouldFilterEntitlementsByProductAttribute() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -218,7 +218,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldBeRemovedAfterRevokingAllEntitlements() throws Exception {
+    void shouldBeRemovedAfterRevokingAllEntitlements() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -237,7 +237,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldRemoveMultipleEntitlementsAfterRevokingAllEntitlements() throws Exception {
+    void shouldRemoveMultipleEntitlementsAfterRevokingAllEntitlements() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -260,7 +260,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumingTwoEntitlementsForTheSameProduct() throws Exception {
+    void shouldNotAllowConsumingTwoEntitlementsForTheSameProduct() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -275,7 +275,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumingTwoEntitlementsInSamePool() throws Exception {
+    void shouldNotAllowConsumingTwoEntitlementsInSamePool() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -288,7 +288,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumingAnOddQuantity() throws Exception {
+    void shouldNotAllowConsumingAnOddQuantity() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -300,7 +300,7 @@ public class EntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumingAnEvenQuantity() {
+    void shouldAllowConsumingAnEvenQuantity() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));

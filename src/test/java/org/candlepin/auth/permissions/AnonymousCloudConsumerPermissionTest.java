@@ -15,11 +15,7 @@
 package org.candlepin.auth.permissions;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.AnonymousCloudConsumer;
 import org.candlepin.test.TestUtil;
@@ -29,32 +25,31 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 
-
-public class AnonymousCloudConsumerPermissionTest {
+class AnonymousCloudConsumerPermissionTest {
 
     @Test
-    public void testAnonymousCloudConsumerWithNullAnonymousCloudConsumer() {
-        assertThrows(NullPointerException.class, () -> new AnonymousCloudConsumerPermission(null));
+    void anonymousCloudConsumerWithNullAnonymousCloudConsumer() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new AnonymousCloudConsumerPermission(null));
     }
 
     @Test
-    public void testGetOwner() {
+    void getOwner() {
         AnonymousCloudConsumerPermission permission = new AnonymousCloudConsumerPermission(
             new AnonymousCloudConsumer());
 
-        assertNull(permission.getOwner());
+        assertThat(permission.getOwner()).isNull();
     }
 
     @Test
-    public void testGetTargetType() {
+    void getTargetType() {
         AnonymousCloudConsumerPermission permission = new AnonymousCloudConsumerPermission(
             new AnonymousCloudConsumer());
 
-        assertEquals(AnonymousCloudConsumer.class, permission.getTargetType());
+        assertThat(permission.getTargetType()).isEqualTo(AnonymousCloudConsumer.class);
     }
 
     @Test
-    public void testCanAccessTargetWithSameAnonymousCloudConsumer() {
+    void canAccessTargetWithSameAnonymousCloudConsumer() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -65,11 +60,11 @@ public class AnonymousCloudConsumerPermissionTest {
 
         AnonymousCloudConsumerPermission permission = new AnonymousCloudConsumerPermission(consumer);
 
-        assertTrue(permission.canAccessTarget(consumer, null, null));
+        assertThat(permission.canAccessTarget(consumer, null, null)).isTrue();
     }
 
     @Test
-    public void testCanAccessTargetWithOtherAnonymousCloudConsumer() {
+    void canAccessTargetWithOtherAnonymousCloudConsumer() {
         AnonymousCloudConsumer consumer1 = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -88,11 +83,11 @@ public class AnonymousCloudConsumerPermissionTest {
 
         AnonymousCloudConsumerPermission permission = new AnonymousCloudConsumerPermission(consumer1);
 
-        assertFalse(permission.canAccessTarget(consumer2, null, null));
+        assertThat(permission.canAccessTarget(consumer2, null, null)).isFalse();
     }
 
     @Test
-    public void testGetAnonymousCloudConsumer() {
+    void getAnonymousCloudConsumer() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")

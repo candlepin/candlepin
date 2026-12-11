@@ -14,9 +14,9 @@
  */
 package org.candlepin.async.tasks;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -42,7 +42,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @ExtendWith(MockitoExtension.class)
-public class RegenEnvEntitlementCertsJobTest {
+class RegenEnvEntitlementCertsJobTest {
 
     @Mock private Owner owner;
     @Mock private EntitlementCertificateService certGenerator;
@@ -51,7 +51,7 @@ public class RegenEnvEntitlementCertsJobTest {
     private RegenEnvEntitlementCertsJob job;
 
     @BeforeEach
-    public void init() {
+    void init() {
         environment = new Environment();
         environment.setId("env_id_1");
         content = new HashSet<>();
@@ -60,7 +60,7 @@ public class RegenEnvEntitlementCertsJobTest {
     }
 
     @Test
-    public void validateJobConfig() {
+    void validateJobConfig() {
         JobConfig config = RegenEnvEntitlementCertsJob.createJobConfig()
             .setOwner(owner)
             .setEnvironment(environment)
@@ -71,7 +71,7 @@ public class RegenEnvEntitlementCertsJobTest {
     }
 
     @Test
-    public void ownerAndLazyRegenNotRequired() {
+    void ownerAndLazyRegenNotRequired() {
         JobConfig config = RegenEnvEntitlementCertsJob.createJobConfig()
             .setEnvironment(environment)
             .setContent(content);
@@ -80,27 +80,27 @@ public class RegenEnvEntitlementCertsJobTest {
     }
 
     @Test
-    public void environmentMustBePresent() {
+    void environmentMustBePresent() {
         JobConfig config = RegenEnvEntitlementCertsJob.createJobConfig()
             .setOwner(owner)
             .setLazyRegeneration(true)
             .setContent(content);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void contentMustBePresent() {
+    void contentMustBePresent() {
         JobConfig config = RegenEnvEntitlementCertsJob.createJobConfig()
             .setOwner(owner)
             .setEnvironment(environment)
             .setLazyRegeneration(true);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void ensureJobSuccess() {
+    void ensureJobSuccess() {
         JobConfig jobConfig = RegenEnvEntitlementCertsJob.createJobConfig()
             .setEnvironment(environment)
             .setContent(content);
@@ -117,6 +117,6 @@ public class RegenEnvEntitlementCertsJobTest {
         Object result = captor.getValue();
 
         verify(certGenerator).regenerateCertificatesOf(environment.getId(), content, true);
-        assertEquals("Successfully regenerated entitlements for environment: " + environment.getId(), result);
+        assertThat(result).isEqualTo("Successfully regenerated entitlements for environment: " + environment.getId());
     }
 }

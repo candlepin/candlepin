@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.permissions.PermissionFactory.PermissionType;
@@ -28,7 +27,7 @@ import org.candlepin.model.PermissionBlueprint;
 /**
  * Test suite for the EntitlementTranslator class.
  */
-public class PermissionBlueprintTranslatorTest extends
+class PermissionBlueprintTranslatorTest extends
     AbstractTranslatorTest<PermissionBlueprint, PermissionBlueprintDTO, PermissionBlueprintTranslator> {
 
     protected PermissionBlueprintTranslator translator = new PermissionBlueprintTranslator();
@@ -68,20 +67,20 @@ public class PermissionBlueprintTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getType().toString(), dest.getType());
-            assertEquals(source.getAccess().toString(), dest.getAccess());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getType()).isEqualTo(source.getType().toString());
+            assertThat(dest.getAccess()).isEqualTo(source.getAccess().toString());
 
             if (childrenGenerated) {
                 this.nestedOwnerTranslator.verifyOutput(source.getOwner(),
                     dest.getOwner(), false);
             }
             else {
-                assertNull(dest.getOwner());
+                assertThat(dest.getOwner()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

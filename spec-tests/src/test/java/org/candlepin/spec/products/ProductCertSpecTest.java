@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import java.security.cert.X509Certificate;
 
 @SpecTest
-public class ProductCertSpecTest {
+class ProductCertSpecTest {
 
     private static ApiClient adminClient;
 
@@ -43,12 +43,12 @@ public class ProductCertSpecTest {
     private X509Certificate certificate;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         adminClient = ApiClients.admin();
     }
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         owner = adminClient.owners().createOwner(Owners.random());
         product = adminClient.ownerProducts().createProduct(owner.getKey(), Products.randomEng());
         ProductCertificateDTO productCertificate = adminClient.ownerProducts()
@@ -57,13 +57,13 @@ public class ProductCertSpecTest {
     }
 
     @Test
-    public void shouldBeValidCert() {
+    void shouldBeValidCert() {
         assertThat(certificate)
             .isNotNull();
     }
 
     @Test
-    public void shouldHaveTheCorrectProductName() {
+    void shouldHaveTheCorrectProductName() {
         byte[] extensionValue = certificate.getExtensionValue(OID.productName(product));
         String productName = new String(extensionValue);
         assertThat(productName)

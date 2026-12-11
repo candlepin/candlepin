@@ -42,20 +42,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class InstanceSpecTest {
+class InstanceSpecTest {
     private ApiClient adminClient;
     private OwnerDTO owner;
     private String ownerKey;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
         ownerKey = owner.getKey();
     }
 
     @Test
-    public void shouldAutoSubscribePhysicalSystemsWithQuantity2PerSocketPair() {
+    void shouldAutoSubscribePhysicalSystemsWithQuantity2PerSocketPair() {
         ProductDTO engProd = adminClient.ownerProducts()
             .createProduct(ownerKey, Products.randomEng());
 
@@ -99,7 +99,6 @@ public class InstanceSpecTest {
             .containsExactlyInAnyOrder("NORMAL", "UNMAPPED_GUEST");
 
         assertThat(guestClient.pools().listPoolsByConsumer(guestUser.getUuid()))
-            .isNotNull()
             .hasSize(1);
 
         physicalClient.consumers().bindProduct(physicalUser.getUuid(), engProd.getId());
@@ -113,12 +112,11 @@ public class InstanceSpecTest {
 
         // Guest should now see additional sub-pool
         assertThat(guestClient.pools().listPoolsByConsumer(guestUser.getUuid()))
-            .isNotNull()
             .hasSize(2);
     }
 
     @Test
-    public void shouldAutoSubscribeGuestSystemsWithQuantity1() {
+    void shouldAutoSubscribeGuestSystemsWithQuantity1() {
         ProductDTO engProd = adminClient.ownerProducts()
             .createProduct(ownerKey, Products.randomEng());
 

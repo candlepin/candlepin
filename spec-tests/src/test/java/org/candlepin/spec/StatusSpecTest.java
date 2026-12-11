@@ -15,7 +15,6 @@
 package org.candlepin.spec;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.StatusDTO;
 import org.candlepin.resource.client.v1.StatusApi;
@@ -36,8 +35,8 @@ class StatusSpecTest {
         StatusApi api = ApiClients.noAuth().status();
         StatusDTO status = api.status();
 
-        assertEquals("NORMAL", status.getMode());
-        assertEquals(true, status.getResult());
+        assertThat(status.getMode()).isEqualTo("NORMAL");
+        assertThat(status.getResult()).isTrue();
         assertThat(status.getRelease()).isNotBlank();
         assertThat(status.getVersion()).isNotBlank();
         assertThat(status.getRulesVersion()).isNotBlank();

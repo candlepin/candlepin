@@ -14,12 +14,9 @@
  */
 package org.candlepin.resource.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.exceptions.BadRequestException;
 
@@ -41,17 +38,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-
 /**
  * Test suite for the JobStateMapper class
  */
 @Execution(ExecutionMode.CONCURRENT)
-public class KeyValueStringParserTest {
+class KeyValueStringParserTest {
 
     private static I18n i18n;
 
     @BeforeAll
-    public static void init() {
+    static void init() {
         i18n = I18nFactory.getI18n(KeyValueStringParserTest.class, Locale.US, I18nFactory.FALLBACK);
     }
 
@@ -60,56 +56,56 @@ public class KeyValueStringParserTest {
     }
 
     @Test
-    public void testParseSinglePair() {
+    void parseSinglePair() {
         String kvstring = "key:value";
 
         Optional<Pair<String, String>> output = this.buildParser().parseKeyValuePair(kvstring);
-        assertNotNull(output);
-        assertTrue(output.isPresent());
+        assertThat(output).isNotNull();
+        assertThat(output).isPresent();
 
         Pair<String, String> pair = output.get();
-        assertNotNull(pair);
-        assertEquals("key", pair.getKey());
-        assertEquals("value", pair.getValue());
+        assertThat(pair).isNotNull();
+        assertThat(pair.getKey()).isEqualTo("key");
+        assertThat(pair.getValue()).isEqualTo("value");
     }
 
     @Test
-    public void testParseSinglePairWithMultipleDelimiters() {
+    void parseSinglePairWithMultipleDelimiters() {
         String kvstring = "key:split:value";
 
         Optional<Pair<String, String>> output = this.buildParser().parseKeyValuePair(kvstring);
-        assertNotNull(output);
-        assertTrue(output.isPresent());
+        assertThat(output).isNotNull();
+        assertThat(output).isPresent();
 
         Pair<String, String> pair = output.get();
-        assertNotNull(pair);
-        assertEquals("key", pair.getKey());
-        assertEquals("split:value", pair.getValue());
+        assertThat(pair).isNotNull();
+        assertThat(pair.getKey()).isEqualTo("key");
+        assertThat(pair.getValue()).isEqualTo("split:value");
     }
 
     @Test
-    public void testParseSinglePairPermitsNullValues() {
+    void parseSinglePairPermitsNullValues() {
         Optional<Pair<String, String>> output = this.buildParser().parseKeyValuePair(null);
-        assertNotNull(output);
-        assertFalse(output.isPresent());
+        assertThat(output).isNotNull();
+        assertThat(output).isNotPresent();
     }
 
     @Test
-    public void testParseSinglePairPermitsEmptyValues() {
+    void parseSinglePairPermitsEmptyValues() {
         Optional<Pair<String, String>> output = this.buildParser().parseKeyValuePair("");
-        assertNotNull(output);
-        assertFalse(output.isPresent());
+        assertThat(output).isNotNull();
+        assertThat(output).isNotPresent();
     }
 
     @Test
-    public void testParseSinglePairRequiresDelimiter() {
+    void parseSinglePairRequiresDelimiter() {
         String kvstring = "some value";
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePair(kvstring));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePair(kvstring));
     }
 
     @Test
-    public void testParseIterablePairs() {
+    void parseIterablePairs() {
         Iterable<String> kvstrings = List.of(
             "key1:value1",
             "key2:value2",
@@ -121,19 +117,19 @@ public class KeyValueStringParserTest {
             "key3", "value3"));
 
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected.size(), output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).hasSize(expected.size());
 
         for (Pair<String, String> pair : output) {
-            assertNotNull(pair);
+            assertThat(pair).isNotNull();
 
-            assertTrue(expected.containsKey(pair.getKey()));
-            assertEquals(expected.remove(pair.getKey()), pair.getValue());
+            assertThat(expected).containsKey(pair.getKey());
+            assertThat(pair.getValue()).isEqualTo(expected.remove(pair.getKey()));
         }
     }
 
     @Test
-    public void testParseIterablePairsWithMultipleDelimiters() {
+    void parseIterablePairsWithMultipleDelimiters() {
         Iterable<String> kvstrings = List.of(
             "key1:value1:extra",
             "key2:value2:split:data",
@@ -145,75 +141,75 @@ public class KeyValueStringParserTest {
             "key3", "value3:1:2:3"));
 
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected.size(), output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).hasSize(expected.size());
 
         for (Pair<String, String> pair : output) {
-            assertNotNull(pair);
+            assertThat(pair).isNotNull();
 
-            assertTrue(expected.containsKey(pair.getKey()));
-            assertEquals(expected.remove(pair.getKey()), pair.getValue());
+            assertThat(expected).containsKey(pair.getKey());
+            assertThat(pair.getValue()).isEqualTo(expected.remove(pair.getKey()));
         }
 
-        assertTrue(expected.isEmpty());
+        assertThat(expected).isEmpty();
     }
 
     @Test
-    public void testParseIterablePairsPermitsNullCollection() {
+    void parseIterablePairsPermitsNullCollection() {
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs((Iterable) null);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testParseIterablePairsPermitsEmptyCollection() {
+    void parseIterablePairsPermitsEmptyCollection() {
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(List.of());
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testParseIterableDisallowsNullValuesInCollection() {
+    void parseIterableDisallowsNullValuesInCollection() {
         Iterable<String> kvstrings = Arrays.asList("key1:value1", null, "key3:value3");
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testParseIterableDisallowsEmptyValuesInCollection() {
+    void parseIterableDisallowsEmptyValuesInCollection() {
         Iterable<String> kvstrings = List.of("key1:value1", "", "key3:value3");
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testParseIterableDisallowsMalformedValuesInCollection() {
+    void parseIterableDisallowsMalformedValuesInCollection() {
         Iterable<String> kvstrings = List.of("key1:value1", "notdelimited", "key3:value3");
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testParseIterablePairsOutputIsMutable() {
+    void parseIterablePairsOutputIsMutable() {
         Pair elem = Pair.of("test", "value");
 
         List<Pair<String, String>> output1 = this.buildParser().parseKeyValuePairs((Iterable) null);
-        assertNotNull(output1);
+        assertThat(output1).isNotNull();
 
         assertDoesNotThrow(() -> output1.add(elem));
-        assertEquals(1, output1.size());
-        assertTrue(output1.contains(elem));
+        assertThat(output1).hasSize(1);
+        assertThat(output1).contains(elem);
 
         List<Pair<String, String>> output2 = this.buildParser().parseKeyValuePairs(List.of("key:value"));
-        assertNotNull(output2);
+        assertThat(output2).isNotNull();
 
         assertDoesNotThrow(() -> output2.add(elem));
-        assertEquals(2, output2.size());
-        assertTrue(output2.contains(elem));
+        assertThat(output2).hasSize(2);
+        assertThat(output2).contains(elem);
     }
 
     @Test
-    public void testParseArrayPairs() {
+    void parseArrayPairs() {
         String[] kvstrings = new String[] {
             "key1:value1",
             "key2:value2",
@@ -225,21 +221,21 @@ public class KeyValueStringParserTest {
             "key3", "value3"));
 
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected.size(), output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).hasSize(expected.size());
 
         for (Pair<String, String> pair : output) {
-            assertNotNull(pair);
+            assertThat(pair).isNotNull();
 
-            assertTrue(expected.containsKey(pair.getKey()));
-            assertEquals(expected.remove(pair.getKey()), pair.getValue());
+            assertThat(expected).containsKey(pair.getKey());
+            assertThat(pair.getValue()).isEqualTo(expected.remove(pair.getKey()));
         }
 
-        assertTrue(expected.isEmpty());
+        assertThat(expected).isEmpty();
     }
 
     @Test
-    public void testParseArrayPairsWithMultipleDelimiters() {
+    void parseArrayPairsWithMultipleDelimiters() {
         String[] kvstrings = new String[] {
             "key1:value1:extra",
             "key2:value2:split:data",
@@ -251,75 +247,75 @@ public class KeyValueStringParserTest {
             "key3", "value3:1:2:3"));
 
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected.size(), output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).hasSize(expected.size());
 
         for (Pair<String, String> pair : output) {
-            assertNotNull(pair);
+            assertThat(pair).isNotNull();
 
-            assertTrue(expected.containsKey(pair.getKey()));
-            assertEquals(expected.remove(pair.getKey()), pair.getValue());
+            assertThat(expected).containsKey(pair.getKey());
+            assertThat(pair.getValue()).isEqualTo(expected.remove(pair.getKey()));
         }
 
-        assertTrue(expected.isEmpty());
+        assertThat(expected).isEmpty();
     }
 
     @Test
-    public void testParseArrayPairsPermitsNullCollection() {
+    void parseArrayPairsPermitsNullCollection() {
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs((String[]) null);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testParseArrayPairsPermitsEmptyCollection() {
+    void parseArrayPairsPermitsEmptyCollection() {
         List<Pair<String, String>> output = this.buildParser().parseKeyValuePairs();
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testParseArrayDisallowsNullValuesInCollection() {
+    void parseArrayDisallowsNullValuesInCollection() {
         String[] kvstrings = new String[] { "key1:value1", null, "key3:value3" };
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testParseArrayDisallowsEmptyValuesInCollection() {
+    void parseArrayDisallowsEmptyValuesInCollection() {
         String[] kvstrings = new String[] { "key1:value1", "", "key3:value3" };
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testParseArrayDisallowsMalformedValuesInCollection() {
+    void parseArrayDisallowsMalformedValuesInCollection() {
         String[] kvstrings = new String[] { "key1:value1", "notdelimited", "key3:value3" };
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().parseKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().parseKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testParseArrayPairsOutputIsMutable() {
+    void parseArrayPairsOutputIsMutable() {
         Pair elem = Pair.of("test", "value");
 
         List<Pair<String, String>> output1 = this.buildParser().parseKeyValuePairs();
-        assertNotNull(output1);
+        assertThat(output1).isNotNull();
 
         assertDoesNotThrow(() -> output1.add(elem));
-        assertEquals(1, output1.size());
-        assertTrue(output1.contains(elem));
+        assertThat(output1).hasSize(1);
+        assertThat(output1).contains(elem);
 
         List<Pair<String, String>> output2 = this.buildParser().parseKeyValuePairs("key:value");
-        assertNotNull(output2);
+        assertThat(output2).isNotNull();
 
         assertDoesNotThrow(() -> output2.add(elem));
-        assertEquals(2, output2.size());
-        assertTrue(output2.contains(elem));
+        assertThat(output2).hasSize(2);
+        assertThat(output2).contains(elem);
     }
 
     @Test
-    public void testParseStreamPairs() {
+    void parseStreamPairs() {
         Stream<String> kvstrings = Stream.of(
             "key1:value1",
             "key2:value2",
@@ -331,20 +327,20 @@ public class KeyValueStringParserTest {
             "key3", "value3"));
 
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         output.forEach(pair -> {
-            assertNotNull(pair);
+            assertThat(pair).isNotNull();
 
-            assertTrue(expected.containsKey(pair.getKey()));
-            assertEquals(expected.remove(pair.getKey()), pair.getValue());
+            assertThat(expected).containsKey(pair.getKey());
+            assertThat(pair.getValue()).isEqualTo(expected.remove(pair.getKey()));
         });
 
-        assertTrue(expected.isEmpty());
+        assertThat(expected).isEmpty();
     }
 
     @Test
-    public void testParseStreamPairsWithMultipleDelimiters() {
+    void parseStreamPairsWithMultipleDelimiters() {
         Stream<String> kvstrings = Stream.of(
             "key1:value1:extra",
             "key2:value2:split:data",
@@ -356,67 +352,67 @@ public class KeyValueStringParserTest {
             "key3", "value3:1:2:3"));
 
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         output.forEach(pair -> {
-            assertNotNull(pair);
+            assertThat(pair).isNotNull();
 
-            assertTrue(expected.containsKey(pair.getKey()));
-            assertEquals(expected.remove(pair.getKey()), pair.getValue());
+            assertThat(expected).containsKey(pair.getKey());
+            assertThat(pair.getValue()).isEqualTo(expected.remove(pair.getKey()));
         });
 
-        assertTrue(expected.isEmpty());
+        assertThat(expected).isEmpty();
     }
 
     @Test
-    public void testParseStreamPairsPermitsNullCollection() {
+    void parseStreamPairsPermitsNullCollection() {
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs((Stream) null);
-        assertNotNull(output);
-        assertEquals(0, output.count());
+        assertThat(output).isNotNull();
+        assertThat(output.count()).isZero();
     }
 
     @Test
-    public void testParseStreamPairsPermitsEmptyCollection() {
+    void parseStreamPairsPermitsEmptyCollection() {
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(Stream.empty());
-        assertNotNull(output);
-        assertEquals(0, output.count());
+        assertThat(output).isNotNull();
+        assertThat(output.count()).isZero();
     }
 
     @Test
-    public void testParseStreamDisallowsNullValuesInCollection() {
+    void parseStreamDisallowsNullValuesInCollection() {
         Stream<String> kvstrings = Stream.of("key1:value1", null, "key3:value3");
 
         // Impl note: due to how the stream mapper works, this won't trigger an exception until
         // we process the invalid value. We'll trigger one below with a terminal operation.
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
 
-        assertThrows(BadRequestException.class, () -> output.collect(Collectors.toList()));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> output.collect(Collectors.toList()));
     }
 
     @Test
-    public void testParseStreamDisallowsEmptyValuesInCollection() {
+    void parseStreamDisallowsEmptyValuesInCollection() {
         Stream<String> kvstrings = Stream.of("key1:value1", "", "key3:value3");
 
         // Impl note: due to how the stream mapper works, this won't trigger an exception until
         // we process the invalid value. We'll trigger one below with a terminal operation.
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
 
-        assertThrows(BadRequestException.class, () -> output.collect(Collectors.toList()));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> output.collect(Collectors.toList()));
     }
 
     @Test
-    public void testParseStreamDisallowsMalformedValuesInCollection() {
+    void parseStreamDisallowsMalformedValuesInCollection() {
         Stream<String> kvstrings = Stream.of("key1:value1", "notdelimited", "key3:value3");
 
         // Impl note: due to how the stream mapper works, this won't trigger an exception until
         // we process the invalid value. We'll trigger one below with a terminal operation.
         Stream<Pair<String, String>> output = this.buildParser().parseKeyValuePairs(kvstrings);
 
-        assertThrows(BadRequestException.class, () -> output.collect(Collectors.toList()));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> output.collect(Collectors.toList()));
     }
 
     @Test
-    public void testMapIterablePairs() {
+    void mapIterablePairs() {
         Iterable<String> kvstrings = List.of(
             "key1:value1",
             "key2:value2",
@@ -428,12 +424,12 @@ public class KeyValueStringParserTest {
             "key3", "value3");
 
         Map<String, String> output = this.buildParser().mapKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testMapIterablePairsWithMultipleDelimiters() {
+    void mapIterablePairsWithMultipleDelimiters() {
         Iterable<String> kvstrings = List.of(
             "key1:value1:extra",
             "key2:value2:split:data",
@@ -445,12 +441,12 @@ public class KeyValueStringParserTest {
             "key3", "value3:1:2:3");
 
         Map<String, String> output = this.buildParser().mapKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testMapIterablePairsDeduplicatesKeys() {
+    void mapIterablePairsDeduplicatesKeys() {
         Iterable<String> kvstrings = List.of(
             "key1:value1",
             "key2:value2",
@@ -461,66 +457,68 @@ public class KeyValueStringParserTest {
             "key2", "value2");
 
         Map<String, String> output = this.buildParser().mapKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testMapIterablePairsPermitsNullCollection() {
+    void mapIterablePairsPermitsNullCollection() {
         Map<String, String> output = this.buildParser().mapKeyValuePairs((Iterable) null);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testMapIterablePairsPermitsEmptyCollection() {
+    void mapIterablePairsPermitsEmptyCollection() {
         Map<String, String> output = this.buildParser().mapKeyValuePairs(List.of());
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testMapIterableDisallowsNullValuesInCollection() {
+    void mapIterableDisallowsNullValuesInCollection() {
         Iterable<String> kvstrings = Arrays.asList("key1:value1", null, "key3:value3");
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().mapKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().mapKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testMapIterableDisallowsEmptyValuesInCollection() {
+    void mapIterableDisallowsEmptyValuesInCollection() {
         Iterable<String> kvstrings = List.of("key1:value1", "", "key3:value3");
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().mapKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().mapKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testMapIterableDisallowsMalformedValuesInCollection() {
+    void mapIterableDisallowsMalformedValuesInCollection() {
         Iterable<String> kvstrings = List.of("key1:value1", "notdelimited", "key3:value3");
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().mapKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().mapKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testMapIterablePairsOutputIsMutable() {
+    void mapIterablePairsOutputIsMutable() {
         Map<String, String> output1 = this.buildParser().mapKeyValuePairs((Iterable) null);
-        assertNotNull(output1);
+        assertThat(output1).isNotNull();
 
         assertDoesNotThrow(() -> output1.put("test", "value"));
-        assertEquals(1, output1.size());
-        assertTrue(output1.containsKey("test"));
-        assertEquals("value", output1.get("test"));
+        assertThat(output1)
+                .hasSize(1)
+                .containsKey("test")
+                .containsEntry("test", "value");
 
         Map<String, String> output2 = this.buildParser().mapKeyValuePairs(List.of("key:value"));
-        assertNotNull(output2);
+        assertThat(output2).isNotNull();
 
         assertDoesNotThrow(() -> output2.put("test", "value"));
-        assertEquals(2, output2.size());
-        assertTrue(output2.containsKey("test"));
-        assertEquals("value", output2.get("test"));
+        assertThat(output2)
+                .hasSize(2)
+                .containsKey("test")
+                .containsEntry("test", "value");
     }
 
     @Test
-    public void testMapArrayPairs() {
+    void mapArrayPairs() {
         String[] kvstrings = new String[] {
             "key1:value1",
             "key2:value2",
@@ -532,12 +530,12 @@ public class KeyValueStringParserTest {
             "key3", "value3");
 
         Map<String, String> output = this.buildParser().mapKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testMapArrayPairsWithMultipleDelimiters() {
+    void mapArrayPairsWithMultipleDelimiters() {
         String[] kvstrings = new String[] {
             "key1:value1:extra",
             "key2:value2:split:data",
@@ -549,12 +547,12 @@ public class KeyValueStringParserTest {
             "key3", "value3:1:2:3");
 
         Map<String, String> output = this.buildParser().mapKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testMapArrayPairsDeduplicatesKeys() {
+    void mapArrayPairsDeduplicatesKeys() {
         String[] kvstrings = new String[] {
             "key1:value1",
             "key2:value2",
@@ -565,62 +563,64 @@ public class KeyValueStringParserTest {
             "key2", "value2");
 
         Map<String, String> output = this.buildParser().mapKeyValuePairs(kvstrings);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testMapArrayPairsPermitsNullCollection() {
+    void mapArrayPairsPermitsNullCollection() {
         Map<String, String> output = this.buildParser().mapKeyValuePairs((String[]) null);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testMapArrayPairsPermitsEmptyCollection() {
+    void mapArrayPairsPermitsEmptyCollection() {
         Map<String, String> output = this.buildParser().mapKeyValuePairs();
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testMapArrayDisallowsNullValuesInCollection() {
+    void mapArrayDisallowsNullValuesInCollection() {
         String[] kvstrings = new String[] { "key1:value1", null, "key3:value3" };
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().mapKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().mapKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testMapArrayDisallowsEmptyValuesInCollection() {
+    void mapArrayDisallowsEmptyValuesInCollection() {
         String[] kvstrings = new String[] { "key1:value1", "", "key3:value3" };
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().mapKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().mapKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testMapArrayDisallowsMalformedValuesInCollection() {
+    void mapArrayDisallowsMalformedValuesInCollection() {
         String[] kvstrings = new String[] { "key1:value1", "notdelimited", "key3:value3" };
 
-        assertThrows(BadRequestException.class, () -> this.buildParser().mapKeyValuePairs(kvstrings));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildParser().mapKeyValuePairs(kvstrings));
     }
 
     @Test
-    public void testMapArrayPairsOutputIsMutable() {
+    void mapArrayPairsOutputIsMutable() {
         Map<String, String> output1 = this.buildParser().mapKeyValuePairs();
-        assertNotNull(output1);
+        assertThat(output1).isNotNull();
 
         assertDoesNotThrow(() -> output1.put("test", "value"));
-        assertEquals(1, output1.size());
-        assertTrue(output1.containsKey("test"));
-        assertEquals("value", output1.get("test"));
+        assertThat(output1)
+                .hasSize(1)
+                .containsKey("test")
+                .containsEntry("test", "value");
 
         Map<String, String> output2 = this.buildParser().mapKeyValuePairs("key:value");
-        assertNotNull(output2);
+        assertThat(output2).isNotNull();
 
         assertDoesNotThrow(() -> output2.put("test", "value"));
-        assertEquals(2, output2.size());
-        assertTrue(output2.containsKey("test"));
-        assertEquals("value", output2.get("test"));
+        assertThat(output2)
+                .hasSize(2)
+                .containsKey("test")
+                .containsEntry("test", "value");
     }
 
 }

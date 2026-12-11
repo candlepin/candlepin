@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import java.time.OffsetDateTime;
 
 @SpecTest
-public class ConsumerFactsSpecTest {
+class ConsumerFactsSpecTest {
 
     private static ApiClient admin;
     private OwnerDTO owner;
@@ -52,7 +52,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldAllowAddingFacts() {
+    void shouldAllowAddingFacts() {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -69,7 +69,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingFacts() {
+    void shouldAllowUpdatingFacts() {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -83,7 +83,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldAllowRemovingFacts() {
+    void shouldAllowRemovingFacts() {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -97,7 +97,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldUpdateConsumerUpdatedDateWhenFactsAreUpdated() throws InterruptedException {
+    void shouldUpdateConsumerUpdatedDateWhenFactsAreUpdated() throws Exception {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
         OffsetDateTime initialDate = consumer.getUpdated();
@@ -115,7 +115,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldAllowRemovingAllFacts() {
+    void shouldAllowRemovingAllFacts() {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -130,7 +130,7 @@ public class ConsumerFactsSpecTest {
 
     @Test
     @SuppressWarnings("indentation")
-    public void shouldAllowFactKeysAndValuesOfLength255() {
+    void shouldAllowFactKeysAndValuesOfLength255() {
         String key = "a".repeat(255);
         String value = "b".repeat(255);
         ConsumerDTO consumer = ownerClient.consumers()
@@ -143,7 +143,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldTruncateLongFactKeys() {
+    void shouldTruncateLongFactKeys() {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -157,7 +157,7 @@ public class ConsumerFactsSpecTest {
     }
 
     @Test
-    public void shouldTruncateLongFactValues() {
+    void shouldTruncateLongFactValues() {
         ConsumerDTO consumer = createConsumer();
         ApiClient consumerClient = ApiClients.ssl(consumer);
 

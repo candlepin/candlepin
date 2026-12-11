@@ -14,14 +14,13 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.time.OffsetDateTime;
 
@@ -29,10 +28,10 @@ import java.time.OffsetDateTime;
 /**
  * Basic test for OffsetDateTimeSerializer
  */
-public class OffsetDateTimeSerializerTest {
+class OffsetDateTimeSerializerTest {
 
     @Test
-    public void testOffsetDateTimeSerializer() throws IOException {
+    void offsetDateTimeSerializer() throws Exception {
         OffsetDateTimeSerializer serializer = new OffsetDateTimeSerializer();
         StringWriter stringWriter = new StringWriter();
         JsonMapper mapper = JsonMapper.builder().build();
@@ -41,6 +40,6 @@ public class OffsetDateTimeSerializerTest {
         OffsetDateTime dateTime = OffsetDateTime.parse("2021-01-24T13:30:30.382+01:00");
         serializer.serialize(dateTime, jsonGenerator, null);
         jsonGenerator.flush();
-        assertEquals("\"2021-01-24T13:30:30+0100\"", stringWriter.toString());
+        assertThat(stringWriter).hasToString("\"2021-01-24T13:30:30+0100\"");
     }
 }

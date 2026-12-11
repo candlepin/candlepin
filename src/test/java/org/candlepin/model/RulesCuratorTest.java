@@ -14,36 +14,34 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * RulesCuratorTest
  */
-public class RulesCuratorTest extends DatabaseTestFixture {
+class RulesCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void deleteRules() {
+    void deleteRules() {
         Rules origRules = rulesCurator.getRules();
         Rules rules = new Rules("// Version: 2.0\n//these are the new rules");
         Rules newRules = rulesCurator.update(rules);
         rulesCurator.delete(newRules);
         Rules latestRules = rulesCurator.getRules();
-        assertEquals(origRules.getRules(), latestRules.getRules());
+        assertThat(latestRules.getRules()).isEqualTo(origRules.getRules());
     }
 
     @Test
-    public void ignoreOldRulesInDb() throws Exception {
+    void ignoreOldRulesInDb() throws Exception {
         Rules oldRules = new Rules("// Version: 1.9\n//oldrules");
         rulesCurator.create(oldRules);
         Rules rules = rulesCurator.getRules();
-        assertFalse("1.9".equals(rules.getVersion()));
+        assertThat(rules.getVersion()).isNotEqualTo("1.9");
     }
 
     /*
@@ -52,37 +50,37 @@ public class RulesCuratorTest extends DatabaseTestFixture {
      * with other interpreters.
      */
     @Test
-    public void noForEachInRules() throws Exception {
+    void noForEachInRules() throws Exception {
         Rules rules = rulesCurator.getRules();
-        assertEquals(-1, rules.getRules().indexOf("for each"));
+        assertThat(rules.getRules().indexOf("for each")).isEqualTo(-1);
     }
 
     @Test
-    public void ignoreOldRulesInDbDefaultVersion() throws Exception {
+    void ignoreOldRulesInDbDefaultVersion() throws Exception {
         // Default version set by upgrade script:
         Rules oldRules = new Rules("// Version: 0.0\n//oldrules");
         rulesCurator.create(oldRules);
         Rules rules = rulesCurator.getRules();
-        assertFalse("0.0".equals(rules.getVersion()));
+        assertThat(rules.getVersion()).isNotEqualTo("0.0");
     }
 
     @Test
-    public void getRules() {
+    void getRules() {
         rulesCurator.getRules();
     }
 
     @Test
-    public void deleteDefaultRules() {
+    void deleteDefaultRules() {
         Rules rules = rulesCurator.getRules();
         rulesCurator.delete(rules);
         rulesCurator.getRules();
     }
 
     @Test
-    public void uploadRules() {
+    void uploadRules() {
         Rules rules = new Rules("// Version: 5.1000\n//these are the new rules");
         rulesCurator.update(rules);
         Rules updateRules = rulesCurator.getRules();
-        assertEquals(rules.getRules(), updateRules.getRules());
+        assertThat(updateRules.getRules()).isEqualTo(rules.getRules());
     }
 }

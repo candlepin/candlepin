@@ -14,25 +14,10 @@
  */
 package org.candlepin.async;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasItems;
-import static org.hamcrest.Matchers.isEmptyOrNullString;
-import static org.hamcrest.Matchers.lessThan;
-import static org.hamcrest.Matchers.lessThanOrEqualTo;
-import static org.hamcrest.Matchers.not;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
@@ -77,7 +62,6 @@ import org.candlepin.util.Util;
 import com.google.inject.Injector;
 
 import org.apache.commons.lang3.tuple.ImmutablePair;
-import org.hamcrest.core.StringContains;
 import org.hibernate.Session;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -124,7 +108,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -191,12 +174,12 @@ public class JobManagerTest {
 
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         JobManager.registerJob(TestJob.JOB_KEY, TestJob.class);
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         MDC.clear();
 
         this.config = TestConfig.defaults();
@@ -265,16 +248,16 @@ public class JobManagerTest {
         }
 
         if (schedule != null) {
-            assertEquals(schedule, actual);
+            assertThat(actual).isEqualTo(schedule);
         }
         else {
-            assertNull(actual);
+            assertThat(actual).isNull();
         }
     }
 
     private void verifyNotScheduled(String key) {
         for (ImmutablePair<String, String> job : this.scheduledJobs) {
-            assertNotEquals(key, job.getKey());
+            assertThat(job.getKey()).isNotEqualTo(key);
         }
     }
 
@@ -338,17 +321,15 @@ public class JobManagerTest {
     }
 
     @Test
-    public void jobShouldFailWhenJobStatusIsNotFound() {
+    void jobShouldFailWhenJobStatusIsNotFound() {
         doReturn(null).when(jobCurator).get(anyString());
 
         JobManager manager = createJobManager();
         manager.initialize();
         manager.start();
 
-        Throwable throwable = assertThrows(
-            JobInitializationException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
-        assertThat(throwable.getMessage(), StringContains.containsString("Unable to find"));
+        Throwable throwable = assertThatExceptionOfType(JobInitializationException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY))).actual();
+        assertThat(throwable.getMessage()).contains("Unable to find");
     }
 
     public static Stream<Arguments> terminalJobStatesProviderSansCanceled() {
@@ -360,7 +341,7 @@ public class JobManagerTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("terminalJobStatesProviderSansCanceled")
-    public void jobShouldFailWhenJobStateIsTerminal(JobState state) {
+    void jobShouldFailWhenJobStateIsTerminal(JobState state) {
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
             .setState(state);
@@ -371,14 +352,12 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        Throwable throwable = assertThrows(
-            JobInitializationException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
-        assertThat(throwable.getMessage(), StringContains.containsString("unknown or terminal state"));
+        Throwable throwable = assertThatExceptionOfType(JobInitializationException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY))).actual();
+        assertThat(throwable.getMessage()).contains("unknown or terminal state");
     }
 
     @Test
-    public void shouldFailWhenJobCouldNotBeConstructed() {
+    void shouldFailWhenJobCouldNotBeConstructed() {
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY);
 
@@ -388,14 +367,12 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        Throwable throwable = assertThrows(
-            JobInitializationException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
-        assertThat(throwable.getMessage(), StringContains.containsString("Unable to instantiate"));
+        Throwable throwable = assertThatExceptionOfType(JobInitializationException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY))).actual();
+        assertThat(throwable.getMessage()).contains("Unable to instantiate");
     }
 
     @Test
-    public void jobShouldBeExecuted() throws JobException {
+    void jobShouldBeExecuted() throws Exception {
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.QUEUED);
@@ -414,7 +391,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testJobManagerDoesNotExecuteCanceledJob() throws JobException {
+    void jobManagerDoesNotExecuteCanceledJob() throws Exception {
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.CANCELED);
@@ -457,8 +434,8 @@ public class JobManagerTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("loggingContextArgProvider")
-    public void testLoggingContextConfiguration(Owner owner, String jobLogLevel, String expectedLogLevel)
-        throws JobException {
+    void loggingContextConfiguration(Owner owner, String jobLogLevel, String expectedLogLevel)
+        throws Exception {
 
         int metadataEntries = 3;
 
@@ -483,21 +460,22 @@ public class JobManagerTest {
 
         manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY));
 
-        assertEquals("job", mdcCapture.get("requestType"));
-        assertEquals(status.getId(), mdcCapture.get("requestUuid"));
-        assertEquals(status.getJobKey(), mdcCapture.get("jobKey"));
-        assertEquals(expectedLogLevel, mdcCapture.get("logLevel"));
+        assertThat(mdcCapture)
+                .containsEntry("requestType", "job")
+                .containsEntry("requestUuid", status.getId())
+                .containsEntry("jobKey", status.getJobKey())
+                .containsEntry("logLevel", expectedLogLevel);
 
         if (owner != null) {
-            assertEquals(owner.getKey(), mdcCapture.get(LoggingUtil.MDC_OWNER_KEY));
+            assertThat(mdcCapture).containsEntry(LoggingUtil.MDC_OWNER_KEY, owner.getKey());
         }
         else {
-            assertNull(mdcCapture.get(LoggingUtil.MDC_OWNER_KEY));
+            assertThat(mdcCapture.get(LoggingUtil.MDC_OWNER_KEY)).isNull();
         }
     }
 
     @Test
-    public void testEnvironmentSetupGracefullyHandlesOwnerLookupFailure() throws JobException {
+    void environmentSetupGracefullyHandlesOwnerLookupFailure() throws Exception {
         Owner owner = new Owner()
             .setId("dead owner id")
             .setKey("test_owner")
@@ -520,7 +498,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testMDCStateIsMaintained() throws JobException {
+    void mdcStateIsMaintained() throws Exception {
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY));
 
@@ -538,26 +516,26 @@ public class JobManagerTest {
         manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY));
 
         // We should only have the two values we set directly
-        assertEquals("global_value", MDC.get("some_shared_key"));
-        assertEquals("global_value", MDC.get("some_other_key"));
-        assertNull(MDC.get("job_metadata"));
+        assertThat(MDC.get("some_shared_key")).isEqualTo("global_value");
+        assertThat(MDC.get("some_other_key")).isEqualTo("global_value");
+        assertThat(MDC.get("job_metadata")).isNull();
     }
 
     @Test
-    public void testJobManagerUsesHostnameAsDefaultNodeName() throws JobException {
+    void jobManagerUsesHostnameAsDefaultNodeName() throws Exception {
         JobManager manager = this.createJobManager(config);
         manager.initialize();
         manager.start();
 
         AsyncJobStatus result = manager.queueJob(JobConfig.forJob(TestJob.JOB_KEY));
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         String origin = result.getOrigin();
-        assertEquals(Util.getHostname(), origin);
+        assertThat(origin).isEqualTo(Util.getHostname());
     }
 
     @Test
-    public void testJobManagerUsesConfiguredNameAsNodeNameWhenPresent() throws JobException {
+    void jobManagerUsesConfiguredNameAsNodeNameWhenPresent() throws Exception {
         String nodeName = "custom node name";
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_NODE_NAME, nodeName);
 
@@ -566,14 +544,14 @@ public class JobManagerTest {
         manager.start();
 
         AsyncJobStatus result = manager.queueJob(JobConfig.forJob(TestJob.JOB_KEY));
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         String origin = result.getOrigin();
-        assertEquals(nodeName, origin);
+        assertThat(origin).isEqualTo(nodeName);
     }
 
     @Test
-    public void shouldSendEvents() throws JobException {
+    void shouldSendEvents() throws Exception {
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.QUEUED);
@@ -591,7 +569,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void shouldRollbackEventsOfFailedJob() {
+    void shouldRollbackEventsOfFailedJob() {
         final AsyncJob job = jdata -> {
             throw new JobExecutionException();
         };
@@ -617,7 +595,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void successfulJobShouldEndAsCompleted() throws JobException {
+    void successfulJobShouldEndAsCompleted() throws Exception {
         final StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setJobKey(TestJob.JOB_KEY);
 
@@ -633,13 +611,13 @@ public class JobManagerTest {
 
         List<JobState> collected = status.getCollectedStates();
 
-        assertNotNull(collected);
-        assertEquals(2, collected.size());
-        assertThat(collected, hasItems(JobState.RUNNING, JobState.FINISHED));
+        assertThat(collected).isNotNull();
+        assertThat(collected).hasSize(2);
+        assertThat(collected).contains(JobState.RUNNING, JobState.FINISHED);
     }
 
     @Test
-    public void testExecuteJobProperlyRecoversFromExceptions() throws JobException {
+    void executeJobProperlyRecoversFromExceptions() throws Exception {
         StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setJobKey(TestJob.JOB_KEY);
 
@@ -654,17 +632,17 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(Throwable.class, () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(Throwable.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
 
         List<JobState> jobStates = status.getCollectedStates();
 
-        assertNotNull(jobStates);
-        assertEquals(2, jobStates.size());
-        assertThat(jobStates, hasItems(JobState.RUNNING, JobState.FAILED));
+        assertThat(jobStates).isNotNull();
+        assertThat(jobStates).hasSize(2);
+        assertThat(jobStates).contains(JobState.RUNNING, JobState.FAILED);
     }
 
     @Test
-    public void testExecuteJobRetriesOnException() throws JobException {
+    void executeJobRetriesOnException() throws Exception {
         StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setMaxAttempts(2)
             .setJobKey(TestJob.JOB_KEY);
@@ -681,17 +659,17 @@ public class JobManagerTest {
         manager.start();
 
         // Note that this won't go through the cycle multiple times
-        assertThrows(Throwable.class, () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(Throwable.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
 
         List<JobState> jobStates = status.getCollectedStates();
 
-        assertNotNull(jobStates);
-        assertEquals(3, jobStates.size());
-        assertThat(jobStates, hasItems(JobState.RUNNING, JobState.FAILED_WITH_RETRY, JobState.QUEUED));
+        assertThat(jobStates).isNotNull();
+        assertThat(jobStates).hasSize(3);
+        assertThat(jobStates).contains(JobState.RUNNING, JobState.FAILED_WITH_RETRY, JobState.QUEUED);
     }
 
     @Test
-    public void testExecuteJobDoesNotRetryOnTerminalException() throws JobException {
+    void executeJobDoesNotRetryOnTerminalException() throws Exception {
         StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setMaxAttempts(100)
             .setJobKey(TestJob.JOB_KEY);
@@ -709,17 +687,17 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(Throwable.class, () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(Throwable.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
 
         List<JobState> jobStates = status.getCollectedStates();
 
-        assertNotNull(jobStates);
-        assertEquals(2, jobStates.size());
-        assertThat(jobStates, hasItems(JobState.RUNNING, JobState.FAILED));
+        assertThat(jobStates).isNotNull();
+        assertThat(jobStates).hasSize(2);
+        assertThat(jobStates).contains(JobState.RUNNING, JobState.FAILED);
     }
 
     @Test
-    public void testExecuteJobProperlyRecoversFromErrors() throws JobException {
+    void executeJobProperlyRecoversFromErrors() throws Exception {
         StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setJobKey(TestJob.JOB_KEY);
 
@@ -734,17 +712,17 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(Throwable.class, () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(Throwable.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
 
         List<JobState> jobStates = status.getCollectedStates();
 
-        assertNotNull(jobStates);
-        assertEquals(2, jobStates.size());
-        assertThat(jobStates, hasItems(JobState.RUNNING, JobState.FAILED));
+        assertThat(jobStates).isNotNull();
+        assertThat(jobStates).hasSize(2);
+        assertThat(jobStates).contains(JobState.RUNNING, JobState.FAILED);
     }
 
     @Test
-    public void testExecuteJobIgnoresRetriesOnError() throws JobException {
+    void executeJobIgnoresRetriesOnError() throws Exception {
         StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setMaxAttempts(100)
             .setJobKey(TestJob.JOB_KEY);
@@ -760,17 +738,17 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(Throwable.class, () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(Throwable.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
 
         List<JobState> collected = status.getCollectedStates();
 
-        assertNotNull(collected);
-        assertEquals(2, collected.size());
-        assertThat(collected, hasItems(JobState.RUNNING, JobState.FAILED));
+        assertThat(collected).isNotNull();
+        assertThat(collected).hasSize(2);
+        assertThat(collected).contains(JobState.RUNNING, JobState.FAILED);
     }
 
     @Test
-    public void shouldSetJobExecutor() throws JobException {
+    void shouldSetJobExecutor() throws Exception {
         final AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY);
 
@@ -784,11 +762,11 @@ public class JobManagerTest {
 
         manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY));
 
-        assertThat(status.getExecutor(), not(isEmptyOrNullString()));
+        assertThat(status.getExecutor()).isNotEmpty();
     }
 
     @Test
-    public void failedJobShouldEndAsFailed() {
+    void failedJobShouldEndAsFailed() {
         final StateCollectingStatus status = new StateCollectingStatus(JOB_ID);
         status.setJobKey(TestJob.JOB_KEY);
 
@@ -810,14 +788,14 @@ public class JobManagerTest {
         catch (JobException e) {
             List<JobState> collected = status.getCollectedStates();
 
-            assertNotNull(collected);
-            assertEquals(2, collected.size());
-            assertThat(collected, hasItems(JobState.RUNNING, JobState.FAILED));
+            assertThat(collected).isNotNull();
+            assertThat(collected).hasSize(2);
+            assertThat(collected).contains(JobState.RUNNING, JobState.FAILED);
         }
     }
 
     @Test
-    public void testStartTimeIsSetOnExecution() throws JobException {
+    void startTimeIsSetOnExecution() throws Exception {
         AsyncJob job = jdata -> { /* do nothing */ };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -826,7 +804,7 @@ public class JobManagerTest {
         doReturn(job).when(this.injector).getInstance(TestJob.class);
         this.injectMockedJobStatus(status);
 
-        assertNull(status.getStartTime());
+        assertThat(status.getStartTime()).isNull();
         Date start = new Date();
 
         JobManager manager = this.createJobManager();
@@ -837,13 +815,13 @@ public class JobManagerTest {
 
         Date end = new Date();
 
-        assertNotNull(status.getStartTime());
-        assertThat(status.getStartTime(), greaterThanOrEqualTo(start));
-        assertThat(status.getStartTime(), lessThanOrEqualTo(end));
+        assertThat(status.getStartTime()).isNotNull();
+        assertThat(status.getStartTime()).isAfterOrEqualTo(start);
+        assertThat(status.getStartTime()).isBeforeOrEqualTo(end);
     }
 
     @Test
-    public void testEndTimeIsSetOnExecution() throws JobException {
+    void endTimeIsSetOnExecution() throws Exception {
         AsyncJob job = jdata -> { /* do nothing */ };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -852,7 +830,7 @@ public class JobManagerTest {
         doReturn(job).when(this.injector).getInstance(TestJob.class);
         this.injectMockedJobStatus(status);
 
-        assertNull(status.getEndTime());
+        assertThat(status.getEndTime()).isNull();
         Date start = new Date();
 
         JobManager manager = this.createJobManager();
@@ -863,13 +841,13 @@ public class JobManagerTest {
 
         Date end = new Date();
 
-        assertNotNull(status.getEndTime());
-        assertThat(status.getEndTime(), greaterThanOrEqualTo(start));
-        assertThat(status.getEndTime(), lessThanOrEqualTo(end));
+        assertThat(status.getEndTime()).isNotNull();
+        assertThat(status.getEndTime()).isAfterOrEqualTo(start);
+        assertThat(status.getEndTime()).isBeforeOrEqualTo(end);
     }
 
     @Test
-    public void testEndTimeIsSetOnExecutionFailure() {
+    void endTimeIsSetOnExecutionFailure() {
         AsyncJob job = jdata -> { throw new JobExecutionException("kaboom"); };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -878,7 +856,7 @@ public class JobManagerTest {
         doReturn(job).when(this.injector).getInstance(TestJob.class);
         this.injectMockedJobStatus(status);
 
-        assertNull(status.getEndTime());
+        assertThat(status.getEndTime()).isNull();
         Date start = new Date();
 
         try {
@@ -892,18 +870,18 @@ public class JobManagerTest {
         }
         catch (JobException e) {
             // This is expected
-            assertEquals("kaboom", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("kaboom");
         }
 
         Date end = new Date();
 
-        assertNotNull(status.getEndTime());
-        assertThat(status.getEndTime(), greaterThanOrEqualTo(start));
-        assertThat(status.getEndTime(), lessThanOrEqualTo(end));
+        assertThat(status.getEndTime()).isNotNull();
+        assertThat(status.getEndTime()).isAfterOrEqualTo(start);
+        assertThat(status.getEndTime()).isBeforeOrEqualTo(end);
     }
 
     @Test
-    public void testAttemptCountIsIncrementedOnExecution() throws JobException {
+    void attemptCountIsIncrementedOnExecution() throws Exception {
         AsyncJob job = jdata -> { /* do nothing */ };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -912,7 +890,7 @@ public class JobManagerTest {
         doReturn(job).when(this.injector).getInstance(TestJob.class);
         this.injectMockedJobStatus(status);
 
-        assertEquals(0, status.getAttempts());
+        assertThat(status.getAttempts()).isZero();
 
         JobManager manager = this.createJobManager();
         manager.initialize();
@@ -920,11 +898,11 @@ public class JobManagerTest {
 
         manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY));
 
-        assertEquals(1, status.getAttempts());
+        assertThat(status.getAttempts()).isOne();
     }
 
     @Test
-    public void testAttemptCountRemainsIncrementedOnExecutionFailure() {
+    void attemptCountRemainsIncrementedOnExecutionFailure() {
         AsyncJob job = jdata -> { throw new JobExecutionException("kaboom"); };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -933,7 +911,7 @@ public class JobManagerTest {
         doReturn(job).when(this.injector).getInstance(TestJob.class);
         this.injectMockedJobStatus(status);
 
-        assertEquals(0, status.getAttempts());
+        assertThat(status.getAttempts()).isZero();
 
         try {
             JobManager manager = this.createJobManager();
@@ -946,14 +924,14 @@ public class JobManagerTest {
         }
         catch (JobException e) {
             // This is expected
-            assertEquals("kaboom", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("kaboom");
         }
 
-        assertEquals(1, status.getAttempts());
+        assertThat(status.getAttempts()).isOne();
     }
 
     @Test
-    public void testFailingWithRetryGeneratesNewJobMessage() throws Exception  {
+    void failingWithRetryGeneratesNewJobMessage() throws Exception  {
         AsyncJob job = jdata -> { throw new JobExecutionException("kaboom"); };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -976,7 +954,7 @@ public class JobManagerTest {
         }
         catch (JobException e) {
             // This is expected
-            assertEquals("kaboom", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("kaboom");
         }
 
         JobManager manager = this.createJobManager();
@@ -985,15 +963,15 @@ public class JobManagerTest {
         verify(this.dispatcher, times(1)).postJobMessage(captor.capture());
         JobMessage message = captor.getValue();
 
-        assertNotNull(message);
-        assertEquals(JOB_ID, message.getJobId());
-        assertEquals(TestJob.JOB_KEY, message.getJobKey());
+        assertThat(message).isNotNull();
+        assertThat(message.getJobId()).isEqualTo(JOB_ID);
+        assertThat(message.getJobKey()).isEqualTo(TestJob.JOB_KEY);
 
-        assertEquals(JobState.QUEUED, status.getState());
+        assertThat(status.getState()).isEqualTo(JobState.QUEUED);
     }
 
     @Test
-    public void testFailingWithRetryDoesNotRetryWhenAttemptsExhaused() throws Exception  {
+    void failingWithRetryDoesNotRetryWhenAttemptsExhaused() throws Exception  {
         AsyncJob job = jdata -> { throw new JobExecutionException("kaboom"); };
         AsyncJobStatus status = this.createJobStatus(JOB_ID)
             .setJobKey(TestJob.JOB_KEY)
@@ -1017,15 +995,15 @@ public class JobManagerTest {
         }
         catch (JobException e) {
             // This is expected
-            assertEquals("kaboom", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("kaboom");
         }
 
         verify(this.dispatcher, never()).postJobMessage(Mockito.any(JobMessage.class));
-        assertEquals(JobState.FAILED, status.getState());
+        assertThat(status.getState()).isEqualTo(JobState.FAILED);
     }
 
     @Test
-    public void testFailingWithRetryDoesNotRetryOnTerminalFailure() throws Exception {
+    void failingWithRetryDoesNotRetryOnTerminalFailure() throws Exception {
         AsyncJob job = jdata -> { throw new JobExecutionException("kaboom", true); };
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY)
@@ -1051,15 +1029,15 @@ public class JobManagerTest {
         }
         catch (JobException e) {
             // This is expected
-            assertEquals("kaboom", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("kaboom");
         }
 
         verify(this.dispatcher, never()).postJobMessage(Mockito.any(JobMessage.class));
-        assertEquals(JobState.FAILED, status.getState());
+        assertThat(status.getState()).isEqualTo(JobState.FAILED);
     }
 
     @Test
-    public void testFailedStateUpdateResultsInStateManagementExceptionDuringRetryExecution() {
+    void failedStateUpdateResultsInStateManagementExceptionDuringRetryExecution() {
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.QUEUED)
@@ -1079,12 +1057,11 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(JobStateManagementException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(JobStateManagementException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
     }
 
     @Test
-    public void testTryingToExecuteJobInRunningStateThrowsIllegalStateException() {
+    void tryingToExecuteJobInRunningStateThrowsIllegalStateException() {
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.RUNNING)
@@ -1099,12 +1076,11 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(IllegalStateException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
     }
 
     @Test
-    public void testTryingToExecuteJobInRunningStateOnTheSameExecutorShouldContinueExecutingTheJob() {
+    void tryingToExecuteJobInRunningStateOnTheSameExecutorShouldContinueExecutingTheJob() {
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.RUNNING)
@@ -1126,8 +1102,8 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testFailedMessageDispatchResultsInMessageDispatchExceptionDuringRetryExecution()
-        throws JobException {
+    void failedMessageDispatchResultsInMessageDispatchExceptionDuringRetryExecution()
+        throws Exception {
 
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY)
@@ -1150,12 +1126,11 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(JobMessageDispatchException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(JobMessageDispatchException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
     }
 
     @Test
-    public void testJobExecutionFailsWithNoJobKey() {
+    void jobExecutionFailsWithNoJobKey() {
         AsyncJobStatus status = spy(new AsyncJobStatus()
             .setState(JobState.QUEUED)
             .setMaxAttempts(3));
@@ -1170,12 +1145,11 @@ public class JobManagerTest {
         manager.initialize();
         manager.start();
 
-        assertThrows(JobInitializationException.class,
-            () -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
+        assertThatExceptionOfType(JobInitializationException.class).isThrownBy(() -> manager.executeJob(new JobMessage(JOB_ID, TestJob.JOB_KEY)));
     }
 
     @Test
-    public void testJobScheduling() {
+    void jobScheduling() {
         String schedule = "%d * * * * ?";
         int jobs = 3;
 
@@ -1195,7 +1169,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testJobSchedulingDoesNotScheduleManualJobs() {
+    void jobSchedulingDoesNotScheduleManualJobs() {
         this.config.setProperty(
             ConfigProperties.jobConfig(TestJob.JOB_KEY, ConfigProperties.ASYNC_JOBS_JOB_SCHEDULE),
             ConfigProperties.ASYNC_JOBS_MANUAL_SCHEDULE);
@@ -1208,7 +1182,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void verifyModeChangeSuspendsSchedulerOnSuspendMode() throws Exception {
+    void verifyModeChangeSuspendsSchedulerOnSuspendMode() throws Exception {
         JobManager manager = this.createJobManager();
         manager.initialize();
         manager.start();
@@ -1220,7 +1194,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void verifyModeChangeResumesSchedulerOnNormalMode() throws Exception {
+    void verifyModeChangeResumesSchedulerOnNormalMode() throws Exception {
         JobManager manager = this.createJobManager();
         manager.initialize();
 
@@ -1234,65 +1208,65 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testManagerCanBeInitializedAfterCreation() {
+    void managerCanBeInitializedAfterCreation() {
         JobManager manager = this.createJobManager();
         manager.initialize();
     }
 
     @Test
-    public void testManagerCanBeShutdownAfterCreation() {
+    void managerCanBeShutdownAfterCreation() {
         JobManager manager = this.createJobManager();
         manager.shutdown();
     }
 
     @Test
-    public void testManagerCannotBeSuspendedBeforeInit() {
+    void managerCannotBeSuspendedBeforeInit() {
         JobManager manager = this.createJobManager();
 
-        assertThrows(IllegalStateException.class, manager::suspend);
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(manager::suspend);
     }
 
     @Test
-    public void testManagerCannotBeResumedBeforeInit() {
+    void managerCannotBeResumedBeforeInit() {
         JobManager manager = this.createJobManager();
 
-        assertThrows(IllegalStateException.class, manager::resume);
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(manager::resume);
     }
 
     @Test
-    public void testManagerCannotBeInitializedTwice() {
+    void managerCannotBeInitializedTwice() {
         JobManager manager = this.createJobManager();
 
         manager.initialize();
-        assertThrows(IllegalStateException.class, manager::initialize);
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(manager::initialize);
     }
 
     @Test
-    public void testManagerCannotBeInitializedAfterShutdown() {
+    void managerCannotBeInitializedAfterShutdown() {
         JobManager manager = this.createJobManager();
         manager.shutdown();
 
-        assertThrows(IllegalStateException.class, manager::initialize);
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(manager::initialize);
     }
 
     @Test
-    public void testManagerCannotBeSuspendedAfterShutdown() {
+    void managerCannotBeSuspendedAfterShutdown() {
         JobManager manager = this.createJobManager();
         manager.shutdown();
 
-        assertThrows(IllegalStateException.class, manager::suspend);
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(manager::suspend);
     }
 
     @Test
-    public void testManagerCannotBeResumedAfterShutdown() {
+    void managerCannotBeResumedAfterShutdown() {
         JobManager manager = this.createJobManager();
         manager.shutdown();
 
-        assertThrows(IllegalStateException.class, manager::resume);
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(manager::resume);
     }
 
     @Test
-    public void testManagerStartsInSuspendModeWhenCandlepinIsSuspended() {
+    void managerStartsInSuspendModeWhenCandlepinIsSuspended() {
         JobManager manager = this.createJobManager();
 
         doReturn(Mode.SUSPEND).when(this.modeManager).getCurrentMode();
@@ -1301,11 +1275,11 @@ public class JobManagerTest {
         manager.start();
 
         ManagerState state = manager.getManagerState();
-        assertEquals(ManagerState.SUSPENDED, state);
+        assertThat(state).isEqualTo(ManagerState.SUSPENDED);
     }
 
     @Test
-    public void testInitializationAttemptsToRecoverAbandonedJobs() {
+    void initializationAttemptsToRecoverAbandonedJobs() {
         AsyncJobStatus ejob1 = spy(new AsyncJobStatus()
             .setJobKey(TestJob.JOB_KEY)
             .setState(JobState.RUNNING));
@@ -1326,12 +1300,12 @@ public class JobManagerTest {
 
         verify(this.jobCurator, times(1)).findJobs(eq(input));
 
-        assertEquals(JobState.QUEUED, ejob1.getState());
-        assertEquals(JobState.QUEUED, ejob2.getState());
+        assertThat(ejob1.getState()).isEqualTo(JobState.QUEUED);
+        assertThat(ejob2.getState()).isEqualTo(JobState.QUEUED);
     }
 
     @Test
-    public void testJobIsQueuedIfConstraintsPass() throws Exception {
+    void jobIsQueuedIfConstraintsPass() throws Exception {
         Map<String, Object> ejobData1 = new HashMap<>();
         ejobData1.put("arg1", "val1");
 
@@ -1360,12 +1334,12 @@ public class JobManagerTest {
 
         AsyncJobStatus result = manager.queueJob(builder);
 
-        assertNotNull(result);
-        assertEquals(JobState.QUEUED, result.getState());
+        assertThat(result).isNotNull();
+        assertThat(result.getState()).isEqualTo(JobState.QUEUED);
     }
 
     @Test
-    public void testJobDoesNotQueueIfConstraintFails() throws Exception {
+    void jobDoesNotQueueIfConstraintFails() throws Exception {
         JobConfig builder = JobConfig.forJob(TestJob.JOB_KEY)
             .addConstraint((curator, job) -> Arrays.asList("job-1", "job-2", "job-3"));
 
@@ -1375,16 +1349,16 @@ public class JobManagerTest {
 
         AsyncJobStatus result = manager.queueJob(builder);
 
-        assertNotNull(result);
-        assertEquals(JobState.ABORTED, result.getState());
+        assertThat(result).isNotNull();
+        assertThat(result.getState()).isEqualTo(JobState.ABORTED);
 
         // The job result should contain details about the jobs that blocked it
-        assertNotNull(result.getJobResult());
-        assertThat(result.getJobResult(), containsString("Job blocked by the following existing jobs:"));
+        assertThat(result.getJobResult()).isNotNull();
+        assertThat(result.getJobResult()).contains("Job blocked by the following existing jobs:");
     }
 
     @Test
-    public void jobStatusFound() {
+    void jobStatusFound() {
         String jobId = "jobId";
 
         Owner owner = new Owner()
@@ -1399,12 +1373,12 @@ public class JobManagerTest {
 
         AsyncJobStatus result = manager.findJob(jobId);
 
-        assertNotNull(result);
-        assertEquals(result.getId(), jobId);
+        assertThat(result).isNotNull();
+        assertThat(jobId).isEqualTo(result.getId());
     }
 
     @Test
-    public void jobStatusFoundWithPermissions() {
+    void jobStatusFoundWithPermissions() {
         String jobId = "jobId";
 
         Owner owner = new Owner()
@@ -1420,20 +1394,20 @@ public class JobManagerTest {
 
         AsyncJobStatus result = manager.findJob(jobId);
 
-        assertNotNull(result);
-        assertEquals(result.getId(), jobId);
+        assertThat(result).isNotNull();
+        assertThat(jobId).isEqualTo(result.getId());
     }
 
     @Test
-    public void jobStatusNotFound() {
+    void jobStatusNotFound() {
         String jobId = "jobId";
         JobManager manager = this.createJobManager();
 
-        assertNull(manager.findJob(jobId));
+        assertThat(manager.findJob(jobId)).isNull();
     }
 
     @Test
-    public void testFindJobs() {
+    void findJobs() {
         AsyncJobStatus status1 = this.createJobStatus("test_job-1");
         AsyncJobStatus status2 = this.createJobStatus("test_job-2");
         AsyncJobStatus status3 = this.createJobStatus("test_job-3");
@@ -1461,20 +1435,20 @@ public class JobManagerTest {
         List<AsyncJobStatus> output = manager.findJobs(input);
 
         // Verify output is passed through properly
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
 
         // Verify input is passed through, unmodified
         verify(this.jobCurator, times(1)).findJobs(captor.capture());
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
-        assertEquals(input, captured);
+        assertThat(captured).isNotNull();
+        assertThat(captured).isEqualTo(input);
     }
 
     @Test
-    public void testFindJobsHandlesNull() {
+    void findJobsHandlesNull() {
         AsyncJobStatus status1 = this.createJobStatus("test_job-1");
         AsyncJobStatus status2 = this.createJobStatus("test_job-2");
         AsyncJobStatus status3 = this.createJobStatus("test_job-3");
@@ -1489,14 +1463,14 @@ public class JobManagerTest {
         List<AsyncJobStatus> output = manager.findJobs(null);
 
         // Verify output is passed through properly
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
 
         // Verify input is passed through, unmodified
         verify(this.jobCurator, times(1)).findJobs(captor.capture());
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
-        assertNull(captured);
+        assertThat(captured).isNull();
     }
 
     private AsyncJobStatusQueryArguments generateQueryArguments() {
@@ -1513,7 +1487,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testCleanupJobs() {
+    void cleanupJobs() {
         Set<JobState> jobStates = Arrays.stream(JobState.values())
             .filter(JobState::isTerminal)
             .collect(Collectors.toSet());
@@ -1532,19 +1506,19 @@ public class JobManagerTest {
         int output = manager.cleanupJobs(input);
 
         // Verify output is passed through properly
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
 
         // Verify input is passed through, unmodified
         verify(this.jobCurator, times(1)).deleteJobs(captor.capture());
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
-        assertEquals(input, captured);
+        assertThat(captured).isNotNull();
+        assertThat(captured).isEqualTo(input);
     }
 
     @Test
-    public void testCleanupJobsLimitsJobStatesToTerminalStates() {
+    void cleanupJobsLimitsJobStatesToTerminalStates() {
         Set<JobState> jobStates = Util.asSet(JobState.values());
 
         AsyncJobStatusQueryArguments input = this.generateQueryArguments()
@@ -1564,21 +1538,21 @@ public class JobManagerTest {
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
+        assertThat(captured).isNotNull();
         Collection<JobState> actual = captured.getJobStates();
 
-        assertNotNull(actual);
-        assertThat(actual, not(empty()));
-        assertThat(actual.size(), lessThan(jobStates.size()));
+        assertThat(actual).isNotNull();
+        assertThat(actual).isNotEmpty();
+        assertThat(actual).size().isLessThan(jobStates.size());
 
         for (JobState state : actual) {
-            assertNotNull(state);
-            assertTrue(state.isTerminal());
+            assertThat(state).isNotNull();
+            assertThat(state.isTerminal()).isTrue();
         }
     }
 
     @Test
-    public void testCleanupJobsDoesNotDeleteWhenAllStatesAreFiltered() {
+    void cleanupJobsDoesNotDeleteWhenAllStatesAreFiltered() {
         Set<JobState> jobStates = Arrays.stream(JobState.values())
             .filter(state -> !state.isTerminal())
             .collect(Collectors.toSet());
@@ -1597,11 +1571,11 @@ public class JobManagerTest {
         int output = manager.cleanupJobs(input);
 
         verify(this.jobCurator, never()).deleteJobs(any(AsyncJobStatusQueryArguments.class));
-        assertEquals(0, output);
+        assertThat(output).isZero();
     }
 
     @Test
-    public void testCleanupJobsDefaultsToTerminalStates() {
+    void cleanupJobsDefaultsToTerminalStates() {
         ArgumentCaptor<AsyncJobStatusQueryArguments> captor =
             ArgumentCaptor.forClass(AsyncJobStatusQueryArguments.class);
 
@@ -1612,24 +1586,24 @@ public class JobManagerTest {
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
+        assertThat(captured).isNotNull();
         Collection<JobState> actual = captured.getJobStates();
         Set<JobState> expected = Arrays.stream(JobState.values())
             .filter(state -> state != null && state.isTerminal())
             .collect(Collectors.toSet());
 
-        assertThat(expected, not(empty()));
+        assertThat(expected).isNotEmpty();
 
-        assertNotNull(actual);
-        assertEquals(expected.size(), actual.size());
+        assertThat(actual).isNotNull();
+        assertThat(actual).hasSize(expected.size());
 
         for (JobState state : expected) {
-            assertThat(actual, hasItem(state));
+            assertThat(actual).contains(state);
         }
     }
 
     @Test
-    public void testAbortNonTerminalJobs() {
+    void abortNonTerminalJobs() {
         Set<JobState> states = Arrays.stream(JobState.values())
             .filter(state -> !state.isTerminal())
             .collect(Collectors.toSet());
@@ -1648,19 +1622,19 @@ public class JobManagerTest {
         int output = manager.abortNonTerminalJobs(input);
 
         // Verify output is passed through properly
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
 
         // Verify input is passed through, unmodified
         verify(this.jobCurator, times(1)).updateJobState(captor.capture(), eq(JobState.ABORTED));
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
-        assertEquals(input, captured);
+        assertThat(captured).isNotNull();
+        assertThat(captured).isEqualTo(input);
     }
 
     @Test
-    public void testAbortNonTerminalJobsLimitsJobStatesToNonTerminalStates() {
+    void abortNonTerminalJobsLimitsJobStatesToNonTerminalStates() {
         Set<JobState> jobStates = Util.asSet(JobState.values());
 
         AsyncJobStatusQueryArguments input = this.generateQueryArguments()
@@ -1676,27 +1650,27 @@ public class JobManagerTest {
         JobManager manager = this.createJobManager();
         int output = manager.abortNonTerminalJobs(input);
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
 
         verify(this.jobCurator, times(1)).updateJobState(captor.capture(), eq(JobState.ABORTED));
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
+        assertThat(captured).isNotNull();
         Collection<JobState> actual = captured.getJobStates();
 
-        assertNotNull(actual);
-        assertThat(actual, not(empty()));
-        assertThat(actual.size(), lessThan(jobStates.size()));
+        assertThat(actual).isNotNull();
+        assertThat(actual).isNotEmpty();
+        assertThat(actual).size().isLessThan(jobStates.size());
 
         for (JobState state : actual) {
-            assertNotNull(state);
-            assertFalse(state.isTerminal());
+            assertThat(state).isNotNull();
+            assertThat(state.isTerminal()).isFalse();
         }
     }
 
     @Test
-    public void testAbortNonTerminalJobsDefaultsToNoneTerminalStates() {
+    void abortNonTerminalJobsDefaultsToNoneTerminalStates() {
         ArgumentCaptor<AsyncJobStatusQueryArguments> captor =
             ArgumentCaptor.forClass(AsyncJobStatusQueryArguments.class);
 
@@ -1707,24 +1681,24 @@ public class JobManagerTest {
 
         AsyncJobStatusQueryArguments captured = captor.getValue();
 
-        assertNotNull(captured);
+        assertThat(captured).isNotNull();
         Collection<JobState> actual = captured.getJobStates();
         Set<JobState> expected = Arrays.stream(JobState.values())
             .filter(state -> !state.isTerminal())
             .collect(Collectors.toSet());
 
-        assertThat(expected, not(empty()));
+        assertThat(expected).isNotEmpty();
 
-        assertNotNull(actual);
-        assertEquals(expected.size(), actual.size());
+        assertThat(actual).isNotNull();
+        assertThat(actual).hasSize(expected.size());
 
         for (JobState state : expected) {
-            assertThat(actual, hasItem(state));
+            assertThat(actual).contains(state);
         }
     }
 
     @Test
-    public void testCancelJob() {
+    void cancelJob() {
         String jobId = "job_id";
         AsyncJobStatus expected = this.createJobStatus(jobId, null, JobState.QUEUED);
         this.injectMockedJobStatus(expected);
@@ -1732,13 +1706,13 @@ public class JobManagerTest {
         JobManager manager = this.createJobManager();
         AsyncJobStatus output = manager.cancelJob(expected.getId());
 
-        assertNotNull(output);
-        assertEquals(expected.getId(), output.getId());
-        assertEquals(JobState.CANCELED, output.getState());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(expected.getId());
+        assertThat(output.getState()).isEqualTo(JobState.CANCELED);
     }
 
     @Test
-    public void testCancelJobDisablesRetryForRunningJobs() {
+    void cancelJobDisablesRetryForRunningJobs() {
         String jobId = "job_id";
         AsyncJobStatus expected = this.createJobStatus(jobId, null, JobState.RUNNING)
             .setMaxAttempts(5);
@@ -1748,10 +1722,10 @@ public class JobManagerTest {
         JobManager manager = this.createJobManager();
         AsyncJobStatus output = manager.cancelJob(expected.getId());
 
-        assertNotNull(output);
-        assertEquals(expected.getId(), output.getId());
-        assertEquals(JobState.RUNNING, output.getState());
-        assertEquals(1, output.getMaxAttempts());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(expected.getId());
+        assertThat(output.getState()).isEqualTo(JobState.RUNNING);
+        assertThat(output.getMaxAttempts()).isOne();
     }
 
     public static Stream<Arguments> terminalJobStatesProvider() {
@@ -1762,26 +1736,26 @@ public class JobManagerTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("terminalJobStatesProvider")
-    public void testCancelJobWontCancelTerminalJobs(JobState state) {
-        assertNotNull(state);
-        assertTrue(state.isTerminal());
+    void cancelJobWontCancelTerminalJobs(JobState state) {
+        assertThat(state).isNotNull();
+        assertThat(state.isTerminal()).isTrue();
 
         String jobId = "job_id";
         AsyncJobStatus expected = this.createJobStatus(jobId, null, state);
         this.injectMockedJobStatus(expected);
 
         JobManager manager = this.createJobManager();
-        assertThrows(IllegalStateException.class, () -> manager.cancelJob(expected.getId()));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> manager.cancelJob(expected.getId()));
     }
 
     @Test
-    public void testSchedulerCanBeDisabled() {
+    void schedulerCanBeDisabled() {
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_SCHEDULER_ENABLED, "false");
 
         JobManager manager = this.createJobManager();
 
         // This should return false
-        assertFalse(manager.isSchedulerEnabled());
+        assertThat(manager.isSchedulerEnabled()).isFalse();
 
         manager.initialize();
         manager.start();
@@ -1792,10 +1766,10 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testSchedulerDefaultsEnabled() throws Exception {
+    void schedulerDefaultsEnabled() throws Exception {
         JobManager manager = this.createJobManager();
 
-        assertTrue(manager.isSchedulerEnabled());
+        assertThat(manager.isSchedulerEnabled()).isTrue();
 
         manager.initialize();
         manager.start();
@@ -1806,7 +1780,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testSchedulerReceivesConfig() throws Exception {
+    void schedulerReceivesConfig() throws Exception {
         StdSchedulerFactory schedulerFactory = mock(StdSchedulerFactory.class);
         this.schedulerFactory = schedulerFactory;
 
@@ -1819,7 +1793,7 @@ public class JobManagerTest {
 
         JobManager manager = this.createJobManager();
 
-        assertTrue(manager.isSchedulerEnabled());
+        assertThat(manager.isSchedulerEnabled()).isTrue();
 
         manager.initialize();
 
@@ -1827,7 +1801,7 @@ public class JobManagerTest {
     }
 
     @Test
-    public void testSchedulerRemovesDeadJobsOnStartup() throws Exception {
+    void schedulerRemovesDeadJobsOnStartup() throws Exception {
         StdSchedulerFactory schedulerFactory = mock(StdSchedulerFactory.class);
         this.schedulerFactory = schedulerFactory;
 

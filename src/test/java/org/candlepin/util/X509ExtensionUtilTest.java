@@ -14,8 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.config.Configuration;
@@ -42,12 +42,12 @@ public class X509ExtensionUtilTest {
     private Configuration config;
 
     @BeforeEach
-    public void init() {
+    void init() {
         config = mock(Configuration.class);
     }
 
     @Test
-    public void shouldWorkWithValidContentId() {
+    void shouldWorkWithValidContentId() {
         X509ExtensionUtil util = new X509ExtensionUtil(config);
 
         Content content = new Content("123456")
@@ -62,7 +62,7 @@ public class X509ExtensionUtilTest {
         Set<X509Extension> extensions = util
             .contentExtensions(contents, promotedContent, null, new Product());
 
-        assertFalse(extensions.isEmpty());
+        assertThat(extensions).isNotEmpty();
     }
 
     private static ContentPathBuilder contentPathBuilder() {
@@ -71,7 +71,7 @@ public class X509ExtensionUtilTest {
 
     @ParameterizedTest
     @MethodSource("invalidContentIds")
-    public void failsForInvalidContentIds(String contentId) {
+    void failsForInvalidContentIds(String contentId) {
         X509ExtensionUtil util = new X509ExtensionUtil(config);
         Content content = new Content(contentId)
             .setName("testcontent")
@@ -83,8 +83,7 @@ public class X509ExtensionUtilTest {
         List<ProductContent> contents = List.of(new ProductContent(skuProduct, content, true));
         PromotedContent promotedContent = new PromotedContent(contentPathBuilder());
 
-        assertThrows(IllegalArgumentException.class,
-            () -> util.contentExtensions(contents, promotedContent, null, skuProduct));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> util.contentExtensions(contents, promotedContent, null, skuProduct));
     }
 
     public static Stream<Arguments> invalidContentIds() {

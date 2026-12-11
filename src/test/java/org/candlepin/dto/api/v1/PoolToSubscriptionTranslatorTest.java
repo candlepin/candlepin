@@ -15,10 +15,7 @@
 package org.candlepin.dto.api.v1;
 
 import static org.apache.commons.collections4.CollectionUtils.isEmpty;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -57,7 +54,7 @@ import java.util.Date;
 /**
  * Test suite for the PoolToSubscriptionTranslatorTest class
  */
-public class PoolToSubscriptionTranslatorTest extends
+class PoolToSubscriptionTranslatorTest extends
     AbstractTranslatorTest<Pool, SubscriptionDTO, PoolToSubscriptionTranslator> {
 
     ProductCurator productCurator;
@@ -128,41 +125,41 @@ public class PoolToSubscriptionTranslatorTest extends
     protected void verifyOutput(
         Pool source, SubscriptionDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getSubscriptionId(), dto.getId());
-            assertEquals(source.getQuantity(), dto.getQuantity());
-            assertEquals(Util.toDateTime(source.getStartDate()), dto.getStartDate());
-            assertEquals(Util.toDateTime(source.getEndDate()), dto.getEndDate());
-            assertEquals(source.getContractNumber(), dto.getContractNumber());
-            assertEquals(source.getAccountNumber(), dto.getAccountNumber());
-            assertEquals(Util.toDateTime(source.getUpdated()), dto.getModified());
-            assertEquals(Util.toDateTime(source.getLastModified()), dto.getLastModified());
-            assertEquals(source.getOrderNumber(), dto.getOrderNumber());
-            assertEquals(source.getUpstreamPoolId(), dto.getUpstreamPoolId());
-            assertEquals(source.getUpstreamEntitlementId(), dto.getUpstreamEntitlementId());
-            assertEquals(source.getUpstreamConsumerId(), dto.getUpstreamConsumerId());
-            assertEquals(source.isStacked(), dto.getStacked());
-            assertEquals(source.getStackId(), dto.getStackId());
-            assertEquals(source.getCreated(), Util.toDate(dto.getCreated()));
-            assertEquals(source.getUpdated(), Util.toDate(dto.getUpdated()));
+            assertThat(dto.getId()).isEqualTo(source.getSubscriptionId());
+            assertThat(dto.getQuantity()).isEqualTo(source.getQuantity());
+            assertThat(dto.getStartDate()).isEqualTo(Util.toDateTime(source.getStartDate()));
+            assertThat(dto.getEndDate()).isEqualTo(Util.toDateTime(source.getEndDate()));
+            assertThat(dto.getContractNumber()).isEqualTo(source.getContractNumber());
+            assertThat(dto.getAccountNumber()).isEqualTo(source.getAccountNumber());
+            assertThat(dto.getModified()).isEqualTo(Util.toDateTime(source.getUpdated()));
+            assertThat(dto.getLastModified()).isEqualTo(Util.toDateTime(source.getLastModified()));
+            assertThat(dto.getOrderNumber()).isEqualTo(source.getOrderNumber());
+            assertThat(dto.getUpstreamPoolId()).isEqualTo(source.getUpstreamPoolId());
+            assertThat(dto.getUpstreamEntitlementId()).isEqualTo(source.getUpstreamEntitlementId());
+            assertThat(dto.getUpstreamConsumerId()).isEqualTo(source.getUpstreamConsumerId());
+            assertThat(dto.getStacked()).isEqualTo(source.isStacked());
+            assertThat(dto.getStackId()).isEqualTo(source.getStackId());
+            assertThat(Util.toDate(dto.getCreated())).isEqualTo(source.getCreated());
+            assertThat(Util.toDate(dto.getUpdated())).isEqualTo(source.getUpdated());
 
             if (childrenGenerated) {
-                assertNotNull(source.getCertificate());
+                assertThat(source.getCertificate()).isNotNull();
                 this.ownerTest.verifyOutput(source.getOwner(), dto.getOwner(), childrenGenerated);
                 this.productTest.verifyOutput(source.getProduct(), dto.getProduct(), childrenGenerated);
                 this.cdnTest.verifyOutput(source.getCdn(), dto.getCdn(), childrenGenerated);
             }
             else {
-                assertTrue(isEmpty(dto.getProvidedProducts()));
-                assertTrue(isEmpty(dto.getDerivedProvidedProducts()));
-                assertNull(dto.getOwner());
-                assertNull(dto.getProduct());
-                assertNull(dto.getDerivedProduct());
-                assertNull(dto.getCertificate());
-                assertNull(dto.getCdn());
+                assertThat(isEmpty(dto.getProvidedProducts())).isTrue();
+                assertThat(isEmpty(dto.getDerivedProvidedProducts())).isTrue();
+                assertThat(dto.getOwner()).isNull();
+                assertThat(dto.getProduct()).isNull();
+                assertThat(dto.getDerivedProduct()).isNull();
+                assertThat(dto.getCertificate()).isNull();
+                assertThat(dto.getCdn()).isNull();
             }
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 
@@ -174,7 +171,7 @@ public class PoolToSubscriptionTranslatorTest extends
     }
 
     @Test
-    public void testPopulateSubWithMultiplier() {
+    void populateSubWithMultiplier() {
         Product product = TestUtil.createProduct("product", "Product");
 
         Pool pool = mock(Pool.class);
@@ -189,11 +186,11 @@ public class PoolToSubscriptionTranslatorTest extends
         SubscriptionDTO subDTO = new SubscriptionDTO();
         this.translator.populate(pool, subDTO);
 
-        assertEquals((Long) (quantity / multiplier), subDTO.getQuantity());
+        assertThat(subDTO.getQuantity()).isEqualTo((Long) (quantity / multiplier));
     }
 
     @Test
-    public void testPopulateSubWithZeroInstanceMultiplier() {
+    void populateSubWithZeroInstanceMultiplier() {
         Product product = TestUtil.createProduct("product", "Product");
 
         Pool pool = mock(Pool.class);
@@ -210,11 +207,11 @@ public class PoolToSubscriptionTranslatorTest extends
         SubscriptionDTO subDTO = new SubscriptionDTO();
         this.translator.populate(pool, subDTO);
 
-        assertEquals((Long) 32L, subDTO.getQuantity());
+        assertThat(subDTO.getQuantity()).isEqualTo((Long) 32L);
     }
 
     @Test
-    public void testPopulateSubWithMultiplierAndInstanceMultiplier() {
+    void populateSubWithMultiplierAndInstanceMultiplier() {
         Product product = TestUtil.createProduct("product", "Product");
 
         Pool pool = mock(Pool.class);
@@ -231,7 +228,7 @@ public class PoolToSubscriptionTranslatorTest extends
         SubscriptionDTO subDTO = new SubscriptionDTO();
         this.translator.populate(pool, subDTO);
 
-        assertEquals((Long) 8L, subDTO.getQuantity());
+        assertThat(subDTO.getQuantity()).isEqualTo((Long) 8L);
     }
 
 }

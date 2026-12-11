@@ -14,15 +14,8 @@
  */
 package org.candlepin.controller.refresher.nodes;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItem;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.AbstractHibernateObject;
 import org.candlepin.model.Owner;
@@ -38,7 +31,6 @@ import org.mockito.quality.Strictness;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -102,24 +94,24 @@ public abstract class AbstractNodeTest<E extends AbstractHibernateObject, I exte
     }
 
     @Test
-    public void testGetEntityOwner() {
+    public void getEntityOwner() {
         Owner owner = TestUtil.createOwner();
         EntityNode<E, I> node = this.buildEntityNode(owner, "test_id");
 
-        assertSame(owner, node.getOwner());
+        assertThat(node.getOwner()).isSameAs(owner);
     }
 
     @Test
-    public void testGetEntityId() {
+    public void getEntityId() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         EntityNode<E, I> node = this.buildEntityNode(owner, "test_id");
 
-        assertEquals(id, node.getEntityId());
+        assertThat(node.getEntityId()).isEqualTo(id);
     }
 
     @Test
-    public void testParentNodes() {
+    public void parentNodes() {
         Owner owner = TestUtil.createOwner();
         EntityNode<E, I> node = this.buildEntityNode(owner, "node");
         List<EntityNode<E, I>> parentNodes = List.of(
@@ -130,84 +122,84 @@ public abstract class AbstractNodeTest<E extends AbstractHibernateObject, I exte
 
         // Verify initial state is an empty collection
         Stream<EntityNode<?, ?>> parents = node.getParentNodes();
-        assertNotNull(parents);
+        assertThat(parents).isNotNull();
 
         List<EntityNode<?, ?>> collected = parents.collect(Collectors.toList());
-        assertEquals(0, collected.size());
+        assertThat(collected).hasSize(0);
 
         // Add some nodes
         for (int i = 0; i < parentNodes.size(); ++i) {
             EntityNode output = node.addParentNode(parentNodes.get(i));
 
-            assertNotNull(output);
-            assertSame(node, output);
+            assertThat(output).isNotNull();
+            assertThat(output).isSameAs(node);
 
             // Verify the added parent nodes are present in the returned collection
             parents = node.getParentNodes();
-            assertNotNull(parents);
+            assertThat(parents).isNotNull();
 
             collected = parents.collect(Collectors.toList());
-            assertEquals(i + 1, collected.size());
+            assertThat(collected).hasSize(i + 1);
 
             for (int j = 0; j <= i; ++j) {
-                assertThat(collected, hasItem(parentNodes.get(j)));
+                assertThat(collected).contains(parentNodes.get(j));
             }
         }
     }
 
     @Test
-    public void testParentNodeRepeatedAdd() {
+    public void parentNodeRepeatedAdd() {
         EntityNode<E, I> node = this.buildEntityNode();
         EntityNode<E, I> parent = this.buildEntityNode();
 
         // Verify initial state is an empty collection
         Stream<EntityNode<?, ?>> parents = node.getParentNodes();
-        assertNotNull(parents);
+        assertThat(parents).isNotNull();
 
         List<EntityNode<?, ?>> collected = parents.collect(Collectors.toList());
-        assertEquals(0, collected.size());
+        assertThat(collected).hasSize(0);
 
         // Add the parent node
         EntityNode output = node.addParentNode(parent);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the node is present
         parents = node.getParentNodes();
-        assertNotNull(parents);
+        assertThat(parents).isNotNull();
 
         collected = parents.collect(Collectors.toList());
-        assertEquals(1, collected.size());
-        assertThat(collected, hasItem(parent));
+        assertThat(collected).hasSize(1);
+        assertThat(collected).contains(parent);
 
         // Add the parent node again
         output = node.addParentNode(parent);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the parent collection hasn't changed
         parents = node.getParentNodes();
-        assertNotNull(parents);
+        assertThat(parents).isNotNull();
 
         collected = parents.collect(Collectors.toList());
-        assertEquals(1, collected.size());
-        assertThat(collected, hasItem(parent));
+        assertThat(collected).hasSize(1);
+        assertThat(collected).contains(parent);
     }
 
     @Test
-    public void testParentNodeWithNullParent() {
+    public void parentNodeWithNullParent() {
         EntityNode<E, I> node = this.buildEntityNode();
-        assertThrows(IllegalArgumentException.class, () -> node.addParentNode(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> node.addParentNode(null));
     }
 
     @Test
-    public void testEntityNodeCannotBecomeItsOwnParent() {
+    public void entityNodeCannotBecomeItsOwnParent() {
         EntityNode<E, I> node = this.buildEntityNode();
-        assertThrows(IllegalArgumentException.class, () -> node.addParentNode(node));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> node.addParentNode(node));
     }
 
     @Test
-    public void testChildredNodes() {
+    public void childredNodes() {
         Owner owner = TestUtil.createOwner();
         EntityNode<E, I> node = this.buildEntityNode(owner, "node");
         List<EntityNode<E, I>> childrenNodes = List.of(
@@ -218,168 +210,170 @@ public abstract class AbstractNodeTest<E extends AbstractHibernateObject, I exte
 
         // Verify initial state is an empty collection
         Stream<EntityNode<?, ?>> children = node.getChildrenNodes();
-        assertNotNull(children);
+        assertThat(children).isNotNull();
 
         List<EntityNode<?, ?>> collected = children.collect(Collectors.toList());
-        assertEquals(0, collected.size());
+        assertThat(collected).hasSize(0);
 
         // Add some nodes
         for (int i = 0; i < childrenNodes.size(); ++i) {
             EntityNode output = node.addChildNode(childrenNodes.get(i));
-            assertNotNull(output);
-            assertSame(node, output);
+            assertThat(output).isNotNull();
+            assertThat(output).isSameAs(node);
 
             // Verify the added child nodes are present in the returned collection
             children = node.getChildrenNodes();
-            assertNotNull(children);
+            assertThat(children).isNotNull();
 
             collected = children.collect(Collectors.toList());
-            assertEquals(i + 1, collected.size());
+            assertThat(collected).hasSize(i + 1);
 
             for (int j = 0; j <= i; ++j) {
-                assertThat(collected, hasItem(childrenNodes.get(j)));
+                assertThat(collected).contains(childrenNodes.get(j));
             }
         }
     }
 
     @Test
-    public void testChildNodeRepeatedAdd() {
+    public void childNodeRepeatedAdd() {
         EntityNode<E, I> node = this.buildEntityNode();
         EntityNode<E, I> child = this.buildEntityNode();
 
         // Verify initial state is an empty collection
         Stream<EntityNode<?, ?>> children = node.getChildrenNodes();
-        assertNotNull(children);
+        assertThat(children).isNotNull();
 
         List<EntityNode<?, ?>> collected = children.collect(Collectors.toList());
-        assertEquals(0, collected.size());
+        assertThat(collected).hasSize(0);
 
         // Add the child node
         EntityNode output = node.addChildNode(child);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the node is present
         children = node.getChildrenNodes();
-        assertNotNull(children);
+        assertThat(children).isNotNull();
 
         collected = children.collect(Collectors.toList());
-        assertEquals(1, collected.size());
-        assertThat(collected, hasItem(child));
+        assertThat(collected).hasSize(1);
+        assertThat(collected).contains(child);
 
         // Add the child node again
         output = node.addChildNode(child);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the child collection hasn't changed
         children = node.getChildrenNodes();
-        assertNotNull(children);
+        assertThat(children).isNotNull();
 
         collected = children.collect(Collectors.toList());
-        assertEquals(1, collected.size());
-        assertThat(collected, hasItem(child));
+        assertThat(collected).hasSize(1);
+        assertThat(collected).contains(child);
     }
 
     @Test
-    public void testChildNodeWithNullChild() {
+    public void childNodeWithNullChild() {
         EntityNode<E, I> node = this.buildEntityNode();
-        assertThrows(IllegalArgumentException.class, () -> node.addChildNode(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> node.addChildNode(null));
     }
 
     @Test
-    public void testEntityNodeCannotBecomeItsOwnChild() {
+    public void entityNodeCannotBecomeItsOwnChild() {
         EntityNode<E, I> node = this.buildEntityNode();
-        assertThrows(IllegalArgumentException.class, () -> node.addChildNode(node));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> node.addChildNode(node));
     }
 
     @Test
-    public void testIsRootNode() {
+    public void isRootNode() {
         EntityNode<E, I> node = this.buildEntityNode();
         EntityNode<E, I> parent = this.buildEntityNode();
 
         // Verify initial state is true (no parent == root)
-        assertTrue(node.isRootNode());
+        assertThat(node.isRootNode()).isTrue();
 
         // Add the parent node
         EntityNode output = node.addParentNode(parent);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the updated state is false (any parents == not root)
-        assertFalse(node.isRootNode());
+        assertThat(node.isRootNode()).isFalse();
     }
 
     @Test
-    public void testIsLeafNode() {
+    public void isLeafNode() {
         EntityNode<E, I> node = this.buildEntityNode();
         EntityNode<E, I> child = this.buildEntityNode();
 
         // Verify initial state is true (no children == leaf)
-        assertTrue(node.isLeafNode());
+        assertThat(node.isLeafNode()).isTrue();
 
         // Add the child node
         EntityNode output = node.addChildNode(child);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the updated state is false (any children == not leaf)
-        assertFalse(node.isLeafNode());
+        assertThat(node.isLeafNode()).isFalse();
     }
 
     @Test
-    public void testExistingEntity() {
+    public void existingEntity() {
         Owner owner = TestUtil.createOwner();
         E entity = this.buildLocalEntity(owner, "test_id");
         EntityNode<E, I> node = this.buildEntityNode(owner, "test_id");
 
         // Initial state should be null
-        assertNull(node.getExistingEntity());
+        assertThat(node.getExistingEntity()).isNull();
 
         // Set the entity
         EntityNode output = node.setExistingEntity(entity);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the entity was stored and is returned
         E existing = node.getExistingEntity();
-        assertNotNull(existing);
-        assertSame(entity, existing);
+        assertThat(existing)
+                .isNotNull()
+                .isSameAs(entity);
 
         // Clear the entity
         output = node.setExistingEntity(null);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the entity was cleared
-        assertNull(node.getExistingEntity());
+        assertThat(node.getExistingEntity()).isNull();
     }
 
     @Test
-    public void testImportedEntity() {
+    public void importedEntity() {
         Owner owner = TestUtil.createOwner();
         I entity = this.buildImportedEntity(owner, "test_id");
         EntityNode<E, I> node = this.buildEntityNode(owner, "test_id");
 
         // Initial state should be null
-        assertNull(node.getImportedEntity());
+        assertThat(node.getImportedEntity()).isNull();
 
         // Set the entity
         EntityNode output = node.setImportedEntity(entity);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the entity was stored and is returned
         I imported = node.getImportedEntity();
-        assertNotNull(imported);
-        assertSame(entity, imported);
+        assertThat(imported)
+                .isNotNull()
+                .isSameAs(entity);
 
         // Clear the entity
         output = node.setImportedEntity(null);
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         // Verify the entity was cleared
-        assertNull(node.getImportedEntity());
+        assertThat(node.getImportedEntity()).isNull();
     }
 }

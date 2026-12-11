@@ -14,8 +14,7 @@
  */
 package org.candlepin.policy.activationkey;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Owner;
 import org.candlepin.model.Pool;
@@ -32,14 +31,14 @@ import org.xnap.commons.i18n.I18nFactory;
 import java.util.Locale;
 
 
-public class ActivationKeyRulesTest {
+class ActivationKeyRulesTest {
 
     private ActivationKeyRules actKeyRules;
     private static int poolid = 0;
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         Locale locale = new Locale("en_US");
         I18n i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale,
             I18nFactory.FALLBACK);
@@ -48,22 +47,22 @@ public class ActivationKeyRulesTest {
     }
 
     @Test
-    public void testActivationKeyRules() {
+    void activationKeyRules() {
         ActivationKey key = new ActivationKey();
         key.addPool(genPool(), 1L);
         key.addPool(genPool(), 1L);
 
         Pool pool = genPool();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testActivationKeyRulesNoPools() {
+    void activationKeyRulesNoPools() {
         ActivationKey key = new ActivationKey();
         Pool pool = genPool();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     /*
@@ -72,14 +71,14 @@ public class ActivationKeyRulesTest {
      * amount for physical or virtual systems.
      */
     @Test
-    public void testPhysicalOnlyOnKeyWithNullInstanceBased() {
+    void physicalOnlyOnKeyWithNullInstanceBased() {
         ActivationKey key = new ActivationKey();
         key.addPool(genInstanceBased(), null);
 
         Pool pool = genPhysOnlyPool();
         // Should be a valid combination
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     /*
@@ -87,22 +86,22 @@ public class ActivationKeyRulesTest {
      * should not cause a failure if there are no physical pools.
      */
     @Test
-    public void testAllowsAddingVirtQuantityInstanceBased() {
+    void allowsAddingVirtQuantityInstanceBased() {
         ActivationKey key = new ActivationKey();
         key.addPool(genPool(), 1L);
 
         Pool pool = genInstanceBased();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testActivationKeyRulesBadQuantity() {
+    void activationKeyRulesBadQuantity() {
         ActivationKey key = new ActivationKey();
         Pool pool = genPool();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, -1L);
-        assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.INVALID_QUANTITY, result.getErrorKeys().get(0));
+        assertThat(result.getErrorKeys()).hasSize(1);
+        assertThat(result.getErrorKeys().get(0)).isEqualTo(ActivationKeyRules.ErrorKeys.INVALID_QUANTITY);
     }
 
     /*
@@ -110,7 +109,7 @@ public class ActivationKeyRulesTest {
      * the total number
      */
     @Test
-    public void testActivationKeyRulesSufficientQuantity() {
+    void activationKeyRulesSufficientQuantity() {
         ActivationKey key = new ActivationKey();
         Pool pool = genPool();
         pool.setQuantity(5L);
@@ -118,11 +117,11 @@ public class ActivationKeyRulesTest {
 
         // Attempting to overconsume the pool
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 2L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testActivationKeyRulesUnlimitedQuantity() {
+    void activationKeyRulesUnlimitedQuantity() {
         ActivationKey key = new ActivationKey();
         Pool pool = genPool();
         // Unlimited
@@ -130,78 +129,77 @@ public class ActivationKeyRulesTest {
         pool.setConsumed(4L);
 
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 2L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testDoesntAllowPeoplePools() {
+    void doesntAllowPeoplePools() {
         ActivationKey key = new ActivationKey();
         Pool pool = genPoolForType("person");
 
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.CANNOT_USE_PERSON_POOLS, result.getErrorKeys().get(0));
+        assertThat(result.getErrorKeys()).hasSize(1);
+        assertThat(result.getErrorKeys().get(0)).isEqualTo(ActivationKeyRules.ErrorKeys.CANNOT_USE_PERSON_POOLS);
     }
 
     @Test
-    public void testDoesAllowSameConsumerTypePools() {
+    void doesAllowSameConsumerTypePools() {
         ActivationKey key = new ActivationKey();
         key.addPool(genPoolForType("system"), 1L);
 
         Pool pool = genPoolForType("system");
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testDoesAllowSameHostRequires() {
+    void doesAllowSameHostRequires() {
         ActivationKey key = new ActivationKey();
         key.addPool(genHostRestricted("host1"), 1L);
 
         Pool pool = genHostRestricted("host1");
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testNonMultientOne() {
+    void nonMultientOne() {
         ActivationKey key = new ActivationKey();
 
         Pool pool = genNonMultiEnt();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void testNonMultientMultipleQuantity() {
+    void nonMultientMultipleQuantity() {
         ActivationKey key = new ActivationKey();
 
         Pool pool = genNonMultiEnt();
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 2L);
-        assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.INVALID_NON_MULTIENT_QUANTITY,
-            result.getErrorKeys().get(0));
+        assertThat(result.getErrorKeys()).hasSize(1);
+        assertThat(result.getErrorKeys().get(0)).isEqualTo(ActivationKeyRules.ErrorKeys.INVALID_NON_MULTIENT_QUANTITY);
     }
 
     @Test
-    public void testNonMultientOneTwice() {
+    void nonMultientOneTwice() {
         ActivationKey key = new ActivationKey();
         Pool pool = genNonMultiEnt();
         key.addPool(pool, 1L);
 
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(key, pool, 1L);
-        assertEquals(1, result.getErrorKeys().size());
-        assertEquals(ActivationKeyRules.ErrorKeys.ALREADY_EXISTS, result.getErrorKeys().get(0));
+        assertThat(result.getErrorKeys()).hasSize(1);
+        assertThat(result.getErrorKeys().get(0)).isEqualTo(ActivationKeyRules.ErrorKeys.ALREADY_EXISTS);
     }
 
     @Test
-    public void testNullQuantityInstanceAndPhysicalOnly() {
+    void nullQuantityInstanceAndPhysicalOnly() {
         ActivationKey key = new ActivationKey();
         key.addPool(genInstanceBased(), null);
 
         ValidationResult result = actKeyRules.runPoolValidationForActivationKey(
             key, genPhysOnlyPool(), 1L);
-        assertTrue(result.getErrorKeys().isEmpty());
+        assertThat(result.getErrorKeys()).isEmpty();
     }
 
     private Pool genPool() {

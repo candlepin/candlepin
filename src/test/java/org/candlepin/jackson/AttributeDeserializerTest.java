@@ -14,11 +14,8 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.AttributeDTO;
 import org.candlepin.exceptions.CandlepinJsonProcessingException;
@@ -31,7 +28,6 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
-import java.io.IOException;
 import java.util.List;
 
 
@@ -48,7 +44,7 @@ class AttributeDeserializerTest {
     private AttributeDeserializer deserializer;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.deserializer = new AttributeDeserializer();
 
         // Create a mapper with the deserializer registered
@@ -61,99 +57,94 @@ class AttributeDeserializerTest {
     }
 
     @Test
-    public void shouldDeserializeMapAttributes() throws IOException {
+    void shouldDeserializeMapAttributes() throws Exception {
         String json = mapAttributes();
         List<AttributeDTO> attributes = deserialize(json);
 
-        assertNotNull(attributes);
-        assertTrue(containsName(attributes, ARCH_KEY));
-        assertTrue(containsName(attributes, SOCKETS_KEY));
-        assertTrue(containsName(attributes, RAM_KEY));
-        assertEquals(ARCH_VALUE, findByName(attributes, ARCH_KEY).getValue());
-        assertEquals(SOCKETS_VALUE, findByName(attributes, SOCKETS_KEY).getValue());
-        assertEquals(RAM_VALUE, findByName(attributes, RAM_KEY).getValue());
+        assertThat(attributes).isNotNull();
+        assertThat(containsName(attributes, ARCH_KEY)).isTrue();
+        assertThat(containsName(attributes, SOCKETS_KEY)).isTrue();
+        assertThat(containsName(attributes, RAM_KEY)).isTrue();
+        assertThat(findByName(attributes, ARCH_KEY).getValue()).isEqualTo(ARCH_VALUE);
+        assertThat(findByName(attributes, SOCKETS_KEY).getValue()).isEqualTo(SOCKETS_VALUE);
+        assertThat(findByName(attributes, RAM_KEY).getValue()).isEqualTo(RAM_VALUE);
     }
 
     @Test
-    public void shouldDeserializeListOfMapsAttributes() throws IOException {
+    void shouldDeserializeListOfMapsAttributes() throws Exception {
         String json = listOfMapsAttributes();
         List<AttributeDTO> attributes = deserialize(json);
 
-        assertNotNull(attributes);
-        assertTrue(containsName(attributes, ARCH_KEY));
-        assertTrue(containsName(attributes, SOCKETS_KEY));
-        assertTrue(containsName(attributes, RAM_KEY));
-        assertEquals(ARCH_VALUE, findByName(attributes, ARCH_KEY).getValue());
-        assertEquals(SOCKETS_VALUE, findByName(attributes, SOCKETS_KEY).getValue());
-        assertEquals(RAM_VALUE, findByName(attributes, RAM_KEY).getValue());
+        assertThat(attributes).isNotNull();
+        assertThat(containsName(attributes, ARCH_KEY)).isTrue();
+        assertThat(containsName(attributes, SOCKETS_KEY)).isTrue();
+        assertThat(containsName(attributes, RAM_KEY)).isTrue();
+        assertThat(findByName(attributes, ARCH_KEY).getValue()).isEqualTo(ARCH_VALUE);
+        assertThat(findByName(attributes, SOCKETS_KEY).getValue()).isEqualTo(SOCKETS_VALUE);
+        assertThat(findByName(attributes, RAM_KEY).getValue()).isEqualTo(RAM_VALUE);
     }
 
     @Test
-    public void shouldDeserializeListOfNameValueAttributes() throws IOException {
+    void shouldDeserializeListOfNameValueAttributes() throws Exception {
         String json = listOfNameValueAttributes();
         List<AttributeDTO> attributes = deserialize(json);
 
-        assertNotNull(attributes);
-        assertTrue(containsName(attributes, ARCH_KEY));
-        assertTrue(containsName(attributes, SOCKETS_KEY));
-        assertTrue(containsName(attributes, RAM_KEY));
-        assertEquals(ARCH_VALUE, findByName(attributes, ARCH_KEY).getValue());
-        assertEquals(SOCKETS_VALUE, findByName(attributes, SOCKETS_KEY).getValue());
-        assertEquals(RAM_VALUE, findByName(attributes, RAM_KEY).getValue());
+        assertThat(attributes).isNotNull();
+        assertThat(containsName(attributes, ARCH_KEY)).isTrue();
+        assertThat(containsName(attributes, SOCKETS_KEY)).isTrue();
+        assertThat(containsName(attributes, RAM_KEY)).isTrue();
+        assertThat(findByName(attributes, ARCH_KEY).getValue()).isEqualTo(ARCH_VALUE);
+        assertThat(findByName(attributes, SOCKETS_KEY).getValue()).isEqualTo(SOCKETS_VALUE);
+        assertThat(findByName(attributes, RAM_KEY).getValue()).isEqualTo(RAM_VALUE);
     }
 
     @Test
-    public void shouldDeserializeListOfAttributesWithoutValue() throws IOException {
+    void shouldDeserializeListOfAttributesWithoutValue() throws Exception {
         String json = listOfAttributesWithoutValue();
         List<AttributeDTO> attributes = deserialize(json);
 
-        assertNotNull(attributes);
-        assertTrue(containsName(attributes, ARCH_KEY));
-        assertTrue(containsName(attributes, SOCKETS_KEY));
-        assertTrue(containsName(attributes, RAM_KEY));
-        assertNull(findByName(attributes, ARCH_KEY).getValue());
-        assertNull(findByName(attributes, SOCKETS_KEY).getValue());
-        assertNull(findByName(attributes, RAM_KEY).getValue());
+        assertThat(attributes).isNotNull();
+        assertThat(containsName(attributes, ARCH_KEY)).isTrue();
+        assertThat(containsName(attributes, SOCKETS_KEY)).isTrue();
+        assertThat(containsName(attributes, RAM_KEY)).isTrue();
+        assertThat(findByName(attributes, ARCH_KEY).getValue()).isNull();
+        assertThat(findByName(attributes, SOCKETS_KEY).getValue()).isNull();
+        assertThat(findByName(attributes, RAM_KEY).getValue()).isNull();
     }
 
     @Test
-    public void shouldThrowExceptionWithInvalidJson() {
+    void shouldThrowExceptionWithInvalidJson() {
         String json = invalidJson();
-        CandlepinJsonProcessingException exception = assertThrows(CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected error while parsing the root node:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected error while parsing the root node:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenListContainsMapWithItemValueThatContainsAnotherList() {
+    void shouldThrowExceptionWhenListContainsMapWithItemValueThatContainsAnotherList() {
         String json = listValueWithinMapWithinList();
-        CandlepinJsonProcessingException exception = assertThrows(CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected value type for attribute value:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected value type for attribute value:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenJsonIsJustAPrimitiveType() {
+    void shouldThrowExceptionWhenJsonIsJustAPrimitiveType() {
         String json = "\"just a string\"";
-        CandlepinJsonProcessingException exception = assertThrows(CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected attribute value type:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected attribute value type:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenJsonIsAnArrayThatContainsPrimitiveValues() {
+    void shouldThrowExceptionWhenJsonIsAnArrayThatContainsPrimitiveValues() {
         String json = "[\"abc\", \"def\", \"123\"]";
-        CandlepinJsonProcessingException exception = assertThrows(CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected value type in array:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected value type in array:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenArrayContainsAfieldWithKeyNamedNameAndValueIsNotPrimitive() {
+    void shouldThrowExceptionWhenArrayContainsAfieldWithKeyNamedNameAndValueIsNotPrimitive() {
         String json = "[{\"name\": {\"nested\": \"object\"}, \"value\": \"somevalue\"}]";
-        CandlepinJsonProcessingException exception = assertThrows(CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected value type for attribute name:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected value type for attribute name:");
     }
 
     private List<AttributeDTO> deserialize(String json) {

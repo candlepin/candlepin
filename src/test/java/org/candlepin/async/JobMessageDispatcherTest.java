@@ -14,7 +14,7 @@
  */
 package org.candlepin.async;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.anyString;
@@ -56,7 +56,7 @@ import java.lang.ref.ReferenceQueue;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class JobMessageDispatcherTest {
+class JobMessageDispatcherTest {
 
     /**
      * Functional interface that lets us pass exceptions back through to the test
@@ -137,7 +137,7 @@ public class JobMessageDispatcherTest {
     private CPMProducerConfig producerConfig;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
         this.mapper = ObjectMapperFactory.getObjectMapper();
         this.sessionFactory = mock(CPMSessionFactory.class);
@@ -173,21 +173,21 @@ public class JobMessageDispatcherTest {
     }
 
     @Test
-    public void testDispatchAddressCannotBeNull() {
+    void dispatchAddressCannotBeNull() {
         this.config.clearProperty(ConfigProperties.ASYNC_JOBS_DISPATCH_ADDRESS);
 
-        assertThrows(ConfigurationException.class, this::buildJobMessageDispatcher);
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(this::buildJobMessageDispatcher);
     }
 
     @Test
-    public void testDispatchAddressCannotBeEmpty() {
+    void dispatchAddressCannotBeEmpty() {
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_DISPATCH_ADDRESS, "");
 
-        assertThrows(ConfigurationException.class, this::buildJobMessageDispatcher);
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(this::buildJobMessageDispatcher);
     }
 
     @Test
-    public void testDispatchesMessagesToConfiguredAddress() throws Exception {
+    void dispatchesMessagesToConfiguredAddress() throws Exception {
         String address = TestUtil.randomString("test_address");
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_DISPATCH_ADDRESS, address);
 
@@ -205,7 +205,7 @@ public class JobMessageDispatcherTest {
     }
 
     @Test
-    public void testThreadsReuseSessions() throws Exception {
+    void threadsReuseSessions() throws Exception {
         JobMessageDispatcher dispatcher = this.buildJobMessageDispatcher();
 
         CPMSession session = this.mockCPMSession();
@@ -229,7 +229,7 @@ public class JobMessageDispatcherTest {
     }
 
     @Test
-    public void testThreadsDontShareSessions() throws Exception {
+    void threadsDontShareSessions() throws Exception {
         JobMessageDispatcher dispatcher = this.buildJobMessageDispatcher();
 
         CPMSession session1 = this.mockCPMSession();
@@ -264,7 +264,7 @@ public class JobMessageDispatcherTest {
     }
 
     @Test
-    public void testAbandonedSessionsAreClosed() throws Exception {
+    void abandonedSessionsAreClosed() throws Exception {
         JobMessageDispatcher dispatcher = this.buildJobMessageDispatcher();
 
         CPMSession session = this.mockCPMSession();

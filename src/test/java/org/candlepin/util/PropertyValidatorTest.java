@@ -14,8 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.util.PropertyValidator.Validator;
 
@@ -34,17 +34,16 @@ import java.util.Map;
 import jakarta.inject.Provider;
 
 
-
 /**
  * Test suite for the PropertyValidator class
  */
-public class PropertyValidatorTest {
+class PropertyValidatorTest {
 
     private I18n i18n;
     private Provider<I18n> i18nProvider = () -> i18n;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
     }
 
@@ -97,8 +96,8 @@ public class PropertyValidatorTest {
         "5, key, value, true",
         "3, key, value, false",
         "5, longkey, value, false",
-        "0, key, value, false"})
-    public void testLengthValidator(int length, String key, String value, boolean shouldValidate) {
+        "0, key, value, false" })
+    void lengthValidator(int length, String key, String value, boolean shouldValidate) {
         Validator validator = this.getValidator(PropertyValidator.LengthValidator.class,
             this.i18nProvider, "test", length);
 
@@ -112,14 +111,13 @@ public class PropertyValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
     @Test
-    public void testLengthValidatorConfigurationFailure() {
-        assertThrows(RuntimeException.class, () ->
-            this.getValidator(PropertyValidator.LengthValidator.class, this.i18nProvider, "test", -1)
-        );
+    void lengthValidatorConfigurationFailure() {
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() ->
+            this.getValidator(PropertyValidator.LengthValidator.class, this.i18nProvider, "test", -1));
     }
 
     @ParameterizedTest
@@ -131,8 +129,8 @@ public class PropertyValidatorTest {
         "key, string, false",
         "key, two, false",
         "key, 3.14, false",
-        "key, -2.72, false"})
-    public void testIntegerValidator(String key, String value, boolean shouldValidate) {
+        "key, -2.72, false" })
+    void integerValidator(String key, String value, boolean shouldValidate) {
         Validator validator = this.getValidator(PropertyValidator.IntegerValidator.class, this.i18nProvider,
             "test");
 
@@ -146,7 +144,7 @@ public class PropertyValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
     @ParameterizedTest
@@ -158,8 +156,8 @@ public class PropertyValidatorTest {
         "key, string, false",
         "key, two, false",
         "key, 3.14, false",
-        "key, -2.72, false"})
-    public void testNonNegativeIntegerValidator(String key, String value, boolean shouldValidate) {
+        "key, -2.72, false" })
+    void nonNegativeIntegerValidator(String key, String value, boolean shouldValidate) {
         Validator validator = this.getValidator(PropertyValidator.NonNegativeIntegerValidator.class,
             this.i18nProvider, "test");
 
@@ -173,7 +171,7 @@ public class PropertyValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
     @ParameterizedTest
@@ -185,8 +183,8 @@ public class PropertyValidatorTest {
         "key, string, false",
         "key, two, false",
         "key, 3.14, false",
-        "key, -2.72, false"})
-    public void testLongValidator(String key, String value, boolean shouldValidate) {
+        "key, -2.72, false" })
+    void longValidator(String key, String value, boolean shouldValidate) {
         Validator validator = this.getValidator(PropertyValidator.LongValidator.class, this.i18nProvider,
             "test");
 
@@ -200,7 +198,7 @@ public class PropertyValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
     @ParameterizedTest
@@ -212,8 +210,8 @@ public class PropertyValidatorTest {
         "key, string, false",
         "key, two, false",
         "key, 3.14, false",
-        "key, -2.72, false"})
-    public void testNonNegativeLongValidator(String key, String value, boolean shouldValidate) {
+        "key, -2.72, false" })
+    void nonNegativeLongValidator(String key, String value, boolean shouldValidate) {
         Validator validator = this.getValidator(PropertyValidator.NonNegativeLongValidator.class,
             this.i18nProvider, "test");
 
@@ -227,7 +225,7 @@ public class PropertyValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
     @ParameterizedTest
@@ -239,8 +237,8 @@ public class PropertyValidatorTest {
         "key, yes, false",
         "key, no, false",
         "key, y, false",
-        "key, n, false"})
-    public void testBooleanValidator(String key, String value, boolean shouldValidate) {
+        "key, n, false" })
+    void booleanValidator(String key, String value, boolean shouldValidate) {
         Validator validator = this.getValidator(PropertyValidator.BooleanValidator.class,
             this.i18nProvider, "test");
 
@@ -254,7 +252,7 @@ public class PropertyValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
 }

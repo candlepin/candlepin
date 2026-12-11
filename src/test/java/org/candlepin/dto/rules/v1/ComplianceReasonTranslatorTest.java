@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -25,11 +24,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
 /**
  * Test suite for the ComplianceReasonTranslator (Rules) class
  */
-public class ComplianceReasonTranslatorTest extends
+class ComplianceReasonTranslatorTest extends
     AbstractTranslatorTest<ComplianceReason, ComplianceReasonDTO, ComplianceReasonTranslator> {
 
     @Override
@@ -68,12 +66,12 @@ public class ComplianceReasonTranslatorTest extends
     @Override
     protected void verifyOutput(ComplianceReason source, ComplianceReasonDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getKey(), dto.getKey());
-            assertEquals(source.getMessage(), dto.getMessage());
-            assertEquals(source.getAttributes(), dto.getAttributes());
+            assertThat(dto.getKey()).isEqualTo(source.getKey());
+            assertThat(dto.getMessage()).isEqualTo(source.getMessage());
+            assertThat(dto.getAttributes()).containsExactlyInAnyOrderEntriesOf(source.getAttributes());
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

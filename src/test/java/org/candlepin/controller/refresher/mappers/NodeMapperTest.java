@@ -14,15 +14,8 @@
  */
 package org.candlepin.controller.refresher.mappers;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItem;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.controller.refresher.nodes.AbstractNode;
 import org.candlepin.controller.refresher.nodes.EntityNode;
@@ -48,13 +41,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-
 /**
  * Test suite for the NodeMapper class
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class NodeMapperTest {
+class NodeMapperTest {
 
     private <E extends AbstractHibernateObject, I extends ServiceAdapterModel> EntityNode<E, I>
         buildEntityNode(Owner owner, Class<E> cls, String id) {
@@ -68,28 +60,28 @@ public class NodeMapperTest {
     }
 
     @Test
-    public void testAddNode() {
+    void addNode() {
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node = this.buildEntityNode(owner, Product.class, "test_id");
 
         NodeMapper mapper = new NodeMapper();
 
         boolean result = mapper.addNode(node);
-        assertTrue(result);
+        assertThat(result).isTrue();
 
         // Repeated additions should return false
         result = mapper.addNode(node);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testAddNodeWithNullNode() {
+    void addNodeWithNullNode() {
         NodeMapper mapper = new NodeMapper();
-        assertThrows(IllegalArgumentException.class, () -> mapper.addNode(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addNode(null));
     }
 
     @Test
-    public void testGetNodeDifferentiatesByClass() {
+    void getNodeDifferentiatesByClass() {
         String id = "shared_id";
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node1 = this.buildEntityNode(owner, Product.class, id);
@@ -98,20 +90,20 @@ public class NodeMapperTest {
         NodeMapper mapper = new NodeMapper();
 
         // Ensure our target nodes are added successfully
-        assertTrue(mapper.addNode(node1));
-        assertTrue(mapper.addNode(node2));
+        assertThat(mapper.addNode(node1)).isTrue();
+        assertThat(mapper.addNode(node2)).isTrue();
 
         EntityNode output = mapper.getNode(Product.class, id);
-        assertNotNull(output);
-        assertSame(output, node1);
+        assertThat(output).isNotNull();
+        assertThat(node1).isSameAs(output);
 
         output = mapper.getNode(Content.class, id);
-        assertNotNull(output);
-        assertSame(output, node2);
+        assertThat(output).isNotNull();
+        assertThat(node2).isSameAs(output);
     }
 
     @Test
-    public void testGetNodeDifferentiatesById() {
+    void getNodeDifferentiatesById() {
         Class<Product> cls = Product.class;
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node1 = this.buildEntityNode(owner, cls, "id-1");
@@ -120,20 +112,20 @@ public class NodeMapperTest {
         NodeMapper mapper = new NodeMapper();
 
         // Ensure our target nodes are added successfully
-        assertTrue(mapper.addNode(node1));
-        assertTrue(mapper.addNode(node2));
+        assertThat(mapper.addNode(node1)).isTrue();
+        assertThat(mapper.addNode(node2)).isTrue();
 
         EntityNode output = mapper.getNode(cls, "id-1");
-        assertNotNull(output);
-        assertSame(output, node1);
+        assertThat(output).isNotNull();
+        assertThat(node1).isSameAs(output);
 
         output = mapper.getNode(cls, "id-2");
-        assertNotNull(output);
-        assertSame(output, node2);
+        assertThat(output).isNotNull();
+        assertThat(node2).isSameAs(output);
     }
 
     @Test
-    public void testGetNodeWithUnmappedClass() {
+    void getNodeWithUnmappedClass() {
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node1 = this.buildEntityNode(owner, Product.class, "id-1");
         EntityNode<Content, ContentInfo> node2 = this.buildEntityNode(owner, Content.class, "id-2");
@@ -141,15 +133,15 @@ public class NodeMapperTest {
         NodeMapper mapper = new NodeMapper();
 
         // Ensure our target nodes are added successfully
-        assertTrue(mapper.addNode(node1));
-        assertTrue(mapper.addNode(node2));
+        assertThat(mapper.addNode(node1)).isTrue();
+        assertThat(mapper.addNode(node2)).isTrue();
 
         EntityNode output = mapper.getNode(Pool.class, "id-1");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetNodeWithNullClass() {
+    void getNodeWithNullClass() {
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node1 = this.buildEntityNode(owner, Product.class, "id-1");
         EntityNode<Content, ContentInfo> node2 = this.buildEntityNode(owner, Content.class, "id-2");
@@ -157,15 +149,15 @@ public class NodeMapperTest {
         NodeMapper mapper = new NodeMapper();
 
         // Ensure our target nodes are added successfully
-        assertTrue(mapper.addNode(node1));
-        assertTrue(mapper.addNode(node2));
+        assertThat(mapper.addNode(node1)).isTrue();
+        assertThat(mapper.addNode(node2)).isTrue();
 
         EntityNode output = mapper.getNode(null, "id-1");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetNodeWithUnmappedId() {
+    void getNodeWithUnmappedId() {
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node1 = this.buildEntityNode(owner, Product.class, "id-1");
         EntityNode<Content, ContentInfo> node2 = this.buildEntityNode(owner, Content.class, "id-2");
@@ -173,15 +165,15 @@ public class NodeMapperTest {
         NodeMapper mapper = new NodeMapper();
 
         // Ensure our target nodes are added successfully
-        assertTrue(mapper.addNode(node1));
-        assertTrue(mapper.addNode(node2));
+        assertThat(mapper.addNode(node1)).isTrue();
+        assertThat(mapper.addNode(node2)).isTrue();
 
         EntityNode output = mapper.getNode(Product.class, "unmapped_id");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetNodeWithNullId() {
+    void getNodeWithNullId() {
         Owner owner = TestUtil.createOwner();
         EntityNode<Product, ProductInfo> node1 = this.buildEntityNode(owner, Product.class, "id-1");
         EntityNode<Content, ContentInfo> node2 = this.buildEntityNode(owner, Content.class, "id-2");
@@ -189,11 +181,11 @@ public class NodeMapperTest {
         NodeMapper mapper = new NodeMapper();
 
         // Ensure our target nodes are added successfully
-        assertTrue(mapper.addNode(node1));
-        assertTrue(mapper.addNode(node2));
+        assertThat(mapper.addNode(node1)).isTrue();
+        assertThat(mapper.addNode(node2)).isTrue();
 
         EntityNode output = mapper.getNode(Product.class, null);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     /**
@@ -235,70 +227,70 @@ public class NodeMapperTest {
 
         List<EntityNode> nodes = List.of(tier1a, tier1b, tier2a, tier2b, tier2c, tier3a, tier3b, tier3c);
         for (EntityNode node : nodes) {
-            assertTrue(mapper.addNode(node));
+            assertThat(mapper.addNode(node)).isTrue();
         }
 
         return nodes;
     }
 
     @Test
-    public void testGetNodeIterator() {
+    void getNodeIterator() {
         NodeMapper mapper = new NodeMapper();
         Collection<EntityNode> expected = this.buildNodeTrees(mapper);
 
         Stream<EntityNode<?, ?>> stream = mapper.getNodeStream();
-        assertNotNull(stream);
+        assertThat(stream).isNotNull();
 
         // Collect all the values in the iterator into an array so we can verify the
         // count and values returned
         List<EntityNode> collected = stream.collect(Collectors.toList());
 
         // Verify the collected values
-        assertEquals(expected.size(), collected.size());
+        assertThat(collected).hasSize(expected.size());
         for (EntityNode node : expected) {
-            assertThat(collected, hasItem(node));
+            assertThat(collected).contains(node);
         }
     }
 
     @Test
-    public void testGetRootNodeStream() {
+    void getRootNodeStream() {
         NodeMapper mapper = new NodeMapper();
         List<EntityNode> expected = this.buildNodeTrees(mapper).stream()
             .filter(EntityNode::isRootNode)
             .collect(Collectors.toList());
 
         Stream<EntityNode<?, ?>> stream = mapper.getRootNodeStream();
-        assertNotNull(stream);
+        assertThat(stream).isNotNull();
 
         // Collect all the values in the iterator into an array so we can verify the
         // count and values returned
         List<EntityNode> collected = stream.collect(Collectors.toList());
 
         // Verify the collected values
-        assertEquals(expected.size(), collected.size());
+        assertThat(collected).hasSize(expected.size());
         for (EntityNode node : expected) {
-            assertThat(collected, hasItem(node));
+            assertThat(collected).contains(node);
         }
     }
 
     @Test
-    public void testGetLeafNodeStream() {
+    void getLeafNodeStream() {
         NodeMapper mapper = new NodeMapper();
         List<EntityNode> expected = this.buildNodeTrees(mapper).stream()
             .filter(EntityNode::isLeafNode)
             .collect(Collectors.toList());
 
         Stream<EntityNode<?, ?>> stream = mapper.getLeafNodeStream();
-        assertNotNull(stream);
+        assertThat(stream).isNotNull();
 
         // Collect all the values in the iterator into an array so we can verify the
         // count and values returned
         List<EntityNode> collected = stream.collect(Collectors.toList());
 
         // Verify the collected values
-        assertEquals(expected.size(), collected.size());
+        assertThat(collected).hasSize(expected.size());
         for (EntityNode node : expected) {
-            assertThat(collected, hasItem(node));
+            assertThat(collected).contains(node);
         }
     }
 }

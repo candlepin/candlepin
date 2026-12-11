@@ -14,8 +14,8 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ import java.util.Collections;
  * - certchain.crt: Chained certificate signed by ca.crt
  * - selfsigned.crt: A self signed certificate seperate from the others.
  */
-public class SSLCertTest {
+class SSLCertTest {
 
     private X509Certificate certificatePath;
     private X509Certificate selfSignedCertificate;
@@ -48,7 +48,7 @@ public class SSLCertTest {
     private PKIXParameters PKIXparams;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         certificateFactory = CertificateFactory.getInstance("X.509");
 
         certificatePath = (X509Certificate) certificateFactory.generateCertificate(
@@ -66,21 +66,20 @@ public class SSLCertTest {
     }
 
     @Test
-    public void validCertificateShouldPassVerification() throws Exception {
+    void validCertificateShouldPassVerification() throws Exception {
         CertPathValidator cpv = CertPathValidator.getInstance("PKIX");
         CertPath cp = certificateFactory.generateCertPath(Collections.singletonList(certificatePath));
 
         cpv.validate(cp, PKIXparams);
 
-        assertEquals("CN=www.example.com, L=Halifax, ST=NS, C=CA",
-            certificatePath.getSubjectDN().getName());
+        assertThat(certificatePath.getSubjectDN().getName()).isEqualTo("CN=www.example.com, L=Halifax, ST=NS, C=CA");
     }
 
     @Test
-    public void invalidCertificateShouldFailVerification() throws Exception {
+    void invalidCertificateShouldFailVerification() throws Exception {
         CertPathValidator cpv = CertPathValidator.getInstance("PKIX");
         CertPath cp = certificateFactory.generateCertPath(Collections.singletonList(selfSignedCertificate));
 
-        assertThrows(CertPathValidatorException.class, () -> cpv.validate(cp, PKIXparams));
+        assertThatExceptionOfType(CertPathValidatorException.class).isThrownBy(() -> cpv.validate(cp, PKIXparams));
     }
 }

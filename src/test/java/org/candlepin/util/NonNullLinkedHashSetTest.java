@@ -15,45 +15,41 @@
 package org.candlepin.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class NonNullLinkedHashSetTest {
+class NonNullLinkedHashSetTest {
 
     @Test
-    public void testAddWithNullElement() {
+    void addWithNullElement() {
         NonNullLinkedHashSet<String> set = new NonNullLinkedHashSet<>();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            set.add(null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            set.add(null));
     }
 
     @Test
-    public void testAdd() {
+    void add() {
         NonNullLinkedHashSet<String> set = new NonNullLinkedHashSet<>();
         String element1 = "element-1";
         set.add(element1);
 
         assertThat(set)
-            .hasSize(1)
             .containsExactly(element1);
 
         String element2 = "element-2";
         set.add(element2);
 
         assertThat(set)
-            .hasSize(2)
             .containsExactlyElementsOf(List.of(element1, element2));
     }
 
     @Test
-    public void testAddAllWithNullElement() {
+    void addAllWithNullElement() {
         NonNullLinkedHashSet<String> set = new NonNullLinkedHashSet<>();
 
         List<String> list = new ArrayList<>();
@@ -61,13 +57,12 @@ public class NonNullLinkedHashSetTest {
         list.add(null);
         list.add("element-3");
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            set.addAll(list);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            set.addAll(list));
     }
 
     @Test
-    public void testAddAll() {
+    void addAll() {
         NonNullLinkedHashSet<String> set = new NonNullLinkedHashSet<>();
 
         List<String> list = new ArrayList<>();
@@ -77,9 +72,9 @@ public class NonNullLinkedHashSetTest {
 
         boolean updated = set.addAll(list);
 
-        assertTrue(updated);
+        assertThat(updated).isTrue();
         assertThat(set)
-            .hasSize(list.size())
+            .hasSameSizeAs(list)
             .containsExactlyElementsOf(list);
     }
 

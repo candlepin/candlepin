@@ -14,10 +14,7 @@
  */
 package org.candlepin.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -44,11 +41,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 
-
 /**
  * DefaultUserServiceAdapterTest
  */
-public class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
+class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
     private DefaultUserServiceAdapter service;
     private Owner owner;
 
@@ -62,54 +58,54 @@ public class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void validationPass() {
+    void validationPass() {
         User user = new User("test_user", "mypassword");
         this.service.createUser(user);
-        assertTrue(this.service.validateUser("test_user", "mypassword"));
+        assertThat(this.service.validateUser("test_user", "mypassword")).isTrue();
     }
 
     @Test
-    public void testFindAllUsers() {
+    void findAllUsers() {
         List<? extends UserInfo> users = this.service.listUsers();
 
         // The default super-admin is always created by default, and should be present
-        assertEquals(1, users.size());
-        assertEquals("admin", users.get(0).getUsername());
+        assertThat(users.size()).isOne();
+        assertThat(users.get(0).getUsername()).isEqualTo("admin");
 
         User user = new User("test_user", "mypassword");
         this.service.createUser(user);
 
         users = this.service.listUsers();
-        assertEquals(2, users.size());
+        assertThat(users.size()).isEqualTo(2);
 
         Set<String> usernames = users.stream()
             .map(UserInfo::getUsername)
             .collect(Collectors.toSet());
 
-        assertEquals(Set.of("admin", "test_user"), usernames);
+        assertThat(usernames).isEqualTo(Set.of("admin", "test_user"));
     }
 
     @Test
-    public void validationBadPassword() {
+    void validationBadPassword() {
         User user = new User("dude", "password");
         this.service.createUser(user);
 
-        assertFalse(this.service.validateUser("dude", "invalid"));
+        assertThat(this.service.validateUser("dude", "invalid")).isFalse();
     }
 
     @Test
-    public void validationNoUser() {
-        assertFalse(this.service.validateUser("not_here", "candlepin"));
+    void validationNoUser() {
+        assertThat(this.service.validateUser("not_here", "candlepin")).isFalse();
     }
 
     @Test
-    public void validationNullsAllAround() {
-        assertFalse(this.service.validateUser(null, null));
+    void validationNullsAllAround() {
+        assertThat(this.service.validateUser(null, null)).isFalse();
     }
 
     @Test
     @Disabled("Find a way to do this with permissions")
-    public void findOwner() {
+    void findOwner() {
         User user = new User("test_name", "password");
 
         this.service.createUser(user);
@@ -121,43 +117,41 @@ public class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
 
     @Test
     @Disabled("Find a way to do this with permissions")
-    public void findOwnerFail() {
+    void findOwnerFail() {
         // Assert.assertNull(this.service.getOwners("i_dont_exist"));
     }
 
     @Test
     @Disabled("Find a way to do this with permissions")
-    public void ownerAdminRole() {
+    void ownerAdminRole() {
         User user = new User("regular_user", "password");
         this.service.createUser(user);
 
-        assertTrue(
-            this.service.findByLogin("regular_user").getRoles().contains(Access.ALL.name()));
+        assertThat(this.service.findByLogin("regular_user").getRoles().contains(Access.ALL.name())).isTrue();
     }
 
     @Test
     @Disabled("Find a way to do this with permissions")
-    public void superAdminRole() {
+    void superAdminRole() {
         Set<Owner> owners = new HashSet<>();
         owners.add(owner);
         User user = new User("super_admin", "password", true);
         this.service.createUser(user);
 
-        assertTrue(
-            this.service.findByLogin("super_admin").getRoles().contains(Access.ALL.name()));
+        assertThat(this.service.findByLogin("super_admin").getRoles().contains(Access.ALL.name())).isTrue();
     }
 
     @Test
-    public void deletionValidationFail() {
+    void deletionValidationFail() {
         User user = new User("guy", "pass");
         UserInfo created = this.service.createUser(user);
         this.service.deleteUser(user.getUsername());
 
-        assertFalse(this.service.validateUser("guy", "pass"));
+        assertThat(this.service.validateUser("guy", "pass")).isFalse();
     }
 
     @Test
-    public void findByLogin() {
+    void findByLogin() {
         User u = mock(User.class);
         UserCurator curator = mock(UserCurator.class);
         RoleCurator roleCurator = mock(RoleCurator.class);
@@ -166,23 +160,23 @@ public class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
         when(curator.findByLogin(anyString())).thenReturn(u);
 
         UserInfo foo = dusa.findByLogin("foo");
-        assertNotNull(foo);
-        assertEquals(foo, u);
+        assertThat(foo).isNotNull();
+        assertThat(u).isEqualTo(foo);
     }
 
     @Test
-    public void addUserToRole() {
+    void addUserToRole() {
         Role adminRole = createAdminRole(owner);
         roleCurator.create(adminRole);
         User user = new User("testuser", "password");
         service.createUser(user);
         service.addUserToRole(adminRole.getName(), user.getUsername());
         RoleInfo updated = service.getRole(adminRole.getName());
-        assertEquals(1, updated.getUsers().size());
+        assertThat(updated.getUsers().size()).isOne();
     }
 
     @Test
-    public void deleteUserRemovesUserFromRoles() {
+    void deleteUserRemovesUserFromRoles() {
         Role adminRole = createAdminRole(owner);
         roleCurator.create(adminRole);
         User user = new User("testuser", "password");
@@ -191,19 +185,19 @@ public class DefaultUserServiceAdapterTest extends DatabaseTestFixture {
         service.deleteUser(user.getUsername());
 
         RoleInfo updated = service.getRole(adminRole.getName());
-        assertEquals(0, updated.getUsers().size());
+        assertThat(updated.getUsers()).isEmpty();
     }
 
     @Test
-    public void testUpdating() {
+    void updating() {
         User user = TestUtil.createUser(null, null, true);
         user = this.userCurator.create(user);
         user.setUsername("JarJar");
         user.setHashedPassword("Binks");
         user.setSuperAdmin(false);
         UserInfo updated = service.updateUser(user.getUsername(), user);
-        assertEquals("JarJar", updated.getUsername());
-        assertEquals("Binks", updated.getHashedPassword());
-        assertFalse(updated.isSuperAdmin());
+        assertThat(updated.getUsername()).isEqualTo("JarJar");
+        assertThat(updated.getHashedPassword()).isEqualTo("Binks");
+        assertThat(updated.isSuperAdmin()).isFalse();
     }
 }

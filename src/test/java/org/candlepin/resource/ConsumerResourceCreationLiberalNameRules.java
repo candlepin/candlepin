@@ -14,8 +14,8 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -209,7 +209,7 @@ public class ConsumerResourceCreationLiberalNameRules {
     private User user;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
 
         this.modelTranslator = new StandardTranslator(this.consumerTypeCurator, this.environmentCurator,
@@ -367,27 +367,27 @@ public class ConsumerResourceCreationLiberalNameRules {
     // but should be okay here
 
     @Test
-    public void allowNameThatContainsMultibyteKorean() {
-        assertNotNull(createConsumer("서브스크립션 "));
+    void allowNameThatContainsMultibyteKorean() {
+        assertThat(createConsumer("서브스크립션 ")).isNotNull();
     }
 
     @Test
-    public void allowNameThatContainsMultibyteOriya() {
-        assertNotNull(createConsumer("ପରିବେଶ"));
+    void allowNameThatContainsMultibyteOriya() {
+        assertThat(createConsumer("ପରିବେଶ")).isNotNull();
     }
 
     @Test
-    public void allowNameThatContainsBadCharacter() {
+    void allowNameThatContainsBadCharacter() {
         createConsumer("bar$%camp");
     }
 
     @Test
-    public void allowNameThatContainsWhitespace() {
+    void allowNameThatContainsWhitespace() {
         createConsumer("abc123 456");
     }
 
     @Test
-    public void allowNameThatStartsWithBadCharacter() {
+    void allowNameThatStartsWithBadCharacter() {
         createConsumer("<foo");
     }
 
@@ -396,23 +396,22 @@ public class ConsumerResourceCreationLiberalNameRules {
      * regardless of the regex config.
      */
     @Test
-    public void disallowNameThatStartsWithPound() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("#pound"));
+    void disallowNameThatStartsWithPound() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("#pound"));
     }
 
     @Test
-    public void allowNameThatContainsJustAboutEverything() {
+    void allowNameThatContainsJustAboutEverything() {
         createConsumer("0123456789-=~!@#$%^&*()_+{}[]|\\:;\"'<>,.?/");
     }
 
     @Test
-    public void allowNameThatContainsRockDots() {
+    void allowNameThatContainsRockDots() {
         createConsumer("áàéíñó€áâæÀÁåàüÄÆùúÆÔÓû");
     }
 
     @Test
-    public void allowNameThatContainsFunUnicode() {
+    void allowNameThatContainsFunUnicode() {
         // this is roughly: skull and crossbones,
         // snowman, neigher less than nor greater than,
         // intterobang

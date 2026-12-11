@@ -14,12 +14,7 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -34,37 +29,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class UserPrincipalTest {
+class UserPrincipalTest {
     private Owner owner;
     private OwnerPermission ownerPerm;
     private UserPrincipal user;
 
     @BeforeEach
-    public void init() {
+    void init() {
         owner = mock(Owner.class);
         ownerPerm = mock(OwnerPermission.class);
         user = new UserPrincipal("icup", null, true);
     }
 
     @Test
-    public void usernameMatches() {
-        assertEquals("icup", user.getUsername());
-        assertEquals(user.getUsername(), user.getPrincipalName());
+    void usernameMatches() {
+        assertThat(user.getUsername()).isEqualTo("icup");
+        assertThat(user.getPrincipalName()).isEqualTo(user.getUsername());
     }
 
     @Test
-    public void defaultsToAdmin() {
-        assertTrue(user.hasFullAccess());
+    void defaultsToAdmin() {
+        assertThat(user.hasFullAccess()).isTrue();
     }
 
     @Test
-    public void shouldNotBeAnAdmin() {
+    void shouldNotBeAnAdmin() {
         UserPrincipal up = new UserPrincipal("notadmin", null, false);
-        assertFalse(up.hasFullAccess());
+        assertThat(up.hasFullAccess()).isFalse();
     }
 
     @Test
-    public void accessOwnerGivenPermission() {
+    void accessOwnerGivenPermission() {
         when(owner.getId()).thenReturn("1");
         when(owner.getKey()).thenReturn("owner1");
         when(ownerPerm.getOwner()).thenReturn(owner);
@@ -74,12 +69,12 @@ public class UserPrincipalTest {
         UserPrincipal up = new UserPrincipal("admin", ops, false);
 
         List<Owner> owners = up.getOwners();
-        assertNotNull(owners);
-        assertSame(owner, owners.get(0));
+        assertThat(owners).isNotNull();
+        assertThat(owners.get(0)).isSameAs(owner);
     }
 
     @Test
-    public void accessOwnerKeysGivenPermission() {
+    void accessOwnerKeysGivenPermission() {
         when(owner.getId()).thenReturn("1");
         when(owner.getKey()).thenReturn("owner1");
         when(ownerPerm.getOwner()).thenReturn(owner);
@@ -89,12 +84,12 @@ public class UserPrincipalTest {
         UserPrincipal up = new UserPrincipal("admin", ops, false);
 
         List<String> keys = up.getOwnerKeys();
-        assertNotNull(keys);
-        assertEquals("owner1", keys.get(0));
+        assertThat(keys).isNotNull();
+        assertThat(keys.get(0)).isEqualTo("owner1");
     }
 
     @Test
-    public void accessOwnerIdsGivenPermission() {
+    void accessOwnerIdsGivenPermission() {
         when(owner.getId()).thenReturn("1");
         when(owner.getKey()).thenReturn("owner1");
         when(ownerPerm.getOwner()).thenReturn(owner);
@@ -104,37 +99,37 @@ public class UserPrincipalTest {
         UserPrincipal up = new UserPrincipal("admin", ops, false);
 
         List<String> ids = up.getOwnerIds();
-        assertNotNull(ids);
-        assertEquals("1", ids.get(0));
+        assertThat(ids).isNotNull();
+        assertThat(ids.get(0)).isEqualTo("1");
     }
 
     @Test
-    public void permsShouldNotAffectOwners() {
+    void permsShouldNotAffectOwners() {
         List<Permission> perms = new ArrayList<>();
         perms.add(mock(Permission.class));
         UserPrincipal up = new UserPrincipal("admin", perms, false);
-        assertTrue(up.getOwners().isEmpty());
+        assertThat(up.getOwners()).isEmpty();
     }
 
     @Test
-    public void equalsNull() {
-        assertNotEquals(null, user);
+    void equalsNull() {
+        assertThat(user).isNotEqualTo(null);
     }
 
     @Test
-    public void equalsOtherObject() {
-        assertNotEquals(user, new Object());
+    void equalsOtherObject() {
+        assertThat(new Object()).isNotEqualTo(user);
     }
 
     @Test
-    public void equalsAnotherConsumerPrincipal() {
+    void equalsAnotherConsumerPrincipal() {
         UserPrincipal up = new UserPrincipal("icup", null, true);
-        assertEquals(user, up);
+        assertThat(up).isEqualTo(user);
     }
 
     @Test
-    public void equalsDifferentConsumer() {
+    void equalsDifferentConsumer() {
         UserPrincipal up = new UserPrincipal("admin", null, true);
-        assertNotEquals(user, up);
+        assertThat(up).isNotEqualTo(user);
     }
 }

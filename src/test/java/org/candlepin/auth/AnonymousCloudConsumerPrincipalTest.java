@@ -15,10 +15,7 @@
 package org.candlepin.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.auth.permissions.AnonymousCloudConsumerPermission;
 import org.candlepin.auth.permissions.Permission;
@@ -33,16 +30,15 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.List;
 
 
-
-public class AnonymousCloudConsumerPrincipalTest {
+class AnonymousCloudConsumerPrincipalTest {
 
     @Test
-    public void testAnonymousCloudConsumerPrincipalTestConstructorWithNullConsumer() {
-        assertThrows(NullPointerException.class, () -> new AnonymousCloudConsumerPrincipal(null));
+    void anonymousCloudConsumerPrincipalTestConstructorWithNullConsumer() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new AnonymousCloudConsumerPrincipal(null));
     }
 
     @Test
-    public void testAnonymousCloudConsumerPrincipalPermissions() {
+    void anonymousCloudConsumerPrincipalPermissions() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -59,7 +55,7 @@ public class AnonymousCloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testGetAnonymousCloudConsumer() {
+    void getAnonymousCloudConsumer() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -77,7 +73,7 @@ public class AnonymousCloudConsumerPrincipalTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "username" })
-    public void testGetUsername(String expectedUsername) {
+    void getUsername(String expectedUsername) {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -94,7 +90,7 @@ public class AnonymousCloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testGetType() {
+    void getType() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -110,7 +106,7 @@ public class AnonymousCloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testHasFullAccess() {
+    void hasFullAccess() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -121,11 +117,11 @@ public class AnonymousCloudConsumerPrincipalTest {
 
         AnonymousCloudConsumerPrincipal principal = new AnonymousCloudConsumerPrincipal(consumer);
 
-        assertFalse(principal.hasFullAccess());
+        assertThat(principal.hasFullAccess()).isFalse();
     }
 
     @Test
-    public void testGetName() {
+    void getName() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -141,7 +137,7 @@ public class AnonymousCloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testEqualsWithSelf() {
+    void equalsWithSelf() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -152,11 +148,11 @@ public class AnonymousCloudConsumerPrincipalTest {
 
         AnonymousCloudConsumerPrincipal principal = new AnonymousCloudConsumerPrincipal(consumer);
 
-        assertEquals(principal, principal);
+        assertThat(principal).isEqualTo(principal);
     }
 
     @Test
-    public void testEqualsWithNull() {
+    void equalsWithNull() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -167,11 +163,11 @@ public class AnonymousCloudConsumerPrincipalTest {
 
         AnonymousCloudConsumerPrincipal principal = new AnonymousCloudConsumerPrincipal(consumer);
 
-        assertNotEquals(null, principal);
+        assertThat(principal).isNotEqualTo(null);
     }
 
     @Test
-    public void testEqualsWithOtherClass() {
+    void equalsWithOtherClass() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -182,11 +178,11 @@ public class AnonymousCloudConsumerPrincipalTest {
 
         AnonymousCloudConsumerPrincipal principal = new AnonymousCloudConsumerPrincipal(consumer);
 
-        assertNotEquals(List.of(), principal);
+        assertThat(principal).isNotEqualTo(List.of());
     }
 
     @Test
-    public void testEqualsWithOtherUuid() {
+    void equalsWithOtherUuid() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -197,11 +193,11 @@ public class AnonymousCloudConsumerPrincipalTest {
 
         AnonymousCloudConsumerPrincipal principal = new AnonymousCloudConsumerPrincipal(consumer);
 
-        assertNotEquals("unknown-uuid", principal);
+        assertThat(principal).isNotEqualTo("unknown-uuid");
     }
 
     @Test
-    public void testEqualsWithSameAnonymousCloudConsumer() {
+    void equalsWithSameAnonymousCloudConsumer() {
         AnonymousCloudConsumer consumer1 = new AnonymousCloudConsumer()
             .setId("id")
             .setUuid("uuid")
@@ -221,7 +217,7 @@ public class AnonymousCloudConsumerPrincipalTest {
         AnonymousCloudConsumerPrincipal principal1 = new AnonymousCloudConsumerPrincipal(consumer1);
         AnonymousCloudConsumerPrincipal principal2 = new AnonymousCloudConsumerPrincipal(consumer2);
 
-        assertEquals(principal1, principal2);
+        assertThat(principal2).isEqualTo(principal1);
     }
 
 }

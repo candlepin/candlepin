@@ -14,9 +14,8 @@
  */
 package org.candlepin.controller.refresher.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Owner;
 import org.candlepin.model.Product;
@@ -35,13 +34,12 @@ import java.util.List;
 import java.util.Map;
 
 
-
 /**
  * Test suite for the ProductMapper class
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ProductMapperTest extends AbstractEntityMapperTest<Product, ProductInfo> {
+class ProductMapperTest extends AbstractEntityMapperTest<Product, ProductInfo> {
 
     /** Used to ensure generated instances have some differences between them */
     private static int generatedEntityCount = 0;
@@ -77,21 +75,21 @@ public class ProductMapperTest extends AbstractEntityMapperTest<Product, Product
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddExistingEntityWithNullOrEmptyEntityId(String entityId) {
+    void addExistingEntityWithNullOrEmptyEntityId(String entityId) {
         Owner owner = TestUtil.createOwner();
         Product entity = this.buildLocalEntity(owner, entityId);
 
         EntityMapper<Product, ProductInfo> mapper = this.buildEntityMapper();
-        assertThrows(IllegalArgumentException.class, () -> mapper.addExistingEntity(entity));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addExistingEntity(entity));
 
         Map<String, Product> map = mapper.getExistingEntities();
-        assertNotNull(map);
-        assertTrue(map.isEmpty());
+        assertThat(map).isNotNull();
+        assertThat(map).isEmpty();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddExistingEntitiesFailsWithNullOrEmptyEntityIds(String entityId) {
+    void addExistingEntitiesFailsWithNullOrEmptyEntityIds(String entityId) {
         Owner owner = TestUtil.createOwner();
         Product entity1 = this.buildLocalEntity(owner, "test_id-1");
         Product entity2 = this.buildLocalEntity(owner, "test_id-2");
@@ -101,7 +99,7 @@ public class ProductMapperTest extends AbstractEntityMapperTest<Product, Product
         EntityMapper<Product, ProductInfo> mapper = this.buildEntityMapper();
         Collection<Product> input = List.of(entity1, badEntity, entity2, badEntity, entity3);
 
-        assertThrows(IllegalArgumentException.class, () -> mapper.addExistingEntities(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addExistingEntities(input));
     }
 
 }

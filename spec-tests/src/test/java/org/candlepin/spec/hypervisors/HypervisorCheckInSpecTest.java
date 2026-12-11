@@ -18,11 +18,6 @@ import static java.lang.Thread.sleep;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.AttributeDTO;
@@ -83,7 +78,7 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class HypervisorCheckInSpecTest {
+class HypervisorCheckInSpecTest {
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
@@ -95,7 +90,7 @@ public class HypervisorCheckInSpecTest {
 
 
     @BeforeAll
-    public static void beforeAll() throws Exception {
+    static void beforeAll() throws Exception {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -124,7 +119,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldAddConsumerToCreatedWhenNewHostIdAndNoGuestsReported() throws Exception {
+    void shouldAddConsumerToCreatedWhenNewHostIdAndNoGuestsReported() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -133,30 +128,30 @@ public class HypervisorCheckInSpecTest {
             reporterId, true);
         // Should only  have a result entry for created.
         confirmResultDataCounts(resultData, 1, 0, 0, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getCreated().iterator().next().getName());
+        assertThat(resultData.getCreated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getCreated().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         //  verify our created consumer is correct.
         ConsumerDTO createdConsumer = userClient.consumers().getConsumer(
             resultData.getCreated().iterator().next().getUuid());
-        assertEquals(data.getExpectedHostName(), createdConsumer.getName());
-        assertNull(createdConsumer.getIdCert());
+        assertThat(createdConsumer.getName()).isEqualTo(data.getExpectedHostName());
+        assertThat(createdConsumer.getIdCert()).isNull();
 
         // Test get_owner_hypervisors works, should return all
-        assertEquals(1, ownerApi.getHypervisors(owner.getKey(), null).size());
+        assertThat(ownerApi.getHypervisors(owner.getKey(), null)).hasSize(1);
         // Test lookup with hypervisor ids
-        assertEquals(1, ownerApi.getHypervisors(owner.getKey(),
-            List.of(data.getExpectedHostHypervisorId())).size());
+        assertThat(ownerApi.getHypervisors(owner.getKey(),
+            List.of(data.getExpectedHostHypervisorId()))).hasSize(1);
         // Test lookup with nonexistant hypervisor id
-        assertEquals(0, ownerApi.getHypervisors(
-            owner.getKey(), List.of("non existent")).size());
+        assertThat(ownerApi.getHypervisors(
+            owner.getKey(), List.of("non existent"))).hasSize(0);
         // verify last checkin time is updated
-        assertNotNull(createdConsumer.getLastCheckin());
+        assertThat(createdConsumer.getLastCheckin()).isNotNull();
     }
 
     @Test
-    public void shouldSupportPagingForGettingHypervisors() throws Exception {
+    void shouldSupportPagingForGettingHypervisors() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data1 = new HypervisorTestData();
         HypervisorTestData data2 = new HypervisorTestData();
@@ -202,14 +197,14 @@ public class HypervisorCheckInSpecTest {
 
     private static void assertHypervisors(List<ConsumerDTOArrayElement> hypervisors, String... expected) {
         assertThat(hypervisors)
-            .hasSize(expected.length)
+            .hasSameSizeAs(expected)
             .map(ConsumerDTOArrayElement::getHypervisorId)
             .map(HypervisorIdDTO::getHypervisorId)
             .containsExactlyElementsOf(Arrays.stream(expected).map(String::toLowerCase).toList());
     }
 
     @Test
-    public void shouldAddConsumerToCreatedWhenNewHostIdAndGuestsWereReported() throws Exception {
+    void shouldAddConsumerToCreatedWhenNewHostIdAndGuestsWereReported() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -218,20 +213,20 @@ public class HypervisorCheckInSpecTest {
             null, reporterId, true);
         // Should only  have a result entry for created.
         confirmResultDataCounts(resultData, 1, 0, 0, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getCreated().iterator().next().getName());
+        assertThat(resultData.getCreated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getCreated().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // verify our created consumer is correct.
         ConsumerDTO createdConsumer = userClient.consumers().getConsumer(
             resultData.getCreated().iterator().next().getUuid());
-        assertEquals(data.getExpectedHostName(), createdConsumer.getName());
+        assertThat(createdConsumer.getName()).isEqualTo(data.getExpectedHostName());
         // verify last checkin time is updated
-        assertNotNull(createdConsumer.getLastCheckin());
+        assertThat(createdConsumer.getLastCheckin()).isNotNull();
     }
 
     @Test
-    public void shouldNotAddNewConsumerWhenCreateMissingIsFalse() throws Exception {
+    void shouldNotAddNewConsumerWhenCreateMissingIsFalse() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -243,7 +238,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldAddConsumerToUpdatedWhenGuestIdsAreUpdated() throws Exception {
+    void shouldAddConsumerToUpdatedWhenGuestIdsAreUpdated() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -260,21 +255,21 @@ public class HypervisorCheckInSpecTest {
             Map.of("test_fact", "fact_value"), reporterId, true);
         // Should only  have a result entry for updated.
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getUpdated().iterator().next().getName());
+        assertThat(resultData.getUpdated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getUpdated().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // verify our created consumer is correct.
         ConsumerDTO updatedConsumer = userClient.consumers().getConsumer(
             resultData.getUpdated().iterator().next().getUuid());
-        assertEquals(data.getExpectedHostName(), updatedConsumer.getName());
+        assertThat(updatedConsumer.getName()).isEqualTo(data.getExpectedHostName());
         // verify last checkin time is updated
-        assertNotNull(updatedConsumer.getLastCheckin());
-        assertNotEquals(oldCheckIn.getLastCheckin(), updatedConsumer.getLastCheckin());
+        assertThat(updatedConsumer.getLastCheckin()).isNotNull();
+        assertThat(updatedConsumer.getLastCheckin()).isNotEqualTo(oldCheckIn.getLastCheckin());
     }
 
     @Test
-    public void shouldAddConsumerToUnchangedWhenSameGuestIdsAreSent() throws Exception {
+    void shouldAddConsumerToUnchangedWhenSameGuestIdsAreSent() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -291,21 +286,21 @@ public class HypervisorCheckInSpecTest {
             Map.of("test_fact", "fact_value"), reporterId, true);
         // Should only  have a result entry for unchanged.
         confirmResultDataCounts(resultData, 0, 0, 1, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getUnchanged().iterator().next().getName());
+        assertThat(resultData.getUnchanged().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getUnchanged().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // verify our created consumer is correct.
         ConsumerDTO unchangedConsumer = userClient.consumers().getConsumer(
             resultData.getUnchanged().iterator().next().getUuid());
-        assertEquals(data.getExpectedHostName(), unchangedConsumer.getName());
+        assertThat(unchangedConsumer.getName()).isEqualTo(data.getExpectedHostName());
         // verify last checkin time is updated
-        assertNotNull(unchangedConsumer.getLastCheckin());
-        assertNotEquals(oldCheckIn.getLastCheckin(), unchangedConsumer.getLastCheckin());
+        assertThat(unchangedConsumer.getLastCheckin()).isNotNull();
+        assertThat(unchangedConsumer.getLastCheckin()).isNotEqualTo(oldCheckIn.getLastCheckin());
     }
 
     @Test
-    public void shouldAddConsumerToUnchangedWhenComparingEmptyGuestIdLists() throws Exception {
+    void shouldAddConsumerToUnchangedWhenComparingEmptyGuestIdLists() throws Exception {
         setupOwnerUserClient();
         String hostHypId = StringUtil.random("host");
         String hostHypName = StringUtil.random("name");
@@ -313,24 +308,24 @@ public class HypervisorCheckInSpecTest {
             hostHypId, new ArrayList<>(), null, reporterId, true);
         // Should only  have a result entry for created.
         confirmResultDataCounts(resultData, 1, 0, 0, 0);
-        assertEquals(hostHypName, resultData.getCreated().iterator().next().getName());
+        assertThat(resultData.getCreated().iterator().next().getName()).isEqualTo(hostHypName);
 
         // Do the same update with [] and it should be considered unchanged.
         resultData = hypervisorCheckin(owner, userClient, hostHypName, hostHypId, new ArrayList<>(),
             null, reporterId, true);
         confirmResultDataCounts(resultData, 0, 0, 1, 0);
-        assertEquals(hostHypName, resultData.getUnchanged().iterator().next().getName());
+        assertThat(resultData.getUnchanged().iterator().next().getName()).isEqualTo(hostHypName);
         NestedOwnerDTO resultOwner = resultData.getUnchanged().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // verify our unchanged consumer is correct.
         ConsumerDTO unchangedConsumer = userClient.consumers().getConsumer(
             resultData.getUnchanged().iterator().next().getUuid());
-        assertEquals(hostHypName, unchangedConsumer.getName());
+        assertThat(unchangedConsumer.getName()).isEqualTo(hostHypName);
     }
 
     @Test
-    public void shouldAddHostAndAssociateGuests() throws IOException {
+    void shouldAddHostAndAssociateGuests() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -343,7 +338,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldUdateHostGuestIdsAsConsumer() throws Exception {
+    void shouldUdateHostGuestIdsAsConsumer() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -356,7 +351,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldPersistReportedIdOnHostGuestMappingsUpdate() throws Exception {
+    void shouldPersistReportedIdOnHostGuestMappingsUpdate() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -369,7 +364,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldUpdateHostGuestIdsAsUser() throws Exception {
+    void shouldUpdateHostGuestIdsAsUser() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -383,7 +378,7 @@ public class HypervisorCheckInSpecTest {
 
     @Test
     @OnlyInStandalone
-    public void shouldNotRevokeGuestEntitlementsWhenGuestNoLongerMapped() throws Exception {
+    void shouldNotRevokeGuestEntitlementsWhenGuestNoLongerMapped() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -399,44 +394,44 @@ public class HypervisorCheckInSpecTest {
 
         ApiClient guest1Client = ApiClients.ssl(guestConsumer1);
         guest1Client.consumers().bindPool(guestConsumer1.getUuid(), virtLimitPool.getId(), 1);
-        assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+        assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
         // Host stops reporting guest:
         resultData = hypervisorCheckin(owner, userClient, data.getExpectedHostName(),
             data.getExpectedHostHypervisorId(), List.of(data.getGuest2VirtUuid()),
             Map.of("test_fact", "fact_value"), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getUpdated().iterator().next().getName());
+        assertThat(resultData.getUpdated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getUpdated().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // Entitlement should not be gone
-        assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+        assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
     }
 
     @Test
-    public void shouldNotRevokeHostEntitlementsWhenGuestIdListIsEmpty() throws Exception {
+    void shouldNotRevokeHostEntitlementsWhenGuestIdListIsEmpty() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
         ConsumerDTO hostConsumer = createHostConsumer(owner, userClient, data);
         createVirtLimitProductPools(owner, hostConsumer);
         ApiClient hostConsumerClient = ApiClients.ssl(hostConsumer);
-        assertEquals(1, hostConsumerClient.consumers().listEntitlements(hostConsumer.getUuid()).size());
+        assertThat(hostConsumerClient.consumers().listEntitlements(hostConsumer.getUuid())).hasSize(1);
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient,
             data.getExpectedHostName(), data.getExpectedHostHypervisorId(), new ArrayList<>(),
             Map.of("test_fact", "fact_value"), reporterId, true);
         confirmResultDataCounts(resultData, 0, 0, 1, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getUnchanged().iterator().next().getName());
+        assertThat(resultData.getUnchanged().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getUnchanged().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // Entitlement should not be gone
-        assertEquals(1, hostConsumerClient.consumers().listEntitlements(hostConsumer.getUuid()).size());
+        assertThat(hostConsumerClient.consumers().listEntitlements(hostConsumer.getUuid())).hasSize(1);
     }
 
     @Test
     @OnlyInStandalone
-    public void shouldNotRevokeHostAndGuestEntitlementsWhenGuestIdListIsEmpty() throws Exception {
+    void shouldNotRevokeHostAndGuestEntitlementsWhenGuestIdListIsEmpty() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
 
@@ -451,33 +446,33 @@ public class HypervisorCheckInSpecTest {
 
         PoolDTO virtLimitPool = createVirtLimitProductPools(owner, hostConsumer);
         guest1Client.consumers().bindPool(guestConsumer1.getUuid(), virtLimitPool.getId(), 1);
-        assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+        assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
 
         resultData = hypervisorCheckin(owner, userClient, data.getExpectedHostName(),
             data.getExpectedHostHypervisorId(), new ArrayList<>(),
             Map.of("test_fact", "fact_value"), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getUpdated().iterator().next().getName());
+        assertThat(resultData.getUpdated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getUpdated().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         // Entitlements should not be gone
-        assertEquals(1, hostConsumerClient.consumers().listEntitlements(hostConsumer.getUuid()).size());
-        assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+        assertThat(hostConsumerClient.consumers().listEntitlements(hostConsumer.getUuid())).hasSize(1);
+        assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
     }
 
     @Test
-    public void shouldInitializeGuestIdListIstoEmptyWhenCreatingNewHost() throws Exception {
+    void shouldInitializeGuestIdListIstoEmptyWhenCreatingNewHost() throws Exception {
         setupOwnerUserClient();
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient,
             StringUtil.random("name"), StringUtil.random("hyper"), new ArrayList<>(),
             Map.of("test_fact", "fact_value"), reporterId, true);
         confirmResultDataCounts(resultData, 1, 0, 0, 0);
-        assertNotNull(client.guestIds().getGuestIds(resultData.getCreated().iterator().next().getUuid()));
+        assertThat(client.guestIds().getGuestIds(resultData.getCreated().iterator().next().getUuid())).isNotNull();
     }
 
     @Test
-    public void shouldSupportMultipleOrgsReportingTheSameCluster() throws Exception {
+    void shouldSupportMultipleOrgsReportingTheSameCluster() throws Exception {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
         OwnerDTO owner2 = ownerApi.createOwner(Owners.random());
         UserDTO user1 = UserUtil.createUser(client, owner1);
@@ -524,7 +519,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldAllowVirtWhoToUpdateMappings() throws Exception {
+    void shouldAllowVirtWhoToUpdateMappings() throws Exception {
         setupOwnerUserClient();
         ApiClient virtClient = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -533,21 +528,21 @@ public class HypervisorCheckInSpecTest {
             data.getExpectedHostName(), data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             null, reporterId, true);
         confirmResultDataCounts(resultData, 1, 0, 0, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getCreated().iterator().next().getName());
+        assertThat(resultData.getCreated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         NestedOwnerDTO resultOwner = resultData.getCreated().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
         resultData = hypervisorCheckin(owner, virtClient, data.getExpectedHostName(),
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(), null, reporterId, true);
         confirmResultDataCounts(resultData, 0, 0, 1, 0);
-        assertEquals(data.getExpectedHostName(), resultData.getUnchanged().iterator().next().getName());
+        assertThat(resultData.getUnchanged().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
         resultOwner = resultData.getUnchanged().iterator().next().getOwner();
-        assertEquals(owner.getKey(), resultOwner.getKey());
+        assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
     }
 
     @Test
-    public void shouldBlockVirtWhoIfOwnerDoesNotMatchIdentityCert() throws Exception {
+    void shouldBlockVirtWhoIfOwnerDoesNotMatchIdentityCert() throws Exception {
         setupOwnerUserClient();
         OwnerDTO owner2 = ownerApi.createOwner(Owners.random());
         ApiClient virtClient = createVirtWhoClient(owner, userClient);
@@ -560,7 +555,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldRaiseBadRequestExceptionIfMappingWasNotProvided() {
+    void shouldRaiseBadRequestExceptionIfMappingWasNotProvided() {
         setupOwnerUserClient();
         ApiClient virtClient = createVirtWhoClient(owner, userClient);
         assertBadRequest(() -> virtClient.hypervisors().hypervisorUpdateAsync(
@@ -568,7 +563,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldRaiseBadRequestExceptionIfInvalidMappingInputWasProvided() {
+    void shouldRaiseBadRequestExceptionIfInvalidMappingInputWasProvided() {
         setupOwnerUserClient();
         ApiClient virtClient = createVirtWhoClient(owner, userClient);
         assertBadRequest(() -> virtClient.hypervisors().hypervisorUpdateAsync(
@@ -576,13 +571,13 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldSeeTheCapabilityThatCorrespondsToTheAsyncMethod() {
+    void shouldSeeTheCapabilityThatCorrespondsToTheAsyncMethod() {
         StatusDTO status = client.status().status();
-        assertTrue(status.getManagerCapabilities().contains("hypervisors_async"));
+        assertThat(status.getManagerCapabilities()).contains("hypervisors_async");
     }
 
     @Test
-    public void shouldIgnoreHypervisorIdsEqualToTheEmptyString() throws Exception {
+    void shouldIgnoreHypervisorIdsEqualToTheEmptyString() throws Exception {
         setupOwnerUserClient();
         ApiClient virtClient = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -594,7 +589,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldIgnoreGuestIdsEqualToTheEmptyString() throws Exception {
+    void shouldIgnoreGuestIdsEqualToTheEmptyString() throws Exception {
         setupOwnerUserClient();
         ApiClient virtClient = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -605,13 +600,13 @@ public class HypervisorCheckInSpecTest {
         confirmResultDataCounts(resultData, 1, 0, 0, 0);
         String updatedConsumerUuid = resultData.getCreated().iterator().next().getUuid();
         List<GuestIdDTOArrayElement> guestIds =  client.guestIds().getGuestIds(updatedConsumerUuid);
-        assertEquals(1, guestIds.size());
-        assertEquals(data.getGuest1VirtUuid(), guestIds.get(0).getGuestId());
+        assertThat(guestIds).hasSize(1);
+        assertThat(guestIds.get(0).getGuestId()).isEqualTo(data.getGuest1VirtUuid());
     }
 
     @Test
     @OnlyInStandalone
-    public void shouldAllowASingleGuestToBeMigratedAndRevokeHostLimitedEnts() throws Exception {
+    void shouldAllowASingleGuestToBeMigratedAndRevokeHostLimitedEnts() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data1 = new HypervisorTestData();
         HypervisorTestData data2 = new HypervisorTestData();
@@ -637,12 +632,12 @@ public class HypervisorCheckInSpecTest {
         hypervisorCheckin(owner, userClient, data1.getExpectedHostName(),
             data1.getExpectedHostHypervisorId(), List.of(uuid1), null, reporterId, true);
         List<PoolDTO> pools = hostConsumerClient.pools().listPoolsByConsumer(hostConsumer.getUuid());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), pools.get(0).getId(), 1);
         newHostConsumerClient.consumers().bindPool(newHostConsumer.getUuid(), pools.get(0).getId(), 1);
 
         pools = guestConsumerClient.pools().listPoolsByConsumer(guestConsumer.getUuid());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
         // Get the guest pool
         PoolDTO guestPool = new PoolDTO();
         for (PoolDTO aPool : pools) {
@@ -653,17 +648,17 @@ public class HypervisorCheckInSpecTest {
         List<AttributeDTO> hostAtts = guestPool.getAttributes().stream()
             .filter(x -> "requires_host".equals(x.getName()))
             .collect(Collectors.toList());
-        assertEquals(1, hostAtts.size());
-        assertEquals(hostConsumer.getUuid(), hostAtts.get(0).getValue());
+        assertThat(hostAtts).hasSize(1);
+        assertThat(hostAtts.get(0).getValue()).isEqualTo(hostConsumer.getUuid());
 
         // Consume the host limited pool
         guestConsumerClient.consumers().bindPool(guestConsumer.getUuid(), guestPool.getId(), 1);
         //Should have a host with 1 registered guest
         List<ConsumerDTOArrayElement> guestList = client.consumers().getGuests(hostConsumer.getUuid());
-        assertEquals(1, guestList.size());
-        assertEquals(guestConsumer.getUuid(), guestList.get(0).getUuid());
+        assertThat(guestList).hasSize(1);
+        assertThat(guestList.get(0).getUuid()).isEqualTo(guestConsumer.getUuid());
         List<EntitlementDTO> ents = guestConsumerClient.consumers().listEntitlements(guestConsumer.getUuid());
-        assertEquals(1, ents.size());
+        assertThat(ents).hasSize(1);
 
         // Updating to a new host should remove host specific entitlements
         // because MySql
@@ -671,13 +666,13 @@ public class HypervisorCheckInSpecTest {
         hypervisorCheckin(owner, userClient, data2.getExpectedHostName(),
             data2.getExpectedHostHypervisorId(), List.of(uuid1), null, reporterId, true);
         // The guests host limited entitlement should be gone
-        assertEquals(0, guestConsumerClient.consumers().listEntitlements(guestConsumer.getUuid(),
-            null, true, null, null, null, null, null).size());
+        assertThat(guestConsumerClient.consumers().listEntitlements(guestConsumer.getUuid(),
+            null, true, null, null, null, null, null)).hasSize(0);
     }
 
     @Nested
     @OnlyInHosted
-    public class HypervisorCheckInHostedSpecTest {
+    class HypervisorCheckInHostedSpecTest {
         private PoolDTO createVirtLimitProductSubAndBind(OwnerDTO owner, ConsumerDTO hostConsumer) {
             hostedTestApi = client.hosted();
             ProductDTO virtLimitProduct = Products.randomSKU()
@@ -691,7 +686,7 @@ public class HypervisorCheckInSpecTest {
             AsyncJobStatusDTO refresh = ownerApi.refreshPools(owner.getKey(), false);
             if (refresh != null) {
                 AsyncJobStatusDTO status = client.jobs().waitForJob(refresh.getId());
-                assertEquals("FINISHED", status.getState());
+                assertThat(status.getState()).isEqualTo("FINISHED");
             }
 
             final String sub1Id = sub1.getId();
@@ -706,8 +701,9 @@ public class HypervisorCheckInSpecTest {
                 .collect(Collectors.toList()).get(0);
 
         }
+
         @Test
-        public void shouldNotRevokeGuestEntitlementsWhenGuestNoLongerMapped() throws Exception {
+        void shouldNotRevokeGuestEntitlementsWhenGuestNoLongerMapped() throws Exception {
             setupOwnerUserClient();
             HypervisorTestData data = new HypervisorTestData();
 
@@ -722,22 +718,22 @@ public class HypervisorCheckInSpecTest {
             PoolDTO virtLimitPool = createVirtLimitProductSubAndBind(owner, hostConsumer);
             ApiClient guest1Client = ApiClients.ssl(guestConsumer1);
             guest1Client.consumers().bindPool(guestConsumer1.getUuid(), virtLimitPool.getId(), 1);
-            assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+            assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
             // Host stops reporting guest:
             hypervisorCheckin(owner, userClient, data.getExpectedHostName(),
                 data.getExpectedHostHypervisorId(), List.of(data.getGuest2VirtUuid()),
                 Map.of("test_fact", "fact_value"), reporterId, true);
             confirmResultDataCounts(resultData, 0, 1, 0, 0);
-            assertEquals(data.getExpectedHostName(), resultData.getUpdated().iterator().next().getName());
+            assertThat(resultData.getUpdated().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
             NestedOwnerDTO resultOwner = resultData.getUpdated().iterator().next().getOwner();
-            assertEquals(owner.getKey(), resultOwner.getKey());
+            assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
             // Entitlement should not be gone
-            assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+            assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
         }
 
         @Test
-        public void shouldNotRevokeHostAndGuestEntitlementsWhenGuestIdListIsEmpty() throws Exception {
+        void shouldNotRevokeHostAndGuestEntitlementsWhenGuestIdListIsEmpty() throws Exception {
             setupOwnerUserClient();
             HypervisorTestData data = new HypervisorTestData();
 
@@ -749,23 +745,23 @@ public class HypervisorCheckInSpecTest {
             PoolDTO virtLimitPool = createVirtLimitProductSubAndBind(owner, hostConsumer);
             ApiClient guest1Client = ApiClients.ssl(guestConsumer1);
             guest1Client.consumers().bindPool(guestConsumer1.getUuid(), virtLimitPool.getId(), 1);
-            assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+            assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
 
             HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient,
                 data.getExpectedHostName(), data.getExpectedHostHypervisorId(), new ArrayList<>(),
                 Map.of("test_fact", "fact_value"), reporterId, true);
             confirmResultDataCounts(resultData, 0, 0, 1, 0);
-            assertEquals(data.getExpectedHostName(), resultData.getUnchanged().iterator().next().getName());
+            assertThat(resultData.getUnchanged().iterator().next().getName()).isEqualTo(data.getExpectedHostName());
             NestedOwnerDTO resultOwner = resultData.getUnchanged().iterator().next().getOwner();
-            assertEquals(owner.getKey(), resultOwner.getKey());
+            assertThat(resultOwner.getKey()).isEqualTo(owner.getKey());
 
             // Entitlements should not be gone
-            assertEquals(1, hostConsumerClient.consumers().listEntitlements(hostUuid).size());
-            assertEquals(1, guest1Client.consumers().listEntitlements(guestConsumer1.getUuid()).size());
+            assertThat(hostConsumerClient.consumers().listEntitlements(hostUuid)).hasSize(1);
+            assertThat(guest1Client.consumers().listEntitlements(guestConsumer1.getUuid())).hasSize(1);
         }
 
         @Test
-        public void shouldAllowASingleGuestToBeMigratedAndRevokeHostLimitedEntsHosted() throws Exception {
+        void shouldAllowASingleGuestToBeMigratedAndRevokeHostLimitedEntsHosted() throws Exception {
             setupOwnerUserClient();
             HypervisorTestData data1 = new HypervisorTestData();
             HypervisorTestData data2 = new HypervisorTestData();
@@ -787,7 +783,7 @@ public class HypervisorCheckInSpecTest {
             AsyncJobStatusDTO refresh = ownerApi.refreshPools(owner.getKey(), false);
             if (refresh != null) {
                 AsyncJobStatusDTO status = client.jobs().waitForJob(refresh.getId());
-                assertEquals("FINISHED", status.getState());
+                assertThat(status.getState()).isEqualTo("FINISHED");
             }
 
             ApiClient hostConsumerClient = ApiClients.ssl(hostConsumer);
@@ -797,12 +793,12 @@ public class HypervisorCheckInSpecTest {
             hypervisorCheckin(owner, userClient, data1.getExpectedHostName(),
                 data1.getExpectedHostHypervisorId(), List.of(uuid1), null, reporterId, true);
             List<PoolDTO> pools = hostConsumerClient.pools().listPoolsByConsumer(hostConsumer.getUuid());
-            assertEquals(1, pools.size());
+            assertThat(pools).hasSize(1);
             hostConsumerClient.consumers().bindPool(hostConsumer.getUuid(), pools.get(0).getId(), 1);
             newHostConsumerClient.consumers().bindPool(newHostConsumer.getUuid(), pools.get(0).getId(), 1);
 
             pools = guestConsumerClient.pools().listPoolsByConsumer(guestConsumer.getUuid());
-            assertEquals(2, pools.size());
+            assertThat(pools).hasSize(2);
             // Get the guest pool
             PoolDTO guestPool = new PoolDTO();
             for (PoolDTO aPool : pools) {
@@ -813,17 +809,17 @@ public class HypervisorCheckInSpecTest {
             List<AttributeDTO> hostAtts = guestPool.getAttributes().stream()
                 .filter(x -> "requires_host".equals(x.getName()))
                 .collect(Collectors.toList());
-            assertEquals(1, hostAtts.size());
-            assertEquals(hostConsumer.getUuid(), hostAtts.get(0).getValue());
+            assertThat(hostAtts).hasSize(1);
+            assertThat(hostAtts.get(0).getValue()).isEqualTo(hostConsumer.getUuid());
 
             // Consume the host limited pool
             guestConsumerClient.consumers().bindPool(guestConsumer.getUuid(), guestPool.getId(), 1);
             //Should have a host with 1 registered guest
             List<ConsumerDTOArrayElement> guestList = client.consumers().getGuests(hostConsumer.getUuid());
-            assertEquals(1, guestList.size());
-            assertEquals(guestConsumer.getUuid(), guestList.get(0).getUuid());
-            assertEquals(1, guestConsumerClient.consumers().listEntitlements(
-                guestConsumer.getUuid()).size());
+            assertThat(guestList).hasSize(1);
+            assertThat(guestList.get(0).getUuid()).isEqualTo(guestConsumer.getUuid());
+            assertThat(guestConsumerClient.consumers().listEntitlements(
+                guestConsumer.getUuid())).hasSize(1);
 
             // Updating to a new host should remove host specific entitlements
             // because MySql
@@ -831,13 +827,13 @@ public class HypervisorCheckInSpecTest {
             hypervisorCheckin(owner, userClient, data2.getExpectedHostName(),
                 data2.getExpectedHostHypervisorId(), List.of(uuid1), null, reporterId, true);
             // The guests host limited entitlement should be gone
-            assertEquals(0, guestConsumerClient.consumers().listEntitlements(guestConsumer.getUuid(),
-                null, true, null, null, null, null, null).size());
+            assertThat(guestConsumerClient.consumers().listEntitlements(guestConsumer.getUuid(),
+                null, true, null, null, null, null, null)).hasSize(0);
         }
     }
 
     @Test
-    public void shouldAllowExistingGuestToBeMigratedToAnExistingHost() {
+    void shouldAllowExistingGuestToBeMigratedToAnExistingHost() {
         setupOwnerUserClient();
         String hypervisorId1 = StringUtil.random("hypervisor").toLowerCase();
         String hypervisorId2 = StringUtil.random("hypervisor").toLowerCase();
@@ -877,13 +873,13 @@ public class HypervisorCheckInSpecTest {
             owner.getKey(), true, reporterId, beforeMigration.toString());
         if (job != null) {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
         }
         List<ConsumerDTOArrayElement> hypervisorList = ownerApi.getHypervisors(
             owner.getKey(), List.of(hypervisorId1));
-        assertEquals(1, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertThat(client.guestIds().getGuestIds(hypervisorList.get(0).getUuid())).hasSize(1);
         hypervisorList = ownerApi.getHypervisors(owner.getKey(), List.of(hypervisorId2));
-        assertEquals(1, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertThat(client.guestIds().getGuestIds(hypervisorList.get(0).getUuid())).hasSize(1);
 
         ObjectNode afterMigration = om.createObjectNode();
         hypervisors = afterMigration.putArray("hypervisors");
@@ -914,16 +910,16 @@ public class HypervisorCheckInSpecTest {
             owner.getKey(), false, reporterId, afterMigration.toString());
         if (job != null) {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
         }
         hypervisorList = ownerApi.getHypervisors(owner.getKey(), List.of(hypervisorId1));
-        assertEquals(2, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertThat(client.guestIds().getGuestIds(hypervisorList.get(0).getUuid())).hasSize(2);
         hypervisorList = ownerApi.getHypervisors(owner.getKey(), List.of(hypervisorId2));
-        assertEquals(0, client.guestIds().getGuestIds(hypervisorList.get(0).getUuid()).size());
+        assertThat(client.guestIds().getGuestIds(hypervisorList.get(0).getUuid())).hasSize(0);
     }
 
     @Test
-    public void shouldCompleteSuccessfullyWhenAGuestWithHostSpecificEntitlementIsMigrated() throws Exception {
+    void shouldCompleteSuccessfullyWhenAGuestWithHostSpecificEntitlementIsMigrated() throws Exception {
         setupOwnerUserClient();
         ProductDTO product = Products.randomEng()
             .name(StringUtil.random("name"))
@@ -974,7 +970,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldMergeConsumerIntoHypervisorWithTheSameUuid() throws Exception {
+    void shouldMergeConsumerIntoHypervisorWithTheSameUuid() throws Exception {
         setupOwnerUserClient();
         ApiClient virtwho = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -991,13 +987,13 @@ public class HypervisorCheckInSpecTest {
         testHost = userClient.consumers().createConsumer(testHost);
         // virtwho consumer, and the merged test host
         assertThat(ownerApi.listOwnerConsumers(owner.getKey(), null)).hasSize(2);
-        assertEquals("hypervisor", testHost.getType().getLabel());
-        assertEquals(testHost.getUuid(), resultData.getCreated().iterator().next().getUuid());
-        assertEquals(hypervisorUuid, testHost.getUuid());
+        assertThat(testHost.getType().getLabel()).isEqualTo("hypervisor");
+        assertThat(resultData.getCreated().iterator().next().getUuid()).isEqualTo(testHost.getUuid());
+        assertThat(testHost.getUuid()).isEqualTo(hypervisorUuid);
     }
 
     @Test
-    public void shouldMergeConsumerThatDoesNotSpecifyOwnerKeyIntoHypervisorWithTheSameUuid()
+    void shouldMergeConsumerThatDoesNotSpecifyOwnerKeyIntoHypervisorWithTheSameUuid()
         throws Exception {
         setupOwnerUserClient();
         ApiClient virtwho = createVirtWhoClient(owner, userClient);
@@ -1016,12 +1012,12 @@ public class HypervisorCheckInSpecTest {
         testHost = userClient.consumers().createConsumer(testHost, null, null, null, true);
         // virtwho consumer, and the merged test host
         assertThat(ownerApi.listOwnerConsumers(owner.getKey(), null)).hasSize(2);
-        assertEquals("hypervisor", testHost.getType().getLabel());
-        assertEquals(testHost.getUuid(), resultData.getCreated().iterator().next().getUuid());
+        assertThat(testHost.getType().getLabel()).isEqualTo("hypervisor");
+        assertThat(resultData.getCreated().iterator().next().getUuid()).isEqualTo(testHost.getUuid());
     }
 
     @Test
-    public void shouldMergeHypervisorIntoConsumerWithTheSameUuid() throws Exception {
+    void shouldMergeHypervisorIntoConsumerWithTheSameUuid() throws Exception {
         setupOwnerUserClient();
         ApiClient virtwho = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -1036,17 +1032,17 @@ public class HypervisorCheckInSpecTest {
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", data.getExpectedHostHypervisorId()), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
-        assertEquals(testHostUuid, resultData.getUpdated().iterator().next().getUuid());
+        assertThat(resultData.getUpdated().iterator().next().getUuid()).isEqualTo(testHostUuid);
 
         // virtwho consumer, and the merged test host
         assertThat(ownerApi.listOwnerConsumers(owner.getKey(), null)).hasSize(2);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals("hypervisor", testHost.getType().getLabel());
-        assertEquals(testHostUuid, testHost.getUuid());
+        assertThat(testHost.getType().getLabel()).isEqualTo("hypervisor");
+        assertThat(testHost.getUuid()).isEqualTo(testHostUuid);
     }
 
     @Test
-    public void shouldMergeHypervisorIntoConsumerWithTheSameUuidIgnoreCasing() throws Exception {
+    void shouldMergeHypervisorIntoConsumerWithTheSameUuidIgnoreCasing() throws Exception {
         setupOwnerUserClient();
         ApiClient virtwho = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -1061,17 +1057,17 @@ public class HypervisorCheckInSpecTest {
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", data.getExpectedHostHypervisorId()), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
-        assertEquals(testHostUuid, resultData.getUpdated().iterator().next().getUuid());
+        assertThat(resultData.getUpdated().iterator().next().getUuid()).isEqualTo(testHostUuid);
 
         // virtwho consumer, and the merged test host
         assertThat(ownerApi.listOwnerConsumers(owner.getKey(), null)).hasSize(2);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals("hypervisor", testHost.getType().getLabel());
-        assertEquals(testHostUuid, testHost.getUuid());
+        assertThat(testHost.getType().getLabel()).isEqualTo("hypervisor");
+        assertThat(testHost.getUuid()).isEqualTo(testHostUuid);
     }
 
     @Test
-    public void shouldMergeHypervisorIntoConsumerWithTheSameUuidIgnoreCasingReverse() throws Exception {
+    void shouldMergeHypervisorIntoConsumerWithTheSameUuidIgnoreCasingReverse() throws Exception {
         setupOwnerUserClient();
         ApiClient virtwho = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -1086,17 +1082,17 @@ public class HypervisorCheckInSpecTest {
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", data.getExpectedHostHypervisorId().toUpperCase()), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
-        assertEquals(testHostUuid, resultData.getUpdated().iterator().next().getUuid());
+        assertThat(resultData.getUpdated().iterator().next().getUuid()).isEqualTo(testHostUuid);
 
         // virtwho consumer, and the merged test host
         assertThat(ownerApi.listOwnerConsumers(owner.getKey(), null)).hasSize(2);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals("hypervisor", testHost.getType().getLabel());
-        assertEquals(testHostUuid, testHost.getUuid());
+        assertThat(testHost.getType().getLabel()).isEqualTo("hypervisor");
+        assertThat(testHost.getUuid()).isEqualTo(testHostUuid);
     }
 
     @Test
-    public void shouldNotFailWhenFactsChangeButNotTheGuestList() throws Exception {
+    void shouldNotFailWhenFactsChangeButNotTheGuestList() throws Exception {
         setupOwnerUserClient();
         ApiClient virtwho = createVirtWhoClient(owner, userClient);
         HypervisorTestData data = new HypervisorTestData();
@@ -1116,7 +1112,7 @@ public class HypervisorCheckInSpecTest {
     }
 
     @Test
-    public void shouldAllowTheHypervisorIdToBeChangedOnTheConsumer() throws Exception {
+    void shouldAllowTheHypervisorIdToBeChangedOnTheConsumer() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
         String hostHypId2 = StringUtil.random("hypervisor").toLowerCase();
@@ -1129,19 +1125,18 @@ public class HypervisorCheckInSpecTest {
             .hypervisorId(new HypervisorIdDTO().hypervisorId(data.getExpectedHostHypervisorId()))
             .guestIds(data.getGuestIdDTOs());
         testHost = userClient.consumers().createConsumer(testHost);
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost.getHypervisorId().getHypervisorId());
+        assertThat(testHost.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
 
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient,
             data.getExpectedHostName(), hostHypId2, data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals(hostHypId2, testHost.getHypervisorId().getHypervisorId());
+        assertThat(testHost.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId2);
     }
 
     @Test
-    public void shouldAllowTheHypervisorIdUpdateOnTheConsumerWithNoExistingHypervisorId() throws Exception {
+    void shouldAllowTheHypervisorIdUpdateOnTheConsumerWithNoExistingHypervisorId() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
         String hostSystemId = StringUtil.random("system");
@@ -1157,19 +1152,18 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("dmi.system.uuid", hostSystemId, "virt.is_guest", "false"));
         userClient.consumers().updateConsumer(testHost.getUuid(), toUpdate);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertNull(testHost.getHypervisorId());
+        assertThat(testHost.getHypervisorId()).isNull();
 
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient,
             data.getExpectedHostName(), data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost.getHypervisorId().getHypervisorId());
+        assertThat(testHost.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
     }
 
     @Test
-    public void shouldFailWhenJsonDoesNotHaveTheProperStructure() {
+    void shouldFailWhenJsonDoesNotHaveTheProperStructure() {
         setupOwnerUserClient();
         String uuid1 = StringUtil.random("uuid");
         String uuid2 = StringUtil.random("uuid");
@@ -1198,12 +1192,12 @@ public class HypervisorCheckInSpecTest {
             owner.getKey(), true, reporterId, "{\"hypervisors\":[]}");
         if (job != null) {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
         }
     }
 
     @Test
-    public void shouldAllowTheHardwareIdToChangeWhileTheHypervisorIdStaysConstant() throws Exception {
+    void shouldAllowTheHardwareIdToChangeWhileTheHypervisorIdStaysConstant() throws Exception {
         setupOwnerUserClient();
         String hostSystemId1 = StringUtil.random("system");
         String hostSystemId2 = StringUtil.random("system");
@@ -1215,28 +1209,25 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("virt.is_guest", "false", "dmi.system.uuid", hostSystemId1))
             .guestIds(data.getGuestIdDTOs());
         testHost = userClient.consumers().createConsumer(testHost);
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost.getHypervisorId().getHypervisorId());
+        assertThat(testHost.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
 
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient,
             data.getExpectedHostName(), data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId1), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost.getHypervisorId().getHypervisorId());
+        assertThat(testHost.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
 
         resultData = hypervisorCheckin(owner, userClient, data.getExpectedHostName(),
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId2), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost = userClient.consumers().getConsumer(testHost.getUuid());
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost.getHypervisorId().getHypervisorId());
+        assertThat(testHost.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
     }
 
     @Test
-    public void shouldReconcileWhenHardwareIdsChangeAcrossKnownHypervisors() throws Exception {
+    void shouldReconcileWhenHardwareIdsChangeAcrossKnownHypervisors() throws Exception {
         setupOwnerUserClient();
         String hostHypId1 = StringUtil.random("hypervisor").toLowerCase();
         String hostHypId2 = StringUtil.random("hypervisor").toLowerCase();
@@ -1259,7 +1250,7 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("virt.is_guest", "false", "dmi.system.uuid", hostSystemId1))
             .guestIds(guestSet1);
         testHost1 = userClient.consumers().createConsumer(testHost1);
-        assertEquals(hostHypId1, testHost1.getHypervisorId().getHypervisorId());
+        assertThat(testHost1.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId1);
 
         ConsumerDTO testHost2 = Consumers.random(owner)
             .name(hostHypId2)
@@ -1268,7 +1259,7 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("virt.is_guest", "false", "dmi.system.uuid", hostSystemId2))
             .guestIds(guestSet2);
         testHost2 = userClient.consumers().createConsumer(testHost2);
-        assertEquals(hostHypId2, testHost2.getHypervisorId().getHypervisorId());
+        assertThat(testHost2.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId2);
 
         ConsumerDTO testHost3 = Consumers.random(owner)
             .name(hostHypId3)
@@ -1277,32 +1268,32 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("virt.is_guest", "false", "dmi.system.uuid", hostSystemId3))
             .guestIds(guestSet3);
         testHost3 = userClient.consumers().createConsumer(testHost3);
-        assertEquals(hostHypId3, testHost3.getHypervisorId().getHypervisorId());
+        assertThat(testHost3.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId3);
 
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient, hostHypId1,
             hostHypId1, guests1, Map.of("dmi.system.uuid", hostSystemId2), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost1 = userClient.consumers().getConsumer(testHost1.getUuid());
-        assertEquals(hostHypId1, testHost1.getHypervisorId().getHypervisorId());
-        assertEquals(hostSystemId2, testHost1.getFacts().get("dmi.system.uuid"));
+        assertThat(testHost1.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId1);
+        assertThat(testHost1.getFacts()).containsEntry("dmi.system.uuid", hostSystemId2);
 
         resultData = hypervisorCheckin(owner, userClient, hostHypId2,
             hostHypId2, guests2, Map.of("dmi.system.uuid", hostSystemId4), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost2 = userClient.consumers().getConsumer(testHost2.getUuid());
-        assertEquals(hostHypId2, testHost2.getHypervisorId().getHypervisorId());
-        assertEquals(hostSystemId4, testHost2.getFacts().get("dmi.system.uuid"));
+        assertThat(testHost2.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId2);
+        assertThat(testHost2.getFacts()).containsEntry("dmi.system.uuid", hostSystemId4);
 
         resultData = hypervisorCheckin(owner, userClient, hostHypId3,
             hostHypId3, guests3, Map.of("dmi.system.uuid", hostSystemId1), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost3 = userClient.consumers().getConsumer(testHost3.getUuid());
-        assertEquals(hostHypId3, testHost3.getHypervisorId().getHypervisorId());
-        assertEquals(hostSystemId1, testHost3.getFacts().get("dmi.system.uuid"));
+        assertThat(testHost3.getHypervisorId().getHypervisorId()).isEqualTo(hostHypId3);
+        assertThat(testHost3.getFacts()).containsEntry("dmi.system.uuid", hostSystemId1);
     }
 
     @Test
-    public void shouldUpdateTheConsumerNameFromTheHypervisorCheckin() throws Exception {
+    void shouldUpdateTheConsumerNameFromTheHypervisorCheckin() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
         String hostSystemId1 = StringUtil.random("system").toLowerCase();
@@ -1315,19 +1306,18 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("virt.is_guest", "false", "dmi.system.uuid", hostSystemId1))
             .guestIds(data.getGuestIdDTOs());
         testHost1 = userClient.consumers().createConsumer(testHost1);
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost1.getHypervisorId().getHypervisorId());
+        assertThat(testHost1.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
 
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient, newName,
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId1), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost1 = userClient.consumers().getConsumer(testHost1.getUuid());
-        assertEquals(newName, testHost1.getName());
+        assertThat(testHost1.getName()).isEqualTo(newName);
     }
 
     @Test
-    public void shouldNotUpdateTheNullConsumerNameFromTheHypervisorCheckin() throws Exception {
+    void shouldNotUpdateTheNullConsumerNameFromTheHypervisorCheckin() throws Exception {
         setupOwnerUserClient();
         HypervisorTestData data = new HypervisorTestData();
         String hostSystemId1 = StringUtil.random("system").toLowerCase();
@@ -1340,28 +1330,26 @@ public class HypervisorCheckInSpecTest {
             .facts(Map.of("virt.is_guest", "false", "dmi.system.uuid", hostSystemId1))
             .guestIds(data.getGuestIdDTOs());
         testHost1 = userClient.consumers().createConsumer(testHost1);
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost1.getHypervisorId().getHypervisorId());
+        assertThat(testHost1.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
 
         HypervisorUpdateResultDTO resultData = hypervisorCheckin(owner, userClient, newName,
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId1), reporterId, true);
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
         testHost1 = userClient.consumers().getConsumer(testHost1.getUuid());
-        assertEquals(newName, testHost1.getName());
-        assertEquals(data.getExpectedHostHypervisorId().toLowerCase(),
-            testHost1.getHypervisorId().getHypervisorId());
+        assertThat(testHost1.getName()).isEqualTo(newName);
+        assertThat(testHost1.getHypervisorId().getHypervisorId()).isEqualTo(data.getExpectedHostHypervisorId().toLowerCase());
 
         resultData = hypervisorCheckin(owner, userClient, null,
             data.getExpectedHostHypervisorId(), data.getExpectedGuestIds(),
             Map.of("dmi.system.uuid", hostSystemId1), reporterId, true);
         confirmResultDataCounts(resultData, 0, 0, 1, 0);
         testHost1 = userClient.consumers().getConsumer(testHost1.getUuid());
-        assertEquals(newName, testHost1.getName());
+        assertThat(testHost1.getName()).isEqualTo(newName);
     }
 
     @Test
-    public void shouldKeepConditionalContentForGuestAfterMigration() throws Exception {
+    void shouldKeepConditionalContentForGuestAfterMigration() throws Exception {
         setupOwnerUserClient();
         ProductDTO rh00271EngProduct = createRH00271EngProduct(owner);
         ProductDTO rh00271Product = createRH00271Product(owner, rh00271EngProduct);
@@ -1424,49 +1412,47 @@ public class HypervisorCheckInSpecTest {
         JsonNode ent = guestClient.consumers()
             .bindPool(guest.getUuid(), hypervisor1StackDerivedPool2, 1).get(0);
         EntitlementDTO guestRH00051Entitlement = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
-        assertEquals(hypervisor1StackDerivedPool2, guestRH00051Entitlement.getPool().getId());
+        assertThat(guestRH00051Entitlement.getPool().getId()).isEqualTo(hypervisor1StackDerivedPool2);
         ent = guestClient.consumers().bindPool(guest.getUuid(), hypervisor1StackDerivedPool1, 1).get(0);
         EntitlementDTO guestRH00271Entitlement = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
-        assertEquals(hypervisor1StackDerivedPool1, guestRH00271Entitlement.getPool().getId());
+        assertThat(guestRH00271Entitlement.getPool().getId()).isEqualTo(hypervisor1StackDerivedPool1);
 
         // Verify guest's entitlement certs each contain the appropriate content set
         List<JsonNode> jsonNodes = guestClient.consumers()
             .exportCertificatePayloads(guest.getUuid(), null);
-        assertEquals(2, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(2);
         JsonNode rh00051Cert = jsonNodes.stream().filter(x ->
             guestRH00051Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
             .collect(Collectors.toList()).get(0);
         JsonNode rh00271Cert = jsonNodes.stream().filter(x ->
             guestRH00271Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
             .collect(Collectors.toList()).get(0);
-        assertNotNull(rh00051Cert);
-        assertNotNull(rh00271Cert);
+        assertThat(rh00051Cert).isNotNull();
+        assertThat(rh00271Cert).isNotNull();
 
-        assertEquals(1, rh00051Cert.get("products").get(0).get("content").size());
-        assertEquals(rh00051Content.getId(),
-            rh00051Cert.get("products").get(0).get("content").get(0).get("id").asText());
-        assertEquals(1, rh00271Cert.get("products").get(0).get("content").size());
-        assertEquals(rh00271Content.getId(),
-            rh00271Cert.get("products").get(0).get("content").get(0).get("id").asText());
+        assertThat(rh00051Cert.get("products").get(0).get("content").size()).isOne();
+        assertThat(rh00051Cert.get("products").get(0).get("content").get(0).get("id").asText()).isEqualTo(rh00051Content.getId());
+        assertThat(rh00271Cert.get("products").get(0).get("content").size()).isOne();
+        assertThat(rh00271Cert.get("products").get(0).get("content").get(0).get("id").asText()).isEqualTo(rh00271Content.getId());
 
         executeMigration(owner, data1, data2, virtwho, guestUuid);
         //  At this point, the guest will have the entitlements from the old hypervisor revoked, and
         //  it will get the entitlements from the new hypervisor auto-attached
         List<JsonNode> newJsonNodes = guestClient.consumers()
             .exportCertificatePayloads(guest.getUuid(), null);
-        assertEquals(2, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(2);
         // Verify guest's entitlement certs each contain the appropriate content set
         List<EntitlementDTO> newEnts = guestClient.consumers().listEntitlements(guest.getUuid());
-        assertEquals(2, newEnts.size());
+        assertThat(newEnts).hasSize(2);
 
         EntitlementDTO updatedGuestRH00271Entitlement = newEnts.stream().filter(x ->
             guestRH00271Entitlement.getPool().getProductId().equals(x.getPool().getProductId()))
             .collect(Collectors.toList()).get(0);
-        assertNotNull(updatedGuestRH00271Entitlement);
+        assertThat(updatedGuestRH00271Entitlement).isNotNull();
         EntitlementDTO updatedGuestRH00051Entitlement = newEnts.stream()
             .filter(x -> guestRH00051Entitlement.getPool().getProductId().equals(x.getPool().getProductId()))
             .collect(Collectors.toList()).get(0);
-        assertNotNull(updatedGuestRH00051Entitlement);
+        assertThat(updatedGuestRH00051Entitlement).isNotNull();
 
         rh00051Cert = newJsonNodes.stream().filter(x ->
             updatedGuestRH00051Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
@@ -1474,18 +1460,16 @@ public class HypervisorCheckInSpecTest {
         rh00271Cert = newJsonNodes.stream().filter(x ->
             updatedGuestRH00271Entitlement.getPool().getId().equals(x.get("pool").get("id").asText()))
             .collect(Collectors.toList()).get(0);
-        assertNotNull(rh00051Cert);
-        assertNotNull(rh00271Cert);
+        assertThat(rh00051Cert).isNotNull();
+        assertThat(rh00271Cert).isNotNull();
 
-        assertEquals(1, rh00051Cert.get("products").get(0).get("content").size());
-        assertEquals(rh00051Content.getId(),
-            rh00051Cert.get("products").get(0).get("content").get(0).get("id").asText());
+        assertThat(rh00051Cert.get("products").get(0).get("content").size()).isOne();
+        assertThat(rh00051Cert.get("products").get(0).get("content").get(0).get("id").asText()).isEqualTo(rh00051Content.getId());
 
         // rh00271Content (which depends on modified product id 69) should not have been filtered out,
         // because the engineering product 69 should already be covered by entitlement rh00051:
-        assertEquals(1, rh00271Cert.get("products").get(0).get("content").size());
-        assertEquals(rh00271Content.getId(),
-            rh00271Cert.get("products").get(0).get("content").get(0).get("id").asText());
+        assertThat(rh00271Cert.get("products").get(0).get("content").size()).isOne();
+        assertThat(rh00271Cert.get("products").get(0).get("content").get(0).get("id").asText()).isEqualTo(rh00271Content.getId());
     }
 
     private ProductDTO createRH00271EngProduct(OwnerDTO owner) {
@@ -1614,7 +1598,7 @@ public class HypervisorCheckInSpecTest {
             owner.getKey(), true, reporterId, afterMigration.toString());
         if (job != null) {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
         }
     }
 
@@ -1632,7 +1616,7 @@ public class HypervisorCheckInSpecTest {
         HypervisorUpdateResultDTO resultData = null;
         if (job != null) {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
             resultData = getResultData(status);
         }
 
@@ -1649,7 +1633,7 @@ public class HypervisorCheckInSpecTest {
         HypervisorUpdateResultDTO resultData = null;
         if (job != null) {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
             resultData = getResultData(status);
         }
         confirmResultDataCounts(resultData, 0, 1, 0, 0);
@@ -1670,22 +1654,22 @@ public class HypervisorCheckInSpecTest {
 
     private void confirmResultDataCounts(HypervisorUpdateResultDTO resultData, int created, int updated,
         int unchanged, int failedUpdate) {
-        assertEquals(created, resultData.getCreated().size());
-        assertEquals(updated, resultData.getUpdated().size());
-        assertEquals(unchanged, resultData.getUnchanged().size());
-        assertEquals(failedUpdate, resultData.getFailedUpdate().size());
+        assertThat(resultData.getCreated()).hasSize(created);
+        assertThat(resultData.getUpdated()).hasSize(updated);
+        assertThat(resultData.getUnchanged()).hasSize(unchanged);
+        assertThat(resultData.getFailedUpdate()).hasSize(failedUpdate);
     }
 
     private void checkHypervisorConsumer(ConsumerDTO consumer, String expectedHostName,
         List<String> expectedGuestIds, String reporterId) throws ApiException {
-        assertEquals(expectedHostName, consumer.getName());
+        assertThat(consumer.getName()).isEqualTo(expectedHostName);
         List<GuestIdDTOArrayElement> guestIds = client.guestIds().getGuestIds(consumer.getUuid());
-        assertEquals(expectedGuestIds.size(), guestIds.size());
+        assertThat(guestIds).hasSize(expectedGuestIds.size());
         if (reporterId != null) {
-            assertEquals(reporterId, consumer.getHypervisorId().getReporterId());
+            assertThat(consumer.getHypervisorId().getReporterId()).isEqualTo(reporterId);
         }
         for (GuestIdDTOArrayElement element : guestIds) {
-            assertTrue(expectedGuestIds.contains(element.getGuestId()));
+            assertThat(expectedGuestIds).contains(element.getGuestId());
         }
     }
 

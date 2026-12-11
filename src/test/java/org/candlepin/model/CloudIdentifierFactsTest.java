@@ -15,24 +15,23 @@
 
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-public class CloudIdentifierFactsTest {
+class CloudIdentifierFactsTest {
 
     @Test
-    public void testGetValue() {
-        assertEquals("azure_offer", CloudIdentifierFacts.AZURE_OFFER.getValue());
-        assertEquals("aws_marketplace_product_codes",
-            CloudIdentifierFacts.AWS_MARKETPLACE_PRODUCT_CODES.getValue());
-        assertEquals("aws_billing_products", CloudIdentifierFacts.AWS_BILLING_PRODUCTS.getValue());
-        assertEquals("gcp_license_codes", CloudIdentifierFacts.GCP_LICENSE_CODES.getValue());
-        assertEquals("aws_account_id", CloudIdentifierFacts.AWS_ACCOUNT_ID.getValue());
-        assertEquals("azure_subscription_id", CloudIdentifierFacts.AZURE_SUBSCRIPTION_ID.getValue());
-        assertEquals("gcp_project_id", CloudIdentifierFacts.GCP_PROJECT_ID.getValue());
-        assertEquals("aws_instance_id", CloudIdentifierFacts.AWS_INSTANCE_ID.getValue());
-        assertEquals("azure_instance_id", CloudIdentifierFacts.AZURE_INSTANCE_ID.getValue());
-        assertEquals("gcp_instance_id", CloudIdentifierFacts.GCP_INSTANCE_ID.getValue());
+    void getValue() {
+        assertThat(CloudIdentifierFacts.AZURE_OFFER.getValue()).isEqualTo("azure_offer");
+        assertThat(CloudIdentifierFacts.AWS_MARKETPLACE_PRODUCT_CODES.getValue()).isEqualTo("aws_marketplace_product_codes");
+        assertThat(CloudIdentifierFacts.AWS_BILLING_PRODUCTS.getValue()).isEqualTo("aws_billing_products");
+        assertThat(CloudIdentifierFacts.GCP_LICENSE_CODES.getValue()).isEqualTo("gcp_license_codes");
+        assertThat(CloudIdentifierFacts.AWS_ACCOUNT_ID.getValue()).isEqualTo("aws_account_id");
+        assertThat(CloudIdentifierFacts.AZURE_SUBSCRIPTION_ID.getValue()).isEqualTo("azure_subscription_id");
+        assertThat(CloudIdentifierFacts.GCP_PROJECT_ID.getValue()).isEqualTo("gcp_project_id");
+        assertThat(CloudIdentifierFacts.AWS_INSTANCE_ID.getValue()).isEqualTo("aws_instance_id");
+        assertThat(CloudIdentifierFacts.AZURE_INSTANCE_ID.getValue()).isEqualTo("azure_instance_id");
+        assertThat(CloudIdentifierFacts.GCP_INSTANCE_ID.getValue()).isEqualTo("gcp_instance_id");
     }
 }

@@ -14,11 +14,11 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotAuthorizedException;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.ws.rs.core.Response;
 
 /**
@@ -27,13 +27,13 @@ import jakarta.ws.rs.core.Response;
 public class NotAuthorizedExceptionMapperTest extends TestExceptionMapperBase {
 
     @Test
-    public void handleException() {
+    void handleException() {
         NotAuthorizedException nae = new NotAuthorizedException(
             "Not Authorized", "Negotiate", "Basic realm=candlepin");
         NotAuthorizedExceptionMapper naem =
             injector.getInstance(NotAuthorizedExceptionMapper.class);
         Response r = naem.toResponse(nae);
-        assertEquals(401, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(401);
         verifyMessage(r, rtmsg("Not Authorized"));
     }
 

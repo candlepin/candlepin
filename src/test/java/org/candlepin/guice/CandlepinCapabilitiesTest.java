@@ -26,7 +26,7 @@ import java.util.Set;
  * Test class for CandlepinCapabilities
  */
 @ResourceLock("CandlepinCapabilities")
-public class CandlepinCapabilitiesTest {
+class CandlepinCapabilitiesTest {
 
     private static final Set<String> DEFAULT_CAPABILITIES = Set.of(
         "cores", "ram", "instance_multiplier", "derived_product", "cert_v3",
@@ -36,22 +36,22 @@ public class CandlepinCapabilitiesTest {
     );
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         // Reset capabilities to defaults after each test
         CandlepinCapabilities.setCapabilities(null);
     }
 
     @Test
-    public void testDefaultConstructorCreatesDefaultCapabilities() {
+    void defaultConstructorCreatesDefaultCapabilities() {
         CandlepinCapabilities capabilities = new CandlepinCapabilities();
 
         assertThat(capabilities)
-            .hasSize(DEFAULT_CAPABILITIES.size())
+            .hasSameSizeAs(DEFAULT_CAPABILITIES)
             .containsAll(DEFAULT_CAPABILITIES);
     }
 
     @Test
-    public void testConstructorWithSpecificCapabilities() {
+    void constructorWithSpecificCapabilities() {
         CandlepinCapabilities capabilities = new CandlepinCapabilities("cap1", "cap2", "cap3");
 
         assertThat(capabilities)
@@ -60,7 +60,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testConstructorWithNullCapabilities() {
+    void constructorWithNullCapabilities() {
         CandlepinCapabilities capabilities = new CandlepinCapabilities((String[]) null);
 
         assertThat(capabilities)
@@ -68,7 +68,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testConstructorWithEmptyCapabilities() {
+    void constructorWithEmptyCapabilities() {
         CandlepinCapabilities capabilities = new CandlepinCapabilities(new String[0]);
 
         assertThat(capabilities)
@@ -76,7 +76,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testGetCapabilitiesReturnsSingletonInstance() {
+    void getCapabilitiesReturnsSingletonInstance() {
         CandlepinCapabilities first = CandlepinCapabilities.getCapabilities();
         CandlepinCapabilities second = CandlepinCapabilities.getCapabilities();
 
@@ -86,7 +86,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testSetCapabilitiesCopiesProvidedCapabilities() {
+    void setCapabilitiesCopiesProvidedCapabilities() {
         CandlepinCapabilities custom = new CandlepinCapabilities("custom1", "custom2");
 
         CandlepinCapabilities.setCapabilities(custom);
@@ -99,7 +99,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testSetCapabilitiesWithNullResetsToDefaults() {
+    void setCapabilitiesWithNullResetsToDefaults() {
         // First set custom capabilities
         CandlepinCapabilities custom = new CandlepinCapabilities("custom1", "custom2");
         CandlepinCapabilities.setCapabilities(custom);
@@ -113,12 +113,12 @@ public class CandlepinCapabilitiesTest {
 
         // Verify defaults are restored
         assertThat(CandlepinCapabilities.getCapabilities())
-            .hasSize(DEFAULT_CAPABILITIES.size())
+            .hasSameSizeAs(DEFAULT_CAPABILITIES)
             .containsAll(DEFAULT_CAPABILITIES);
     }
 
     @Test
-    public void testSetCapabilitiesReturnsSameInstance() {
+    void setCapabilitiesReturnsSameInstance() {
         CandlepinCapabilities before = CandlepinCapabilities.getCapabilities();
 
         CandlepinCapabilities custom = new CandlepinCapabilities("custom1");
@@ -131,7 +131,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testSetCapabilitiesWithEmptyCapabilities() {
+    void setCapabilitiesWithEmptyCapabilities() {
         CandlepinCapabilities empty = new CandlepinCapabilities(new String[0]);
 
         CandlepinCapabilities.setCapabilities(empty);
@@ -141,7 +141,7 @@ public class CandlepinCapabilitiesTest {
     }
 
     @Test
-    public void testCapabilitiesAreMutable() {
+    void capabilitiesAreMutable() {
         CandlepinCapabilities.setCapabilities(null); // Reset to defaults
 
         CandlepinCapabilities capabilities = CandlepinCapabilities.getCapabilities();

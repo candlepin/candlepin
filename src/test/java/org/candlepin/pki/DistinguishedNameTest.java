@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 
-public class DistinguishedNameTest {
+class DistinguishedNameTest {
 
     private static final String CN_VALUE = "test_name";
     private static final String O_VALUE = "test_org";
@@ -37,24 +37,21 @@ public class DistinguishedNameTest {
     void shouldBuildDnWithOnlyCN() {
         DistinguishedName build = new DistinguishedName(CN_VALUE);
 
-        assertThat(build.toString())
-            .isEqualTo("CN=" + CN_VALUE);
+        assertThat(build).hasToString("CN=" + CN_VALUE);
     }
 
     @Test
     void shouldBuildDnWithOnlyO() {
         DistinguishedName build = new DistinguishedName(null, O_VALUE);
 
-        assertThat(build.toString())
-            .isEqualTo("O=" + O_VALUE);
+        assertThat(build).hasToString("O=" + O_VALUE);
     }
 
     @Test
     void shouldBuildDnWithCnAndO() {
         DistinguishedName build = new DistinguishedName(CN_VALUE, O_VALUE);
 
-        assertThat(build.toString())
-            .isEqualTo("CN=%s, O=%s".formatted(CN_VALUE, O_VALUE));
+        assertThat(build).hasToString("CN=%s, O=%s".formatted(CN_VALUE, O_VALUE));
     }
 
     @ParameterizedTest

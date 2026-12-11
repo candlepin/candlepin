@@ -14,10 +14,8 @@
  */
 package org.candlepin.controller.refresher.builders;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
@@ -46,13 +44,12 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 
-
 /**
  * Test suite for the NodeFactory class
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class NodeFactoryTest {
+class NodeFactoryTest {
 
     private EntityNode mockEntityNode(Owner owner, Class<? extends AbstractHibernateObject> cls, String id) {
         EntityNode node = mock(EntityNode.class);
@@ -89,41 +86,41 @@ public class NodeFactoryTest {
     }
 
     @Test
-    public void testAddBuilder() {
+    void addBuilder() {
         NodeBuilder builder = mock(NodeBuilder.class);
 
         NodeFactory factory = new NodeFactory();
         NodeFactory output = factory.addBuilder(builder);
 
-        assertNotNull(output);
-        assertEquals(factory, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(factory);
     }
 
     @Test
-    public void testAddBuilderRejectsNullBuilders() {
+    void addBuilderRejectsNullBuilders() {
         NodeFactory factory = new NodeFactory();
-        assertThrows(IllegalArgumentException.class, () -> factory.addBuilder(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.addBuilder(null));
     }
 
     @Test
-    public void testSetNodeMapper() {
+    void setNodeMapper() {
         NodeMapper mapper = mock(NodeMapper.class);
 
         NodeFactory factory = new NodeFactory();
         NodeFactory output = factory.setNodeMapper(mapper);
 
-        assertNotNull(output);
-        assertEquals(factory, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(factory);
     }
 
     @Test
-    public void testSetNodeMapperRejectsNullMappers() {
+    void setNodeMapperRejectsNullMappers() {
         NodeFactory factory = new NodeFactory();
-        assertThrows(IllegalArgumentException.class, () -> factory.setNodeMapper(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.setNodeMapper(null));
     }
 
     @Test
-    public void testBuildNode() {
+    void buildNode() {
         Owner owner = TestUtil.createOwner();
         Class cls = Product.class;
         String id = "test_id";
@@ -140,18 +137,18 @@ public class NodeFactoryTest {
         EntityNode output = factory.buildNode(owner, cls, id);
 
         // Verify the node isn't null and came from our builder
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         verify(builder, times(1)).buildNode(eq(factory), eq(entityMapper), eq(owner), eq(id));
 
         // Verify that it was persisted in the node mapper
         EntityNode mapped = nodeMapper.getNode(cls, id);
 
-        assertNotNull(mapped);
-        assertEquals(output, mapped);
+        assertThat(mapped).isNotNull();
+        assertThat(mapped).isEqualTo(output);
     }
 
     @Test
-    public void testBuildNodeUsesMapperCache() {
+    void buildNodeUsesMapperCache() {
         Owner owner = TestUtil.createOwner();
         Class cls = Product.class;
         String id = "test_id";
@@ -169,24 +166,24 @@ public class NodeFactoryTest {
         EntityNode output = factory.buildNode(owner, cls, id);
 
         // Verify the node isn't null and came from our mapper
-        assertNotNull(output);
-        assertSame(node, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(node);
 
         verify(builder, never()).buildNode(eq(factory), Mockito.any(EntityMapper.class), eq(owner), eq(id));
     }
 
     @Test
-    public void testBuildNodeRequiresMapper() {
+    void buildNodeRequiresMapper() {
         Owner owner = TestUtil.createOwner();
         Class cls = Product.class;
         String id = "test_id";
 
         NodeFactory factory = new NodeFactory();
-        assertThrows(IllegalStateException.class, () -> factory.buildNode(owner, cls, id));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> factory.buildNode(owner, cls, id));
     }
 
     @Test
-    public void testBuildNodeRequiresBuilder() {
+    void buildNodeRequiresBuilder() {
         Owner owner = TestUtil.createOwner();
         Class cls = Product.class;
         String id = "test_id";
@@ -196,11 +193,11 @@ public class NodeFactoryTest {
         NodeFactory factory = new NodeFactory()
             .setNodeMapper(mapper);
 
-        assertThrows(IllegalStateException.class, () -> factory.buildNode(owner, cls, id));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> factory.buildNode(owner, cls, id));
     }
 
     @Test
-    public void testBuildNodeRequiresBuilderForEntityClass() {
+    void buildNodeRequiresBuilderForEntityClass() {
         Owner owner = TestUtil.createOwner();
         Class cls = Product.class;
         String id = "test_id";
@@ -214,13 +211,13 @@ public class NodeFactoryTest {
             .setNodeMapper(mapper)
             .addBuilder(builder);
 
-        assertThrows(IllegalStateException.class, () -> factory.buildNode(owner, cls, id));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> factory.buildNode(owner, cls, id));
         verify(builder, never()).buildNode(Mockito.any(NodeFactory.class), Mockito.any(EntityMapper.class),
             Mockito.any(Owner.class), anyString());
     }
 
     @Test
-    public void testBuildNodeRequiresBuildersToReturnValidNode() {
+    void buildNodeRequiresBuildersToReturnValidNode() {
         Owner owner = TestUtil.createOwner();
         Class cls = Product.class;
         String id = "test_id";
@@ -236,7 +233,7 @@ public class NodeFactoryTest {
             .addMapper(entityMapper)
             .addBuilder(builder);
 
-        assertThrows(IllegalStateException.class, () -> factory.buildNode(owner, cls, id));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> factory.buildNode(owner, cls, id));
         verify(builder, times(1)).buildNode(eq(factory), eq(entityMapper), eq(owner), eq(id));
     }
 

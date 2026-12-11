@@ -14,9 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 
@@ -24,10 +22,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-public class ConsumerTypeTest extends DatabaseTestFixture {
+class ConsumerTypeTest extends DatabaseTestFixture {
 
     @Test
-    public void testSomething() {
+    void something() {
         beginTransaction();
 
         ConsumerType ct = new ConsumerType("standard-system");
@@ -38,28 +36,28 @@ public class ConsumerTypeTest extends DatabaseTestFixture {
         List<?> results = this.getEntityManager().createQuery("select ct from ConsumerType as ct")
             .getResultList();
 
-        assertEquals(1, results.size());
+        assertThat(results.size()).isOne();
     }
 
     @Test
-    public void testIsType() {
+    void isType() {
         ConsumerType ct = new ConsumerType("system");
 
-        assertTrue(ct.isType(ConsumerType.ConsumerTypeEnum.SYSTEM));
+        assertThat(ct.isType(ConsumerType.ConsumerTypeEnum.SYSTEM)).isTrue();
     }
 
     @Test
-    public void testEquals() {
+    void equals() {
         ConsumerType ct = new ConsumerType("system");
         ConsumerType ct1 = new ConsumerType("system");
         ConsumerType ct2 = new ConsumerType("fake");
 
-        assertTrue(ct.equals(ct1));
-        assertFalse(ct.equals(ct2));
-        assertFalse(ct.equals(1));
+        assertThat(ct1).isEqualTo(ct);
+        assertThat(ct2).isNotEqualTo(ct);
+        assertThat(ct).isNotEqualTo(1);
 
         ct.setId("10");
         ct1.setId("11");
-        assertTrue(ct.equals(ct1));
+        assertThat(ct1).isEqualTo(ct);
     }
 }

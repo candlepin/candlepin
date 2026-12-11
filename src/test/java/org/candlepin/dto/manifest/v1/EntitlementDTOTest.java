@@ -14,9 +14,8 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.AbstractDTOTest;
 
@@ -27,7 +26,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
 
 
 /**
@@ -103,7 +101,7 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
     }
 
     @Test
-    public void testAddCertificateWithAbsentCertificate() {
+    void addCertificateWithAbsentCertificate() {
         EntitlementDTO dto = new EntitlementDTO();
 
         CertificateDTO certDTO = new CertificateDTO();
@@ -111,11 +109,11 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
         certDTO.setKey("cert-key-1");
         certDTO.setCertificate("cert-cert-1");
         certDTO.setSerial(new CertificateSerialDTO());
-        assertTrue(dto.addCertificate(certDTO));
+        assertThat(dto.addCertificate(certDTO)).isTrue();
     }
 
     @Test
-    public void testAddCertificateWithPresentCertificate() {
+    void addCertificateWithPresentCertificate() {
         EntitlementDTO dto = new EntitlementDTO();
 
         CertificateDTO certDTO = new CertificateDTO();
@@ -123,25 +121,25 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
         certDTO.setKey("cert-key-2");
         certDTO.setCertificate("cert-cert-2");
         certDTO.setSerial(new CertificateSerialDTO());
-        assertTrue(dto.addCertificate(certDTO));
+        assertThat(dto.addCertificate(certDTO)).isTrue();
 
         CertificateDTO certDTO2 = new CertificateDTO();
         certDTO2.setId("cert-id-2");
         certDTO2.setKey("cert-key-2");
         certDTO2.setCertificate("cert-cert-2");
         certDTO2.setSerial(new CertificateSerialDTO());
-        assertFalse(dto.addCertificate(certDTO2));
+        assertThat(dto.addCertificate(certDTO2)).isFalse();
     }
 
     @Test
-    public void testAddCertificateWithNullInput() {
+    void addCertificateWithNullInput() {
         EntitlementDTO dto = new EntitlementDTO();
 
-        assertThrows(IllegalArgumentException.class, () -> dto.addCertificate(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addCertificate(null));
     }
 
     @Test
-    public void testAddCertificateWithEmptyId() {
+    void addCertificateWithEmptyId() {
         EntitlementDTO dto = new EntitlementDTO();
 
         CertificateDTO certDTO = new CertificateDTO();
@@ -150,11 +148,11 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
         certDTO.setCertificate("cert-cert-3");
         certDTO.setSerial(new CertificateSerialDTO());
 
-        assertThrows(IllegalArgumentException.class, () -> dto.addCertificate(certDTO));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addCertificate(certDTO));
     }
 
     @Test
-    public void testAddCertificateWithEmptyKey() {
+    void addCertificateWithEmptyKey() {
         EntitlementDTO dto = new EntitlementDTO();
 
         CertificateDTO certDTO = new CertificateDTO();
@@ -163,11 +161,11 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
         certDTO.setCertificate("cert-cert-4");
         certDTO.setSerial(new CertificateSerialDTO());
 
-        assertThrows(IllegalArgumentException.class, () -> dto.addCertificate(certDTO));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addCertificate(certDTO));
     }
 
     @Test
-    public void testAddCertificateWithEmptyCert() {
+    void addCertificateWithEmptyCert() {
         EntitlementDTO dto = new EntitlementDTO();
 
         CertificateDTO certDTO = new CertificateDTO();
@@ -176,11 +174,11 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
         certDTO.setCertificate("");
         certDTO.setSerial(new CertificateSerialDTO());
 
-        assertThrows(IllegalArgumentException.class, () -> dto.addCertificate(certDTO));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addCertificate(certDTO));
     }
 
     @Test
-    public void testAddCertificateWithNullSerial() {
+    void addCertificateWithNullSerial() {
         EntitlementDTO dto = new EntitlementDTO();
 
         CertificateDTO certDTO = new CertificateDTO();
@@ -189,6 +187,6 @@ public class EntitlementDTOTest  extends AbstractDTOTest<EntitlementDTO> {
         certDTO.setCertificate("cert-cert-6");
         certDTO.setSerial(null);
 
-        assertThrows(IllegalArgumentException.class, () -> dto.addCertificate(certDTO));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addCertificate(certDTO));
     }
 }

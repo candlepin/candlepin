@@ -15,13 +15,8 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -47,11 +42,10 @@ import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceException;
 
 
-
 /**
  * ContentCuratorTest
  */
-public class ContentCuratorTest extends DatabaseTestFixture {
+class ContentCuratorTest extends DatabaseTestFixture {
 
     private Product createProductWithContent(Owner owner, Content... contents) {
         String productId = "test-product-" + TestUtil.randomInt();
@@ -67,7 +61,7 @@ public class ContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCannotPersistIdenticalProducts() {
+    void cannotPersistIdenticalProducts() {
         Content c1 = new Content("test-content")
             .setName("test-content")
             .setType("content-type")
@@ -83,7 +77,7 @@ public class ContentCuratorTest extends DatabaseTestFixture {
             .setLabel("content-label")
             .setVendor("content-vendor");
 
-        assertThrows(PersistenceException.class, () -> this.contentCurator.create(c2, true));
+        assertThatExceptionOfType(PersistenceException.class).isThrownBy(() -> this.contentCurator.create(c2, true));
     }
 
     /**
@@ -138,19 +132,19 @@ public class ContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentById() {
+    void getContentById() {
         Content content1 = this.createNamespacedContent("test_content-1", null); // global namespace
         Content content2 = this.createNamespacedContent("test_content-2", "namespace-1");
         Content content3 = this.createNamespacedContent("test_content-3", "namespace-2");
 
         Content output = this.contentCurator.getContentById(content2.getNamespace(), content2.getId());
-        assertEquals(content2, output);
+        assertThat(output).isEqualTo(content2);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "namespace-1")
-    public void testGetContentByIdRestrictsLookupToNamespace(String namespace) {
+    void getContentByIdRestrictsLookupToNamespace(String namespace) {
         String id = "test_content-1";
 
         Content content1 = this.createNamespacedContent(id, namespace);
@@ -161,29 +155,29 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         }
 
         Content output = this.contentCurator.getContentById(namespace, id);
-        assertEquals(content1, output);
+        assertThat(output).isEqualTo(content1);
     }
 
     @Test
-    public void testGetContentByIdDoesNotFallBackToGlobalNamespace() {
+    void getContentByIdDoesNotFallBackToGlobalNamespace() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
 
         Content output = this.contentCurator.getContentById("namespace-1", content1.getId());
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetContentByIdHandlesNullContentId() {
+    void getContentByIdHandlesNullContentId() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-1", "namespace-1");
 
         Content output = this.contentCurator.getContentById("namespace-1", null);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testGetContentByIdWithLockMode(LockModeType lockMode) {
+    void getContentByIdWithLockMode(LockModeType lockMode) {
         String id = "test_content-1";
 
         Content content1 = this.createNamespacedContent(id, null); // global namespace
@@ -192,11 +186,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Content content4 = this.createNamespacedContent(id, "namespace-2");
 
         Content output = this.contentCurator.getContentById(content2.getNamespace(), id, lockMode);
-        assertEquals(content2, output);
+        assertThat(output).isEqualTo(content2);
     }
 
     @Test
-    public void testGetContentsByIds() {
+    void getContentsByIds() {
         Content content1 = this.createNamespacedContent("test_content-1", null); // global namespace
         Content content2 = this.createNamespacedContent("test_content-2", "namespace-1");
         Content content3 = this.createNamespacedContent("test_content-3", "namespace-1");
@@ -211,14 +205,13 @@ public class ContentCuratorTest extends DatabaseTestFixture {
 
         Map<String, Content> output = this.contentCurator.getContentsByIds(namespace, ids);
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "namespace-1")
-    public void testGetContentsByIdsRestrictsLookupToNamespace(String namespace) {
+    void getContentsByIdsRestrictsLookupToNamespace(String namespace) {
         Map<String, List<Content>> contentMap = new HashMap<>();
 
         for (String ns : List.of("", "namespace-1", "namespace-2")) {
@@ -239,12 +232,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Map<String, Content> output = this.contentCurator.getContentsByIds(namespace, ids);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testGetContentsByIdsDoesNotFallBackToGlobalNamespace() {
+    void getContentsByIdsDoesNotFallBackToGlobalNamespace() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-2", "namespace-1");
 
@@ -252,24 +244,22 @@ public class ContentCuratorTest extends DatabaseTestFixture {
             List.of(content1.getId()));
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetContentsByIdsHandlesNullCollection() {
+    void getContentsByIdsHandlesNullCollection() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-1", "namespace-1");
 
         Map<String, Content> output = this.contentCurator.getContentsByIds("namespace-1", null);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetContentsByIdsHandlesNullElements() {
+    void getContentsByIdsHandlesNullElements() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-1", "namespace-1");
 
@@ -278,14 +268,13 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Map<String, Content> output = this.contentCurator.getContentsByIds("namespace-1", ids);
 
         assertThat(output)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(content2.getId(), content2);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testGetContentsByIdsWithLockMode(LockModeType lockMode) {
+    void getContentsByIdsWithLockMode(LockModeType lockMode) {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -304,14 +293,13 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Map<String, Content> output = this.contentCurator.getContentsByIds("namespace-1", ids, lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "namespace-1", "bad_namespace" })
-    public void testGetContentsByNamespaceRestrictsLookupToNamespace(String namespace) {
+    void getContentsByNamespaceRestrictsLookupToNamespace(String namespace) {
         Map<String, List<Content>> contentMap = new HashMap<>();
 
         for (String ns : List.of("", "namespace-1", "namespace-2")) {
@@ -327,13 +315,12 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         List<Content> output = this.contentCurator.getContentsByNamespace(namespace);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testGetContentsByNamespaceWithLockMode(LockModeType lockMode) {
+    void getContentsByNamespaceWithLockMode(LockModeType lockMode) {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -348,12 +335,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         List<Content> output = this.contentCurator.getContentsByNamespace("namespace-1", lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testResolveContentId() {
+    void resolveContentId() {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -364,43 +350,43 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Content output = this.contentCurator.resolveContentId(content1ns1.getNamespace(),
             content2ns1.getId());
 
-        assertEquals(content2ns1, output);
+        assertThat(output).isEqualTo(content2ns1);
     }
 
     @Test
-    public void testResolveContentIdFallsBackToGlobalNamespace() {
+    void resolveContentIdFallsBackToGlobalNamespace() {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
 
         Content output = this.contentCurator.resolveContentId("namespace-1", content1nsG.getId());
-        assertEquals(content1nsG, output);
+        assertThat(output).isEqualTo(content1nsG);
     }
 
     @Test
-    public void testResolveContentIdDoesNotFallbackFromGlobalNamespace() {
+    void resolveContentIdDoesNotFallbackFromGlobalNamespace() {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
 
         Content output = this.contentCurator.resolveContentId(null, content1nsG.getId());
-        assertEquals(content1nsG, output);
+        assertThat(output).isEqualTo(content1nsG);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_content-404" })
-    public void testResolveContentIdHandlesInvalidContentIds(String id) {
+    void resolveContentIdHandlesInvalidContentIds(String id) {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
 
         Content output = this.contentCurator.resolveContentId("namespace-1", id);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testResolveContentIdWithLockMode(LockModeType lockMode) {
+    void resolveContentIdWithLockMode(LockModeType lockMode) {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -410,11 +396,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
 
         Content output = this.contentCurator.resolveContentId("namespace-1", "test_content-1", lockMode);
 
-        assertEquals(content1ns1, output);
+        assertThat(output).isEqualTo(content1ns1);
     }
 
     @Test
-    public void testResolveContentIds() {
+    void resolveContentIds() {
         Content content1 = this.createNamespacedContent("test_content-1", null); // global namespace
         Content content2 = this.createNamespacedContent("test_content-2", "namespace-1");
         Content content3 = this.createNamespacedContent("test_content-3", "namespace-1");
@@ -429,14 +415,13 @@ public class ContentCuratorTest extends DatabaseTestFixture {
 
         Map<String, Content> output = this.contentCurator.resolveContentIds(namespace, ids);
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "namespace-1", "namespace-404" })
-    public void testResolveContentIdsPrefersSpecifiedNamespaceOverGlobal(String namespace) {
+    void resolveContentIdsPrefersSpecifiedNamespaceOverGlobal(String namespace) {
         Map<String, List<Content>> contentMap = new HashMap<>();
 
         for (String ns : List.of("", "namespace-1", "namespace-2")) {
@@ -461,12 +446,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Map<String, Content> output = this.contentCurator.resolveContentIds(namespace, ids);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testResolveContentIdsCanFallBackToGlobalNamespace() {
+    void resolveContentIdsCanFallBackToGlobalNamespace() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-2", "namespace-1");
 
@@ -474,26 +458,24 @@ public class ContentCuratorTest extends DatabaseTestFixture {
             List.of(content1.getId(), content2.getId()));
 
         assertThat(output)
-            .isNotNull()
             .hasSize(2)
             .containsEntry(content1.getId(), content1)
             .containsEntry(content2.getId(), content2);
     }
 
     @Test
-    public void testResolveContentIdsHandlesNullCollection() {
+    void resolveContentIdsHandlesNullCollection() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-1", "namespace-1");
 
         Map<String, Content> output = this.contentCurator.resolveContentIds("namespace-1", null);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testResolveContentIdsHandlesNullElements() {
+    void resolveContentIdsHandlesNullElements() {
         Content content1 = this.createNamespacedContent("test_content-1", null);
         Content content2 = this.createNamespacedContent("test_content-1", "namespace-1");
 
@@ -502,14 +484,13 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Map<String, Content> output = this.contentCurator.resolveContentIds("namespace-1", ids);
 
         assertThat(output)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(content2.getId(), content2);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testResolveContentIdsWithLockMode(LockModeType lockMode) {
+    void resolveContentIdsWithLockMode(LockModeType lockMode) {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -527,12 +508,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Map<String, Content> output = this.contentCurator.resolveContentIds("namespace-1", ids, lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testResolveContentsByNamespaceRestrictsLookupToNamespace() {
+    void resolveContentsByNamespaceRestrictsLookupToNamespace() {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -548,12 +528,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Collection<Content> output = this.contentCurator.resolveContentsByNamespace("namespace-1");
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testResolveContentsByNamespaceFallsBackToGlobalNamespace() {
+    void resolveContentsByNamespaceFallsBackToGlobalNamespace() {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content2nsG = this.createNamespacedContent("test_content-2", null);
@@ -565,12 +544,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Collection<Content> output = this.contentCurator.resolveContentsByNamespace("namespace-1");
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testResolveContentsByNamespaceWithGlobalNamespaceHasNoFallback() {
+    void resolveContentsByNamespaceWithGlobalNamespaceHasNoFallback() {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content2nsG = this.createNamespacedContent("test_content-2", null);
@@ -582,13 +560,12 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Collection<Content> output = this.contentCurator.resolveContentsByNamespace(null);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testResolveContentsByNamespaceWithLockMode(LockModeType lockMode) {
+    void resolveContentsByNamespaceWithLockMode(LockModeType lockMode) {
         Content content1nsG = this.createNamespacedContent("test_content-1", null);
         Content content1ns1 = this.createNamespacedContent("test_content-1", "namespace-1");
         Content content1ns2 = this.createNamespacedContent("test_content-1", "namespace-2");
@@ -601,12 +578,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Collection<Content> output = this.contentCurator.resolveContentsByNamespace("namespace-1", lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testBulkDeleteByUuids() {
+    void bulkDeleteByUuids() {
         Content content1 = this.createContent();
         Content content2 = this.createContent();
         Content content3 = this.createContent();
@@ -621,14 +597,14 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         this.contentCurator.clear();
 
         int output = this.contentCurator.bulkDeleteByUuids(Set.of(content1.getUuid(), content2.getUuid()));
-        assertEquals(2, output);
+        assertThat(output).isEqualTo(2);
 
         assertIterableEquals(List.of(content3), this.contentCurator
             .getContentsByUuids(List.of(content1.getUuid(), content2.getUuid(), content3.getUuid())));
     }
 
     @Test
-    public void testBulkDeleteByUuidsCascadesToChildren() {
+    void bulkDeleteByUuidsCascadesToChildren() {
         // Impl note: aside from the required fields, we *must* set some modified/required product IDs
         // to populate the child collection table for this test.
 
@@ -653,26 +629,26 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         this.contentCurator.clear();
 
         int output = this.contentCurator.bulkDeleteByUuids(Set.of(content1.getUuid(), content2.getUuid()));
-        assertEquals(2, output);
+        assertThat(output).isEqualTo(2);
 
-        assertNull(this.contentCurator.get(content1.getUuid()));
-        assertNull(this.contentCurator.get(content2.getUuid()));
+        assertThat(this.contentCurator.get(content1.getUuid())).isNull();
+        assertThat(this.contentCurator.get(content2.getUuid())).isNull();
     }
 
     @Test
-    public void testBulkDeleteByUuidsHandlesEmptyInput() {
+    void bulkDeleteByUuidsHandlesEmptyInput() {
         int output = this.contentCurator.bulkDeleteByUuids(Set.of());
-        assertEquals(0, output);
+        assertThat(output).isZero();
     }
 
     @Test
-    public void testBulkDeleteByUuidsHandlesNullInput() {
+    void bulkDeleteByUuidsHandlesNullInput() {
         int output = this.contentCurator.bulkDeleteByUuids(null);
-        assertEquals(0, output);
+        assertThat(output).isZero();
     }
 
     @Test
-    public void testGetProductsReferencingContent() {
+    void getProductsReferencingContent() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -687,21 +663,18 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Set<String> input = Set.of(content1.getUuid(), content2.getUuid(), content3.getUuid());
 
         Map<String, Set<String>> output = this.contentCurator.getProductsReferencingContent(input);
-        assertNotNull(output);
-        assertEquals(3, output.size());
-
-        assertTrue(output.containsKey(content1.getUuid()));
-        assertEquals(Set.of(product1.getUuid()), output.get(content1.getUuid()));
-
-        assertTrue(output.containsKey(content2.getUuid()));
-        assertEquals(Set.of(product2.getUuid()), output.get(content2.getUuid()));
-
-        assertTrue(output.containsKey(content3.getUuid()));
-        assertEquals(Set.of(product2.getUuid()), output.get(content3.getUuid()));
+        assertThat(output)
+                .hasSize(3)
+                .containsKey(content1.getUuid())
+                .containsEntry(content1.getUuid(), Set.of(product1.getUuid()))
+                .containsKey(content2.getUuid())
+                .containsEntry(content2.getUuid(), Set.of(product2.getUuid()))
+                .containsKey(content3.getUuid())
+                .containsEntry(content3.getUuid(), Set.of(product2.getUuid()));
     }
 
     @Test
-    public void testGetProductsRefrencingContentWithMultipleReferences() {
+    void getProductsRefrencingContentWithMultipleReferences() {
         Owner owner = this.createOwner();
 
         Content content1 = this.createContent();
@@ -715,21 +688,18 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Set<String> input = Set.of(content1.getUuid(), content2.getUuid(), content3.getUuid());
 
         Map<String, Set<String>> output = this.contentCurator.getProductsReferencingContent(input);
-        assertNotNull(output);
-        assertEquals(3, output.size());
-
-        assertTrue(output.containsKey(content1.getUuid()));
-        assertEquals(Set.of(product1.getUuid(), product3.getUuid()), output.get(content1.getUuid()));
-
-        assertTrue(output.containsKey(content2.getUuid()));
-        assertEquals(Set.of(product1.getUuid(), product2.getUuid()), output.get(content2.getUuid()));
-
-        assertTrue(output.containsKey(content3.getUuid()));
-        assertEquals(Set.of(product2.getUuid(), product3.getUuid()), output.get(content3.getUuid()));
+        assertThat(output)
+                .hasSize(3)
+                .containsKey(content1.getUuid())
+                .containsEntry(content1.getUuid(), Set.of(product1.getUuid(), product3.getUuid()))
+                .containsKey(content2.getUuid())
+                .containsEntry(content2.getUuid(), Set.of(product1.getUuid(), product2.getUuid()))
+                .containsKey(content3.getUuid())
+                .containsEntry(content3.getUuid(), Set.of(product2.getUuid(), product3.getUuid()));
     }
 
     @Test
-    public void testGetProductsReferencingContentWithNoReferences() {
+    void getProductsReferencingContentWithNoReferences() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -744,22 +714,22 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Set<String> input = Set.of(content1.getUuid(), content2.getUuid(), content3.getUuid());
 
         Map<String, Set<String>> output = this.contentCurator.getProductsReferencingContent(input);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetProductsReferencingContentHandlesEmptyInput() {
+    void getProductsReferencingContentHandlesEmptyInput() {
         Map<String, Set<String>> output = this.contentCurator.getProductsReferencingContent(Set.of());
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetProductsReferencingContentHandlesNullInput() {
+    void getProductsReferencingContentHandlesNullInput() {
         Map<String, Set<String>> output = this.contentCurator.getProductsReferencingContent(null);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     private Product createProductWithContent(String productId, int contentCount) {
@@ -778,7 +748,7 @@ public class ContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetChildrenContentOfProductsByUuids() {
+    void getChildrenContentOfProductsByUuids() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -799,12 +769,12 @@ public class ContentCuratorTest extends DatabaseTestFixture {
             .collect(Collectors.toList());
 
         Set<Content> output = this.contentCurator.getChildrenContentOfProductsByUuids(input);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testGetChildrenContentOfProductsByUuidsIgnoresInvalidProductUuids() {
+    void getChildrenContentOfProductsByUuidsIgnoresInvalidProductUuids() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -823,13 +793,13 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         List<String> input = Arrays.asList(product2.getUuid(), "invalid", product3.getUuid(), null);
 
         Set<Content> output = this.contentCurator.getChildrenContentOfProductsByUuids(input);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetChildrenContentOfProductsByUuidsHandlesNullAndEmptyCollections(List<String> input) {
+    void getChildrenContentOfProductsByUuidsHandlesNullAndEmptyCollections(List<String> input) {
         // Create some products just to ensure it doesn't pull random existing things for this case
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
@@ -840,12 +810,12 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Product product4 = this.createProductWithContent("p4", 4);
 
         Set<Content> output = this.contentCurator.getChildrenContentOfProductsByUuids(input);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetActiveContentByOwnerEmpty() {
+    void getActiveContentByOwnerEmpty() {
         Owner owner = createOwner();
 
         List<ProductContent> activeContentByOwner = contentCurator.getActiveContentByOwner(owner.getId());
@@ -855,7 +825,7 @@ public class ContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetActiveContentByOwner() {
+    void getActiveContentByOwner() {
         Owner owner = createOwner();
         Content content1 = createContent();
         Content content2 = createContent();
@@ -877,7 +847,7 @@ public class ContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetActiveContentByOwnerMultipleOwners() {
+    void getActiveContentByOwnerMultipleOwners() {
         Owner owner1 = createOwner();
         Owner owner2 = createOwner();
         Content content1 = createContent();
@@ -912,7 +882,7 @@ public class ContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetRequiredProductIds() {
+    void getRequiredProductIds() {
         Owner owner = this.createOwner();
 
         Content content1 = this.createContentWithRequiredProductIds("test_content-1",
@@ -933,12 +903,12 @@ public class ContentCuratorTest extends DatabaseTestFixture {
 
         assertThat(output)
             .isNotNull()
-            .hasSize(expected.size())
+            .hasSameSizeAs(expected)
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testGetRequiredProductIdsExcludesInvalidConsumerUuids() {
+    void getRequiredProductIdsExcludesInvalidConsumerUuids() {
         Content content1 = this.createContentWithRequiredProductIds("test_content-1",
             Set.of("p1", "p2", "p3"));
 
@@ -951,41 +921,40 @@ public class ContentCuratorTest extends DatabaseTestFixture {
 
         assertThat(output)
             .isNotNull()
-            .hasSize(expected.size())
+            .hasSameSizeAs(expected)
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetRequiredProductIdsWithNoInputReturnsEmptyMap(Collection<String> cuuids) {
+    void getRequiredProductIdsWithNoInputReturnsEmptyMap(Collection<String> cuuids) {
         Map<String, Set<String>> output = this.contentCurator.getRequiredProductIds(cuuids);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testContentHasParentProductsWithoutParentProduct() {
+    void contentHasParentProductsWithoutParentProduct() {
         Content content = this.createContent();
 
-        assertFalse(this.contentCurator.contentHasParentProducts(content));
+        assertThat(this.contentCurator.contentHasParentProducts(content)).isFalse();
     }
 
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
-    public void testContentHasParentProductsWithSingleParentProduct(boolean enabled) {
+    void contentHasParentProductsWithSingleParentProduct(boolean enabled) {
         Content content = this.createContent();
 
         Product product = this.createProduct().addContent(content, enabled);
         this.productCurator.merge(product);
 
-        assertTrue(this.contentCurator.contentHasParentProducts(content));
+        assertThat(this.contentCurator.contentHasParentProducts(content)).isTrue();
     }
 
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
-    public void testContentHasParentProductsWithMultipleParentProducts(boolean enabled) {
+    void contentHasParentProductsWithMultipleParentProducts(boolean enabled) {
         Content content = this.createContent();
 
         Product product1 = this.createProduct();
@@ -997,11 +966,11 @@ public class ContentCuratorTest extends DatabaseTestFixture {
             this.productCurator.merge(product);
         }
 
-        assertTrue(this.contentCurator.contentHasParentProducts(content));
+        assertThat(this.contentCurator.contentHasParentProducts(content)).isTrue();
     }
 
     @Test
-    public void testContentHasParentProductsWithMultipleParentProductsMixedEnablement() {
+    void contentHasParentProductsWithMultipleParentProductsMixedEnablement() {
         Content content = this.createContent();
 
         Product product1 = this.createProduct().addContent(content, true);
@@ -1011,22 +980,22 @@ public class ContentCuratorTest extends DatabaseTestFixture {
         Product product3 = this.createProduct().addContent(content, true);
         this.productCurator.merge(product3);
 
-        assertTrue(this.contentCurator.contentHasParentProducts(content));
+        assertThat(this.contentCurator.contentHasParentProducts(content)).isTrue();
     }
 
     @Test
-    public void testContentHasParentProductsWithNullContent() {
-        assertFalse(this.contentCurator.contentHasParentProducts(null));
+    void contentHasParentProductsWithNullContent() {
+        assertThat(this.contentCurator.contentHasParentProducts(null)).isFalse();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_uuid" })
-    public void testContentHasParentProductsWithUnmanagedContent(String uuid) {
+    void contentHasParentProductsWithUnmanagedContent(String uuid) {
         Content content = new Content()
             .setUuid(uuid);
 
         // This should not throw an exception or otherwise fail
-        assertFalse(this.contentCurator.contentHasParentProducts(content));
+        assertThat(this.contentCurator.contentHasParentProducts(content)).isFalse();
     }
 }

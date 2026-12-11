@@ -14,11 +14,9 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -48,13 +46,12 @@ import org.xnap.commons.i18n.I18nFactory;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.io.StringReader;
 import java.util.Locale;
 import java.util.Map;
 
 
-public class ConsumerImporterTest {
+class ConsumerImporterTest {
 
     private ConsumerImporter importer;
     private ObjectMapper mapper;
@@ -64,7 +61,7 @@ public class ConsumerImporterTest {
     private I18n i18n;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         curator = mock(OwnerCurator.class);
         serialCurator = mock(CertificateSerialCurator.class);
         idCertCurator = mock(IdentityCertificateCurator.class);
@@ -77,16 +74,16 @@ public class ConsumerImporterTest {
     }
 
     @Test
-    public void importShouldCreateAValidConsumer() throws IOException {
+    void importShouldCreateAValidConsumer() throws Exception {
         ConsumerDTO consumer = importer.createObject(mapper,
             new StringReader("{\"uuid\":\"test-uuid\",\"name\":\"test-name\"}"));
 
-        assertEquals("test-uuid", consumer.getUuid());
-        assertEquals("test-name", consumer.getName());
+        assertThat(consumer.getUuid()).isEqualTo("test-uuid");
+        assertThat(consumer.getName()).isEqualTo("test-name");
     }
 
     @Test
-    public void importHandlesUnknownPropertiesGracefully() throws Exception {
+    void importHandlesUnknownPropertiesGracefully() throws Exception {
         // Override default config to error out on unknown properties:
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "false"));
@@ -94,23 +91,22 @@ public class ConsumerImporterTest {
 
         ConsumerDTO consumer = importer.createObject(
             mapper, new StringReader("{\"uuid\":\"test-uuid\", \"unknown\":\"notreal\"}"));
-        assertEquals("test-uuid", consumer.getUuid());
+        assertThat(consumer.getUuid()).isEqualTo("test-uuid");
     }
 
     @Test
-    public void importFailsOnUnknownPropertiesWithNonDefaultConfig() {
+    void importFailsOnUnknownPropertiesWithNonDefaultConfig() {
         // Override default config to error out on unknown properties:
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "true"));
         this.mapper = ObjectMapperFactory.getSyncObjectMapper(config);
 
         String json = "{\"uuid\":\"test-uuid\", \"unknown\":\"notreal\"}";
-        assertThrows(DatabindException.class,
-            () -> importer.createObject(mapper, new StringReader(json)));
+        assertThatExceptionOfType(DatabindException.class).isThrownBy(() -> importer.createObject(mapper, new StringReader(json)));
     }
 
     @Test
-    public void importConsumerWithNullUuidOnOwnerShouldSetUuid() throws ImporterException {
+    void importConsumerWithNullUuidOnOwnerShouldSetUuid() throws Exception {
         OwnerDTO ownerDTO = mock(OwnerDTO.class);
         Owner owner = mock(Owner.class);
         ConsumerDTO consumer = mock(ConsumerDTO.class);
@@ -132,13 +128,13 @@ public class ConsumerImporterTest {
         ArgumentCaptor<UpstreamConsumer> arg = ArgumentCaptor.forClass(UpstreamConsumer.class);
 
         verify(owner).setUpstreamConsumer(arg.capture());
-        assertEquals("test-uuid", arg.getValue().getUuid());
-        assertEquals(expectedCdnUrl, arg.getValue().getCdnUrl());
+        assertThat(arg.getValue().getUuid()).isEqualTo("test-uuid");
+        assertThat(arg.getValue().getCdnUrl()).isEqualTo(expectedCdnUrl);
         verify(curator).merge(owner);
     }
 
     @Test
-    public void importConsumerWithSameUuidOnOwnerShouldDoNothing() throws ImporterException {
+    void importConsumerWithSameUuidOnOwnerShouldDoNothing() throws Exception {
         Owner owner = mock(Owner.class);
         OwnerDTO ownerDTO = mock(OwnerDTO.class);
         ConsumerDTO consumer = mock(ConsumerDTO.class);
@@ -158,11 +154,11 @@ public class ConsumerImporterTest {
         ArgumentCaptor<Owner> arg = ArgumentCaptor.forClass(Owner.class);
 
         verify(curator).merge(arg.capture());
-        assertEquals("test-uuid", arg.getValue().getUpstreamUuid());
+        assertThat(arg.getValue().getUpstreamUuid()).isEqualTo("test-uuid");
     }
 
     @Test
-    public void importConsumerWithSameUuidOnAnotherOwnerShouldThrowException() {
+    void importConsumerWithSameUuidOnAnotherOwnerShouldThrowException() {
         Owner owner = new Owner();
         UpstreamConsumer uc = new UpstreamConsumer("test-uuid");
         owner.setUpstreamConsumer(uc);
@@ -176,12 +172,11 @@ public class ConsumerImporterTest {
             .setUpstreamConsumer(uc);
         when(curator.getByUpstreamUuid(consumer.getUuid())).thenReturn(anotherOwner);
 
-        assertThrows(SyncDataFormatException.class,
-            () -> importer.store(owner, consumer, new ConflictOverrides(), null));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.store(owner, consumer, new ConflictOverrides(), null));
     }
 
     @Test
-    public void importConsumerWithMismatchedUuidShouldThrowException() throws ImporterException {
+    void importConsumerWithMismatchedUuidShouldThrowException() throws Exception {
         Owner owner = mock(Owner.class);
         OwnerDTO ownerDTO = mock(OwnerDTO.class);
         ConsumerDTO consumer = mock(ConsumerDTO.class);
@@ -191,17 +186,16 @@ public class ConsumerImporterTest {
 
         try {
             importer.store(owner, consumer, new ConflictOverrides(), null);
-            fail();
+            fail("");
         }
         catch (ImportConflictException e) {
-            assertFalse(e.message().getConflicts().isEmpty());
-            assertTrue(e.message().getConflicts().contains(
-                Importer.Conflict.DISTRIBUTOR_CONFLICT));
+            assertThat(e.message().getConflicts()).isNotEmpty();
+            assertThat(e.message().getConflicts()).contains(Importer.Conflict.DISTRIBUTOR_CONFLICT);
         }
     }
 
     @Test
-    public void importConsumerWithMismatchedUuidShouldNotThrowExceptionIfForced() throws ImporterException {
+    void importConsumerWithMismatchedUuidShouldNotThrowExceptionIfForced() throws Exception {
         Owner owner = mock(Owner.class);
         OwnerDTO ownerDTO = mock(OwnerDTO.class);
         ConsumerDTO consumer = mock(ConsumerDTO.class);
@@ -221,25 +215,24 @@ public class ConsumerImporterTest {
         ArgumentCaptor<UpstreamConsumer> arg = ArgumentCaptor.forClass(UpstreamConsumer.class);
 
         verify(owner).setUpstreamConsumer(arg.capture());
-        assertEquals("test-uuid", arg.getValue().getUuid());
+        assertThat(arg.getValue().getUuid()).isEqualTo("test-uuid");
         verify(curator).merge(owner);
     }
 
     @Test
-    public void importConsumerWithNullUuidOnConsumerShouldThrowException() {
+    void importConsumerWithNullUuidOnConsumerShouldThrowException() {
         Owner owner = new Owner();
         ConsumerDTO consumer = new ConsumerDTO();
         consumer.setUuid(null);
 
-        assertThrows(ImporterException.class,
-            () -> importer.store(owner, consumer, new ConflictOverrides(), null));
+        assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.store(owner, consumer, new ConflictOverrides(), null));
     }
 
     /*
      * BZ#966860
      */
     @Test
-    public void importConsumerWithNullIdCertShouldNotFail() throws ImporterException {
+    void importConsumerWithNullIdCertShouldNotFail() throws Exception {
         Owner owner = mock(Owner.class);
         OwnerDTO ownerDTO = mock(OwnerDTO.class);
         ConsumerDTO consumer = mock(ConsumerDTO.class);
@@ -255,7 +248,7 @@ public class ConsumerImporterTest {
         ArgumentCaptor<UpstreamConsumer> arg = ArgumentCaptor.forClass(UpstreamConsumer.class);
 
         verify(owner).setUpstreamConsumer(arg.capture());
-        assertEquals("test-uuid", arg.getValue().getUuid());
+        assertThat(arg.getValue().getUuid()).isEqualTo("test-uuid");
         verify(curator).merge(owner);
     }
 }

@@ -14,11 +14,7 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -64,10 +60,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class CloudRegistrationAuthTest {
+class CloudRegistrationAuthTest {
     private static final String CLAIMANT_KEY = "claimant_key";
     private DevConfig config;
     private CryptoManager cryptoManager;
@@ -75,7 +70,7 @@ public class CloudRegistrationAuthTest {
     private OwnerCurator mockOwnerCurator;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
         this.cryptoManager = CryptoUtil.getCryptoManager(this.config);
         this.mockCloudRegistrationAdapter = mock(CloudRegistrationAdapter.class);
@@ -147,23 +142,23 @@ public class CloudRegistrationAuthTest {
     }
 
     @Test
-    public void testGetPrincipalWithCloudAuthDisabled() {
+    void getPrincipalWithCloudAuthDisabled() {
         this.config.setProperty(ConfigProperties.CLOUD_AUTHENTICATION, "false");
 
         Principal principal = this.buildAuthProvider()
             .getPrincipal(this.buildHttpRequest());
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalAbortsIfHeaderIsAbsent() {
+    void getPrincipalAbortsIfHeaderIsAbsent() {
         MockHttpRequest request = this.buildHttpRequest();
 
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     /**
@@ -172,7 +167,7 @@ public class CloudRegistrationAuthTest {
      * tests to be considered valid.
      */
     @Test
-    public void testGetPrincipalAcceptsTestToken() {
+    void getPrincipalAcceptsTestToken() {
         String ownerKey = "test_org";
         long ctSeconds = System.currentTimeMillis() / 1000;
 
@@ -190,20 +185,20 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNotNull(principal);
-        assertTrue(principal instanceof CloudConsumerPrincipal);
-        assertEquals(AuthenticationMethod.CLOUD, principal.getAuthenticationMethod());
+        assertThat(principal).isNotNull();
+        assertThat(principal).isInstanceOf(CloudConsumerPrincipal.class);
+        assertThat(principal.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.CLOUD);
 
         // Test note:
         // The owner key resolves to the cloud registration type due to the mock adapter implementation
         // we've defined in our test init, which *always* uses the type as the owner key. In the real
         // implementation, this isn't guaranteed.
         Owner owner = this.mockOwnerCurator.getByKey(ownerKey);
-        assertFalse(principal.canAccess(owner, SubResource.CONSUMERS, Access.CREATE));
+        assertThat(principal.canAccess(owner, SubResource.CONSUMERS, Access.CREATE)).isFalse();
     }
 
     @Test
-    public void testGetPrincipalWithClaimantPermissions() {
+    void getPrincipalWithClaimantPermissions() {
         String ownerKey = "test_org";
         long ctSeconds = System.currentTimeMillis() / 1000;
 
@@ -221,16 +216,16 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNotNull(principal);
-        assertTrue(principal instanceof CloudConsumerPrincipal);
-        assertEquals(AuthenticationMethod.CLOUD, principal.getAuthenticationMethod());
+        assertThat(principal).isNotNull();
+        assertThat(principal).isInstanceOf(CloudConsumerPrincipal.class);
+        assertThat(principal.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.CLOUD);
 
         Owner claimant = this.mockOwnerCurator.getByKey(CLAIMANT_KEY);
-        assertFalse(principal.canAccess(claimant, SubResource.CONSUMERS, Access.CREATE));
+        assertThat(principal.canAccess(claimant, SubResource.CONSUMERS, Access.CREATE)).isFalse();
     }
 
     @Test
-    public void testGetPrincipalRequiresOwnerToExist() {
+    void getPrincipalRequiresOwnerToExist() {
         String ownerKey = "test_org";
         when(this.mockOwnerCurator.getByKey(anyString())).thenReturn(null);
         long ctSeconds = System.currentTimeMillis() / 1000;
@@ -249,11 +244,11 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalIgnoresTokensWithWrongType() {
+    void getPrincipalIgnoresTokensWithWrongType() {
         long ctSeconds = System.currentTimeMillis() / 1000;
 
         String token = this.buildToken(new JsonWebToken()
@@ -270,11 +265,11 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalIgnoresTokensLackingType() {
+    void getPrincipalIgnoresTokensLackingType() {
         long ctSeconds = System.currentTimeMillis() / 1000;
 
         String token = this.buildToken(new JsonWebToken()
@@ -290,12 +285,12 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetPrincipalIgnoresTokensLackingSubject(String subject) {
+    void getPrincipalIgnoresTokensLackingSubject(String subject) {
         long ctSeconds = System.currentTimeMillis() / 1000;
 
         String token = this.buildToken(new JsonWebToken()
@@ -312,12 +307,12 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetPrincipalIgnoresTokensLackingAudience(String audience) {
+    void getPrincipalIgnoresTokensLackingAudience(String audience) {
         long ctSeconds = System.currentTimeMillis() / 1000;
 
         String token = this.buildToken(new JsonWebToken()
@@ -334,11 +329,11 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalIgnoresExpiredTokens() {
+    void getPrincipalIgnoresExpiredTokens() {
         long ctSeconds = System.currentTimeMillis() / 1000;
 
         String token = this.buildToken(new JsonWebToken()
@@ -355,11 +350,11 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalIgnoresInactiveTokens() {
+    void getPrincipalIgnoresInactiveTokens() {
         long ctSeconds = System.currentTimeMillis() / 1000;
 
         String token = this.buildToken(new JsonWebToken()
@@ -376,22 +371,22 @@ public class CloudRegistrationAuthTest {
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalIgnoresMalformedToken() {
+    void getPrincipalIgnoresMalformedToken() {
         MockHttpRequest request = this.buildHttpRequest();
         request.header("Authorization", "Bearer malformed-token");
 
         Principal principal = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
-    public void testGetPrincipalIgnoresTokenWithInvalidSignature() throws Exception {
+    void getPrincipalIgnoresTokenWithInvalidSignature() throws Exception {
         String signatureAlgorithm = "SHA256WithRSA";
         String keyAlgorithm = "rsa";
         int keySize = 4096;
@@ -430,7 +425,7 @@ public class CloudRegistrationAuthTest {
         Principal actual = this.buildAuthProvider()
             .getPrincipal(request);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
 }

@@ -45,12 +45,12 @@ import java.util.List;
 
 @SpecTest
 @OnlyInStandalone
-public class ImportUndoSpecTest {
+class ImportUndoSpecTest {
 
     private static ApiClient adminClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -71,7 +71,7 @@ public class ImportUndoSpecTest {
     }
 
     @Test
-    public void shouldNotRemoveCustomPools() throws Exception {
+    void shouldNotRemoveCustomPools() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         // Create a custom pool in the org
@@ -92,7 +92,6 @@ public class ImportUndoSpecTest {
         // We should have two pools after importing
         List<PoolDTO> pools1 = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools1)
-            .isNotNull()
             .hasSize(2);
 
         // Undo the import
@@ -111,7 +110,7 @@ public class ImportUndoSpecTest {
     }
 
     @Test
-    public void shouldUnlinkUpstreamConsumer() throws Exception {
+    void shouldUnlinkUpstreamConsumer() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         // Create a basic manifest & import
@@ -146,7 +145,7 @@ public class ImportUndoSpecTest {
     }
 
     @Test
-    public void shouldCreateADeleteRecordOnADeletedImport() throws Exception {
+    void shouldCreateADeleteRecordOnADeletedImport() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         File manifest = new ExportGenerator()
@@ -180,7 +179,7 @@ public class ImportUndoSpecTest {
     }
 
     @Test
-    public void shouldBeAbleToReimportWithoutError() throws Exception {
+    void shouldBeAbleToReimportWithoutError() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         File manifest = new ExportGenerator()
@@ -235,7 +234,7 @@ public class ImportUndoSpecTest {
     }
 
     @Test
-    public void shouldAllowAnotherOrgToImportTheSameManifest() throws Exception {
+    void shouldAllowAnotherOrgToImportTheSameManifest() throws Exception {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
 

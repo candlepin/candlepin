@@ -14,7 +14,7 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,6 +22,7 @@ import org.jboss.resteasy.spi.DefaultOptionsMethodException;
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.core.Response;
+
 /**
  * DefaultOptionsMethodExceptionMapperTest
  */
@@ -29,7 +30,7 @@ public class DefaultOptionsMethodExceptionMapperTest extends
     TestExceptionMapperBase {
 
     @Test
-    public void exceptionWithResponse() {
+    void exceptionWithResponse() {
         Response mockr = mock(Response.class);
         when(mockr.getStatus()).thenReturn(500);
         DefaultOptionsMethodException dome =
@@ -37,19 +38,19 @@ public class DefaultOptionsMethodExceptionMapperTest extends
         DefaultOptionsMethodExceptionMapper domem =
             injector.getInstance(DefaultOptionsMethodExceptionMapper.class);
         Response r = domem.toResponse(dome);
-        assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
-        assertEquals(mockr, r);
-        assertEquals("oops", dome.getMessage());
+        assertThat(r.getStatus()).isEqualTo(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
+        assertThat(r).isEqualTo(mockr);
+        assertThat(dome.getMessage()).isEqualTo("oops");
     }
 
     @Test
-    public void verifyResponse() {
+    void verifyResponse() {
         DefaultOptionsMethodException dome =
             new DefaultOptionsMethodException("oops", null);
         DefaultOptionsMethodExceptionMapper domem =
             injector.getInstance(DefaultOptionsMethodExceptionMapper.class);
         Response r = domem.toResponse(dome);
-        assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
         verifyMessage(r, rtmsg("oops"));
     }
 

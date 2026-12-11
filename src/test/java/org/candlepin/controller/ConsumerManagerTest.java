@@ -16,7 +16,7 @@
 package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
@@ -45,7 +45,7 @@ import java.util.Set;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ConsumerManagerTest {
+class ConsumerManagerTest {
 
     @Mock
     private ConsumerCurator consumerCurator;
@@ -55,15 +55,15 @@ public class ConsumerManagerTest {
     private EnvironmentCurator envCurator;
 
     @Test
-    public void testUpdateLastCheckInWithNullArgument() {
+    void updateLastCheckInWithNullArgument() {
         ConsumerManager consumerManager = buildConsumerManager();
 
-        assertThrows(IllegalArgumentException.class, () -> consumerManager.updateLastCheckIn(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerManager.updateLastCheckIn(null));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testSetConsumersEnvironmentsWithNullOrEmptyConsumerUuids(List<String> consumerUuids) {
+    void setConsumersEnvironmentsWithNullOrEmptyConsumerUuids(List<String> consumerUuids) {
         Owner owner = new Owner()
             .setKey("owner");
 
@@ -75,36 +75,33 @@ public class ConsumerManagerTest {
             .setConsumersEnvironments(owner, consumerUuids, envIds);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithNullEnvironmentIds() {
+    void setConsumersEnvironmentsWithNullEnvironmentIds() {
         Owner owner = new Owner()
             .setKey("owner");
         ConsumerManager consumerManager = buildConsumerManager();
 
         Set<String> actual = consumerManager.setConsumersEnvironments(owner, List.of("consumer-uuid"), null);
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithNullOwner() {
+    void setConsumersEnvironmentsWithNullOwner() {
         ConsumerManager consumerManager = buildConsumerManager();
         NonNullLinkedHashSet<String> envIds = new NonNullLinkedHashSet<>();
         envIds.add("env-id");
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            consumerManager.setConsumersEnvironments(null, List.of("consumer-uuid"), envIds);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            consumerManager.setConsumersEnvironments(null, List.of("consumer-uuid"), envIds));
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testSetConsumersEnvironmentsWithAllConsumersAlreadyInEnvironments() {
+    void setConsumersEnvironmentsWithAllConsumersAlreadyInEnvironments() {
         Owner owner = new Owner()
             .setKey("owner");
 
@@ -128,13 +125,12 @@ public class ConsumerManagerTest {
         verify(contentAccessCertificateCurator, never()).deleteForConsumers(any(Collection.class));
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testSetConsumersEnvironmentsWithDifferentPriorityOrder() {
+    void setConsumersEnvironmentsWithDifferentPriorityOrder() {
         Owner owner = new Owner()
             .setKey("owner");
 
@@ -164,7 +160,7 @@ public class ConsumerManagerTest {
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithEmptyEnvironmentIds() {
+    void setConsumersEnvironmentsWithEmptyEnvironmentIds() {
         Owner owner = new Owner()
             .setKey("owner");
 
@@ -177,7 +173,6 @@ public class ConsumerManagerTest {
         Set<String> actual = consumerManager.setConsumersEnvironments(owner, consumerUuids, envIds);
 
         assertThat(actual)
-            .isNotNull()
             .containsAll(consumerUuids);
 
         verify(envCurator).setConsumersEnvironments(consumerUuids, envIds);
@@ -185,7 +180,7 @@ public class ConsumerManagerTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testSetConsumersEnvironments() {
+    void setConsumersEnvironments() {
         Owner owner = new Owner()
             .setKey("owner");
 
@@ -208,7 +203,6 @@ public class ConsumerManagerTest {
         verify(contentAccessCertificateCurator).deleteForConsumers(consumerUuids);
 
         assertThat(actual)
-            .isNotNull()
             .containsAll(consumerUuids);
     }
 

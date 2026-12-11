@@ -14,29 +14,28 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 
 import org.junit.jupiter.api.Test;
 
 
-public class ProductCertificateCuratorTest extends DatabaseTestFixture {
+class ProductCertificateCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void emptyFindForProduct() {
+    void emptyFindForProduct() {
         Product product = this.createProduct();
-        assertNull(productCertificateCurator.findForProduct(product));
+        assertThat(productCertificateCurator.findForProduct(product)).isNull();
     }
 
     @Test
-    public void nullForNull() {
-        assertNull(productCertificateCurator.findForProduct(null));
+    void nullForNull() {
+        assertThat(productCertificateCurator.findForProduct(null)).isNull();
     }
 
     @Test
-    public void validFindForProduct() {
+    void validFindForProduct() {
         Product product = this.createProduct();
 
         ProductCertificate cert = new ProductCertificate();
@@ -46,6 +45,6 @@ public class ProductCertificateCuratorTest extends DatabaseTestFixture {
 
         productCertificateCurator.create(cert);
 
-        assertEquals(cert, productCertificateCurator.findForProduct(product));
+        assertThat(productCertificateCurator.findForProduct(product)).isEqualTo(cert);
     }
 }

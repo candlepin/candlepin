@@ -14,10 +14,7 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -27,7 +24,6 @@ import static org.mockito.Mockito.verify;
 import org.candlepin.async.JobArguments;
 import org.candlepin.async.JobConfig;
 import org.candlepin.async.JobExecutionContext;
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.model.ConsumerCurator;
 import org.candlepin.model.Owner;
 
@@ -42,27 +38,27 @@ import java.util.Date;
 
 
 @ExtendWith(MockitoExtension.class)
-public class HypervisorHeartbeatUpdateJobTest {
+class HypervisorHeartbeatUpdateJobTest {
 
     @Mock protected ConsumerCurator mockConsumerCurator;
 
     private HypervisorHeartbeatUpdateJob testJob;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.testJob = new HypervisorHeartbeatUpdateJob(this.mockConsumerCurator);
     }
 
     @Test
-    public void testBasicConfig() {
+    void basicConfig() {
         JobConfig config = HypervisorHeartbeatUpdateJob.createJobConfig();
 
-        assertEquals(HypervisorHeartbeatUpdateJob.JOB_KEY, config.getJobKey());
-        assertEquals(HypervisorHeartbeatUpdateJob.JOB_NAME, config.getJobName());
+        assertThat(config.getJobKey()).isEqualTo(HypervisorHeartbeatUpdateJob.JOB_KEY);
+        assertThat(config.getJobName()).isEqualTo(HypervisorHeartbeatUpdateJob.JOB_NAME);
     }
 
     @Test
-    public void testConfigSetOwner() {
+    void configSetOwner() {
         String ownerKey = "test_owner";
         Owner owner = new Owner()
             .setKey(ownerKey)
@@ -74,22 +70,22 @@ public class HypervisorHeartbeatUpdateJobTest {
         // Verify the owner key was set
         JobArguments args = config.getJobArguments();
 
-        assertNotNull(args);
-        assertEquals(1, args.size());
+        assertThat(args).isNotNull();
+        assertThat(args.size()).isOne();
 
         // We aren't concerned with the key it's stored under, just that it's stored. As such, we
         // need to get the key from the key set so we can reference it for use with getAsString.
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(ownerKey, args.getAsString(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsString(argKey)).isEqualTo(ownerKey);
 
-        assertEquals(owner, config.getContextOwner());
+        assertThat(config.getContextOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void testConfigSetReporterId() {
+    void configSetReporterId() {
         String reporterId = "test_reporter_id";
 
         JobConfig config = HypervisorHeartbeatUpdateJob.createJobConfig()
@@ -98,21 +94,21 @@ public class HypervisorHeartbeatUpdateJobTest {
         // Verify the owner key was set
         JobArguments args = config.getJobArguments();
 
-        assertNotNull(args);
-        assertEquals(1, args.size());
+        assertThat(args).isNotNull();
+        assertThat(args.size()).isOne();
 
         // We aren't concerned with the key it's stored under, just that it's stored. As such, we
         // need to get the key from the key set so we can reference it for use with getAsString.
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(reporterId, args.getAsString(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsString(argKey)).isEqualTo(reporterId);
     }
 
 
     @Test
-    public void testExecution() throws JobExecutionException {
+    void execution() throws Exception {
         String ownerKey = "test_owner";
         String reporterId = "test_reporter_id";
 
@@ -138,9 +134,9 @@ public class HypervisorHeartbeatUpdateJobTest {
 
         Date actual = captor.getValue();
 
-        assertNotNull(actual);
-        assertTrue(min.getTime() <= actual.getTime());
-        assertTrue(actual.getTime() <= max.getTime());
+        assertThat(actual).isNotNull();
+        assertThat(min.getTime()).isLessThanOrEqualTo(actual.getTime());
+        assertThat(actual.getTime()).isLessThanOrEqualTo(max.getTime());
     }
 
 }

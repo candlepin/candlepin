@@ -14,14 +14,10 @@
  */
 package org.candlepin.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -74,7 +70,7 @@ import jakarta.persistence.EntityManager;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ContentAccessManagerTest {
+class ContentAccessManagerTest {
 
     private static KeyPair testingKeyPair;
 
@@ -103,7 +99,7 @@ public class ContentAccessManagerTest {
     private final String orgEnvironmentMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
     @BeforeEach
-    public void setup() throws Exception {
+    void setup() throws Exception {
         // FIXME: This mess of mocks is why we should not be using mocks in this way. We should be
         // using a test database framework and our actual curators and objects.
 
@@ -232,55 +228,55 @@ public class ContentAccessManagerTest {
     }
 
     @Test
-    public void testContentAccessModeResolveNameWithValidNames() {
+    void contentAccessModeResolveNameWithValidNames() {
         ContentAccessMode output = ContentAccessMode.resolveModeName(entitlementMode);
-        assertSame(ContentAccessMode.ENTITLEMENT, output);
+        assertThat(output).isSameAs(ContentAccessMode.ENTITLEMENT);
 
         output = ContentAccessMode.resolveModeName(orgEnvironmentMode);
-        assertSame(ContentAccessMode.ORG_ENVIRONMENT, output);
+        assertThat(output).isSameAs(ContentAccessMode.ORG_ENVIRONMENT);
     }
 
     @Test
-    public void testContentAccessModeResolveNameWithValidNamesAndNullResolution() {
+    void contentAccessModeResolveNameWithValidNamesAndNullResolution() {
         ContentAccessMode output = ContentAccessMode.resolveModeName(entitlementMode, true);
-        assertSame(ContentAccessMode.ENTITLEMENT, output);
+        assertThat(output).isSameAs(ContentAccessMode.ENTITLEMENT);
 
         output = ContentAccessMode.resolveModeName(orgEnvironmentMode, true);
-        assertSame(ContentAccessMode.ORG_ENVIRONMENT, output);
+        assertThat(output).isSameAs(ContentAccessMode.ORG_ENVIRONMENT);
     }
 
     @Test
-    public void testContentAccessModeDefaultIsOrgEntitlement() {
+    void contentAccessModeDefaultIsOrgEntitlement() {
         ContentAccessMode output = ContentAccessMode.getDefault();
-        assertSame(ContentAccessMode.ORG_ENVIRONMENT, output);
+        assertThat(output).isSameAs(ContentAccessMode.ORG_ENVIRONMENT);
     }
 
     @Test
-    public void testContentAccessModeResolveNameWithEmptyName() {
+    void contentAccessModeResolveNameWithEmptyName() {
         ContentAccessMode output = ContentAccessMode.resolveModeName("");
-        assertSame(ContentAccessMode.getDefault(), output);
+        assertThat(output).isSameAs(ContentAccessMode.getDefault());
     }
 
     @Test
-    public void testContentAccessModeResolveNameWithNullName() {
+    void contentAccessModeResolveNameWithNullName() {
         ContentAccessMode output = ContentAccessMode.resolveModeName(null);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testContentAccessModeResolveNameWithEmptyNameAndNullResolution() {
+    void contentAccessModeResolveNameWithEmptyNameAndNullResolution() {
         ContentAccessMode output = ContentAccessMode.resolveModeName("", true);
-        assertSame(ContentAccessMode.getDefault(), output);
+        assertThat(output).isSameAs(ContentAccessMode.getDefault());
     }
 
     @Test
-    public void testContentAccessModeResolveNameWithNullNameAndNullResolution() {
+    void contentAccessModeResolveNameWithNullNameAndNullResolution() {
         ContentAccessMode output = ContentAccessMode.resolveModeName(null, true);
-        assertSame(ContentAccessMode.getDefault(), output);
+        assertThat(output).isSameAs(ContentAccessMode.getDefault());
     }
 
     @Test
-    public void testUpdateOwnerContentAccessSetEmpty() {
+    void updateOwnerContentAccessSetEmpty() {
         Owner owner = new Owner();
 
         String contentAccessModeList = "";
@@ -289,12 +285,12 @@ public class ContentAccessManagerTest {
         ContentAccessManager manager = this.createManager();
         manager.updateOwnerContentAccess(owner, contentAccessModeList, contentAccessMode);
 
-        assertEquals(owner.getContentAccessModeList(), ContentAccessManager.defaultContentAccessModeList());
-        assertEquals(owner.getContentAccessMode(), ContentAccessMode.getDefault().toDatabaseValue());
+        assertThat(ContentAccessManager.defaultContentAccessModeList()).isEqualTo(owner.getContentAccessModeList());
+        assertThat(ContentAccessMode.getDefault().toDatabaseValue()).isEqualTo(owner.getContentAccessMode());
     }
 
     @Test
-    public void testUpdateOwnerContentAccessSetNull() {
+    void updateOwnerContentAccessSetNull() {
         Owner owner = new Owner();
 
         String initialAccessModeList = owner.getContentAccessModeList();
@@ -306,12 +302,12 @@ public class ContentAccessManagerTest {
         ContentAccessManager manager = this.createManager();
         manager.updateOwnerContentAccess(owner, contentAccessModeList, contentAccessMode);
 
-        assertEquals(initialAccessModeList, owner.getContentAccessModeList());
-        assertEquals(initialAccessMode, owner.getContentAccessMode());
+        assertThat(owner.getContentAccessModeList()).isEqualTo(initialAccessModeList);
+        assertThat(owner.getContentAccessMode()).isEqualTo(initialAccessMode);
     }
 
     @Test
-    public void testUpdateOwnerContentAccessSetNullRemainsUnchanged() {
+    void updateOwnerContentAccessSetNullRemainsUnchanged() {
         String initialAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String initialAccessMode = entitlementMode;
 
@@ -325,12 +321,12 @@ public class ContentAccessManagerTest {
         ContentAccessManager manager = this.createManager();
         manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode);
 
-        assertEquals(initialAccessModeList, owner.getContentAccessModeList());
-        assertEquals(initialAccessMode, owner.getContentAccessMode());
+        assertThat(owner.getContentAccessModeList()).isEqualTo(initialAccessModeList);
+        assertThat(owner.getContentAccessMode()).isEqualTo(initialAccessMode);
     }
 
     @Test
-    public void testUpdateOwnerContentAccessUpdateListValidExistingMode() {
+    void updateOwnerContentAccessUpdateListValidExistingMode() {
         String initialAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String initialAccessMode = orgEnvironmentMode;
 
@@ -346,12 +342,12 @@ public class ContentAccessManagerTest {
         ContentAccessManager manager = this.createManager();
         manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode);
 
-        assertEquals(updatedAccessModeList, owner.getContentAccessModeList());
-        assertEquals(orgEnvironmentMode, owner.getContentAccessMode());
+        assertThat(owner.getContentAccessModeList()).isEqualTo(updatedAccessModeList);
+        assertThat(owner.getContentAccessMode()).isEqualTo(orgEnvironmentMode);
     }
 
     @Test
-    public void testUpdateOwnerContentAccessModeNotOnList() {
+    void updateOwnerContentAccessModeNotOnList() {
         Owner owner = new Owner()
             .setKey("test_owner")
             .setDisplayName("test_owner");
@@ -361,12 +357,11 @@ public class ContentAccessManagerTest {
 
         ContentAccessManager manager = this.createManager();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode));
     }
 
     @Test
-    public void testUpdateOwnerContentAccessExistingModeNotInUpdatedListDefaultPresent() {
+    void updateOwnerContentAccessExistingModeNotInUpdatedListDefaultPresent() {
         String initialAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String initialAccessMode = orgEnvironmentMode;
 
@@ -386,12 +381,12 @@ public class ContentAccessManagerTest {
         // updating the mode, *and* the current mode is no longer valid, it should be set to
         // "entitlement"
 
-        assertEquals(updatedAccessModeList, owner.getContentAccessModeList());
-        assertEquals(entitlementMode, owner.getContentAccessMode());
+        assertThat(owner.getContentAccessModeList()).isEqualTo(updatedAccessModeList);
+        assertThat(owner.getContentAccessMode()).isEqualTo(entitlementMode);
     }
 
     @Test
-    public void testUpdateOwnerContentAccessExistingModeNotInUpdatedList() {
+    void updateOwnerContentAccessExistingModeNotInUpdatedList() {
         String initialAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String initialAccessMode = entitlementMode;
 
@@ -411,12 +406,12 @@ public class ContentAccessManagerTest {
         // explicitly updating the mode, *and* the current mode is no longer valid, it should
         // be set to the first value in the list.
 
-        assertEquals(updatedAccessModeList, owner.getContentAccessModeList());
-        assertEquals(orgEnvironmentMode, owner.getContentAccessMode());
+        assertThat(owner.getContentAccessModeList()).isEqualTo(updatedAccessModeList);
+        assertThat(owner.getContentAccessMode()).isEqualTo(orgEnvironmentMode);
     }
 
     @Test
-    public void testUpdateOwnerContentAccessUpdatedModeNotInUpdatedList() {
+    void updateOwnerContentAccessUpdatedModeNotInUpdatedList() {
         String initialAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String initialAccessMode = orgEnvironmentMode;
 
@@ -431,12 +426,11 @@ public class ContentAccessManagerTest {
 
         ContentAccessManager manager = this.createManager();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode));
     }
 
     @Test
-    public void testUpdateOwnerContentAccessDefaultModeNotInUpdatedList() {
+    void updateOwnerContentAccessDefaultModeNotInUpdatedList() {
         String initialAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String initialAccessMode = orgEnvironmentMode;
 
@@ -454,12 +448,11 @@ public class ContentAccessManagerTest {
 
         ContentAccessManager manager = this.createManager();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> manager.updateOwnerContentAccess(owner, updatedAccessModeList, updatedAccessMode));
     }
 
     @Test
-    public void testUpdateOwnerContentAccessModeNoList() {
+    void updateOwnerContentAccessModeNoList() {
         Owner owner = new Owner()
             .setKey("test_owner")
             .setDisplayName("test_owner");
@@ -470,12 +463,11 @@ public class ContentAccessManagerTest {
         ContentAccessManager manager = this.createManager();
         Owner updatedOwner = manager.updateOwnerContentAccess(owner,
             contentAccessModeList, contentAccessMode);
-        assertEquals(ContentAccessManager.defaultContentAccessModeList(),
-            updatedOwner.getContentAccessModeList());
+        assertThat(updatedOwner.getContentAccessModeList()).isEqualTo(ContentAccessManager.defaultContentAccessModeList());
     }
 
     @Test
-    public void testUpdateOwnerContentAccessModeChangedFromEntModeToSCA() throws Exception {
+    void updateOwnerContentAccessModeChangedFromEntModeToSCA() throws Exception {
         Owner owner = new Owner()
             .setKey(TestUtil.randomString())
             .setContentAccessMode(entitlementMode);
@@ -491,15 +483,15 @@ public class ContentAccessManagerTest {
         ContentAccessManager manager = this.createManager();
         manager.updateOwnerContentAccess(owner, contentAccessModeList, contentAccessMode);
 
-        assertEquals(owner.getContentAccessModeList(), contentAccessModeList);
-        assertEquals(owner.getContentAccessMode(), contentAccessMode);
+        assertThat(contentAccessModeList).isEqualTo(owner.getContentAccessModeList());
+        assertThat(contentAccessMode).isEqualTo(owner.getContentAccessMode());
         verify(jobManager).queueJob(any(RevokeEntitlementsJobConfig.class));
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
     }
 
     @Test
-    public void testUpdateOwnerContentAccessModeChangedWithErrorSchedulingEntitlementRevokeJob()
-        throws JobException {
+    void updateOwnerContentAccessModeChangedWithErrorSchedulingEntitlementRevokeJob()
+        throws Exception {
         Owner owner = new Owner();
         owner.setKey(TestUtil.randomString());
         owner.setContentAccessMode(entitlementMode);
@@ -510,31 +502,29 @@ public class ContentAccessManagerTest {
         String contentAccessMode = orgEnvironmentMode;
 
         ContentAccessManager manager = this.createManager();
-        assertThrows(IseException.class, () -> manager
+        assertThatExceptionOfType(IseException.class).isThrownBy(() -> manager
             .updateOwnerContentAccess(owner, contentAccessModeList, contentAccessMode));
     }
 
     @Test
-    public void testUpdateOwnerContentAccessThrowsExceptionWhenOwnerIsNull() {
+    void updateOwnerContentAccessThrowsExceptionWhenOwnerIsNull() {
         String contentAccessModeList = entitlementMode + "," + orgEnvironmentMode;
         String contentAccessMode = orgEnvironmentMode;
 
         ContentAccessManager manager = this.createManager();
-        assertThrows(IllegalArgumentException.class,
-            () -> manager.updateOwnerContentAccess(null, contentAccessModeList, contentAccessMode));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> manager.updateOwnerContentAccess(null, contentAccessModeList, contentAccessMode));
     }
 
     @Test
-    public void testRemoveContentAccessCert() {
+    void removeContentAccessCert() {
         Owner owner = this.mockOwner();
         Consumer consumer = this.mockConsumer(owner);
         ContentAccessManager manager = this.createManager();
         SCACertificate cert = this.mockContentAccessCertificate(consumer);
         consumer.setContentAccessCert(cert);
-        doNothing().when(this.mockContentAccessCertCurator).delete(any(SCACertificate.class));
         manager.removeContentAccessCert(consumer);
 
-        assertNull(consumer.getContentAccessCert());
+        assertThat(consumer.getContentAccessCert()).isNull();
     }
 
 }

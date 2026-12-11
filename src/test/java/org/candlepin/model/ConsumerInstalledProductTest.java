@@ -14,20 +14,19 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class ConsumerInstalledProductTest {
+class ConsumerInstalledProductTest {
 
     private ConsumerInstalledProduct cip1;
     private ConsumerInstalledProduct cip2;
 
     @BeforeEach
-    public void setUpTestObjects() {
+    void setUpTestObjects() {
         cip1 = new ConsumerInstalledProduct()
             .setProductId("ProdA")
             .setProductName("Product A")
@@ -42,38 +41,38 @@ public class ConsumerInstalledProductTest {
     }
 
     @Test
-    public void testEquals() {
-        assertEquals(cip1, cip2);
+    void equals() {
+        assertThat(cip2).isEqualTo(cip1);
         cip1.setVersion(null);
         cip1.setArch(null);
         cip2.setVersion(null);
         cip2.setArch(null);
-        assertEquals(cip1, cip2);
+        assertThat(cip2).isEqualTo(cip1);
     }
 
     @Test
-    public void testNotEquals() {
+    void notEquals() {
         cip1.setProductId("SomeProd");
-        assertNotEquals(cip1, cip2);
+        assertThat(cip2).isNotEqualTo(cip1);
         cip1.setProductId("ProdA");
-        assertEquals(cip1, cip2);
+        assertThat(cip2).isEqualTo(cip1);
         cip1.setProductName("some name");
-        assertNotEquals(cip1, cip2);
+        assertThat(cip2).isNotEqualTo(cip1);
         cip1.setProductName("Product A");
-        assertEquals(cip1, cip2);
+        assertThat(cip2).isEqualTo(cip1);
         cip1.setVersion(null);
-        assertNotEquals(cip1, cip2);
+        assertThat(cip2).isNotEqualTo(cip1);
         cip1.setVersion("1.0");
-        assertEquals(cip1, cip2);
+        assertThat(cip2).isEqualTo(cip1);
         cip2.setVersion(null);
-        assertNotEquals(cip1, cip2);
+        assertThat(cip2).isNotEqualTo(cip1);
         cip2.setVersion("1.0");
-        assertEquals(cip1, cip2);
+        assertThat(cip2).isEqualTo(cip1);
         cip1.setArch(null);
-        assertNotEquals(cip1, cip2);
+        assertThat(cip2).isNotEqualTo(cip1);
         cip1.setArch("x86");
-        assertEquals(cip1, cip2);
+        assertThat(cip2).isEqualTo(cip1);
         cip2.setArch(null);
-        assertNotEquals(cip1, cip2);
+        assertThat(cip2).isNotEqualTo(cip1);
     }
 }

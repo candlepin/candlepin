@@ -14,7 +14,7 @@
  */
 package org.candlepin.config.validation;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -27,33 +27,31 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ConfigurationValidatorUtilTest {
+class ConfigurationValidatorUtilTest {
 
     private DevConfig config;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
     }
 
     @Test
-    public void testValidateConfigurationsWithNullValidators() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            ConfigurationValidatorUtil.validateConfigurations(null, config);
-        });
+    void validateConfigurationsWithNullValidators() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            ConfigurationValidatorUtil.validateConfigurations(null, config));
     }
 
     @Test
-    public void testValidateConfigurationsWithNullConfiguration() {
+    void validateConfigurationsWithNullConfiguration() {
         List<ConfigurationValidator> validators = new ArrayList<>();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            ConfigurationValidatorUtil.validateConfigurations(validators, null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            ConfigurationValidatorUtil.validateConfigurations(validators, null));
     }
 
     @Test
-    public void testValidateConfigurations() {
+    void validateConfigurations() {
         String key1 = TestUtil.randomString();
         String key2 = TestUtil.randomString();
 
@@ -74,7 +72,7 @@ public class ConfigurationValidatorUtilTest {
     }
 
     @Test
-    public void testValidateConfigurationsWithValidationException() {
+    void validateConfigurationsWithValidationException() {
         String key1 = TestUtil.randomString();
         String key2 = TestUtil.randomString();
 
@@ -87,8 +85,9 @@ public class ConfigurationValidatorUtilTest {
         config.setProperty(key1, "100");
         config.setProperty(key2, "1000");
 
-        assertThrows(RuntimeException.class, () -> {
-            ConfigurationValidatorUtil.validateConfigurations(List.of(validator, invalidValidator), config);
-        });
+        List<ConfigurationValidator> list = List.of(validator, invalidValidator);
+
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() ->
+            ConfigurationValidatorUtil.validateConfigurations(list, config));
     }
 }

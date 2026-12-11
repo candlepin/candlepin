@@ -14,14 +14,9 @@
  */
 package org.candlepin.sync;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
@@ -95,7 +90,6 @@ import org.candlepin.test.TestUtil;
 import org.candlepin.util.ObjectMapperFactory;
 import org.candlepin.util.X509V3ExtensionUtil;
 
-import org.hamcrest.core.StringContains;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -151,7 +145,7 @@ import java.util.zip.ZipOutputStream;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ImporterTest extends DatabaseTestFixture {
+class ImporterTest extends DatabaseTestFixture {
 
     private static final Scheme LEGACY_SCHEME;
 
@@ -253,7 +247,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    void tearDown() throws Exception {
         this.updateReleaseVersion("${version}", "${release}");
     }
 
@@ -378,7 +372,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void validateMetaJson() throws Exception {
+    void validateMetaJson() throws Exception {
         /* read file
          *  read in version
          *  read in created date
@@ -404,17 +398,17 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Meta fileMeta = mapper.readValue(file, Meta.class);
         Meta actualMeta = mapper.readValue(actual, Meta.class);
-        assertEquals(fileMeta.getPrincipalName(), actualMeta.getPrincipalName());
-        assertEquals(fileMeta.getCreated().getTime(), actualMeta.getCreated().getTime());
-        assertEquals(fileMeta.getWebAppPrefix(), actualMeta.getWebAppPrefix());
+        assertThat(actualMeta.getPrincipalName()).isEqualTo(fileMeta.getPrincipalName());
+        assertThat(actualMeta.getCreated().getTime()).isEqualTo(fileMeta.getCreated().getTime());
+        assertThat(actualMeta.getWebAppPrefix()).isEqualTo(fileMeta.getWebAppPrefix());
 
-        assertTrue(file.delete());
-        assertTrue(actual.delete());
-        assertTrue(daybefore.compareTo(em.getExported()) < 0);
+        assertThat(file.delete()).isTrue();
+        assertThat(actual.delete()).isTrue();
+        assertThat(daybefore.compareTo(em.getExported())).isNegative();
     }
 
     @Test
-    public void firstRun() throws Exception {
+    void firstRun() throws Exception {
         Date now = new Date();
 
         File file = createMetaFile("meta", "0.0.3", now, "test_user", "prefix");
@@ -424,17 +418,17 @@ public class ImporterTest extends DatabaseTestFixture {
         ExporterMetadata metadata = importer.validateMetadata(ExporterMetadata.TYPE_SYSTEM, null, actualmeta,
             new ConflictOverrides());
 
-        assertNotNull(metadata);
-        assertEquals(ExporterMetadata.TYPE_SYSTEM, metadata.getType());
-        assertEquals(now, metadata.getExported());
-        assertNull(metadata.getOwner());
+        assertThat(metadata).isNotNull();
+        assertThat(metadata.getType()).isEqualTo(ExporterMetadata.TYPE_SYSTEM);
+        assertThat(metadata.getExported()).isEqualTo(now);
+        assertThat(metadata.getOwner()).isNull();
 
-        assertTrue(file.delete());
-        assertTrue(actualmeta.delete());
+        assertThat(file.delete()).isTrue();
+        assertThat(actualmeta.delete()).isTrue();
     }
 
     @Test
-    public void oldImport() throws Exception {
+    void oldImport() throws Exception {
         // actualmeta is the mock for the import itself
         File actualmeta = createMetaFile("meta.json", "0.0.3", getDateBeforeDays(10), "test_user", "prefix");
 
@@ -456,14 +450,14 @@ public class ImporterTest extends DatabaseTestFixture {
             fail("Expected an ImportConflictException, but no exception was thrown");
         }
         catch (ImportConflictException e) {
-            assertFalse(e.message().getConflicts().isEmpty());
-            assertEquals(1, e.message().getConflicts().size());
-            assertTrue(e.message().getConflicts().contains(Importer.Conflict.MANIFEST_OLD));
+            assertThat(e.message().getConflicts()).isNotEmpty();
+            assertThat(e.message().getConflicts()).hasSize(1);
+            assertThat(e.message().getConflicts()).contains(Importer.Conflict.MANIFEST_OLD);
         }
     }
 
     @Test
-    public void sameImport() throws Exception {
+    void sameImport() throws Exception {
         // actualmeta is the mock for the import itself
         Date date = getDateBeforeDays(10);
         File actualmeta = createMetaFile("meta.json", "0.0.3", date, "test_user", "prefix");
@@ -486,14 +480,14 @@ public class ImporterTest extends DatabaseTestFixture {
             fail("Expected an ImportConflictException, but no exception was thrown");
         }
         catch (ImportConflictException e) {
-            assertFalse(e.message().getConflicts().isEmpty());
-            assertEquals(1, e.message().getConflicts().size());
-            assertTrue(e.message().getConflicts().contains(Importer.Conflict.MANIFEST_SAME));
+            assertThat(e.message().getConflicts()).isNotEmpty();
+            assertThat(e.message().getConflicts()).hasSize(1);
+            assertThat(e.message().getConflicts()).contains(Importer.Conflict.MANIFEST_SAME);
         }
     }
 
     @Test
-    public void mergeConflicts() {
+    void mergeConflicts() {
         ImportConflictException e2 = new ImportConflictException("testing",
             Importer.Conflict.DISTRIBUTOR_CONFLICT);
         ImportConflictException e3 = new ImportConflictException("testing2",
@@ -504,14 +498,14 @@ public class ImporterTest extends DatabaseTestFixture {
         exceptions.add(e3);
 
         ImportConflictException e1 = new ImportConflictException(exceptions);
-        assertEquals("testing\ntesting2", e1.message().getDisplayMessage());
-        assertEquals(2, e1.message().getConflicts().size());
-        assertTrue(e1.message().getConflicts().contains(Importer.Conflict.DISTRIBUTOR_CONFLICT));
-        assertTrue(e1.message().getConflicts().contains(Importer.Conflict.MANIFEST_OLD));
+        assertThat(e1.message().getDisplayMessage()).isEqualTo("testing\ntesting2");
+        assertThat(e1.message().getConflicts()).hasSize(2);
+        assertThat(e1.message().getConflicts()).contains(Importer.Conflict.DISTRIBUTOR_CONFLICT);
+        assertThat(e1.message().getConflicts()).contains(Importer.Conflict.MANIFEST_OLD);
     }
 
     @Test
-    public void newerImport() throws Exception {
+    void newerImport() throws Exception {
         // this tests bz #790751
         Date importDate = getDateBeforeDays(10);
 
@@ -531,43 +525,41 @@ public class ImporterTest extends DatabaseTestFixture {
         ExporterMetadata metadata = importer.validateMetadata(ExporterMetadata.TYPE_SYSTEM, null, actualmeta,
             new ConflictOverrides());
 
-        assertNotNull(metadata);
-        assertEquals(ExporterMetadata.TYPE_SYSTEM, metadata.getType());
-        assertEquals(importDate, metadata.getExported());
-        assertNull(metadata.getOwner());
+        assertThat(metadata).isNotNull();
+        assertThat(metadata.getType()).isEqualTo(ExporterMetadata.TYPE_SYSTEM);
+        assertThat(metadata.getExported()).isEqualTo(importDate);
+        assertThat(metadata.getOwner()).isNull();
 
-        assertEquals(em.getExported(), importDate);
+        assertThat(importDate).isEqualTo(em.getExported());
     }
 
     @Test
-    public void nullType() throws IOException {
+    void nullType() throws Exception {
         File actualmeta = createMetaFile("meta.json", "0.0.3", new Date(), "test_user", "prefix");
 
         Importer importer = this.buildImporter();
 
         // null Type should cause exception
-        assertThrows(ImporterException.class,
-            () -> importer.validateMetadata(null, null, actualmeta, new ConflictOverrides()));
+        assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.validateMetadata(null, null, actualmeta, new ConflictOverrides()));
 
-        assertTrue(actualmeta.delete());
+        assertThat(actualmeta.delete()).isTrue();
     }
 
     @Test
-    public void expectOwner() throws IOException {
+    void expectOwner() throws Exception {
         ConflictOverrides overrides = new ConflictOverrides();
         File actualmeta = createMetaFile("meta.json", "0.0.3", new Date(), "test_user", "prefix");
 
         Importer importer = this.buildImporter();
 
         // null Type should cause exception
-        assertThrows(ImporterException.class,
-            () -> importer.validateMetadata(ExporterMetadata.TYPE_PER_USER, null, actualmeta, overrides));
+        assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.validateMetadata(ExporterMetadata.TYPE_PER_USER, null, actualmeta, overrides));
 
         verify(this.mockExporterMetadataCurator, never()).create(any(ExporterMetadata.class));
     }
 
     @Test
-    public void testImportWithNonZipArchive() throws IOException {
+    void importWithNonZipArchive() throws Exception {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
         File archive = new File(this.tmpFolder, "non_zip_file.zip");
@@ -577,17 +569,16 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Importer importer = this.buildImporter();
 
-        Throwable throwable = assertThrows(ImportExtractionException.class,
-            () -> importer.loadExport(owner, archive, co, "original_file.zip"));
+        Throwable throwable = assertThatExceptionOfType(ImportExtractionException.class).isThrownBy(() -> importer.loadExport(owner, archive, co, "original_file.zip")).actual();
 
         String m = i18n.tr("The archive {0} is not a properly compressed file or is empty",
             "non_zip_file.zip");
 
-        assertThat(throwable.getMessage(), StringContains.containsString(m));
+        assertThat(throwable.getMessage()).contains(m);
     }
 
     @Test
-    public void testImportZipArchiveNoContent() throws IOException {
+    void importZipArchiveNoContent() throws Exception {
         Importer importer = this.buildImporter();
 
         Owner owner = mock(Owner.class);
@@ -598,15 +589,14 @@ public class ImporterTest extends DatabaseTestFixture {
         out.putNextEntry(new ZipEntry("no_content"));
         out.close();
 
-        Throwable throwable = assertThrows(ImportExtractionException.class,
-            () -> importer.loadExport(owner, archive, co, "original_file.zip"));
+        Throwable throwable = assertThatExceptionOfType(ImportExtractionException.class).isThrownBy(() -> importer.loadExport(owner, archive, co, "original_file.zip")).actual();
 
         String m = i18n.tr("The archive consumer_export.zip is not a properly compressed file or is empty");
-        assertThat(throwable.getMessage(), StringContains.containsString(m));
+        assertThat(throwable.getMessage()).contains(m);
     }
 
     @Test
-    public void testImportBadConsumerZip() throws Exception {
+    void importBadConsumerZip() throws Exception {
         // Mock a passed signature check:
         SignatureValidator mockSignatureValidator = mock(SignatureValidator.class, Answers.RETURNS_SELF);
         doReturn(true).when(mockSignatureValidator).validate(any(File.class));
@@ -629,15 +619,14 @@ public class ImporterTest extends DatabaseTestFixture {
         out.close();
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(ImportExtractionException.class,
-            () -> importer.loadExport(owner, archive, co, "original_file.zip"));
+        Throwable throwable = assertThatExceptionOfType(ImportExtractionException.class).isThrownBy(() -> importer.loadExport(owner, archive, co, "original_file.zip")).actual();
 
         String errmsg = "not a properly compressed file or is empty";
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void testImportZipSigAndEmptyConsumerZip() throws Exception {
+    void importZipSigAndEmptyConsumerZip() throws Exception {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
 
@@ -658,15 +647,14 @@ public class ImporterTest extends DatabaseTestFixture {
         out.close();
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(ImportExtractionException.class,
-            () -> importer.loadExport(owner, archive, co, "original_file.zip"));
+        Throwable throwable = assertThatExceptionOfType(ImportExtractionException.class).isThrownBy(() -> importer.loadExport(owner, archive, co, "original_file.zip")).actual();
 
         String errmsg = "The provided manifest has no content in the exported consumer archive";
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void testImportNoMeta() {
+    void importNoMeta() {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
 
@@ -674,15 +662,14 @@ public class ImporterTest extends DatabaseTestFixture {
         importFiles.put(ImportFile.META.fileName(), null);
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(ImporterException.class,
-            () -> importer.importObjects(owner, importFiles, co));
+        Throwable throwable = assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.importObjects(owner, importFiles, co)).actual();
 
         String errmsg = i18n.tr("The archive does not contain the required meta.json file");
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void testImportNoConsumerTypesDir() {
+    void importNoConsumerTypesDir() {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
         Map<String, File> importFiles = this.getTestImportFiles();
@@ -690,15 +677,14 @@ public class ImporterTest extends DatabaseTestFixture {
         importFiles.put(ImportFile.CONSUMER_TYPE.fileName(), null);
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(ImporterException.class,
-            () -> importer.importObjects(owner, importFiles, co));
+        Throwable throwable = assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.importObjects(owner, importFiles, co)).actual();
 
         String errmsg = i18n.tr("The archive does not contain the required consumer_types directory");
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void testImportNoConsumer() {
+    void importNoConsumer() {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
         Map<String, File> importFiles = this.getTestImportFiles();
@@ -706,15 +692,14 @@ public class ImporterTest extends DatabaseTestFixture {
         importFiles.put(ImportFile.CONSUMER.fileName(), null);
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(ImporterException.class,
-            () -> importer.importObjects(owner, importFiles, co));
+        Throwable throwable = assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.importObjects(owner, importFiles, co)).actual();
 
         String errmsg = i18n.tr("The archive does not contain the required consumer.json file");
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void testImportNoProductDir() throws IOException {
+    void importNoProductDir() throws Exception {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
 
@@ -739,15 +724,14 @@ public class ImporterTest extends DatabaseTestFixture {
         importFiles.put(ImportFile.UPSTREAM_CONSUMER.fileName(), mock(File.class));
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(RuntimeException.class,
-            () -> importer.importObjects(owner, importFiles, co));
+        Throwable throwable = assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> importer.importObjects(owner, importFiles, co)).actual();
 
         String errmsg = "Done with the test";
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void testReturnsSubscriptionsFromManifest() throws IOException, ImporterException {
+    void returnsSubscriptionsFromManifest() throws Exception {
         Owner owner = new Owner()
             .setKey("admin")
             .setDisplayName("Admin Owner");
@@ -829,13 +813,13 @@ public class ImporterTest extends DatabaseTestFixture {
         Importer importer = this.buildImporter();
         List<SubscriptionDTO> subscriptions = importer.importObjects(owner, importFiles, co);
 
-        assertEquals(1, subscriptions.size());
-        assertEquals("prodId", subscriptions.get(0).getProduct().getId());
-        assertEquals(2, subscriptions.get(0).getQuantity().longValue());
+        assertThat(subscriptions).hasSize(1);
+        assertThat(subscriptions.get(0).getProduct().getId()).isEqualTo("prodId");
+        assertThat(subscriptions.get(0).getQuantity().longValue()).isEqualTo(2);
     }
 
     @Test
-    public void testImportProductNoEntitlementDir() {
+    void importProductNoEntitlementDir() {
         Owner owner = mock(Owner.class);
         ConflictOverrides co = mock(ConflictOverrides.class);
         Map<String, File> importFiles = this.getTestImportFiles();
@@ -843,15 +827,14 @@ public class ImporterTest extends DatabaseTestFixture {
         importFiles.put(ImportFile.ENTITLEMENTS.fileName(), null);
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(ImporterException.class,
-            () -> importer.importObjects(owner, importFiles, co));
+        Throwable throwable = assertThatExceptionOfType(ImporterException.class).isThrownBy(() -> importer.importObjects(owner, importFiles, co)).actual();
 
         String errmsg = i18n.tr("The archive does not contain the required entitlements directory");
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     @Test
-    public void importConsumer() throws Exception {
+    void importConsumer() throws Exception {
         ConsumerType type = new ConsumerType(ConsumerTypeEnum.CANDLEPIN);
         type.setId("test-ctype");
         this.mockConsumerType(type);
@@ -891,7 +874,7 @@ public class ImporterTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testLoadExportWithSupportedSchemes(Scheme scheme) throws Exception {
+    void loadExportWithSupportedSchemes(Scheme scheme) throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -913,8 +896,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         Refresher mockRefresher = mock(Refresher.class);
@@ -929,7 +912,7 @@ public class ImporterTest extends DatabaseTestFixture {
         ImportRecord importRecord = importer
             .loadExport(mockOwner, export, new ConflictOverrides(), "original_file.zip");
 
-        org.assertj.core.api.Assertions.assertThat(importRecord)
+        assertThat(importRecord)
             .isNotNull()
             .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
             .returns(mockOwner, ImportRecord::getOwner)
@@ -937,7 +920,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testLoadExportWithLegacyExport() throws Exception {
+    void loadExportWithLegacyExport() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -957,8 +940,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         Refresher mockRefresher = mock(Refresher.class);
@@ -975,7 +958,7 @@ public class ImporterTest extends DatabaseTestFixture {
         ImportRecord importRecord = importer
             .loadExport(mockOwner, legacyExport, new ConflictOverrides(), "original_file.zip");
 
-        org.assertj.core.api.Assertions.assertThat(importRecord)
+        assertThat(importRecord)
             .isNotNull()
             .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
             .returns(mockOwner, ImportRecord::getOwner)
@@ -983,7 +966,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testLoadExportWithLegacyExportUsingNonLegacyDefaultCryptoScheme() throws Exception {
+    void loadExportWithLegacyExportUsingNonLegacyDefaultCryptoScheme() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         // Impl note: this scheme can be anything *except* RSA
@@ -1018,8 +1001,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         Refresher mockRefresher = mock(Refresher.class);
@@ -1036,7 +1019,7 @@ public class ImporterTest extends DatabaseTestFixture {
         ImportRecord importRecord = importer
             .loadExport(mockOwner, legacyExport, new ConflictOverrides(), "original_file.zip");
 
-        org.assertj.core.api.Assertions.assertThat(importRecord)
+        assertThat(importRecord)
             .isNotNull()
             .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
             .returns(mockOwner, ImportRecord::getOwner)
@@ -1045,7 +1028,7 @@ public class ImporterTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testLoadExportWithSignatureConflict(Scheme scheme) throws Exception {
+    void loadExportWithSignatureConflict(Scheme scheme) throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1065,8 +1048,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         byte[] badSignature = TestUtil.randomString("bad-signature-").getBytes();
@@ -1081,16 +1064,15 @@ public class ImporterTest extends DatabaseTestFixture {
         Owner mockOwner = mock(Owner.class);
         Importer importer = this.buildImporter();
 
-        assertThrows(ImportConflictException.class, () -> {
-            importer.loadExport(mockOwner, modifiedExport, new ConflictOverrides(), "original_file.zip");
-        });
+        assertThatExceptionOfType(ImportConflictException.class).isThrownBy(() ->
+            importer.loadExport(mockOwner, modifiedExport, new ConflictOverrides(), "original_file.zip"));
 
         // Should import with signature conflict override
         ConflictOverrides overrides = new ConflictOverrides(Importer.Conflict.SIGNATURE_CONFLICT);
         ImportRecord importRecord = importer
             .loadExport(mockOwner, export, overrides, "original_file.zip");
 
-        org.assertj.core.api.Assertions.assertThat(importRecord)
+        assertThat(importRecord)
             .isNotNull()
             .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
             .returns(mockOwner, ImportRecord::getOwner)
@@ -1098,7 +1080,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testLoadExportWithEmptySignature() throws Exception {
+    void loadExportWithEmptySignature() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1120,8 +1102,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         File modifiedExport = this.modifySignatureFile(export, new byte[0]);
@@ -1135,16 +1117,15 @@ public class ImporterTest extends DatabaseTestFixture {
         Owner mockOwner = mock(Owner.class);
         Importer importer = this.buildImporter();
 
-        Throwable throwable = assertThrows(ImportExtractionException.class, () -> {
-            importer.loadExport(mockOwner, modifiedExport, new ConflictOverrides(), "original_file.zip");
-        });
+        Throwable throwable = assertThatExceptionOfType(ImportExtractionException.class).isThrownBy(() ->
+            importer.loadExport(mockOwner, modifiedExport, new ConflictOverrides(), "original_file.zip")).actual();
 
-        org.assertj.core.api.Assertions.assertThat(throwable.getMessage())
+        assertThat(throwable.getMessage())
             .contains("The archive does not contain the required signature file");
     }
 
     @Test
-    public void testLoadExportWithNonTrustedCert() throws Exception {
+    void loadExportWithNonTrustedCert() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1166,8 +1147,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         Refresher mockRefresher = mock(Refresher.class);
@@ -1182,16 +1163,15 @@ public class ImporterTest extends DatabaseTestFixture {
         Owner mockOwner = mock(Owner.class);
         Importer importer = this.buildImporter();
 
-        assertThrows(ImportConflictException.class, () -> {
-            importer.loadExport(mockOwner, export, new ConflictOverrides(), "original_file.zip");
-        });
+        assertThatExceptionOfType(ImportConflictException.class).isThrownBy(() ->
+            importer.loadExport(mockOwner, export, new ConflictOverrides(), "original_file.zip"));
 
         // Should import with override
         ConflictOverrides overrides = new ConflictOverrides(Importer.Conflict.UNTRUSTED_SIGNING_CERTIFICATE);
         ImportRecord importRecord = importer
             .loadExport(mockOwner, export, overrides, "original_file.zip");
 
-        org.assertj.core.api.Assertions.assertThat(importRecord)
+        assertThat(importRecord)
             .isNotNull()
             .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
             .returns(mockOwner, ImportRecord::getOwner)
@@ -1200,7 +1180,7 @@ public class ImporterTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testLoadStoredExportWithSupportedSchemes(Scheme scheme) throws Exception {
+    void loadStoredExportWithSupportedSchemes(Scheme scheme) throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1220,8 +1200,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         Refresher mockRefresher = mock(Refresher.class);
@@ -1240,7 +1220,7 @@ public class ImporterTest extends DatabaseTestFixture {
             ImportRecord importRecord = importer
                 .loadStoredExport(mockManifestFile, mockOwner, new ConflictOverrides(), "original_file.zip");
 
-            org.assertj.core.api.Assertions.assertThat(importRecord)
+            assertThat(importRecord)
                 .isNotNull()
                 .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
                 .returns(mockOwner, ImportRecord::getOwner)
@@ -1249,7 +1229,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testLoadStoredExportWithLegacyExport() throws Exception {
+    void loadStoredExportWithLegacyExport() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1271,8 +1251,8 @@ public class ImporterTest extends DatabaseTestFixture {
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
         export.deleteOnExit();
 
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
 
         Refresher mockRefresher = mock(Refresher.class);
         doReturn(mockRefresher)
@@ -1292,7 +1272,7 @@ public class ImporterTest extends DatabaseTestFixture {
             ImportRecord importRecord = importer
                 .loadStoredExport(mockManifestFile, mockOwner, new ConflictOverrides(), "original_file.zip");
 
-            org.assertj.core.api.Assertions.assertThat(importRecord)
+            assertThat(importRecord)
                 .isNotNull()
                 .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
                 .returns(mockOwner, ImportRecord::getOwner)
@@ -1302,7 +1282,7 @@ public class ImporterTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testLoadStoredExportWithSignatureConflict(Scheme scheme) throws Exception {
+    void loadStoredExportWithSignatureConflict(Scheme scheme) throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1322,8 +1302,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         byte[] badSignature = TestUtil.randomString("bad-signature-").getBytes();
@@ -1342,7 +1322,7 @@ public class ImporterTest extends DatabaseTestFixture {
         try (FileInputStream is = new FileInputStream(modifiedExport)) {
             doReturn(is).when(mockManifestFile).getInputStream();
 
-            assertThrows(ImportConflictException.class, () -> {
+            assertThatExceptionOfType(ImportConflictException.class).isThrownBy(() -> {
                 importer.loadExport(mockOwner, modifiedExport, new ConflictOverrides(), "original_file.zip");
             });
 
@@ -1351,7 +1331,7 @@ public class ImporterTest extends DatabaseTestFixture {
             ImportRecord importRecord = importer
                 .loadExport(mockOwner, modifiedExport, overrides, "original_file.zip");
 
-            org.assertj.core.api.Assertions.assertThat(importRecord)
+            assertThat(importRecord)
                 .isNotNull()
                 .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
                 .returns(mockOwner, ImportRecord::getOwner)
@@ -1360,7 +1340,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testLoadStoredExportWithEmptySignature() throws Exception {
+    void loadStoredExportWithEmptySignature() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1382,8 +1362,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         File modifiedExport = this.modifySignatureFile(export, new byte[0]);
@@ -1401,17 +1381,17 @@ public class ImporterTest extends DatabaseTestFixture {
         try (FileInputStream is = new FileInputStream(export)) {
             doReturn(is).when(mockManifestFile).getInputStream();
 
-            Throwable throwable = assertThrows(ImportExtractionException.class, () -> {
+            Throwable throwable = assertThatExceptionOfType(ImportExtractionException.class).isThrownBy(() -> {
                 importer.loadExport(mockOwner, modifiedExport, new ConflictOverrides(), "original_file.zip");
-            });
+            }).actual();
 
-            org.assertj.core.api.Assertions.assertThat(throwable.getMessage())
+            assertThat(throwable.getMessage())
                 .contains("The archive does not contain the required signature file");
         }
     }
 
     @Test
-    public void testLoadStoredExportWithNonTrustedCert() throws Exception {
+    void loadStoredExportWithNonTrustedCert() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Owner owner = this.createOwner();
@@ -1433,8 +1413,8 @@ public class ImporterTest extends DatabaseTestFixture {
 
         Exporter exporter = this.createExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         export.deleteOnExit();
 
         Refresher mockRefresher = mock(Refresher.class);
@@ -1453,7 +1433,7 @@ public class ImporterTest extends DatabaseTestFixture {
         try (FileInputStream is = new FileInputStream(export)) {
             doReturn(is).when(mockManifestFile).getInputStream();
 
-            assertThrows(ImportConflictException.class, () -> {
+            assertThatExceptionOfType(ImportConflictException.class).isThrownBy(() -> {
                 importer.loadStoredExport(mockManifestFile, mockOwner, new ConflictOverrides(),
                     "original_file.zip");
             });
@@ -1464,7 +1444,7 @@ public class ImporterTest extends DatabaseTestFixture {
         ImportRecord importRecord = importer
             .loadExport(mockOwner, export, overrides, "original_file.zip");
 
-        org.assertj.core.api.Assertions.assertThat(importRecord)
+        assertThat(importRecord)
             .isNotNull()
             .returns(Status.SUCCESS_WITH_WARNING, ImportRecord::getStatus)
             .returns(mockOwner, ImportRecord::getOwner)
@@ -1645,7 +1625,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void importDistributorVersionCreate() throws Exception {
+    void importDistributorVersionCreate() throws Exception {
         File[] distVer = new File[1];
         distVer[0] = new File(this.tmpFolder, "dist-ver.json");
         mapper.writeValue(distVer[0], this.createDistributorVersionDTO());
@@ -1658,7 +1638,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void importDistributorVersionUpdate() throws Exception {
+    void importDistributorVersionUpdate() throws Exception {
         doReturn(new DistributorVersion("test-dist-ver"))
             .when(this.mockDistributorVersionCurator)
             .findByName("test-dist-ver");
@@ -1675,7 +1655,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testImportNoDistributorVersions() throws IOException {
+    void importNoDistributorVersions() throws Exception {
         doNothing()
             .when(this.mockRulesImporter)
             .importObject(any(Reader.class));
@@ -1693,11 +1673,10 @@ public class ImporterTest extends DatabaseTestFixture {
         Map<String, File> importFiles = createAndSetImportFiles();
 
         Importer importer = this.buildImporter();
-        Throwable throwable = assertThrows(RuntimeException.class,
-            () -> importer.importObjects(owner, importFiles, co));
+        Throwable throwable = assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> importer.importObjects(owner, importFiles, co)).actual();
 
         String errmsg = "Done with the test";
-        assertThat(throwable.getMessage(), StringContains.containsString(errmsg));
+        assertThat(throwable.getMessage()).contains(errmsg);
     }
 
     private Map<String, File> createAndSetImportFiles()
@@ -1725,7 +1704,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRecordImportSuccess() {
+    void recordImportSuccess() {
         String expectedOwnerKey = "TEST_OWNER";
         Owner owner = new Owner()
             .setKey(expectedOwnerKey)
@@ -1743,11 +1722,11 @@ public class ImporterTest extends DatabaseTestFixture {
         Importer importer = this.buildImporter();
         ImportRecord record = importer.recordImportSuccess(owner, data, new ConflictOverrides(), "test.zip");
 
-        assertEquals(record.getGeneratedBy(), meta.getPrincipalName());
-        assertEquals(record.getGeneratedDate(), meta.getCreated());
-        assertEquals(ImportRecord.Status.SUCCESS, record.getStatus());
-        assertEquals(record.getStatusMessage(), owner.getKey() + " file imported successfully.");
-        assertEquals("test.zip", record.getFileName());
+        assertThat(meta.getPrincipalName()).isEqualTo(record.getGeneratedBy());
+        assertThat(meta.getCreated()).isEqualTo(record.getGeneratedDate());
+        assertThat(record.getStatus()).isEqualTo(ImportRecord.Status.SUCCESS);
+        assertThat(owner.getKey() + " file imported successfully.").isEqualTo(record.getStatusMessage());
+        assertThat(record.getFileName()).isEqualTo("test.zip");
 
         verify(this.mockImportRecordCurator).create(record);
         verify(this.mockEventSink, never()).emitSubscriptionExpired(subscription);
@@ -1756,7 +1735,7 @@ public class ImporterTest extends DatabaseTestFixture {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "test.zip")
-    public void testRecordImportFailureAfterRollback(String filename) {
+    void recordImportFailureAfterRollback(String filename) {
         Owner owner = this.createOwner();
         ConsumerType type = this.createConsumerType(true);
         String upstreamUuid = TestUtil.randomString();
@@ -1767,7 +1746,7 @@ public class ImporterTest extends DatabaseTestFixture {
 
         this.beginTransaction();
         Owner detachedOwner = this.ownerCurator.get(owner.getId());
-        assertFalse(Hibernate.isInitialized(detachedOwner.getUpstreamConsumer()));
+        assertThat(Hibernate.isInitialized(detachedOwner.getUpstreamConsumer())).isFalse();
         this.rollbackTransaction();
         this.getEntityManager().clear();
 
@@ -1775,12 +1754,12 @@ public class ImporterTest extends DatabaseTestFixture {
         ImporterException error = new ImporterException("Original import failure");
         importer.recordImportFailure(detachedOwner, error, filename);
 
-        assertFalse(this.getEntityManager().getTransaction().isActive());
+        assertThat(this.getEntityManager().getTransaction().isActive()).isFalse();
         this.beginTransaction();
         List<ImportRecord> records = this.importRecordCurator.findRecords(owner);
         // EmptyStringInterceptor normalizes empty strings to null when the record is persisted.
         String expectedFilename = "".equals(filename) ? null : filename;
-        org.assertj.core.api.Assertions.assertThat(records)
+        assertThat(records)
             .singleElement()
             .returns(Status.FAILURE, ImportRecord::getStatus)
             .returns(error.getMessage(), ImportRecord::getStatusMessage)
@@ -1790,21 +1769,21 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRecordImportFailureWithoutOwner() {
+    void recordImportFailureWithoutOwner() {
         ImporterException error = new ImporterException("Owner was not found");
         this.buildImporter().recordImportFailure(null, error, "test.zip");
 
         ArgumentCaptor<ImportRecord> captor = ArgumentCaptor.forClass(ImportRecord.class);
         verify(this.mockImportRecordCurator).create(captor.capture());
         ImportRecord importRecord = captor.getValue();
-        assertNull(importRecord.getOwner());
-        assertNull(importRecord.getUpstreamConsumer());
-        assertEquals(Status.FAILURE, importRecord.getStatus());
-        assertEquals(error.getMessage(), importRecord.getStatusMessage());
+        assertThat(importRecord.getOwner()).isNull();
+        assertThat(importRecord.getUpstreamConsumer()).isNull();
+        assertThat(importRecord.getStatus()).isEqualTo(Status.FAILURE);
+        assertThat(importRecord.getStatusMessage()).isEqualTo(error.getMessage());
     }
 
     @Test
-    public void testRecordImportSetsUpstreamConsumerFromOwner() {
+    void recordImportSetsUpstreamConsumerFromOwner() {
         String expectedOwnerKey = "TEST_OWNER";
         Owner owner = new Owner()
             .setKey(expectedOwnerKey)
@@ -1825,20 +1804,20 @@ public class ImporterTest extends DatabaseTestFixture {
         ImportRecord record = importer.recordImportSuccess(owner, data, new ConflictOverrides(), "test.zip");
 
         ImportUpstreamConsumer iuc = record.getUpstreamConsumer();
-        assertNotNull(iuc);
-        assertEquals(iuc.getOwnerId(), uc.getOwnerId());
-        assertEquals(iuc.getName(), uc.getName());
-        assertEquals(iuc.getUuid(), uc.getUuid());
-        assertEquals(iuc.getType(), uc.getType());
-        assertEquals(iuc.getWebUrl(), uc.getWebUrl());
-        assertEquals(iuc.getApiUrl(), uc.getApiUrl());
-        assertEquals(iuc.getContentAccessMode(), uc.getContentAccessMode());
+        assertThat(iuc).isNotNull();
+        assertThat(uc.getOwnerId()).isEqualTo(iuc.getOwnerId());
+        assertThat(uc.getName()).isEqualTo(iuc.getName());
+        assertThat(uc.getUuid()).isEqualTo(iuc.getUuid());
+        assertThat(uc.getType()).isEqualTo(iuc.getType());
+        assertThat(uc.getWebUrl()).isEqualTo(iuc.getWebUrl());
+        assertThat(uc.getApiUrl()).isEqualTo(iuc.getApiUrl());
+        assertThat(uc.getContentAccessMode()).isEqualTo(iuc.getContentAccessMode());
 
         verify(this.mockImportRecordCurator).create(record);
     }
 
     @Test
-    public void testRecordImportIgnoresUpstreamConsumerIfNotSetOnOwner() {
+    void recordImportIgnoresUpstreamConsumerIfNotSetOnOwner() {
         String expectedOwnerKey = "TEST_OWNER";
         Owner owner = new Owner()
             .setKey(expectedOwnerKey)
@@ -1853,13 +1832,13 @@ public class ImporterTest extends DatabaseTestFixture {
         Importer importer = this.buildImporter();
         ImportRecord record = importer.recordImportSuccess(owner, data, new ConflictOverrides(), "test.zip");
 
-        assertNull(record.getUpstreamConsumer());
+        assertThat(record.getUpstreamConsumer()).isNull();
 
         verify(this.mockImportRecordCurator).create(record);
     }
 
     @Test
-    public void testRecordImportExpiredSubsFound() {
+    void recordImportExpiredSubsFound() {
         String expectedOwnerKey = "TEST_OWNER";
         Owner owner = new Owner()
             .setKey(expectedOwnerKey)
@@ -1882,9 +1861,9 @@ public class ImporterTest extends DatabaseTestFixture {
         Importer importer = this.buildImporter();
         ImportRecord record = importer.recordImportSuccess(owner, data, new ConflictOverrides(), "test.zip");
 
-        assertEquals(ImportRecord.Status.SUCCESS_WITH_WARNING, record.getStatus());
-        assertEquals(record.getStatusMessage(), owner.getKey() + " file imported successfully." +
-            " One or more inactive subscriptions found in the file.");
+        assertThat(record.getStatus()).isEqualTo(ImportRecord.Status.SUCCESS_WITH_WARNING);
+        assertThat(owner.getKey() + " file imported successfully." +
+            " One or more inactive subscriptions found in the file.").isEqualTo(record.getStatusMessage());
 
         verify(this.mockEventSink, never()).emitSubscriptionExpired(subscription1);
         verify(this.mockEventSink).emitSubscriptionExpired(subscription2);
@@ -1892,7 +1871,7 @@ public class ImporterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRecordImportNoActiveSubsFound() {
+    void recordImportNoActiveSubsFound() {
         String expectedOwnerKey = "TEST_OWNER";
         Owner owner = new Owner()
             .setKey(expectedOwnerKey)
@@ -1904,9 +1883,9 @@ public class ImporterTest extends DatabaseTestFixture {
         Importer importer = this.buildImporter();
         ImportRecord record = importer.recordImportSuccess(owner, data, new ConflictOverrides(), "test.zip");
 
-        assertEquals(ImportRecord.Status.SUCCESS_WITH_WARNING, record.getStatus());
-        assertEquals(owner.getKey() + " file imported successfully." +
-            " No active subscriptions found in the file.", record.getStatusMessage());
+        assertThat(record.getStatus()).isEqualTo(ImportRecord.Status.SUCCESS_WITH_WARNING);
+        assertThat(record.getStatusMessage()).isEqualTo(owner.getKey() + " file imported successfully." +
+            " No active subscriptions found in the file.");
 
         verify(this.mockEventSink, never()).emitSubscriptionExpired(any(SubscriptionDTO.class));
         verify(this.mockImportRecordCurator).create(record);

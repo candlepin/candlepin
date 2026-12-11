@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -26,11 +25,10 @@ import org.candlepin.service.model.OwnerInfo;
 import java.util.Date;
 
 
-
 /**
  * Test suite for the OwnerInfoTranslator class
  */
-public class OwnerInfoTranslatorTest extends
+class OwnerInfoTranslatorTest extends
     AbstractTranslatorTest<OwnerInfo, OwnerDTO, OwnerInfoTranslator> {
 
     protected OwnerInfoTranslator translator = new OwnerInfoTranslator();
@@ -87,21 +85,21 @@ public class OwnerInfoTranslatorTest extends
     @Override
     protected void verifyOutput(OwnerInfo source, OwnerDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertNull(dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertNull(dest.getDisplayName());
-            assertNull(dest.getContentPrefix());
-            assertNull(dest.getDefaultServiceLevel());
-            assertNull(dest.getLogLevel());
-            assertNull(dest.getAutobindDisabled());
-            assertNull(dest.getContentAccessMode());
-            assertNull(dest.getContentAccessModeList());
-            assertNull(dest.getLastRefreshed());
-            assertNull(dest.getParentOwner());
-            assertNull(dest.getUpstreamConsumer());
+            assertThat(dest.getId()).isNull();
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getDisplayName()).isNull();
+            assertThat(dest.getContentPrefix()).isNull();
+            assertThat(dest.getDefaultServiceLevel()).isNull();
+            assertThat(dest.getLogLevel()).isNull();
+            assertThat(dest.getAutobindDisabled()).isNull();
+            assertThat(dest.getContentAccessMode()).isNull();
+            assertThat(dest.getContentAccessModeList()).isNull();
+            assertThat(dest.getLastRefreshed()).isNull();
+            assertThat(dest.getParentOwner()).isNull();
+            assertThat(dest.getUpstreamConsumer()).isNull();
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

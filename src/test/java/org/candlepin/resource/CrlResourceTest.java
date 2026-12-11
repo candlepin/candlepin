@@ -14,8 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.model.CertificateSerialCurator;
@@ -29,7 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
-public class CrlResourceTest {
+class CrlResourceTest {
 
     @Mock
     private CertificateSerialCurator certSerialCurator;
@@ -37,28 +36,28 @@ public class CrlResourceTest {
     private CrlResource resource;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.resource = new CrlResource(this.certSerialCurator);
     }
 
     @Test
-    public void noRevokedSerialsEntries() {
+    void noRevokedSerialsEntries() {
         when(certSerialCurator.listNonExpiredRevokedSerialIds()).thenReturn(List.of());
 
         List<Long> response = this.resource.getCurrentCrl();
 
-        assertTrue(response.isEmpty());
+        assertThat(response).isEmpty();
     }
 
     @Test
-    public void serialsFound() {
+    void serialsFound() {
         List<Long> serials = List.of(1L, 2L, 3L);
         when(certSerialCurator.listNonExpiredRevokedSerialIds()).thenReturn(serials);
 
         List<Long> response = this.resource.getCurrentCrl();
 
-        assertEquals(3, response.size());
-        assertEquals(serials, response);
+        assertThat(response)
+                .containsExactlyElementsOf(serials);
     }
 
 }

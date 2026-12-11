@@ -15,7 +15,6 @@
 package org.candlepin.pki;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.test.CryptoUtil;
 
@@ -59,7 +58,7 @@ public abstract class KeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetCryptoScheme(Scheme scheme) throws Exception {
+    public void getCryptoScheme(Scheme scheme) throws Exception {
         KeyPairGenerator generator = this.buildKeyPairGenerator(scheme);
 
         assertThat(generator.getCryptoScheme())
@@ -74,11 +73,11 @@ public abstract class KeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateKeyPair(Scheme scheme) throws Exception {
+    public void generateKeyPair(Scheme scheme) throws Exception {
         KeyPairGenerator generator = this.buildKeyPairGenerator(scheme);
 
         KeyPair keypair = generator.generateKeyPair();
-        assertNotNull(keypair);
+        assertThat(keypair).isNotNull();
 
         // Some supported algorithm names are actually mapped to whatever the crypto backend decides is the
         // "best" sub-algorithm for it. E.g. "ML-DSA" without a security level will result in the backend
@@ -92,7 +91,7 @@ public abstract class KeyPairGeneratorTest {
         Consumer<String> algorithmCheck = algorithm -> {
             // If we later decide null algorithms on the pub/priv key are okay, we need to change this to
             // bail out of this check
-            assertNotNull(algorithm);
+            assertThat(algorithm).isNotNull();
 
             // If the algorithm string matches our scheme's algorithm exactly (case-insensitive), we're good.
             if (algorithm.equalsIgnoreCase(scheme.keyAlgorithm())) {
@@ -101,7 +100,6 @@ public abstract class KeyPairGeneratorTest {
 
             // Otherwise, we need it to map to one of our known mappable algorithm values.
             assertThat(algorithmMap.get(scheme.keyAlgorithm().toUpperCase()))
-                .isNotNull()
                 .contains(algorithm.toUpperCase());
         };
 
@@ -120,14 +118,14 @@ public abstract class KeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGeneratedKeyPairsAllowExtraction(Scheme scheme) throws Exception {
+    public void generatedKeyPairsAllowExtraction(Scheme scheme) throws Exception {
         // This test verifies that the keys in the generated pairs support key encoding via .getEncoded().
         // Unfortunately, we can't do that generally, so all we can do is verify the output is not null.
 
         KeyPairGenerator generator = this.buildKeyPairGenerator(scheme);
 
         KeyPair keypair = generator.generateKeyPair();
-        assertNotNull(keypair);
+        assertThat(keypair).isNotNull();
 
         assertThat(keypair.getPublic())
             .isNotNull()

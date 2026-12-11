@@ -15,7 +15,6 @@
 package org.candlepin.spec.owners;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
 import org.candlepin.dto.api.client.v1.ConsumerInstalledProductDTO;
@@ -46,12 +45,12 @@ import java.util.Set;
 
 
 @SpecTest
-public class OwnerResourceOwnerInfoSpecTest {
+class OwnerResourceOwnerInfoSpecTest {
 
     @Test
     @SuppressWarnings("indentation")
-    public void shouldAllowSystemsUserFilterConsumerCountsInOwnerInfo()
-        throws ApiException {
+    void shouldAllowSystemsUserFilterConsumerCountsInOwnerInfo()
+        throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(UserUtil.createUser(adminClient, owner));
@@ -73,7 +72,7 @@ public class OwnerResourceOwnerInfoSpecTest {
         PoolDTO pool = adminClient.owners().listOwnerPools(owner.getKey(), null, null,
             product.getId(), null, null, null, null, null,
             null, null, null, null, null, null, null, null).get(0);
-        assertNotNull(pool);
+        assertThat(pool).isNotNull();
 
         // Create a physical system with valid status
         ConsumerDTO consumer1 = createConsumer(
@@ -82,7 +81,7 @@ public class OwnerResourceOwnerInfoSpecTest {
             .installedProducts(Set.of(createInstalledProduct(product.getId(), product.getName()))));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
         JsonNode ents = consumerClient1.consumers().bindPool(consumer1.getUuid(), pool.getId(), 1);
-        assertNotNull(ents);
+        assertThat(ents).isNotNull();
 
         // Create a guest system with a partial status
         ConsumerDTO consumer2 = createConsumer(
@@ -92,7 +91,7 @@ public class OwnerResourceOwnerInfoSpecTest {
 
         ApiClient consumerClient2 = ApiClients.ssl(consumer2);
         ents = consumerClient2.consumers().bindPool(consumer2.getUuid(), pool.getId(), 1);
-        assertNotNull(ents);
+        assertThat(ents).isNotNull();
 
         // Create a guest system with invalid status
         createConsumer(userClientWithPerms, Consumers.random(owner, ConsumerTypes.System)
@@ -101,25 +100,20 @@ public class OwnerResourceOwnerInfoSpecTest {
 
         OwnerInfo info = userClient.owners().getOwnerInfo(owner.getKey());
         assertThat(info.getConsumerCounts())
-            .isNotNull()
             .containsEntry("system", 5);
 
         OwnerInfo systemOwnerInfo = userClientWithPerms.owners().getOwnerInfo(owner.getKey());
         assertThat(systemOwnerInfo.getConsumerCounts())
-            .isNotNull()
             .containsEntry("system", 3);
         assertThat(systemOwnerInfo.getConsumerGuestCounts())
-            .isNotNull()
             .containsEntry("physical", 1)
             .containsEntry("guest", 2);
 
         assertThat(systemOwnerInfo.getEntitlementsConsumedByType())
-            .isNotNull()
             .containsEntry("system", 2)
             .containsEntry("person", 0);
 
         assertThat(systemOwnerInfo.getConsumerCountsByComplianceStatus())
-            .isNotNull()
             .containsEntry("valid", 1)
             .containsEntry("partial", 1)
             .containsEntry("invalid", 1);

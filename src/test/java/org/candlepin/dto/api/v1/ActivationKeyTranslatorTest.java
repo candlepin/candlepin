@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -42,11 +39,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 
-
 /**
  * Test suite for the ActivationKeyTranslator class
  */
-public class ActivationKeyTranslatorTest extends
+class ActivationKeyTranslatorTest extends
     AbstractTranslatorTest<ActivationKey, ActivationKeyDTO, ActivationKeyTranslator> {
 
     protected NestedOwnerTranslatorTest nestedOwnerTranslatorTest = new NestedOwnerTranslatorTest();
@@ -113,31 +109,31 @@ public class ActivationKeyTranslatorTest extends
     @Override
     protected void verifyOutput(ActivationKey source, ActivationKeyDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getDescription(), dest.getDescription());
-            assertEquals(source.getServiceLevel(), dest.getServiceLevel());
-            assertEquals(source.isAutoAttach(), dest.getAutoAttach());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getDescription()).isEqualTo(source.getDescription());
+            assertThat(dest.getServiceLevel()).isEqualTo(source.getServiceLevel());
+            assertThat(dest.getAutoAttach()).isEqualTo(source.isAutoAttach());
 
             // Check product IDs
             Collection<String> productIds = source.getProductIds();
             Collection<ActivationKeyProductDTO> productDTOs = dest.getProducts();
 
             if (productIds != null) {
-                assertNotNull(productDTOs);
-                assertEquals(productIds.size(), productDTOs.size());
+                assertThat(productDTOs).isNotNull();
+                assertThat(productDTOs).hasSize(productIds.size());
 
                 Set<String> dtoProductIds = productDTOs.stream()
                     .map(ActivationKeyProductDTO::getProductId)
                     .collect(Collectors.toSet());
 
                 for (String pid : productIds) {
-                    assertNotNull(pid);
-                    assertTrue(dtoProductIds.contains(pid));
+                    assertThat(pid).isNotNull();
+                    assertThat(dtoProductIds).contains(pid);
                 }
             }
             else {
-                assertNull(productDTOs);
+                assertThat(productDTOs).isNull();
             }
 
             // Check release version
@@ -145,26 +141,26 @@ public class ActivationKeyTranslatorTest extends
             ReleaseVerDTO releaseDestination = dest.getReleaseVer();
 
             if (releaseSource != null && releaseDestination != null) {
-                assertEquals(releaseSource.getReleaseVer(), releaseDestination.getReleaseVer());
+                assertThat(releaseDestination.getReleaseVer()).isEqualTo(releaseSource.getReleaseVer());
             }
             else {
-                assertNull(releaseDestination);
+                assertThat(releaseDestination).isNull();
             }
 
             if (source.getPools() != null) {
                 for (ActivationKeyPool akPool : source.getPools()) {
                     for (ActivationKeyPoolDTO akPoolDto : dest.getPools()) {
 
-                        assertNotNull(akPoolDto);
+                        assertThat(akPoolDto).isNotNull();
 
                         if (akPoolDto.getPoolId().equals(akPool.getId())) {
-                            assertEquals(akPool.getQuantity(), akPoolDto.getQuantity());
+                            assertThat(akPoolDto.getQuantity()).isEqualTo(akPool.getQuantity());
                         }
                     }
                 }
             }
             else {
-                assertNull(dest.getPools());
+                assertThat(dest.getPools()).isNull();
             }
 
             // Check nested DTOs
@@ -177,14 +173,14 @@ public class ActivationKeyTranslatorTest extends
 
                 if (overrides != null) {
                     int matches = 0;
-                    assertNotNull(overrideDTOs);
-                    assertEquals(overrides.size(), overrideDTOs.size());
+                    assertThat(overrideDTOs).isNotNull();
+                    assertThat(overrideDTOs).hasSize(overrides.size());
 
                     for (ContentOverride override : overrides) {
-                        assertNotNull(override);
+                        assertThat(override).isNotNull();
 
                         for (ContentOverrideDTO odto : overrideDTOs) {
-                            assertNotNull(odto);
+                            assertThat(odto).isNotNull();
 
                             EqualsBuilder builder = new EqualsBuilder()
                                 .append(override.getContentLabel(), odto.getContentLabel())
@@ -197,18 +193,18 @@ public class ActivationKeyTranslatorTest extends
                         }
                     }
 
-                    assertEquals(overrides.size(), matches);
+                    assertThat(matches).isEqualTo(overrides.size());
                 }
                 else {
-                    assertNull(overrideDTOs);
+                    assertThat(overrideDTOs).isNull();
                 }
             }
             else {
-                assertNull(dest.getOwner());
+                assertThat(dest.getOwner()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

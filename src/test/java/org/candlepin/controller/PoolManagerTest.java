@@ -15,13 +15,9 @@
 package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.candlepin.model.SourceSubscription.DERIVED_POOL_SUB_KEY;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -36,7 +32,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -117,7 +112,6 @@ import org.candlepin.service.SubscriptionServiceAdapter;
 import org.candlepin.service.model.SubscriptionInfo;
 import org.candlepin.test.TestUtil;
 
-import org.hamcrest.core.IsCollectionContaining;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -156,10 +150,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PoolManagerTest {
+class PoolManagerTest {
 
     @Mock
     private PoolCurator poolCurator;
@@ -234,7 +227,7 @@ public class PoolManagerTest {
     protected static Map<String, List<Pool>> subToPools;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
 
         owner = TestUtil.createOwner("key", "displayname");
@@ -384,35 +377,35 @@ public class PoolManagerTest {
     }
 
     private void assertPoolsAreEqual(Pool pool1, Pool pool2) {
-        assertEquals(pool1.getAccountNumber(), pool2.getAccountNumber());
-        assertEquals(pool1.getContractNumber(), pool2.getContractNumber());
-        assertEquals(pool1.getOrderNumber(), pool2.getOrderNumber());
-        assertEquals(pool1.getType(), pool2.getType());
-        assertEquals(pool1.getOwner(), pool2.getOwner());
-        assertEquals(pool1.getQuantity(), pool2.getQuantity());
-        assertEquals(pool1.getActiveSubscription(), pool2.getActiveSubscription());
-        assertEquals(pool1.getSourceEntitlement(), pool2.getSourceEntitlement());
-        assertEquals(pool1.getSourceStack(), pool2.getSourceStack());
-        assertEquals(pool1.getSubscriptionId(), pool2.getSubscriptionId());
-        assertEquals(pool1.getSubscriptionSubKey(), pool2.getSubscriptionSubKey());
-        assertEquals(pool1.getStartDate(), pool2.getStartDate());
-        assertEquals(pool1.getEndDate(), pool2.getEndDate());
-        assertEquals(pool1.getProduct(), pool2.getProduct());
-        assertEquals(pool1.getAttributes(), pool2.getAttributes());
-        assertEquals(pool1.getEntitlements(), pool2.getEntitlements());
-        assertEquals(pool1.getConsumed(), pool2.getConsumed());
-        assertEquals(pool1.getExported(), pool2.getExported());
-        assertEquals(pool1.getCalculatedAttributes(), pool2.getCalculatedAttributes());
-        assertEquals(pool1.isMarkedForDelete(), pool2.isMarkedForDelete());
-        assertEquals(pool1.getUpstreamConsumerId(), pool2.getUpstreamConsumerId());
-        assertEquals(pool1.getUpstreamEntitlementId(), pool2.getUpstreamEntitlementId());
-        assertEquals(pool1.getUpstreamPoolId(), pool2.getUpstreamPoolId());
-        assertEquals(pool1.getCertificate(), pool2.getCertificate());
-        assertEquals(pool1.getCdn(), pool2.getCdn());
+        assertThat(pool2.getAccountNumber()).isEqualTo(pool1.getAccountNumber());
+        assertThat(pool2.getContractNumber()).isEqualTo(pool1.getContractNumber());
+        assertThat(pool2.getOrderNumber()).isEqualTo(pool1.getOrderNumber());
+        assertThat(pool2.getType()).isEqualTo(pool1.getType());
+        assertThat(pool2.getOwner()).isEqualTo(pool1.getOwner());
+        assertThat(pool2.getQuantity()).isEqualTo(pool1.getQuantity());
+        assertThat(pool2.getActiveSubscription()).isEqualTo(pool1.getActiveSubscription());
+        assertThat(pool2.getSourceEntitlement()).isEqualTo(pool1.getSourceEntitlement());
+        assertThat(pool2.getSourceStack()).isEqualTo(pool1.getSourceStack());
+        assertThat(pool2.getSubscriptionId()).isEqualTo(pool1.getSubscriptionId());
+        assertThat(pool2.getSubscriptionSubKey()).isEqualTo(pool1.getSubscriptionSubKey());
+        assertThat(pool2.getStartDate()).isEqualTo(pool1.getStartDate());
+        assertThat(pool2.getEndDate()).isEqualTo(pool1.getEndDate());
+        assertThat(pool2.getProduct()).isEqualTo(pool1.getProduct());
+        assertThat(pool2.getAttributes()).containsExactlyInAnyOrderEntriesOf(pool1.getAttributes());
+        assertThat(pool2.getEntitlements()).isEqualTo(pool1.getEntitlements());
+        assertThat(pool2.getConsumed()).isEqualTo(pool1.getConsumed());
+        assertThat(pool2.getExported()).isEqualTo(pool1.getExported());
+        assertThat(pool2.getCalculatedAttributes()).containsExactlyInAnyOrderEntriesOf(pool1.getCalculatedAttributes());
+        assertThat(pool2.isMarkedForDelete()).isEqualTo(pool1.isMarkedForDelete());
+        assertThat(pool2.getUpstreamConsumerId()).isEqualTo(pool1.getUpstreamConsumerId());
+        assertThat(pool2.getUpstreamEntitlementId()).isEqualTo(pool1.getUpstreamEntitlementId());
+        assertThat(pool2.getUpstreamPoolId()).isEqualTo(pool1.getUpstreamPoolId());
+        assertThat(pool2.getCertificate()).isEqualTo(pool1.getCertificate());
+        assertThat(pool2.getCdn()).isEqualTo(pool1.getCdn());
     }
 
     @Test
-    public void doesntMergeDeletedPools() {
+    void doesntMergeDeletedPools() {
         reset(poolCurator);
 
         Map<String, EventBuilder> poolEvents = new HashMap<>();
@@ -444,7 +437,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void deletePoolsTest() {
+    void deletePoolsTest() {
         Product prod = TestUtil.createProduct();
         Pool pool = TestUtil.createPool(prod);
         pool.setId("test-id");
@@ -452,15 +445,13 @@ public class PoolManagerTest {
         List<Pool> pools = List.of(pool);
 
         when(poolCurator.lockAndLoad(anyIterable())).thenReturn(pools);
-
-        doNothing().when(poolCurator).batchDelete(eq(pools), anySet());
         this.poolService.deletePools(pools);
         verify(poolCurator).batchDelete(eq(pools), anySet());
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
-    public void testRefreshPoolsOnlyRegeneratesFloatingWhenNecessary() {
+    void refreshPoolsOnlyRegeneratesFloatingWhenNecessary() {
         List<Subscription> subscriptions = new ArrayList<>();
 
         Owner owner = this.getOwner();
@@ -499,7 +490,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRefreshPoolsMarksPoolsDirtyAndUpdatesLastContentUpdateForOwners() {
+    void refreshPoolsMarksPoolsDirtyAndUpdatesLastContentUpdateForOwners() {
         Owner owner = this.getOwner();
         Product product = TestUtil.createProduct()
             .setUuid(TestUtil.randomString("uuid-"));
@@ -540,7 +531,7 @@ public class PoolManagerTest {
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
-    public void testRefreshPoolsOnlyRegeneratesWhenNecessary() {
+    void refreshPoolsOnlyRegeneratesWhenNecessary() {
         List<Subscription> subscriptions = new ArrayList<>();
 
         Owner owner = this.getOwner();
@@ -668,7 +659,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void productAttributesCopiedOntoPoolWhenCreatingNewPool() {
+    void productAttributesCopiedOntoPoolWhenCreatingNewPool() {
         // TODO: Why is this test in pool manager? It looks like a pool rules test.
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         Product product = TestUtil.createProduct();
@@ -682,16 +673,16 @@ public class PoolManagerTest {
         this.mockProducts(owner, product);
 
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool resultPool = pools.get(0);
-        assertNotNull(resultPool.getProduct());
-        assertTrue(resultPool.getProduct().hasAttribute(testAttributeKey));
-        assertEquals(expectedAttributeValue, resultPool.getProduct().getAttributeValue(testAttributeKey));
+        assertThat(resultPool.getProduct()).isNotNull();
+        assertThat(resultPool.getProduct().hasAttribute(testAttributeKey)).isTrue();
+        assertThat(resultPool.getProduct().getAttributeValue(testAttributeKey)).isEqualTo(expectedAttributeValue);
     }
 
     @Test
-    public void subProductAttributesCopiedOntoPoolWhenCreatingNewPool() {
+    void subProductAttributesCopiedOntoPoolWhenCreatingNewPool() {
         // TODO: Why is this test in pool manager? It looks like a pool rules test.
 
         Product product = TestUtil.createProduct();
@@ -708,17 +699,16 @@ public class PoolManagerTest {
 
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool resultPool = pools.get(0);
-        assertNotNull(resultPool.getDerivedProduct());
-        assertTrue(resultPool.getDerivedProduct().hasAttribute(testAttributeKey));
-        assertEquals(expectedAttributeValue,
-            resultPool.getDerivedProduct().getAttributeValue(testAttributeKey));
+        assertThat(resultPool.getDerivedProduct()).isNotNull();
+        assertThat(resultPool.getDerivedProduct().hasAttribute(testAttributeKey)).isTrue();
+        assertThat(resultPool.getDerivedProduct().getAttributeValue(testAttributeKey)).isEqualTo(expectedAttributeValue);
     }
 
     @Test
-    public void subProductIsCopiedOntoPoolWhenCreatingNewPool() {
+    void subProductIsCopiedOntoPoolWhenCreatingNewPool() {
         // TODO: Why is this test in pool manager? It looks like a pool rules test.
 
         Product product = TestUtil.createProduct();
@@ -731,14 +721,14 @@ public class PoolManagerTest {
 
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool resultPool = pools.get(0);
-        assertEquals(subProduct, resultPool.getDerivedProduct());
+        assertThat(resultPool.getDerivedProduct()).isEqualTo(subProduct);
     }
 
     @Test
-    public void derivedProvidedProductsCopiedOntoPrimaryPoolWhenCreatingNewPool() {
+    void derivedProvidedProductsCopiedOntoPrimaryPoolWhenCreatingNewPool() {
         // TODO: Why is this test in pool manager? It looks like a pool rules test.
 
         Product product = TestUtil.createProduct();
@@ -753,19 +743,19 @@ public class PoolManagerTest {
 
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool resultPool = pools.get(0);
-        assertNotNull(resultPool);
+        assertThat(resultPool).isNotNull();
 
         Product resultantDerivedProduct = resultPool.getDerivedProduct();
-        assertNotNull(resultantDerivedProduct);
-        assertNotNull(resultantDerivedProduct.getProvidedProducts());
-        assertEquals(1, resultantDerivedProduct.getProvidedProducts().size());
+        assertThat(resultantDerivedProduct).isNotNull();
+        assertThat(resultantDerivedProduct.getProvidedProducts()).isNotNull();
+        assertThat(resultantDerivedProduct.getProvidedProducts()).hasSize(1);
     }
 
     @Test
-    public void providedProductsCopiedWhenCreatingPools() {
+    void providedProductsCopiedWhenCreatingPools() {
         // TODO: Why is this test in pool manager? It looks like a pool rules test.
 
         Product product = TestUtil.createProduct();
@@ -781,16 +771,16 @@ public class PoolManagerTest {
 
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool resultPool = pools.get(0);
-        assertEquals(2, resultPool.getProduct().getProvidedProducts().size());
-        assertTrue(resultPool.getProduct().getProvidedProducts().contains(p1));
-        assertTrue(resultPool.getProduct().getProvidedProducts().contains(p2));
+        assertThat(resultPool.getProduct().getProvidedProducts()).hasSize(2);
+        assertThat(resultPool.getProduct().getProvidedProducts()).contains(p1);
+        assertThat(resultPool.getProduct().getProvidedProducts()).contains(p2);
     }
 
     @Test
-    public void brandingCopiedWhenCreatingPools() {
+    void brandingCopiedWhenCreatingPools() {
         // TODO: Why is this test in pool manager? It looks like a pool rules test.
 
         Product product = TestUtil.createProduct();
@@ -805,16 +795,16 @@ public class PoolManagerTest {
 
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         List<Pool> pools = pRules.createAndEnrichPools(sub, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool resultPool = pools.get(0);
-        assertEquals(2, resultPool.getProduct().getBranding().size());
-        assertTrue(resultPool.getProduct().getBranding().contains(b1));
-        assertTrue(resultPool.getProduct().getBranding().contains(b2));
+        assertThat(resultPool.getProduct().getBranding()).hasSize(2);
+        assertThat(resultPool.getProduct().getBranding()).contains(b1);
+        assertThat(resultPool.getProduct().getBranding()).contains(b2);
     }
 
     @Test
-    public void testRefreshPoolsDeletesOrphanedPools() {
+    void refreshPoolsDeletesOrphanedPools() {
         List<Subscription> subscriptions = new ArrayList<>();
 
         Product product = TestUtil.createProduct();
@@ -841,7 +831,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRefreshPoolsDeletesOrphanedHostedVirtBonusPool() {
+    void refreshPoolsDeletesOrphanedHostedVirtBonusPool() {
         List<Subscription> subscriptions = new ArrayList<>();
 
         Product product = TestUtil.createProduct();
@@ -874,7 +864,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRefreshPoolsSkipsOrphanedEntitlementDerivedPools() {
+    void refreshPoolsSkipsOrphanedEntitlementDerivedPools() {
         List<Subscription> subscriptions = new ArrayList<>();
         List<Pool> pools = new ArrayList<>();
         Product product = TestUtil.createProduct();
@@ -902,7 +892,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRefreshPoolsSkipsOrphanedStackDerivedPools() {
+    void refreshPoolsSkipsOrphanedStackDerivedPools() {
         List<Subscription> subscriptions = new ArrayList<>();
         List<Pool> pools = new ArrayList<>();
         Product product = TestUtil.createProduct();
@@ -930,7 +920,7 @@ public class PoolManagerTest {
 
     @SuppressWarnings("rawtypes")
     @Test
-    public void testRefreshPoolsSortsStackDerivedPools() {
+    void refreshPoolsSortsStackDerivedPools() {
         List<Subscription> subscriptions = new ArrayList<>();
         List<Pool> pools = new ArrayList<>();
 
@@ -953,12 +943,12 @@ public class PoolManagerTest {
         this.refresherFactory.getRefresher(mockSubAdapter).add(owner).run();
         ArgumentCaptor<List> poolCaptor = ArgumentCaptor.forClass(List.class);
         verify(this.poolRules).updatePools(poolCaptor.capture(), anyMap());
-        assertEquals(1, poolCaptor.getValue().size());
-        assertEquals(p, poolCaptor.getValue().get(0));
+        assertThat(poolCaptor.getValue()).hasSize(1);
+        assertThat(poolCaptor.getValue().get(0)).isEqualTo(p);
     }
 
     @Test
-    public void refreshPoolsCreatingPoolsForExistingSubscriptions() {
+    void refreshPoolsCreatingPoolsForExistingSubscriptions() {
         List<Subscription> subscriptions = new ArrayList<>();
         List<Pool> pools = new ArrayList<>();
 
@@ -996,7 +986,7 @@ public class PoolManagerTest {
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
-    public void refreshPoolsCleanupPoolThatLostVirtLimit() {
+    void refreshPoolsCleanupPoolThatLostVirtLimit() {
         List<Subscription> subscriptions = new ArrayList<>();
         List<Pool> pools = new ArrayList<>();
 
@@ -1045,7 +1035,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testCreatePoolForSubscription() {
+    void createPoolForSubscription() {
         Product product = TestUtil.createProduct();
         Subscription s = TestUtil.createSubscription(getOwner(), product);
 
@@ -1060,7 +1050,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testCreateAndEnrichPoolForPool() {
+    void createAndEnrichPoolForPool() {
         List<Pool> newPools = new LinkedList<>();
         Pool p = TestUtil.createPool(TestUtil.createProduct());
         newPools.add(p);
@@ -1071,7 +1061,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRevokeAllEntitlements() {
+    void revokeAllEntitlements() {
         Consumer c = TestUtil.createConsumer(owner);
 
         Entitlement e1 = new Entitlement(pool, c, owner, 1);
@@ -1089,13 +1079,13 @@ public class PoolManagerTest {
 
         int total = this.poolService.revokeAllEntitlements(c);
 
-        assertEquals(2, total);
+        assertThat(total).isEqualTo(2);
         verify(entitlementCurator, times(1)).markDependentEntitlementsDirty(any());
         // TODO assert batch revokes have been called
     }
 
     @Test
-    public void testRevokeCleansUpPoolsWithSourceEnt() {
+    void revokeCleansUpPoolsWithSourceEnt() {
         Entitlement e = new Entitlement(pool, TestUtil.createConsumer(owner), owner, 1);
         List<Pool> poolsWithSource = createPoolsWithSourceEntitlement(e, product);
 
@@ -1113,7 +1103,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testBatchRevokeCleansUpCorrectPoolsWithSourceEnt() {
+    void batchRevokeCleansUpCorrectPoolsWithSourceEnt() {
         Consumer c = TestUtil.createConsumer(owner);
         Pool pool2 = TestUtil.createPool(owner, product);
 
@@ -1147,7 +1137,7 @@ public class PoolManagerTest {
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
-    public void testEntitleWithADate() throws Exception {
+    void entitleWithADate() throws Exception {
         // TODO: Fix this test with proper mocks -- the current mocks were hiding a bug in the
         // test where we were sending the wrong product IDs in, and still got the correct result.
 
@@ -1187,17 +1177,14 @@ public class PoolManagerTest {
             .on(now)
             .forProducts(Set.of(product.getId()));
 
-        doNothing().when(poolCurator).flush();
-        doNothing().when(poolCurator).clear();
-
         List<Entitlement> e = manager.entitleByProducts(data);
 
-        assertNotNull(e);
-        assertEquals(1, e.size());
+        assertThat(e).isNotNull();
+        assertThat(e).hasSize(1);
     }
 
     @Test
-    public void testEntitleByProductRetry() {
+    void entitleByProductRetry() {
         Date now = new Date();
 
         Consumer consumer = TestUtil.createConsumer(owner);
@@ -1238,7 +1225,7 @@ public class PoolManagerTest {
             .on(now)
             .forProducts(Set.of(product.getId()));
 
-        assertThrows(EntitlementRefusedException.class, () -> manager.entitleByProducts(data));
+        assertThatExceptionOfType(EntitlementRefusedException.class).isThrownBy(() -> manager.entitleByProducts(data));
 
         // Impl note: Enforcer.preEntitlement gets hit once per iteration for each pool, for a total
         // of 8 times for this test.
@@ -1249,7 +1236,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRefreshPoolsRemovesExpiredSubscriptionsAlongWithItsPoolsAndEnts() {
+    void refreshPoolsRemovesExpiredSubscriptionsAlongWithItsPoolsAndEnts() {
         PreUnbindHelper preHelper = mock(PreUnbindHelper.class);
 
         Date expiredStart = TestUtil.createDate(2004, 5, 5);
@@ -1325,7 +1312,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testCleanup() {
+    void cleanup() {
         Pool p = createPoolWithEntitlements();
 
         when(poolCurator.lockAndLoad(any(Pool.class))).thenReturn(p);
@@ -1345,7 +1332,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testCleanupExpiredPools() {
+    void cleanupExpiredPools() {
         Pool p = createPoolWithEntitlements();
         p.setSubscriptionId("subid");
         List<Pool> pools = new LinkedList<>();
@@ -1369,7 +1356,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testCleanupExpiredPoolsReadOnlySubscriptions() {
+    void cleanupExpiredPoolsReadOnlySubscriptions() {
         Pool p = createPoolWithEntitlements();
         p.setSubscriptionId("subid");
         List<Pool> pools = List.of(p);
@@ -1408,7 +1395,7 @@ public class PoolManagerTest {
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Test
-    public void testEntitleByProductsEmptyArray() throws Exception {
+    void entitleByProductsEmptyArray() throws Exception {
         Product product = TestUtil.createProduct();
         List<Pool> pools = new ArrayList<>();
         Pool pool1 = TestUtil.createPool(product);
@@ -1461,7 +1448,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testRefreshPoolsRemovesOtherOwnerPoolsForSameSub() {
+    void refreshPoolsRemovesOtherOwnerPoolsForSameSub() {
         PreUnbindHelper preHelper = mock(PreUnbindHelper.class);
         Owner other = new Owner()
             .setKey("otherkey")
@@ -1574,7 +1561,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void createPoolsForExistingSubscriptionsNoneExist() {
+    void createPoolsForExistingSubscriptionsNoneExist() {
         Owner owner = this.getOwner();
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
 
@@ -1593,17 +1580,16 @@ public class PoolManagerTest {
         List<Pool> existingPools = new LinkedList<>();
         List<Pool> newPools = pRules.createAndEnrichPools(subscription, existingPools);
 
-        assertEquals(2, newPools.size());
-        assertTrue(
-            newPools.get(0).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
-                newPools.get(1).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
-        assertTrue(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()
+        assertThat(newPools).hasSize(2);
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+            newPools.get(1).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY)).isTrue();
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()
             .startsWith(PRIMARY_POOL_SUB_KEY) ||
-            newPools.get(1).getSourceSubscription().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
+            newPools.get(1).getSourceSubscription().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY)).isTrue();
     }
 
     @Test
-    public void createPoolsForExistingPoolNoneExist() {
+    void createPoolsForExistingPoolNoneExist() {
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
 
         Owner owner = this.getOwner();
@@ -1616,18 +1602,17 @@ public class PoolManagerTest {
         List<Pool> existingPools = new LinkedList<>();
         List<Pool> newPools = pRules.createAndEnrichPools(pool, existingPools);
 
-        assertEquals(2, newPools.size());
+        assertThat(newPools).hasSize(2);
 
-        assertTrue(
-            newPools.get(0).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
-                newPools.get(1).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
-        assertTrue(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+            newPools.get(1).getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY)).isTrue();
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()
             .startsWith(PRIMARY_POOL_SUB_KEY) ||
-            newPools.get(1).getSourceSubscription().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
+            newPools.get(1).getSourceSubscription().getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY)).isTrue();
     }
 
     @Test
-    public void createPoolsForExistingSubscriptionsPrimaryExist() {
+    void createPoolsForExistingSubscriptionsPrimaryExist() {
         Owner owner = this.getOwner();
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
 
@@ -1649,12 +1634,12 @@ public class PoolManagerTest {
         p.setSourceSubscription(new SourceSubscription(subscription.getId(), PRIMARY_POOL_SUB_KEY));
         existingPools.add(p);
         List<Pool> newPools = pRules.createAndEnrichPools(subscription, existingPools);
-        assertEquals(1, newPools.size());
-        assertEquals(newPools.get(0).getSourceSubscription().getSubscriptionSubKey(), DERIVED_POOL_SUB_KEY);
+        assertThat(newPools).hasSize(1);
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()).isEqualTo(DERIVED_POOL_SUB_KEY);
     }
 
     @Test
-    public void createPoolsForPoolPrimaryExist() {
+    void createPoolsForPoolPrimaryExist() {
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
 
         Owner owner = this.getOwner();
@@ -1667,12 +1652,12 @@ public class PoolManagerTest {
         List<Pool> existingPools = List.of(pool);
 
         List<Pool> newPools = pRules.createAndEnrichPools(pool, existingPools);
-        assertEquals(1, newPools.size());
-        assertEquals(DERIVED_POOL_SUB_KEY, newPools.get(0).getSourceSubscription().getSubscriptionSubKey());
+        assertThat(newPools).hasSize(1);
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()).isEqualTo(DERIVED_POOL_SUB_KEY);
     }
 
     @Test
-    public void createPoolsForExistingSubscriptionsBonusExist() {
+    void createPoolsForExistingSubscriptionsBonusExist() {
         Owner owner = this.getOwner();
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
 
@@ -1696,12 +1681,12 @@ public class PoolManagerTest {
         existingPools.add(p);
         pRules.createAndEnrichPools(subscription, existingPools);
         List<Pool> newPools = pRules.createAndEnrichPools(subscription, existingPools);
-        assertEquals(1, newPools.size());
-        assertEquals(PRIMARY_POOL_SUB_KEY, newPools.get(0).getSourceSubscription().getSubscriptionSubKey());
+        assertThat(newPools).hasSize(1);
+        assertThat(newPools.get(0).getSourceSubscription().getSubscriptionSubKey()).isEqualTo(PRIMARY_POOL_SUB_KEY);
     }
 
     @Test
-    public void createPoolsForPoolBonusExist() {
+    void createPoolsForPoolBonusExist() {
         PoolRules pRules = new PoolRules(config, entitlementCurator, poolConverter);
         Product prod = TestUtil.createProduct();
         prod.setAttribute(Product.Attributes.VIRT_LIMIT, "4");
@@ -1709,11 +1694,11 @@ public class PoolManagerTest {
         Pool p = TestUtil.createPool(prod);
         p.setSourceSubscription(new SourceSubscription(TestUtil.randomString(), DERIVED_POOL_SUB_KEY));
         existingPools.add(p);
-        assertThrows(IllegalStateException.class, () -> pRules.createAndEnrichPools(p, existingPools));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> pRules.createAndEnrichPools(p, existingPools));
     }
 
     @Test
-    public void expiredEntitlementEvent() {
+    void expiredEntitlementEvent() {
         Date now = new Date();
 
         Product p = TestUtil.createProduct();
@@ -1749,14 +1734,13 @@ public class PoolManagerTest {
         when(poolCurator.lockAndLoad(pool)).thenReturn(pool);
         this.poolService.revokeEntitlement(ent);
         String message = event.getMessageText();
-        assertNotNull(message);
+        assertThat(message).isNotNull();
         message = message.split(": ")[1];
-        assertEquals(message,
-            i18n.tr("Unmapped guest entitlement expired without establishing a host/guest mapping."));
+        assertThat(i18n.tr("Unmapped guest entitlement expired without establishing a host/guest mapping.")).isEqualTo(message);
     }
 
     @Test
-    public void testDeleteExcessEntitlements() throws EntitlementRefusedException {
+    void deleteExcessEntitlements() throws Exception {
         ConsumerType ctype = this.mockConsumerType(TestUtil.createConsumerType());
         Consumer consumer = TestUtil.createConsumer(ctype, owner);
         Subscription sub = TestUtil.createSubscription(owner, product);
@@ -1777,8 +1761,8 @@ public class PoolManagerTest {
         derivedPool.setEntitlements(ents);
 
         // before
-        assertEquals(3, derivedPool.getConsumed().intValue());
-        assertEquals(1, derivedPool.getEntitlements().size());
+        assertThat(derivedPool.getConsumed().intValue()).isEqualTo(3);
+        assertThat(derivedPool.getEntitlements()).hasSize(1);
 
         Collection<Pool> overPools = List.of(derivedPool);
         when(poolCurator.lock(anyCollection())).thenReturn(overPools);
@@ -1804,12 +1788,12 @@ public class PoolManagerTest {
         verify(entitlementCurator).batchDelete(arg.capture());
 
         List<Entitlement> entsDeleted = arg.getValue();
-        assertThat(entsDeleted, IsCollectionContaining.hasItem(derivedEnt));
-        assertEquals(2, derivedPool.getConsumed().intValue());
+        assertThat(entsDeleted).contains(derivedEnt);
+        assertThat(derivedPool.getConsumed().intValue()).isEqualTo(2);
     }
 
     @Test
-    public void testDeleteExcessEntitlementsBatch() throws EntitlementRefusedException {
+    void deleteExcessEntitlementsBatch() throws Exception {
         ConsumerType ctype = this.mockConsumerType(TestUtil.createConsumerType());
         Consumer consumer = TestUtil.createConsumer(ctype, owner);
         Subscription sub = TestUtil.createSubscription(owner, product);
@@ -1851,9 +1835,9 @@ public class PoolManagerTest {
         derivedPool3.setId("derivedPool3");
 
         // before
-        assertEquals(3, derivedPool.getConsumed().intValue());
-        assertEquals(2, derivedPool2.getConsumed().intValue());
-        assertEquals(2, derivedPool3.getConsumed().intValue());
+        assertThat(derivedPool.getConsumed().intValue()).isEqualTo(3);
+        assertThat(derivedPool2.getConsumed().intValue()).isEqualTo(2);
+        assertThat(derivedPool3.getConsumed().intValue()).isEqualTo(2);
 
         when(poolCurator.lockAndLoad(pool)).thenReturn(pool);
         when(enforcer.update(any(Consumer.class), any(Entitlement.class), any(Integer.class)))
@@ -1880,15 +1864,15 @@ public class PoolManagerTest {
         verify(entitlementCurator).batchDelete(arg.capture());
 
         List<Entitlement> entsDeleted = arg.getValue();
-        assertThat(entsDeleted, IsCollectionContaining.hasItems(derivedEnt, derivedEnt2, derivedEnt3));
+        assertThat(entsDeleted).contains(derivedEnt, derivedEnt2, derivedEnt3);
 
-        assertEquals(1, derivedPool.getConsumed().intValue());
-        assertEquals(1, derivedPool2.getConsumed().intValue());
-        assertEquals(2, derivedPool3.getConsumed().intValue());
+        assertThat(derivedPool.getConsumed().intValue()).isOne();
+        assertThat(derivedPool2.getConsumed().intValue()).isOne();
+        assertThat(derivedPool3.getConsumed().intValue()).isEqualTo(2);
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithNullPoolQualifier() {
+    void listAvailableEntitlementPoolsWithNullPoolQualifier() {
         Page<List<Pool>> actual = manager.listAvailableEntitlementPools(null);
 
         assertThat(actual.getPageData())
@@ -1896,7 +1880,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithEmptyCuratorPage() {
+    void listAvailableEntitlementPoolsWithEmptyCuratorPage() {
         Page<List<Pool>> emptyPage = new Page<>();
         emptyPage.setPageData(Collections.emptyList());
         emptyPage.setMaxRecords(0);
@@ -1910,7 +1894,7 @@ public class PoolManagerTest {
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithNullConsumerAndActivationKey() {
+    void listAvailableEntitlementPoolsWithNullConsumerAndActivationKey() {
         Pool pool1 = TestUtil.createPool(product)
             .setId(TestUtil.randomString());
         Pool pool2 = TestUtil.createPool(product)
@@ -1928,12 +1912,11 @@ public class PoolManagerTest {
         Page<List<Pool>> actual = manager.listAvailableEntitlementPools(qualifier);
 
         assertThat(actual.getPageData())
-            .hasSize(2)
             .containsExactlyInAnyOrder(pool1, pool2);
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithActivationKeyFilteringAndPaging() {
+    void listAvailableEntitlementPoolsWithActivationKeyFilteringAndPaging() {
         Pool pool1 = TestUtil.createPool(product)
             .setId(TestUtil.randomString());
         Pool pool2 = TestUtil.createPool(product)

@@ -51,21 +51,21 @@ import java.util.Set;
 
 
 @SpecTest
-public class AutobindSpecTest {
+class AutobindSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldSucceedWhenRequestingBindOfMultiplePoolsWithSameStackId() {
+    void shouldSucceedWhenRequestingBindOfMultiplePoolsWithSameStackId() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         //  create 4 products with the same stack id and sockets.
@@ -145,7 +145,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldAttachToAddonPoolWhenProductIsNotInstalled() {
+    void shouldAttachToAddonPoolWhenProductIsNotInstalled() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product1 = Products.randomEng()
@@ -167,20 +167,20 @@ public class AutobindSpecTest {
         SystemPurposeComplianceStatusDTO status =
             userClient.consumers().getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertThat(status.getStatus()).isEqualTo("mismatched");
-        assertThat(status.getNonCompliantAddOns().stream().findFirst().get()).isEqualTo("addon1");
+        assertThat(status.getNonCompliantAddOns().stream().findFirst()).hasValue("addon1");
 
         assertThat(consumerClient.consumers().autoBind(consumer.getUuid())).hasSize(2);
         status =
             userClient.consumers().getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertThat(status.getStatus()).isEqualTo("matched");
-        assertThat(status.getNonCompliantAddOns()).hasSize(0);
+        assertThat(status.getNonCompliantAddOns()).isEmpty();
         assertThat(status.getCompliantAddOns().get("addon1"))
             .singleElement()
             .returns(pool1.getId(), x -> x.getPool().getId());
     }
 
     @Test
-    public void shouldAsyncAttachToAddonPoolWhenProductIsNotInstalled() {
+    void shouldAsyncAttachToAddonPoolWhenProductIsNotInstalled() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product1 = Products.randomEng()
@@ -207,7 +207,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldAttachToRolePoolWhenProductIsNotInstalled() {
+    void shouldAttachToRolePoolWhenProductIsNotInstalled() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product1 = Products.randomEng()
@@ -242,7 +242,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithRoleHavePriorityOverPoolWithout() {
+    void shouldPoolWithRoleHavePriorityOverPoolWithout() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -281,7 +281,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithAddonHavePriorityOverPoolWithout() {
+    void shouldPoolWithAddonHavePriorityOverPoolWithout() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -307,20 +307,20 @@ public class AutobindSpecTest {
         SystemPurposeComplianceStatusDTO status =
             userClient.consumers().getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertThat(status.getStatus()).isEqualTo("mismatched");
-        assertThat(status.getNonCompliantAddOns().stream().findFirst().get()).isEqualTo("addon1");
+        assertThat(status.getNonCompliantAddOns().stream().findFirst()).hasValue("addon1");
 
         assertThat(consumerClient.consumers().autoBind(consumer.getUuid())).hasSize(1);
         status =
             userClient.consumers().getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertThat(status.getStatus()).isEqualTo("matched");
-        assertThat(status.getNonCompliantAddOns()).hasSize(0);
+        assertThat(status.getNonCompliantAddOns()).isEmpty();
         assertThat(status.getCompliantAddOns().get("addon1"))
             .singleElement()
             .returns(pool1.getId(), x -> x.getPool().getId());
     }
 
     @Test
-    public void shouldAttachMoreThanOneAddonPoolWhenNeeded() {
+    void shouldAttachMoreThanOneAddonPoolWhenNeeded() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product1 = Products.randomEng()
@@ -353,7 +353,7 @@ public class AutobindSpecTest {
         status =
             userClient.consumers().getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertThat(status.getStatus()).isEqualTo("matched");
-        assertThat(status.getNonCompliantAddOns()).hasSize(0);
+        assertThat(status.getNonCompliantAddOns()).isEmpty();
         assertThat(status.getCompliantAddOns().get("addon1"))
             .singleElement()
             .returns(pool1.getId(), x -> x.getPool().getId());
@@ -363,7 +363,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithUsageHavePriorityOverPoolWithout() {
+    void shouldPoolWithUsageHavePriorityOverPoolWithout() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -402,7 +402,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithMatchingRoleBeAttachedEvenIfItCoversNoProducts() {
+    void shouldPoolWithMatchingRoleBeAttachedEvenIfItCoversNoProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -439,7 +439,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithMatchingAddonBeAttachedEvenIfItCoversNoProducts() {
+    void shouldPoolWithMatchingAddonBeAttachedEvenIfItCoversNoProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -480,7 +480,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithMatchingUsageNotBeAttachedWhenItCoversNoProducts() {
+    void shouldPoolWithMatchingUsageNotBeAttachedWhenItCoversNoProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -512,7 +512,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithMatchingSlaNotBeAttachedWhenItCoversNoProducts() {
+    void shouldPoolWithMatchingSlaNotBeAttachedWhenItCoversNoProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -544,7 +544,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldAllPoolsWithRoleAddonOrInstalledProductBeAttachedButNotIfTheyMatchUsageOrSlaOnly() {
+    void shouldAllPoolsWithRoleAddonOrInstalledProductBeAttachedButNotIfTheyMatchUsageOrSlaOnly() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
 
@@ -621,7 +621,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldSlaMatchHaveAHigherImpactThanSocketMismatchOrOtherSyspurposeMismatchesOnAPool() {
+    void shouldSlaMatchHaveAHigherImpactThanSocketMismatchOrOtherSyspurposeMismatchesOnAPool() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -656,7 +656,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithVirtOnlyMatchNotOverpowerPoolWithUsageMatch() {
+    void shouldPoolWithVirtOnlyMatchNotOverpowerPoolWithUsageMatch() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -688,7 +688,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithVirtOnlyMatchNotOverpowerPhyicalPoolsWithoutSyspurposeMatches() {
+    void shouldPoolWithVirtOnlyMatchNotOverpowerPhyicalPoolsWithoutSyspurposeMatches() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -726,7 +726,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerAutoAttachWhenSlaOfCurrentEntitlementIsExempt() {
+    void shouldAllowAConsumerAutoAttachWhenSlaOfCurrentEntitlementIsExempt() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product1 = Products.randomEng()
@@ -763,7 +763,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldRemoveDuplicatesFromTheStackedPoolsProvideIdenticalRolesAddonsConsumerHasSpecified() {
+    void shouldRemoveDuplicatesFromTheStackedPoolsProvideIdenticalRolesAddonsConsumerHasSpecified() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -796,7 +796,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolsWithCaseInsensitivelyMatchingRoleOrAddonBeAttached() {
+    void shouldPoolsWithCaseInsensitivelyMatchingRoleOrAddonBeAttached() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
 
@@ -849,7 +849,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldVirtualSystemBindToVirtOnlyPoolDespiteLackingSyspurposeAttributeMatches() {
+    void shouldVirtualSystemBindToVirtOnlyPoolDespiteLackingSyspurposeAttributeMatches() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -884,7 +884,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolsWithWhiteSpacesInRoleOrAddonsBeAttached() {
+    void shouldPoolsWithWhiteSpacesInRoleOrAddonsBeAttached() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
 
@@ -937,7 +937,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldBeNotSpecifiedWithConsumerOnAutoAttachWhenSlaOfCurrentEntitlementIsLayeredExempt() {
+    void shouldBeNotSpecifiedWithConsumerOnAutoAttachWhenSlaOfCurrentEntitlementIsLayeredExempt() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product1 = Products.randomEng()
@@ -987,7 +987,7 @@ public class AutobindSpecTest {
 
 
     @Test
-    public void shouldPoolWithServiceTypeHavePriorityOverPoolWithout() {
+    void shouldPoolWithServiceTypeHavePriorityOverPoolWithout() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -1026,7 +1026,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithMatchingServiceTypeNotBeAttachedWhenItCoversNoProducts() {
+    void shouldPoolWithMatchingServiceTypeNotBeAttachedWhenItCoversNoProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
@@ -1058,7 +1058,7 @@ public class AutobindSpecTest {
     }
 
     @Test
-    public void shouldPoolWithVirtOnlyMatchNotOverpowerPoolWithServiceTypeMatch() {
+    void shouldPoolWithVirtOnlyMatchNotOverpowerPoolWithServiceTypeMatch() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO engProduct = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());

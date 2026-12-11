@@ -14,9 +14,7 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -30,11 +28,10 @@ import java.util.Date;
 import java.util.HashSet;
 
 
-
 /**
  * Test suite for the EntitlementTranslator (manifest import/export) class.
  */
-public class EntitlementTranslatorTest extends
+class EntitlementTranslatorTest extends
     AbstractTranslatorTest<Entitlement, EntitlementDTO, EntitlementTranslator> {
 
     private OwnerTranslatorTest ownerTranslatorTest = new OwnerTranslatorTest();
@@ -98,11 +95,11 @@ public class EntitlementTranslatorTest extends
     @Override
     protected void verifyOutput(Entitlement source, EntitlementDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getQuantity(), dest.getQuantity());
-            assertEquals(source.deletedFromPool(), dest.isDeletedFromPool());
-            assertEquals(source.getStartDate(), dest.getStartDate());
-            assertEquals(source.getEndDate(), dest.getEndDate());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getQuantity()).isEqualTo(source.getQuantity());
+            assertThat(dest.isDeletedFromPool()).isEqualTo(source.deletedFromPool());
+            assertThat(dest.getStartDate()).isEqualTo(source.getStartDate());
+            assertThat(dest.getEndDate()).isEqualTo(source.getEndDate());
 
             if (childrenGenerated) {
                 this.ownerTranslatorTest.verifyOutput(source.getOwner(), dest.getOwner(), true);
@@ -111,8 +108,8 @@ public class EntitlementTranslatorTest extends
                 for (Certificate sourceCertificate : source.getCertificates()) {
                     for (CertificateDTO certDTO : dest.getCertificates()) {
 
-                        assertNotNull(certDTO);
-                        assertNotNull(certDTO.getId());
+                        assertThat(certDTO).isNotNull();
+                        assertThat(certDTO.getId()).isNotNull();
 
                         if (certDTO.getId().equals(sourceCertificate.getId())) {
                             this.certificateTranslatorTest.verifyOutput(sourceCertificate, certDTO, true);
@@ -121,13 +118,13 @@ public class EntitlementTranslatorTest extends
                 }
             }
             else {
-                assertNull(dest.getOwner());
-                assertNull(dest.getPool());
-                assertNull(dest.getCertificates());
+                assertThat(dest.getOwner()).isNull();
+                assertThat(dest.getPool()).isNull();
+                assertThat(dest.getCertificates()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

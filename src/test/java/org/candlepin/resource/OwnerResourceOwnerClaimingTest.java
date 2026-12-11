@@ -21,7 +21,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.candlepin.async.JobException;
 import org.candlepin.async.JobManager;
 import org.candlepin.async.tasks.ConsumerMigrationJob;
 import org.candlepin.audit.EventFactory;
@@ -71,7 +70,7 @@ import org.xnap.commons.i18n.I18n;
 
 
 @ExtendWith(MockitoExtension.class)
-public class OwnerResourceOwnerClaimingTest {
+class OwnerResourceOwnerClaimingTest {
 
     private static final String ORIGIN_KEY = "origin";
     private static final String CLAIMANT_KEY = "claimant";
@@ -142,7 +141,7 @@ public class OwnerResourceOwnerClaimingTest {
     private Configuration config;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
     }
 
@@ -162,7 +161,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void claimingShouldScheduleMigrationJob() throws JobException {
+    void claimingShouldScheduleMigrationJob() throws Exception {
         when(this.ownerCurator.getByKey(ORIGIN_KEY)).thenReturn(createAnonOwner(ORIGIN_KEY));
         when(this.ownerCurator.getByKey(CLAIMANT_KEY)).thenReturn(createOwner(CLAIMANT_KEY));
         OwnerResource resource = buildOwnerResource();
@@ -173,7 +172,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void claimingShouldMarkOwnerClaimed() {
+    void claimingShouldMarkOwnerClaimed() {
         Owner originOwner = createAnonOwner(ORIGIN_KEY);
         Owner claimantOwner = createOwner(CLAIMANT_KEY);
         when(this.ownerCurator.getByKey(ORIGIN_KEY)).thenReturn(originOwner);
@@ -188,7 +187,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void onceClaimedClaimantOwnerHasToMatch() {
+    void onceClaimedClaimantOwnerHasToMatch() {
         Owner originOwner = createAnonOwner(ORIGIN_KEY)
             .setClaimed(true).setClaimantOwner("other_claimant");
         Owner claimantOwner = createOwner(CLAIMANT_KEY);
@@ -201,7 +200,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void originHasToBeAnonymous() {
+    void originHasToBeAnonymous() {
         Owner originOwner = createOwner(ORIGIN_KEY);
         when(this.ownerCurator.getByKey(ORIGIN_KEY)).thenReturn(originOwner);
         OwnerResource resource = buildOwnerResource();
@@ -211,7 +210,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void claimantCannotBeAnonymous() {
+    void claimantCannotBeAnonymous() {
         Owner originOwner = createAnonOwner(ORIGIN_KEY);
         Owner claimantOwner = createAnonOwner(CLAIMANT_KEY);
         when(this.ownerCurator.getByKey(ORIGIN_KEY)).thenReturn(originOwner);
@@ -223,7 +222,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void testClaimWhenClaimantOwnerExistOnlyUpstream() {
+    void claimWhenClaimantOwnerExistOnlyUpstream() {
         Owner originOwner = createAnonOwner(ORIGIN_KEY);
         when(this.ownerCurator.getByKey(ORIGIN_KEY)).thenReturn(originOwner);
         when(this.ownerCurator.getByKey(CLAIMANT_KEY)).thenReturn(null);
@@ -236,7 +235,7 @@ public class OwnerResourceOwnerClaimingTest {
     }
 
     @Test
-    public void testClaimWhenClaimantOwnerDoesNotExistUpstreamOrCandlepin() {
+    void claimWhenClaimantOwnerDoesNotExistUpstreamOrCandlepin() {
         Owner originOwner = createAnonOwner(ORIGIN_KEY);
         when(this.ownerCurator.getByKey(ORIGIN_KEY)).thenReturn(originOwner);
         when(this.ownerCurator.getByKey(CLAIMANT_KEY)).thenReturn(null);

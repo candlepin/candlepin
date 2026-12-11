@@ -22,11 +22,6 @@ import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThat
 import static org.candlepin.spec.bootstrap.assertions.PrivateKeyAssert.assertThatKey;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotModified;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.CertificateDTO;
@@ -92,7 +87,7 @@ import java.util.zip.ZipFile;
 
 @SpecTest
 @SuppressWarnings("indentation")
-public class ContentAccessSpecTest {
+class ContentAccessSpecTest {
     private static final String CONTENT_ACCESS_CERTS_PATH = "export/content_access_certificates/";
 
     private static final String CONTENT_ACCESS_OUTPUT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssZ";
@@ -108,37 +103,35 @@ public class ContentAccessSpecTest {
         CryptographicCapabilitiesDTO actual) {
 
         if (expected == null) {
-            assertNull(actual);
+            assertThat(actual).isNull();
             return;
         }
 
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
 
         List<String> expKeyAlgorithms = expected.getKeyAlgorithms();
         List<String> actKeyAlgorithms = actual.getKeyAlgorithms();
         if (expKeyAlgorithms != null) {
             assertThat(actKeyAlgorithms)
-                .isNotNull()
                 .containsExactlyInAnyOrderElementsOf(expKeyAlgorithms);
         }
         else {
-            assertNull(actKeyAlgorithms);
+            assertThat(actKeyAlgorithms).isNull();
         }
 
         List<String> expSigAlgorithms = expected.getSignatureAlgorithms();
         List<String> actSigAlgorithms = actual.getSignatureAlgorithms();
         if (expSigAlgorithms != null) {
             assertThat(actSigAlgorithms)
-                .isNotNull()
                 .containsExactlyInAnyOrderElementsOf(expSigAlgorithms);
         }
         else {
-            assertNull(actSigAlgorithms);
+            assertThat(actSigAlgorithms).isNull();
         }
     }
 
     @Test
-    public void shouldFilterContentWithMismatchedArchitecture() {
+    void shouldFilterContentWithMismatchedArchitecture() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -169,12 +162,11 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(2)
             .containsExactlyInAnyOrder(content1.getId(), content3.getId());
 
         JsonNode content = certs.get(0).get("products").get(0).get("content");
         String certContentName = content.get(0).get("name").asString();
-        assertNotNull(certContentName);
+        assertThat(certContentName).isNotNull();
         JsonNode certContent1 = certContentName.equals(content1.getName()) ? content.get(0) : content.get(1);
         JsonNode certContent3 = certContentName.equals(content3.getName()) ? content.get(0) : content.get(1);
 
@@ -188,7 +180,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldAllowChangingTheContentAccessModeAndModeList() {
+    void shouldAllowChangingTheContentAccessModeAndModeList() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners()
             .createOwner(Owners.random().contentAccessMode(Owners.SCA_ACCESS_MODE));
@@ -208,7 +200,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldAssignTheDefaultModeAndListWhenNoneIsSpecified() {
+    void shouldAssignTheDefaultModeAndListWhenNoneIsSpecified() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = new OwnerDTO()
             .id(StringUtil.random("id-"))
@@ -223,7 +215,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldAssignTheDefaultModeAndListWhenEmptyStringsAreSpecified() {
+    void shouldAssignTheDefaultModeAndListWhenEmptyStringsAreSpecified() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = Owners.random()
             .contentAccessMode("")
@@ -237,7 +229,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldLeaveModeAndListUnchangedWhenNullIsSpecified() throws Exception {
+    void shouldLeaveModeAndListUnchangedWhenNullIsSpecified() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners()
             .createOwner(Owners.random().contentAccessMode(Owners.SCA_ACCESS_MODE));
@@ -262,7 +254,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotAllowModeThatDoesNotExistInContentAccessModeList() {
+    void shouldNotAllowModeThatDoesNotExistInContentAccessModeList() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = Owners.random()
             .contentAccessMode(Owners.ENTITLEMENT_ACCESS_MODE)
@@ -277,7 +269,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldSetModeToDefaultWhenTheListIsUpdatedToNoLongerHaveTheOriginalModeValue() {
+    void shouldSetModeToDefaultWhenTheListIsUpdatedToNoLongerHaveTheOriginalModeValue() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO scaOwner = adminClient.owners().createOwner(Owners.randomSca());
         assertThat(scaOwner)
@@ -295,7 +287,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldProduceAContentAccessCertificateForTheConsumerOnRegistration() {
+    void shouldProduceAContentAccessCertificateForTheConsumerOnRegistration() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerDTO = Owners.randomSca();
         OwnerDTO owner = adminClient.owners().createOwner(ownerDTO.contentPrefix("/" + ownerDTO.getKey()));
@@ -316,7 +308,6 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(1)
             .containsExactly(content.getId());
 
         JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
@@ -337,7 +328,7 @@ public class ContentAccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldGenerateContentAccessCertificatesAccordingToConsumerCryptoCapabilities(
+    void shouldGenerateContentAccessCertificatesAccordingToConsumerCryptoCapabilities(
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -373,7 +364,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotReproduceAContentAccessCertificateWithV1ConsumerOnRegistration() {
+    void shouldNotReproduceAContentAccessCertificateWithV1ConsumerOnRegistration() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -392,7 +383,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotEncodeEnvironmentNameSlashesInContentPaths() {
+    void shouldNotEncodeEnvironmentNameSlashesInContentPaths() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -422,11 +413,10 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(1)
             .containsExactly(content.getId());
 
         JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
-        assertEquals("false", certContent.get("enabled").asString());
+        assertThat(certContent.get("enabled").asString()).isEqualTo("false");
         verifyCertContentPath(owner.getContentPrefix(), content.getContentUrl(), env,
             certContent.get("path").asString());
 
@@ -439,7 +429,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldIncludeEnvironmentForTheContentAccessCertOnlyInStandaloneMode() {
+    void shouldIncludeEnvironmentForTheContentAccessCertOnlyInStandaloneMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -466,11 +456,10 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(1)
             .containsExactly(content.getId());
 
         JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
-        assertEquals("false", certContent.get("enabled").asString());
+        assertThat(certContent.get("enabled").asString()).isEqualTo("false");
         verifyCertContentPath(owner.getContentPrefix(), content.getContentUrl(), env,
             certContent.get("path").asString());
 
@@ -484,7 +473,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldHandleMultipleEnvironmentsWithContentAccessCert() {
+    void shouldHandleMultipleEnvironmentsWithContentAccessCert() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -514,12 +503,11 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(2)
             .containsExactlyInAnyOrder(content.getId(), content2.getId());
 
         JsonNode certContentNode = certs.get(0).get("products").get(0).get("content");
         String certContentName = certContentNode.get(0).get("name").asString();
-        assertNotNull(certContentName);
+        assertThat(certContentName).isNotNull();
         JsonNode certContent1 = certContentName.equals(content.getName()) ? certContentNode.get(0) :
             certContentNode.get(1);
         JsonNode certContent2 = certContentName.equals(content2.getName()) ? certContentNode.get(0) :
@@ -541,7 +529,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldShowEnvironmentContentChangeInContentAccessCert() throws Exception {
+    void shouldShowEnvironmentContentChangeInContentAccessCert() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -581,7 +569,6 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(1)
             .containsExactly(content.getId());
 
         Thread.sleep(1000);
@@ -600,7 +587,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldShowEnvironmentChangeInContentAccessCert() {
+    void shouldShowEnvironmentChangeInContentAccessCert() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerDTO = Owners.randomSca();
         OwnerDTO owner = adminClient.owners().createOwner(ownerDTO.contentPrefix(ownerDTO.getKey()));
@@ -657,7 +644,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldCreateNewContentAccessCertWithRefreshCommand() {
+    void shouldCreateNewContentAccessCertWithRefreshCommand() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -708,7 +695,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRemoveTheContentAccessCertificateFromTheConsumerWhenOrgContentAccessModeIsRemoved() {
+    void shouldRemoveTheContentAccessCertificateFromTheConsumerWhenOrgContentAccessModeIsRemoved() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -736,7 +723,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldCreateTheContentAccessCertificateForTheConsumerWhenOrgContentAccessModeIsAdded() {
+    void shouldCreateTheContentAccessCertificateForTheConsumerWhenOrgContentAccessModeIsAdded() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -761,7 +748,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRetrieveTheContentAccessCertBodyForTheConsumer() {
+    void shouldRetrieveTheContentAccessCertBodyForTheConsumer() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerDTO = Owners.randomSca();
         OwnerDTO owner = adminClient.owners().createOwner(ownerDTO.contentPrefix("/" + ownerDTO.getKey()));
@@ -795,7 +782,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldOnlyRegenerateContentPartOfContentAccessCertifcateWithContentChange() throws Exception {
+    void shouldOnlyRegenerateContentPartOfContentAccessCertifcateWithContentChange() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -832,13 +819,13 @@ public class ContentAccessSpecTest {
         String updatedContent = listings.get(1).asString();
         String updatedLastUpdate = contentAccessBody.get("lastUpdate").asString();
 
-        assertEquals(originalX509, updatedX509);
-        assertNotEquals(originalContent, updatedContent);
-        assertNotEquals(originalLastUpdate, updatedLastUpdate);
+        assertThat(updatedX509).isEqualTo(originalX509);
+        assertThat(updatedContent).isNotEqualTo(originalContent);
+        assertThat(updatedLastUpdate).isNotEqualTo(originalLastUpdate);
     }
 
     @Test
-    public void shouldRegenerateContentAccessCertificateWhenCryptoCapabilitiesChange() throws Exception {
+    void shouldRegenerateContentAccessCertificateWhenCryptoCapabilitiesChange() throws Exception {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO ownerDTO = Owners.randomSca();
@@ -898,7 +885,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldOnlyRegenerateContentPartOfContentAccessCertificateWithEnvironmentWithContentChange()
+    void shouldOnlyRegenerateContentPartOfContentAccessCertificateWithEnvironmentWithContentChange()
         throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
@@ -940,13 +927,13 @@ public class ContentAccessSpecTest {
         String updatedContent = listings.get(1).asString();
         String updatedLastUpdate = contentAccessBody.get("lastUpdate").asString();
 
-        assertEquals(originalX509, updatedX509);
-        assertNotEquals(originalContent, updatedContent);
-        assertNotEquals(originalLastUpdate, updatedLastUpdate);
+        assertThat(updatedX509).isEqualTo(originalX509);
+        assertThat(updatedContent).isNotEqualTo(originalContent);
+        assertThat(updatedLastUpdate).isNotEqualTo(originalLastUpdate);
     }
 
     @Test
-    public void shouldReturnANotModifiedReturnCodeWhenTheDataHasNotBeenUpdatedSinceDate() throws Exception {
+    void shouldReturnANotModifiedReturnCodeWhenTheDataHasNotBeenUpdatedSinceDate() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -978,7 +965,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldCorrectlyExportMultipleCertificatesArchivesInParallel() throws Exception {
+    void shouldCorrectlyExportMultipleCertificatesArchivesInParallel() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1034,7 +1021,7 @@ public class ContentAccessSpecTest {
                     .filter(e -> e.getName().lastIndexOf('/') == CONTENT_ACCESS_CERTS_PATH.length() - 1)
                     .toList();
 
-                assertEquals(1, caCerts.size());
+                assertThat(caCerts.size()).isOne();
 
                 byte[] bytes = ExportUtil.extractEntry(archive, caCerts.get(0));
                 String certificate = new String(bytes, StandardCharsets.UTF_8);
@@ -1043,13 +1030,13 @@ public class ContentAccessSpecTest {
                 JsonNode productNode = root.get("products").get(0);
                 JsonNode contentNode = productNode.get("content").get(0);
 
-                assertEquals(content.getId(), contentNode.get("id").textValue());
+                assertThat(contentNode.get("id").textValue()).isEqualTo(content.getId());
             }
         }
     }
 
     @Test
-    public void shouldCorrectlyGenerateContentAccessPayloadInParallel() throws Exception {
+    void shouldCorrectlyGenerateContentAccessPayloadInParallel() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1109,13 +1096,13 @@ public class ContentAccessSpecTest {
                 JsonNode productNode = root.get("products").get(0);
                 JsonNode contentNode = productNode.get("content").get(0);
 
-                assertEquals(content.getId(), contentNode.get("id").textValue());
+                assertThat(contentNode.get("id").textValue()).isEqualTo(content.getId());
             }
         }
     }
 
     @Test
-    public void shouldCorrectlyExportCertificatesInParallel() throws Exception {
+    void shouldCorrectlyExportCertificatesInParallel() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1170,7 +1157,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldUpdateExistingContentAccessCertContentWhenProductDataChanges() {
+    void shouldUpdateExistingContentAccessCertContentWhenProductDataChanges() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1197,11 +1184,11 @@ public class ContentAccessSpecTest {
             .containsExactly(content.getId());
 
         JsonNode certContent = certs.get(0).get("products").get(0).get("content").get(0);
-        assertEquals(content.getName(), certContent.get("name").asString());
+        assertThat(certContent.get("name").asString()).isEqualTo(content.getName());
     }
 
     @Test
-    public void shouldUpdateSecondExistingContentAccessCertContentWhenProductDataChanges() {
+    void shouldUpdateSecondExistingContentAccessCertContentWhenProductDataChanges() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1253,7 +1240,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldUpdateExistingContentAccessCertContentWhenOrgContentPrefixChanges() {
+    void shouldUpdateExistingContentAccessCertContentWhenOrgContentPrefixChanges() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1287,7 +1274,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotUpdateExistingContentAccessCertContentWhenNoDataChanges() throws Exception {
+    void shouldNotUpdateExistingContentAccessCertContentWhenNoDataChanges() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1325,7 +1312,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldIncludeTheContentAccessCertSerialInSerialList() throws Exception {
+    void shouldIncludeTheContentAccessCertSerialInSerialList() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1355,7 +1342,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldSetTheCorrectContentAccessModeForAManifestConsumer() {
+    void shouldSetTheCorrectContentAccessModeForAManifestConsumer() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1410,7 +1397,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotSetThecontentAccessModeForARegularConsumer() {
+    void shouldNotSetThecontentAccessModeForARegularConsumer() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -1423,7 +1410,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldProduceAPredatedContentAccessCertificate() {
+    void shouldProduceAPredatedContentAccessCertificate() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1447,7 +1434,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotAutoAttachWhenOrgEnvironmentIsSetForOwner() {
+    void shouldNotAutoAttachWhenOrgEnvironmentIsSetForOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1483,7 +1470,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRegenerateSCACertWhenEnvironmentContentChanges() {
+    void shouldRegenerateSCACertWhenEnvironmentContentChanges() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1514,7 +1501,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldHonourTheContentDefaultsForOwnerInSCAMode() {
+    void shouldHonourTheContentDefaultsForOwnerInSCAMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1551,12 +1538,12 @@ public class ContentAccessSpecTest {
         JsonNode certDisabledContent = disabledContent.getId().equals(content.get(0).get("id").asString()) ?
             content.get(0) : content.get(1);
 
-        assertNull(certEnabledContent.get("enabled"));
-        assertFalse(certDisabledContent.get("enabled").asBoolean());
+        assertThat(certEnabledContent.get("enabled")).isNull();
+        assertThat(certDisabledContent.get("enabled").asBoolean()).isFalse();
     }
 
     @Test
-    public void shouldFilterOutContentNotPromotedToEnvironmentWhenOwnerIsInSCAMode() {
+    void shouldFilterOutContentNotPromotedToEnvironmentWhenOwnerIsInSCAMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1586,12 +1573,11 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(1)
             .containsExactlyInAnyOrder(promotedContent.getId());
 
         JsonNode actual = certs.get(0).get("products").get(0).get("content").get(0);
         assertThat(actual.get("id").asString()).isEqualTo(promotedContent.getId());
-        assertFalse(actual.get("enabled").asBoolean());
+        assertThat(actual.get("enabled").asBoolean()).isFalse();
 
         List<String> payloadCerts = extractCertsFromPayload(export);
         assertThat(payloadCerts).singleElement();
@@ -1600,7 +1586,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldHandleMixedEnabledmentOfContentForOwnerInSCAMode() {
+    void shouldHandleMixedEnabledmentOfContentForOwnerInSCAMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1635,27 +1621,26 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(3)
             .containsExactlyInAnyOrder(cont1.getId(), cont2.getId(), cont3.getId());
 
         JsonNode content = entCerts.get(0).get("products").get(0).get("content");
         content.iterator().forEachRemaining(cont -> {
             if (cont1.getId().equals(cont.get("id").asString())) {
-                assertNull(cont.get("enabled"));
+                assertThat(cont.get("enabled")).isNull();
             }
 
             if (cont2.getId().equals(cont.get("id").asString())) {
-                assertNull(cont.get("enabled"));
+                assertThat(cont.get("enabled")).isNull();
             }
 
             if (cont3.getId().equals(cont.get("id").asString())) {
-                assertFalse(cont.get("enabled").asBoolean());
+                assertThat(cont.get("enabled").asBoolean()).isFalse();
             }
         });
     }
 
     @Test
-    public void shouldOnlyAddContentFromActivePoolsOnTheSCACertificate() {
+    void shouldOnlyAddContentFromActivePoolsOnTheSCACertificate() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1690,7 +1675,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldIncludeContentFromAllProductsAssociatedWithActivePoolToSCACert() {
+    void shouldIncludeContentFromAllProductsAssociatedWithActivePoolToSCACert() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1730,12 +1715,11 @@ public class ContentAccessSpecTest {
         assertThat(prodIdToContentIds)
             .hasSize(1)
             .extractingByKey("content_access", as(collection(String.class)))
-            .hasSize(4)
             .containsExactlyInAnyOrder(cont1.getId(), cont2.getId(), cont3.getId(), cont4.getId());
     }
 
     @Test
-    public void shouldRegenerateSCACertWhenContentChangesAffectContentView() {
+    void shouldRegenerateSCACertWhenContentChangesAffectContentView() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1762,7 +1746,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRegenerateSCACertWhenProductChangesAffectContentView() {
+    void shouldRegenerateSCACertWhenProductChangesAffectContentView() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1788,7 +1772,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRegenerateSCACertWhenPoolChangesAffectContentView() {
+    void shouldRegenerateSCACertWhenPoolChangesAffectContentView() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1816,7 +1800,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldHaveDisabledPurposeComplianceForOwnerInSCAMode() {
+    void shouldHaveDisabledPurposeComplianceForOwnerInSCAMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -1831,7 +1815,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRevokeSCACertsUponUnRegistration() {
+    void shouldRevokeSCACertsUponUnRegistration() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1846,10 +1830,10 @@ public class ContentAccessSpecTest {
 
         List<CertificateDTO> certs = adminClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(certs).singleElement();
-        assertNotNull(certs.get(0).getSerial());
+        assertThat(certs.get(0).getSerial()).isNotNull();
         Long expectedSerial = certs.get(0).getSerial().getSerial();
         boolean revoked = certs.get(0).getSerial().getRevoked();
-        assertFalse(revoked);
+        assertThat(revoked).isFalse();
 
         consumerClient.consumers().deleteConsumer(consumer.getUuid());
         CertificateSerialDTO serialAfterUnReg = adminClient.certificateSerial()
@@ -1860,7 +1844,7 @@ public class ContentAccessSpecTest {
     }
 
     @Test
-    public void shouldRegenerateSCACertificateOfAffectedConsumersWhenEnvIsDeleted() {
+    void shouldRegenerateSCACertificateOfAffectedConsumersWhenEnvIsDeleted() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
@@ -1922,15 +1906,15 @@ public class ContentAccessSpecTest {
     }
 
     private void compareCertContent(ContentDTO expectedContent, JsonNode certContent) {
-        assertEquals(expectedContent.getType(), certContent.get("type").asString());
-        assertEquals(expectedContent.getName(), certContent.get("name").asString());
-        assertEquals(expectedContent.getLabel(), certContent.get("label").asString());
-        assertEquals(expectedContent.getVendor(), certContent.get("vendor").asString());
+        assertThat(certContent.get("type").asString()).isEqualTo(expectedContent.getType());
+        assertThat(certContent.get("name").asString()).isEqualTo(expectedContent.getName());
+        assertThat(certContent.get("label").asString()).isEqualTo(expectedContent.getLabel());
+        assertThat(certContent.get("vendor").asString()).isEqualTo(expectedContent.getVendor());
         if (expectedContent.getArches() == null || expectedContent.getArches().isEmpty()) {
-            assertEquals(0, certContent.get("arches").size());
+            assertThat(certContent.get("arches").size()).isZero();
         }
         else {
-            assertEquals(expectedContent.getArches(), certContent.get("arches").get(0).asString());
+            assertThat(certContent.get("arches").get(0).asString()).isEqualTo(expectedContent.getArches());
         }
     }
 
@@ -1939,7 +1923,7 @@ public class ContentAccessSpecTest {
         String ownerPrefix = ownerKey != null ? ownerKey : "";
         String envPrefix = env != null && env.getContentPrefix() != null ? env.getContentPrefix() : "";
         String expected = ownerPrefix + envPrefix + contentUrl;
-        assertEquals(expected, cerContentPath);
+        assertThat(cerContentPath).isEqualTo(expected);
     }
 
     private List<String> getSerialIdsFromCertExport(Object export) {

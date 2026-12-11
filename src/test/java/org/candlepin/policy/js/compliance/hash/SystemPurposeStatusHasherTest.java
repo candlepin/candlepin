@@ -14,7 +14,7 @@
  */
 package org.candlepin.policy.js.compliance.hash;
 
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerType;
@@ -55,7 +55,7 @@ class SystemPurposeStatusHasherTest {
 
         status.addCompliantSLA("Changed", createEntitlement());
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     @Test
@@ -65,7 +65,7 @@ class SystemPurposeStatusHasherTest {
 
         status.addCompliantServiceType("Changed", createEntitlement());
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     @Test
@@ -75,7 +75,7 @@ class SystemPurposeStatusHasherTest {
 
         status.addCompliantRole("Changed", createEntitlement());
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     @Test
@@ -85,7 +85,7 @@ class SystemPurposeStatusHasherTest {
 
         status.addCompliantUsage("Changed", createEntitlement());
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     @Test
@@ -95,7 +95,7 @@ class SystemPurposeStatusHasherTest {
 
         status.addCompliantAddOn("Changed", createEntitlement());
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     @Test
@@ -105,7 +105,7 @@ class SystemPurposeStatusHasherTest {
 
         this.consumer.setEntitlements(null);
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     @Test
@@ -115,7 +115,7 @@ class SystemPurposeStatusHasherTest {
 
         this.consumer.addEntitlement(createEntitlement());
 
-        assertNotEquals(initialHash, hash(this.consumer, status));
+        assertThat(hash(this.consumer, status)).isNotEqualTo(initialHash);
     }
 
     private String hash(Consumer consumer, SystemPurposeComplianceStatus status) {

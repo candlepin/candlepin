@@ -90,7 +90,7 @@ public class DefaultEventMessageReceiverTest {
     private DefaultEventMessageReceiver receiver;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         when(clientMessage.getBodyBuffer()).thenReturn(activeMQBuffer);
         when(clientSessionFactory.createSession()).thenReturn(clientSession);
         when(clientSession.createConsumer(anyString())).thenReturn(clientConsumer);
@@ -120,7 +120,7 @@ public class DefaultEventMessageReceiverTest {
     }
 
     @Test
-    public void shouldCreateNewConsumer() throws Exception {
+    void shouldCreateNewConsumer() throws Exception {
         verify(clientSession).createConsumer(anyString());
         verify(clientConsumer).setMessageHandler(eq(receiver));
         verify(clientSession).start();
@@ -128,7 +128,7 @@ public class DefaultEventMessageReceiverTest {
 
     @ParameterizedTest
     @MethodSource("testMsgTypes")
-    public void whenMapperReadThrowsExceptionThenMessageShouldBeAckedAndSessionRolledBack(byte msgType)
+    void whenMapperReadThrowsExceptionThenMessageShouldBeAckedAndSessionRolledBack(byte msgType)
         throws Exception {
 
         this.primeBuffer(msgType, "test123");
@@ -144,7 +144,7 @@ public class DefaultEventMessageReceiverTest {
 
     @ParameterizedTest
     @MethodSource("testMsgTypes")
-    public void whenMsgAcknowledgeThrowsExceptionSessionIsRolledBack(byte msgType) throws Exception {
+    void whenMsgAcknowledgeThrowsExceptionSessionIsRolledBack(byte msgType) throws Exception {
         this.primeBuffer(msgType, this.eventJson());
 
         doThrow(new ActiveMQException(ActiveMQExceptionType.DISCONNECTED, "Induced exception for testing"))
@@ -156,7 +156,7 @@ public class DefaultEventMessageReceiverTest {
 
     @ParameterizedTest
     @MethodSource("testMsgTypes")
-    public void whenProperClientMsgPassedThenOnMessageShouldSucceed(byte msgType) throws Exception {
+    void whenProperClientMsgPassedThenOnMessageShouldSucceed(byte msgType) throws Exception {
         this.primeBuffer(msgType, this.eventJson());
 
         receiver.onMessage(clientMessage);
@@ -168,7 +168,7 @@ public class DefaultEventMessageReceiverTest {
 
     @ParameterizedTest
     @MethodSource("testMsgTypes")
-    public void sessionIsRolledBackWhenAnyExceptionIsThrownFromEventListener(byte msgType) throws Exception {
+    void sessionIsRolledBackWhenAnyExceptionIsThrownFromEventListener(byte msgType) throws Exception {
         this.primeBuffer(msgType, this.eventJson());
 
         doThrow(new RuntimeException("Forced")).when(eventListener).onEvent(any(Event.class));
@@ -179,7 +179,7 @@ public class DefaultEventMessageReceiverTest {
     }
 
     @Test
-    public void sessionCloseIgnoredIfSessionIsNull() throws Exception {
+    void sessionCloseIgnoredIfSessionIsNull() throws Exception {
         DefaultEventMessageReceiver receiver = new DefaultEventMessageReceiver(eventListener,
             this.sessionFactory, mapper);
         receiver.close();
@@ -190,7 +190,7 @@ public class DefaultEventMessageReceiverTest {
     }
 
     @Test
-    public void sessionCloseIgnoredIfSessionIsAlreadyClosed() throws Exception {
+    void sessionCloseIgnoredIfSessionIsAlreadyClosed() throws Exception {
         when(clientSession.isClosed()).thenReturn(true);
         receiver.close();
 

@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.permissions.PermissionFactory.PermissionType;
@@ -27,12 +26,11 @@ import org.candlepin.model.PermissionBlueprint;
 import org.candlepin.service.model.PermissionBlueprintInfo;
 
 
-
 /**
  * Test suite for the PermissionBlueprintInfoTranslatorTest class.
  */
 
-public class PermissionBlueprintInfoTranslatorTest extends
+class PermissionBlueprintInfoTranslatorTest extends
     AbstractTranslatorTest<PermissionBlueprintInfo, PermissionBlueprintDTO,
     PermissionBlueprintInfoTranslator> {
 
@@ -75,16 +73,16 @@ public class PermissionBlueprintInfoTranslatorTest extends
 
         if (source != null) {
             // Service model objects do not provide an ID
-            assertNull(dest.getId());
-            assertEquals(source.getTypeName(), dest.getType());
-            assertEquals(source.getAccessLevel(), dest.getAccess());
+            assertThat(dest.getId()).isNull();
+            assertThat(dest.getType()).isEqualTo(source.getTypeName());
+            assertThat(dest.getAccess()).isEqualTo(source.getAccessLevel());
 
             if (source.getOwner() != null && dest.getOwner() != null) {
-                assertEquals(source.getOwner().getKey(), dest.getOwner().getKey());
+                assertThat(dest.getOwner().getKey()).isEqualTo(source.getOwner().getKey());
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

@@ -15,10 +15,8 @@
 
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.exceptions.CandlepinJsonProcessingException;
 
@@ -29,10 +27,8 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
-import java.io.IOException;
 
-
-public class SingleValueWrapDeserializerTest {
+class SingleValueWrapDeserializerTest {
 
     private ObjectMapper mapper;
     private SingleValueWrapDeserializer deserializer;
@@ -45,7 +41,7 @@ public class SingleValueWrapDeserializerTest {
     }
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.deserializer = new InstalledProductIdWrapDeserializer();
 
         SimpleModule module = new SimpleModule();
@@ -57,39 +53,37 @@ public class SingleValueWrapDeserializerTest {
     }
 
     @Test
-    public void shouldDeserializeSimpleStringValue() throws IOException {
+    void shouldDeserializeSimpleStringValue() throws Exception {
         String json = "\"480\"";
         String installedProductId = deserialize(json);
 
-        assertNotNull(installedProductId);
-        assertEquals("480", installedProductId);
+        assertThat(installedProductId)
+                .isNotNull()
+                .isEqualTo("480");
     }
 
     @Test
-    public void shouldDeserializeObjectWithProductIdField() throws IOException {
+    void shouldDeserializeObjectWithProductIdField() throws Exception {
         String json = "{\"productId\":\"480\"}";
         String installedProductId = deserialize(json);
 
-        assertNotNull(installedProductId);
-        assertEquals("480", installedProductId);
+        assertThat(installedProductId)
+                .isNotNull()
+                .isEqualTo("480");
     }
 
     @Test
-    public void shouldThrowExceptionWhenObjectMissingProductIdField() {
+    void shouldThrowExceptionWhenObjectMissingProductIdField() {
         String json = "{\"id\":\"test-id\"}";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("The field productId is missing from:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("The field productId is missing from:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenValueIsArray() {
+    void shouldThrowExceptionWhenValueIsArray() {
         String json = "[\"value1\",\"value2\"]";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected productId node type:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected productId node type:");
     }
 
     private String deserialize(String json) {

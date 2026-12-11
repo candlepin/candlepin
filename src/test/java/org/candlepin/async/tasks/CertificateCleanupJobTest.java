@@ -15,10 +15,7 @@
 package org.candlepin.async.tasks;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.model.AnonymousCloudConsumer;
 import org.candlepin.model.AnonymousContentAccessCertificate;
 import org.candlepin.model.CertificateSerial;
@@ -49,13 +46,13 @@ class CertificateCleanupJobTest extends DatabaseTestFixture {
     private CertificateCleanupJob job;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.owner = this.createOwner("test-owner", "Test Owner");
         job = injector.getInstance(CertificateCleanupJob.class);
     }
 
     @Test
-    void shouldCleanExpiredIdentityAndSimpleContentAccessCertificates() throws JobExecutionException {
+    void shouldCleanExpiredIdentityAndSimpleContentAccessCertificates() throws Exception {
         ConsumerType consumerType = new ConsumerType(ConsumerType.ConsumerTypeEnum.SYSTEM);
         consumerType = this.consumerTypeCurator.create(consumerType);
         Consumer consumer1 = createConsumer(consumerType, VALID, VALID);
@@ -68,25 +65,25 @@ class CertificateCleanupJobTest extends DatabaseTestFixture {
         this.consumerCurator.clear();
 
         consumer1 = findConsumer(consumer1);
-        assertNotNull(consumer1.getIdCert());
-        assertNotNull(consumer1.getContentAccessCert());
+        assertThat(consumer1.getIdCert()).isNotNull();
+        assertThat(consumer1.getContentAccessCert()).isNotNull();
 
         consumer2 = findConsumer(consumer2);
-        assertNull(consumer2.getIdCert());
-        assertNotNull(consumer2.getContentAccessCert());
+        assertThat(consumer2.getIdCert()).isNull();
+        assertThat(consumer2.getContentAccessCert()).isNotNull();
 
         consumer3 = findConsumer(consumer3);
-        assertNotNull(consumer3.getIdCert());
-        assertNull(consumer3.getContentAccessCert());
+        assertThat(consumer3.getIdCert()).isNotNull();
+        assertThat(consumer3.getContentAccessCert()).isNull();
 
         consumer4 = findConsumer(consumer4);
-        assertNull(consumer4.getIdCert());
-        assertNull(consumer4.getContentAccessCert());
+        assertThat(consumer4.getIdCert()).isNull();
+        assertThat(consumer4.getContentAccessCert()).isNull();
     }
 
     @Test
-    public void shouldCleanExpiredAnonymousCertificatesButNotDeleteAnonConsumer()
-        throws JobExecutionException {
+    void shouldCleanExpiredAnonymousCertificatesButNotDeleteAnonConsumer()
+        throws Exception {
         CertificateSerial expiredSerial = new CertificateSerial();
         expiredSerial.setExpiration(TestUtil.createDateOffset(0, 0, -7));
         certSerialCurator.create(expiredSerial);
@@ -152,7 +149,7 @@ class CertificateCleanupJobTest extends DatabaseTestFixture {
 
     @Test
     void shouldNotFailWithForeignKeyViolationWhenCleaningUpExpiredAndRevokedSerials()
-        throws JobExecutionException {
+        throws Exception {
 
         SubscriptionsCertificate subsCert = new SubscriptionsCertificate()
                 .setCreated(new Date())

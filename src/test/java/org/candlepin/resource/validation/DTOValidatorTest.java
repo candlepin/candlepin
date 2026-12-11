@@ -14,8 +14,8 @@
  */
 package org.candlepin.resource.validation;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.candlepin.exceptions.BadRequestException;
 
@@ -44,7 +44,7 @@ import jakarta.validation.constraints.Size;
 /**
  * Test suite for the DTOValidator class
  */
-public class DTOValidatorTest {
+class DTOValidatorTest {
 
     private static DTOValidator validator;
 
@@ -102,7 +102,7 @@ public class DTOValidatorTest {
     }
 
     @BeforeAll
-    public static void setUp() {
+    static void setUp() {
         I18n i18n = I18nFactory.getI18n(DTOValidatorTest.class, Locale.US, I18nFactory.FALLBACK);
 
         validator = new DTOValidator(i18n);
@@ -110,7 +110,7 @@ public class DTOValidatorTest {
 
 
     @Test
-    public void testNullCollectionsAreValid() {
+    void nullCollectionsAreValid() {
         TestDTO dto = new TestDTO();
 
         assertDoesNotThrow(() ->
@@ -120,7 +120,7 @@ public class DTOValidatorTest {
     }
 
     @Test
-    public void testEmptyCollectionsAreValid() {
+    void emptyCollectionsAreValid() {
         TestDTO dto = new TestDTO();
         dto.set = new HashSet<>();
         dto.list = new ArrayList<>();
@@ -134,7 +134,7 @@ public class DTOValidatorTest {
     }
 
     @Test
-    public void testCollectionsWithOnlyNonNullItemsAreValid() {
+    void collectionsWithOnlyNonNullItemsAreValid() {
         TestDTO dto = new TestDTO();
         dto.set = new HashSet<>();
         dto.set.add(new Object());
@@ -152,7 +152,7 @@ public class DTOValidatorTest {
     }
 
     @Test
-    public void testCollectionsWithAtLeastOneNullItemAreInValid() {
+    void collectionsWithAtLeastOneNullItemAreInValid() {
         TestDTO dto = new TestDTO();
         dto.set = new HashSet<>();
         dto.set.add(new Object());
@@ -163,38 +163,35 @@ public class DTOValidatorTest {
         dto.stack = new Stack<>();
         dto.stack.add(null);
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             validator.validateCollectionElementsNotNull(dto::getList, dto::getSet, dto::getQueue,
-            dto::getStack)
-        );
+                dto::getStack));
     }
 
     @Test
-    public void testOneCollectionWithAtLeastOneNullItemIsInValid() {
+    void oneCollectionWithAtLeastOneNullItemIsInValid() {
         TestDTO dto = new TestDTO();
         dto.set = new HashSet<>();
         dto.set.add(null);
 
-        assertThrows(BadRequestException.class, () ->
-            validator.validateCollectionElementsNotNull(dto::getSet)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            validator.validateCollectionElementsNotNull(dto::getSet));
     }
 
     @Test
-    public void testTwoCollectionsWithAtLeastOneNullItemAreInValid() {
+    void twoCollectionsWithAtLeastOneNullItemAreInValid() {
         TestDTO dto = new TestDTO();
         dto.set = new HashSet<>();
         dto.set.add(new Object());
         dto.list = new ArrayList<>();
         dto.list.add(null);
 
-        assertThrows(BadRequestException.class, () ->
-            validator.validateCollectionElementsNotNull(dto::getSet, dto::getList)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            validator.validateCollectionElementsNotNull(dto::getSet, dto::getList));
     }
 
     @Test
-    public void testThreeCollectionsWithAtLeastOneNullItemAreInValid() {
+    void threeCollectionsWithAtLeastOneNullItemAreInValid() {
         TestDTO dto = new TestDTO();
         dto.set = new HashSet<>();
         dto.set.add(new Object());
@@ -203,13 +200,12 @@ public class DTOValidatorTest {
         dto.queue = new PriorityQueue<>();
         dto.queue.add(getComparableObject());
 
-        assertThrows(BadRequestException.class, () ->
-            validator.validateCollectionElementsNotNull(dto::getSet, dto::getList, dto::getQueue)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            validator.validateCollectionElementsNotNull(dto::getSet, dto::getList, dto::getQueue));
     }
 
     @Test
-    public void testNullMapsAreValid() {
+    void nullMapsAreValid() {
         TestDTO dto = new TestDTO();
 
         assertDoesNotThrow(() ->
@@ -218,7 +214,7 @@ public class DTOValidatorTest {
     }
 
     @Test
-    public void testEmptyMapsAreValid() {
+    void emptyMapsAreValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map2 = new ConcurrentHashMap<>();
@@ -231,7 +227,7 @@ public class DTOValidatorTest {
     }
 
     @Test
-    public void testMapsWithOnlyNonNullItemsAreValid() {
+    void mapsWithOnlyNonNullItemsAreValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map1.put(new Object(), new Object());
@@ -249,7 +245,7 @@ public class DTOValidatorTest {
     }
 
     @Test
-    public void testMapsWithAtLeastOneNullValueAreInValid() {
+    void mapsWithAtLeastOneNullValueAreInValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map1.put(new Object(), new Object());
@@ -260,14 +256,13 @@ public class DTOValidatorTest {
         dto.map4 = new WeakHashMap<>();
         dto.map4.put(new Object(), null);
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             validator.validateMapElementsNotNull(dto::getMap1, dto::getMap2, dto::getMap3,
-            dto::getMap4)
-        );
+                dto::getMap4));
     }
 
     @Test
-    public void testMapsWithAtLeastOneNullKeyAreInValid() {
+    void mapsWithAtLeastOneNullKeyAreInValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map1.put(new Object(), new Object());
@@ -278,38 +273,35 @@ public class DTOValidatorTest {
         dto.map4 = new WeakHashMap<>();
         dto.map4.put(null, new Object());
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             validator.validateMapElementsNotNull(dto::getMap1, dto::getMap2, dto::getMap3,
-            dto::getMap4)
-        );
+                dto::getMap4));
     }
 
     @Test
-    public void testOneMapWithAtLeastOneNullValueIsInValid() {
+    void oneMapWithAtLeastOneNullValueIsInValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map1.put(new Object(), null);
 
-        assertThrows(BadRequestException.class, () ->
-            validator.validateMapElementsNotNull(dto::getMap1)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            validator.validateMapElementsNotNull(dto::getMap1));
     }
 
     @Test
-    public void testTwoMapsWithAtLeastOneNullValueAreInValid() {
+    void twoMapsWithAtLeastOneNullValueAreInValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map1.put(new Object(), null);
         dto.map2 = new ConcurrentHashMap<>();
         dto.map2.put(new Object(), new Object());
 
-        assertThrows(BadRequestException.class, () ->
-            validator.validateMapElementsNotNull(dto::getMap1, dto::getMap2)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            validator.validateMapElementsNotNull(dto::getMap1, dto::getMap2));
     }
 
     @Test
-    public void testThreeMapsWithAtLeastOneNullValueAreInValid() {
+    void threeMapsWithAtLeastOneNullValueAreInValid() {
         TestDTO dto = new TestDTO();
         dto.map1 = new HashMap<>();
         dto.map1.put(new Object(), null);
@@ -318,9 +310,8 @@ public class DTOValidatorTest {
         dto.map3 = new ConcurrentHashMap<>();
         dto.map3.put(new Object(), new Object());
 
-        assertThrows(BadRequestException.class, () ->
-            validator.validateMapElementsNotNull(dto::getMap1, dto::getMap2, dto::getMap3)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            validator.validateMapElementsNotNull(dto::getMap1, dto::getMap2, dto::getMap3));
     }
 
     private Comparable<String> getComparableObject() {

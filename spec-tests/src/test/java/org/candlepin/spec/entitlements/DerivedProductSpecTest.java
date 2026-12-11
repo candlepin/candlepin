@@ -68,7 +68,7 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class DerivedProductSpecTest {
+class DerivedProductSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -76,7 +76,7 @@ public class DerivedProductSpecTest {
     private static OwnerContentApi ownerContentApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -87,7 +87,7 @@ public class DerivedProductSpecTest {
     // SKU are available, the guest autobind will have its host autobind to the derived and
     // prefer it's virt_only sub-pool to instance based.
     @Test
-    public void shouldPrefersAHostAutobindVirtOnlySubPoolToInstanceBasedPoolDuringGuestAutobind() {
+    void shouldPrefersAHostAutobindVirtOnlySubPoolToInstanceBasedPoolDuringGuestAutobind() {
         // create instance based subscription:
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -132,7 +132,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldTransferSubProductDataToMainPool() {
+    void shouldTransferSubProductDataToMainPool() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO mainPool = createDatacenterPool1(owner);
@@ -175,7 +175,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldAllowGuestToConsumeSubProductPool() {
+    void shouldAllowGuestToConsumeSubProductPool() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO mainPool = createDatacenterPool1(owner);
@@ -210,7 +210,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldNotBeVisibleByDistributorThatDoesNotHaveCapabilityAfterBasicSearch() {
+    void shouldNotBeVisibleByDistributorThatDoesNotHaveCapabilityAfterBasicSearch() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         createDatacenterPool1(owner);
@@ -224,7 +224,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldBeVisibleByDistributorThatDoesNotHaveCapabilityAfterListAll() {
+    void shouldBeVisibleByDistributorThatDoesNotHaveCapabilityAfterListAll() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO mainPool = createDatacenterPool1(owner);
@@ -243,7 +243,7 @@ public class DerivedProductSpecTest {
 
 
     @Test
-    public void shouldPreventDistributorFromAttachingWithoutNecessaryCapabilities() {
+    void shouldPreventDistributorFromAttachingWithoutNecessaryCapabilities() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO mainPool = createDatacenterPool1(owner);
@@ -260,7 +260,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldDistributorEntitlementCertIncludesDerivedContent() {
+    void shouldDistributorEntitlementCertIncludesDerivedContent() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO mainPool = createDatacenterPool1(owner);
@@ -294,7 +294,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldDistributorEntitlementCertIncludesDerivedModifierContent() {
+    void shouldDistributorEntitlementCertIncludesDerivedModifierContent() {
         // Content for modified product is only included if it provides the modified product
         // through derived provided products, provided products, or through another entitlement.
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
@@ -335,7 +335,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldDistributorEntitlementCertDoesNotIncludeModifierContentWhenBaseEntitlementIsDeleted() {
+    void shouldDistributorEntitlementCertDoesNotIncludeModifierContentWhenBaseEntitlementIsDeleted() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO distributor = userClient.consumers().createConsumer(
@@ -357,7 +357,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldDistributorEntitlementCertDoesNotIncludeModifierContentWhenBasePoolIsDeleted() {
+    void shouldDistributorEntitlementCertDoesNotIncludeModifierContentWhenBasePoolIsDeleted() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO distributor = userClient.consumers().createConsumer(
@@ -378,7 +378,7 @@ public class DerivedProductSpecTest {
     }
 
     @Test
-    public void shouldHostEntitlementCertDoesNotIncludeDerivedContent() {
+    void shouldHostEntitlementCertDoesNotIncludeDerivedContent() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO mainPool = createDatacenterPool1(owner);
@@ -445,7 +445,7 @@ public class DerivedProductSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldRegenerateEntitlementsWhenUpdatingDerivedContent() {
+    void shouldRegenerateEntitlementsWhenUpdatingDerivedContent() {
         HostedTestApi hostedTestApi = client.hosted();
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
@@ -730,7 +730,7 @@ public class DerivedProductSpecTest {
         assertThat(products)
             .filteredOn(product -> derivedEngProduct.getId().equals(product.get("id").asText()))
             .flatMap(product -> getContentNodes(product))
-            .hasSize(contents.length)
+            .hasSameSizeAs(contents)
             .extracting(jsonNode -> jsonNode.get("id").asText())
             .containsAll(expectedIds);
     }

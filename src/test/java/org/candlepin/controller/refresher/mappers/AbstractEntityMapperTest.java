@@ -14,18 +14,8 @@
  */
 package org.candlepin.controller.refresher.mappers;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.hasItems;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.AbstractHibernateObject;
 import org.candlepin.model.Owner;
@@ -46,7 +36,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 
 
 /**
@@ -123,12 +112,12 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
     protected abstract I buildImportedEntity(Owner owner, String entityId);
 
     @Test
-    public void testAddExistingEntity() {
+    public void addExistingEntity() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
 
         EntityMapper<E, I> mapper = this.buildEntityMapper();
-        assertNull(mapper.getExistingEntity(id));
+        assertThat(mapper.getExistingEntity(id)).isNull();
 
         E entity = this.buildLocalEntity(owner, id);
 
@@ -136,29 +125,29 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         // ignored.
         for (int i = 0; i < 5; ++i) {
             EntityMapper<E, I> result = mapper.addExistingEntity(entity);
-            assertSame(mapper, result);
+            assertThat(result).isSameAs(mapper);
 
             Map<String, E> map = mapper.getExistingEntities();
-            assertNotNull(map);
-            assertEquals(1, map.size());
-            assertThat(map, hasEntry(id, entity));
+            assertThat(map)
+                    .hasSize(1)
+                    .containsEntry(id, entity);
         }
     }
 
     @Test
-    public void testAddExistingEntityIgnoresNullEntities() {
+    public void addExistingEntityIgnoresNullEntities() {
         EntityMapper<E, I> mapper = this.buildEntityMapper();
 
         EntityMapper<E, I> result = mapper.addExistingEntity(null);
-        assertSame(mapper, result);
+        assertThat(result).isSameAs(mapper);
 
         Map<String, E> map = mapper.getExistingEntities();
-        assertNotNull(map);
-        assertTrue(map.isEmpty());
+        assertThat(map).isNotNull();
+        assertThat(map).isEmpty();
     }
 
     @Test
-    public void testAddExistingEntities() {
+    public void addExistingEntities() {
         Owner owner = TestUtil.createOwner();
         E entity1 = this.buildLocalEntity(owner, "test_id-1");
         E entity2 = this.buildLocalEntity(owner, "test_id-2");
@@ -167,44 +156,44 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         E entity4 = this.buildLocalEntity(owner, "test_id-4");
         E entity5 = this.buildLocalEntity(owner, "test_id-5");
 
-        assertNotEquals(entity3a, entity3b);
+        assertThat(entity3b).isNotEqualTo(entity3a);
 
         EntityMapper<E, I> mapper = this.buildEntityMapper();
 
         Map<String, E> map1 = mapper.getExistingEntities();
-        assertNotNull(map1);
-        assertTrue(map1.isEmpty());
+        assertThat(map1).isNotNull();
+        assertThat(map1).isEmpty();
 
         // Add the first chunk, which should work as one expects
         Collection<E> chunk1 = List.of(entity1, entity2, entity3a);
 
         EntityMapper<E, I> result1 = mapper.addExistingEntities(chunk1);
-        assertSame(mapper, result1);
+        assertThat(result1).isSameAs(mapper);
 
         Map<String, E> map2 = mapper.getExistingEntities();
-        assertNotNull(map2);
-        assertEquals(3, map2.size());
+        assertThat(map2)
+                .hasSize(3);
 
-        chunk1.forEach(entity -> assertThat(map2, hasEntry(this.getEntityId(entity), entity)));
+        chunk1.forEach(entity -> assertThat(map2).containsEntry(this.getEntityId(entity), entity));
 
         // Add the second chunk, and verify that duplicates overwrite on the key
         Collection<E> chunk2 = List.of(entity3b, entity4, entity5);
 
         EntityMapper<E, I> result2 = mapper.addExistingEntities(chunk2);
-        assertSame(mapper, result2);
+        assertThat(result2).isSameAs(mapper);
 
         Map<String, E> map3 = mapper.getExistingEntities();
-        assertNotNull(map3);
-        assertEquals(5, map3.size());
+        assertThat(map3)
+                .hasSize(5);
 
-        chunk2.forEach(entity -> assertThat(map3, hasEntry(this.getEntityId(entity), entity)));
+        chunk2.forEach(entity -> assertThat(map3).containsEntry(this.getEntityId(entity), entity));
 
         // Verify only the second instance of entity3 is mapped
-        assertThat(map3, hasEntry(this.getEntityId(entity3a), entity3b));
+        assertThat(map3).containsEntry(this.getEntityId(entity3a), entity3b);
     }
 
     @Test
-    public void testAddExistingEntitiesIgnoresNullValues() {
+    public void addExistingEntitiesIgnoresNullValues() {
         Owner owner = TestUtil.createOwner();
         E entity1 = this.buildLocalEntity(owner, "test_id-1");
         E entity2 = this.buildLocalEntity(owner, "test_id-2");
@@ -215,19 +204,18 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         EntityMapper<E, I> mapper = this.buildEntityMapper();
 
         EntityMapper<E, I> result = mapper.addExistingEntities(input);
-        assertSame(mapper, result);
+        assertThat(result).isSameAs(mapper);
 
         Map<String, E> map = mapper.getExistingEntities();
-        assertNotNull(map);
-        assertEquals(3, map.size());
-
-        assertThat(map, hasEntry(this.getEntityId(entity1), entity1));
-        assertThat(map, hasEntry(this.getEntityId(entity2), entity2));
-        assertThat(map, hasEntry(this.getEntityId(entity3), entity3));
+        assertThat(map)
+                .hasSize(3)
+                .containsEntry(this.getEntityId(entity1), entity1)
+                .containsEntry(this.getEntityId(entity2), entity2)
+                .containsEntry(this.getEntityId(entity3), entity3);
     }
 
     @Test
-    public void testGetExistingEntity() {
+    public void getExistingEntity() {
         Owner owner = TestUtil.createOwner();
         String entityId = "test_id";
         E entity = this.buildLocalEntity(owner, entityId);
@@ -236,11 +224,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             .addExistingEntity(entity);
 
         E output = mapper.getExistingEntity(entityId);
-        assertSame(entity, output);
+        assertThat(output).isSameAs(entity);
     }
 
     @Test
-    public void testGetExistingEntityWithWrongId() {
+    public void getExistingEntityWithWrongId() {
         Owner owner = TestUtil.createOwner();
         E entity = this.buildLocalEntity(owner, "test_id");
 
@@ -248,12 +236,12 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             .addExistingEntity(entity);
 
         E output = mapper.getExistingEntity("wrong_id");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetExistingEntityWithNullOrEmptyId(String input) {
+    public void getExistingEntityWithNullOrEmptyId(String input) {
         Owner owner = TestUtil.createOwner();
         E entity = this.buildLocalEntity(owner, "test_id");
 
@@ -261,11 +249,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             .addExistingEntity(entity);
 
         E output = mapper.getExistingEntity(input);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetExistingEntities() {
+    public void getExistingEntities() {
         Owner owner = TestUtil.createOwner();
         E entity1 = this.buildLocalEntity(owner, "test_id-1");
         E entity2 = this.buildLocalEntity(owner, "test_id-2");
@@ -275,8 +263,8 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the initial state is an empty map
         Map<String, E> initial = mapper.getExistingEntities();
-        assertNotNull(initial);
-        assertEquals(0, initial.size());
+        assertThat(initial).isNotNull();
+        assertThat(initial).isEmpty();
 
         // Add entities and verify the output state matches
         List<E> mapped = new ArrayList<>();
@@ -285,19 +273,20 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             mapped.add(entity);
 
             Map<String, E> output = mapper.getExistingEntities();
-            assertNotNull(output);
-            assertEquals(mapped.size(), output.size());
-            mapped.forEach(expected -> assertThat(output, hasEntry(this.getEntityId(expected), expected)));
+            assertThat(output)
+                    .isNotNull()
+                    .hasSameSizeAs(mapped);
+            mapped.forEach(expected -> assertThat(output).containsEntry(this.getEntityId(expected), expected));
         }
     }
 
     @Test
-    public void testAddImportedEntity() {
+    public void addImportedEntity() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
 
         EntityMapper<E, I> mapper = this.buildEntityMapper();
-        assertNull(mapper.getImportedEntity(id));
+        assertThat(mapper.getImportedEntity(id)).isNull();
 
         I entity = this.buildImportedEntity(owner, id);
 
@@ -305,43 +294,43 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         // ignored.
         for (int i = 0; i < 5; ++i) {
             EntityMapper<E, I> result = mapper.addImportedEntity(entity);
-            assertSame(mapper, result);
+            assertThat(result).isSameAs(mapper);
 
             Map<String, I> map = mapper.getImportedEntities();
-            assertNotNull(map);
-            assertEquals(1, map.size());
-            assertThat(map, hasEntry(id, entity));
+            assertThat(map)
+                    .hasSize(1)
+                    .containsEntry(id, entity);
         }
     }
 
     @Test
-    public void testAddImportedEntityIgnoresNullEntities() {
+    public void addImportedEntityIgnoresNullEntities() {
         EntityMapper<E, I> mapper = this.buildEntityMapper();
 
         EntityMapper<E, I> result = mapper.addImportedEntity(null);
-        assertSame(mapper, result);
+        assertThat(result).isSameAs(mapper);
 
         Map<String, I> map = mapper.getImportedEntities();
-        assertNotNull(map);
-        assertTrue(map.isEmpty());
+        assertThat(map).isNotNull();
+        assertThat(map).isEmpty();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddImportedEntityWithNullOrEmptyEntityId(String entityId) {
+    public void addImportedEntityWithNullOrEmptyEntityId(String entityId) {
         Owner owner = TestUtil.createOwner();
         I entity = this.buildImportedEntity(owner, entityId);
 
         EntityMapper<E, I> mapper = this.buildEntityMapper();
-        assertThrows(IllegalArgumentException.class, () -> mapper.addImportedEntity(entity));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addImportedEntity(entity));
 
         Map<String, I> map = mapper.getImportedEntities();
-        assertNotNull(map);
-        assertTrue(map.isEmpty());
+        assertThat(map).isNotNull();
+        assertThat(map).isEmpty();
     }
 
     @Test
-    public void testAddImportedEntities() {
+    public void addImportedEntities() {
         Owner owner = TestUtil.createOwner();
         I entity1 = this.buildImportedEntity(owner, "test_id-1");
         I entity2 = this.buildImportedEntity(owner, "test_id-2");
@@ -350,44 +339,44 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         I entity4 = this.buildImportedEntity(owner, "test_id-4");
         I entity5 = this.buildImportedEntity(owner, "test_id-5");
 
-        assertNotEquals(entity3a, entity3b);
+        assertThat(entity3b).isNotEqualTo(entity3a);
 
         EntityMapper<E, I> mapper = this.buildEntityMapper();
 
         Map<String, I> map1 = mapper.getImportedEntities();
-        assertNotNull(map1);
-        assertTrue(map1.isEmpty());
+        assertThat(map1).isNotNull();
+        assertThat(map1).isEmpty();
 
         // Add the first chunk, which should work as one expects
         Collection<I> chunk1 = List.of(entity1, entity2, entity3a);
 
         EntityMapper<E, I> result1 = mapper.addImportedEntities(chunk1);
-        assertSame(mapper, result1);
+        assertThat(result1).isSameAs(mapper);
 
         Map<String, I> map2 = mapper.getImportedEntities();
-        assertNotNull(map2);
-        assertEquals(3, map2.size());
+        assertThat(map2)
+                .hasSize(3);
 
-        chunk1.forEach(entity -> assertThat(map2, hasEntry(this.getEntityId(entity), entity)));
+        chunk1.forEach(entity -> assertThat(map2).containsEntry(this.getEntityId(entity), entity));
 
         // Add the second chunk, and verify that duplicates overwrite on the key
         Collection<I> chunk2 = List.of(entity3b, entity4, entity5);
 
         EntityMapper<E, I> result2 = mapper.addImportedEntities(chunk2);
-        assertSame(mapper, result2);
+        assertThat(result2).isSameAs(mapper);
 
         Map<String, I> map3 = mapper.getImportedEntities();
-        assertNotNull(map3);
-        assertEquals(5, map3.size());
+        assertThat(map3)
+                .hasSize(5);
 
-        chunk2.forEach(entity -> assertThat(map3, hasEntry(this.getEntityId(entity), entity)));
+        chunk2.forEach(entity -> assertThat(map3).containsEntry(this.getEntityId(entity), entity));
 
         // Verify only the second instance of entity3 is mapped
-        assertThat(map3, hasEntry(this.getEntityId(entity3a), entity3b));
+        assertThat(map3).containsEntry(this.getEntityId(entity3a), entity3b);
     }
 
     @Test
-    public void testAddImportedEntitiesIgnoresNullValues() {
+    public void addImportedEntitiesIgnoresNullValues() {
         Owner owner = TestUtil.createOwner();
         I entity1 = this.buildImportedEntity(owner, "test_id-1");
         I entity2 = this.buildImportedEntity(owner, "test_id-2");
@@ -398,20 +387,19 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         EntityMapper<E, I> mapper = this.buildEntityMapper();
 
         EntityMapper<E, I> result = mapper.addImportedEntities(input);
-        assertSame(mapper, result);
+        assertThat(result).isSameAs(mapper);
 
         Map<String, I> map = mapper.getImportedEntities();
-        assertNotNull(map);
-        assertEquals(3, map.size());
-
-        assertThat(map, hasEntry(this.getEntityId(entity1), entity1));
-        assertThat(map, hasEntry(this.getEntityId(entity2), entity2));
-        assertThat(map, hasEntry(this.getEntityId(entity3), entity3));
+        assertThat(map)
+                .hasSize(3)
+                .containsEntry(this.getEntityId(entity1), entity1)
+                .containsEntry(this.getEntityId(entity2), entity2)
+                .containsEntry(this.getEntityId(entity3), entity3);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddImportedEntitiesFailsWithNullOrEmptyEntityIds(String entityId) {
+    public void addImportedEntitiesFailsWithNullOrEmptyEntityIds(String entityId) {
         Owner owner = TestUtil.createOwner();
         I entity1 = this.buildImportedEntity(owner, "test_id-1");
         I entity2 = this.buildImportedEntity(owner, "test_id-2");
@@ -421,11 +409,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         EntityMapper<E, I> mapper = this.buildEntityMapper();
         Collection<I> input = Arrays.asList(entity1, badEntity, entity2, badEntity, entity3);
 
-        assertThrows(IllegalArgumentException.class, () -> mapper.addImportedEntities(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addImportedEntities(input));
     }
 
     @Test
-    public void testGetImportedEntity() {
+    public void getImportedEntity() {
         Owner owner = TestUtil.createOwner();
         String entityId = "test_id";
         I entity = this.buildImportedEntity(owner, entityId);
@@ -434,11 +422,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             .addImportedEntity(entity);
 
         I output = mapper.getImportedEntity(entityId);
-        assertSame(entity, output);
+        assertThat(output).isSameAs(entity);
     }
 
     @Test
-    public void testGetImportedEntityWithWrongId() {
+    public void getImportedEntityWithWrongId() {
         Owner owner = TestUtil.createOwner();
         I entity = this.buildImportedEntity(owner, "test_id");
 
@@ -446,12 +434,12 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             .addImportedEntity(entity);
 
         I output = mapper.getImportedEntity("wrong_id");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetImportedEntityWithNullOrEmptyId(String input) {
+    public void getImportedEntityWithNullOrEmptyId(String input) {
         Owner owner = TestUtil.createOwner();
         I entity = this.buildImportedEntity(owner, "test_id");
 
@@ -459,11 +447,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             .addImportedEntity(entity);
 
         I output = mapper.getImportedEntity(input);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetImportedEntities() {
+    public void getImportedEntities() {
         Owner owner = TestUtil.createOwner();
         I entity1 = this.buildImportedEntity(owner, "test_id-1");
         I entity2 = this.buildImportedEntity(owner, "test_id-2");
@@ -473,8 +461,8 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the initial state is an empty map
         Map<String, I> initial = mapper.getImportedEntities();
-        assertNotNull(initial);
-        assertEquals(0, initial.size());
+        assertThat(initial).isNotNull();
+        assertThat(initial).isEmpty();
 
         // Add entities and verify the output state matches
         List<I> mapped = new ArrayList<>();
@@ -483,14 +471,15 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
             mapped.add(entity);
 
             Map<String, I> output = mapper.getImportedEntities();
-            assertNotNull(output);
-            assertEquals(mapped.size(), output.size());
-            mapped.forEach(expected -> assertThat(output, hasEntry(this.getEntityId(expected), expected)));
+            assertThat(output)
+                    .isNotNull()
+                    .hasSameSizeAs(mapped);
+            mapped.forEach(expected -> assertThat(output).containsEntry(this.getEntityId(expected), expected));
         }
     }
 
     @Test
-    public void testHasEntityForMatchingExistingEntity() {
+    public void hasEntityForMatchingExistingEntity() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, id);
@@ -499,18 +488,18 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add a matching existing entity
         mapper.addExistingEntity(existing);
 
         // Verify the result is valid with the matching entity in place
         result = mapper.hasEntity(id);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testHasEntityForNonMatchingExistingEntity() {
+    public void hasEntityForNonMatchingExistingEntity() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, "different_id");
@@ -519,18 +508,18 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add a dummy entity
         mapper.addExistingEntity(existing);
 
         // Verify the result is valid with a dummy entity in place
         result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testHasEntityForMatchingImportedEntity() {
+    public void hasEntityForMatchingImportedEntity() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         I imported = this.buildImportedEntity(owner, id);
@@ -539,18 +528,18 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add a matching imported entity
         mapper.addImportedEntity(imported);
 
         // Verify the result is valid with the matching entity in place
         result = mapper.hasEntity(id);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testHasEntityForMatchingExistingAndImportedEntities() {
+    public void hasEntityForMatchingExistingAndImportedEntities() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, id);
@@ -560,7 +549,7 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add our entities
         mapper.addExistingEntity(existing);
@@ -568,11 +557,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the result is valid with both entities in place
         result = mapper.hasEntity(id);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testHasEntityForMatchingExistingAndNonMatchingImportedEntities() {
+    public void hasEntityForMatchingExistingAndNonMatchingImportedEntities() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, id);
@@ -582,7 +571,7 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add our entities
         mapper.addExistingEntity(existing);
@@ -590,11 +579,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the result is valid with both entities in place
         result = mapper.hasEntity(id);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testHasEntityForNonMatchingExistingAndMatchingImportedEntities() {
+    public void hasEntityForNonMatchingExistingAndMatchingImportedEntities() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, "different_id");
@@ -604,7 +593,7 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add our entities
         mapper.addExistingEntity(existing);
@@ -612,11 +601,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the result is valid with both entities in place
         result = mapper.hasEntity(id);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testHasEntityForNonMatchingExistingAndNonMatchingImportedEntities() {
+    public void hasEntityForNonMatchingExistingAndNonMatchingImportedEntities() {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, "different_id");
@@ -626,7 +615,7 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add our entities
         mapper.addExistingEntity(existing);
@@ -634,12 +623,12 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the result is valid with both entities in place
         result = mapper.hasEntity(id);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testHasEntityWithNullOrEmptyId(String input) {
+    public void hasEntityWithNullOrEmptyId(String input) {
         Owner owner = TestUtil.createOwner();
         String id = "test_id";
         E existing = this.buildLocalEntity(owner, id);
@@ -649,7 +638,7 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Initial state should always return false
         boolean result = mapper.hasEntity(input);
-        assertFalse(result);
+        assertThat(result).isFalse();
 
         // Add our entities
         mapper.addExistingEntity(existing);
@@ -657,11 +646,11 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
 
         // Verify the result is valid with both entities in place
         result = mapper.hasEntity(input);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testGetEntityIds() {
+    public void getEntityIds() {
         Owner owner = TestUtil.createOwner();
 
         // Test set should include 2 unique existing, 2 unique imported, and 2 shared
@@ -687,8 +676,8 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         // Initial state should always return an empty set
         Set<String> ids = mapper.getEntityIds();
 
-        assertNotNull(ids);
-        assertThat(ids, empty());
+        assertThat(ids).isNotNull();
+        assertThat(ids).isEmpty();
 
         // Add some entities
         mapper.addExistingEntities(Arrays.asList(existing1, existing2, existing3, existing4));
@@ -697,14 +686,14 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         // Verify the output contains 6 ids
         ids = mapper.getEntityIds();
 
-        assertNotNull(ids);
-        assertEquals(6, ids.size());
-        assertThat(ids, hasItems(existing1Id, existing2Id, existing3Id, existing4Id));
-        assertThat(ids, hasItems(imported1Id, imported2Id, imported3Id, imported4Id));
+        assertThat(ids)
+                .hasSize(6)
+                .contains(existing1Id, existing2Id, existing3Id, existing4Id)
+                .contains(imported1Id, imported2Id, imported3Id, imported4Id);
     }
 
     @Test
-    public void testClear() {
+    public void clear() {
         Owner owner = TestUtil.createOwner();
 
         String existingId = "test_id-1";
@@ -718,18 +707,18 @@ public abstract class AbstractEntityMapperTest<E extends AbstractHibernateObject
         mapper.addImportedEntity(imported);
 
         // Verify our state includes some data presence
-        assertEquals(existing, mapper.getExistingEntity(existingId));
-        assertEquals(imported, mapper.getImportedEntity(importedId));
-        assertTrue(mapper.hasEntity(existingId));
-        assertTrue(mapper.hasEntity(importedId));
+        assertThat(mapper.getExistingEntity(existingId)).isEqualTo(existing);
+        assertThat(mapper.getImportedEntity(importedId)).isEqualTo(imported);
+        assertThat(mapper.hasEntity(existingId)).isTrue();
+        assertThat(mapper.hasEntity(importedId)).isTrue();
 
         // Clear the state and re-verify
         mapper.clear();
 
-        assertNull(mapper.getExistingEntity(existingId));
-        assertNull(mapper.getImportedEntity(importedId));
-        assertFalse(mapper.hasEntity(existingId));
-        assertFalse(mapper.hasEntity(importedId));
+        assertThat(mapper.getExistingEntity(existingId)).isNull();
+        assertThat(mapper.getImportedEntity(importedId)).isNull();
+        assertThat(mapper.hasEntity(existingId)).isFalse();
+        assertThat(mapper.hasEntity(importedId)).isFalse();
     }
 
 }

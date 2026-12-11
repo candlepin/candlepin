@@ -14,8 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,29 +29,28 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
-public class CertificateSerialResourceTest {
+class CertificateSerialResourceTest {
 
     private ModelTranslator modelTranslator;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.modelTranslator = new SimpleModelTranslator();
         this.modelTranslator.registerTranslator(
             new CertificateSerialTranslator(), CertificateSerial.class, CertificateSerialDTO.class);
     }
 
     @Test
-    public void getSerial() {
+    void getSerial() {
         CertificateSerialCurator csc = mock(CertificateSerialCurator.class);
         CertificateSerialResource csr = new CertificateSerialResource(csc, this.modelTranslator);
         CertificateSerial cs = new CertificateSerial(10L);
         when(csc.get(cs.getId())).thenReturn(cs);
 
         CertificateSerialDTO output = csr.getCertificateSerial(10L);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         CertificateSerialDTO dto = this.modelTranslator.translate(cs, CertificateSerialDTO.class);
-        assertEquals(dto, output);
+        assertThat(output).isEqualTo(dto);
     }
 }

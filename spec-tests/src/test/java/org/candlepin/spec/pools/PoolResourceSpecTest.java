@@ -19,10 +19,6 @@ import static org.assertj.core.api.Assertions.assertThatObject;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.AttributeDTO;
@@ -147,7 +143,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingPools() {
+    void shouldPopulateGeneratedFieldsWhenCreatingPools() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -159,7 +155,6 @@ class PoolResourceSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -175,7 +170,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldLetConsumersViewTheirOwnPools() {
+    void shouldLetConsumersViewTheirOwnPools() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         PoolDTO pool = this.createPool(adminClient, owner);
@@ -184,20 +179,20 @@ class PoolResourceSpecTest {
 
         List<PoolDTO> pools = userClient.pools().listPoolsByOwner(owner.getId());
 
-        assertNotNull(pools);
-        assertEquals(1, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(1);
 
         ApiClient consumerClient = this.createConsumerClient(userClient, owner);
 
         PoolDTO fetched = consumerClient.pools()
             .getPool(pool.getId(), null, null);
 
-        assertNotNull(fetched);
-        assertEquals(pool.getId(), fetched.getId());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.getId()).isEqualTo(pool.getId());
     }
 
     @Test
-    public void shouldNotLetConsumersViewPoolEntitlements() {
+    void shouldNotLetConsumersViewPoolEntitlements() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         PoolDTO pool = this.createPool(adminClient, owner);
@@ -208,13 +203,13 @@ class PoolResourceSpecTest {
         List<EntitlementDTO> entitlements = userClient.pools()
             .getPoolEntitlements(pool.getId());
 
-        assertNotNull(entitlements);
+        assertThat(entitlements).isNotNull();
 
         assertForbidden(() -> consumerClient.pools().getPoolEntitlements(pool.getId()));
     }
 
     @Test
-    public void shouldNotLetOrgAdminsViewPoolsInOtherOrgs() {
+    void shouldNotLetOrgAdminsViewPoolsInOtherOrgs() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner1 = this.createOwner(adminClient);
@@ -226,12 +221,12 @@ class PoolResourceSpecTest {
 
         // Consumers should be able to view their own pools
         PoolDTO fetched1 = owner1Client.pools().getPool(owner1Pool.getId(), null, null);
-        assertNotNull(fetched1);
-        assertEquals(owner1Pool.getId(), fetched1.getId());
+        assertThat(fetched1).isNotNull();
+        assertThat(fetched1.getId()).isEqualTo(owner1Pool.getId());
 
         PoolDTO fetched2 = owner2Client.pools().getPool(owner2Pool.getId(), null, null);
-        assertNotNull(fetched2);
-        assertEquals(owner2Pool.getId(), fetched2.getId());
+        assertThat(fetched2).isNotNull();
+        assertThat(fetched2.getId()).isEqualTo(owner2Pool.getId());
 
         // Consumers should not be able to view the other org's pools
         assertNotFound(() -> owner1Client.pools().getPool(owner2Pool.getId(), null, null));
@@ -239,7 +234,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldNotLetConsumersViewPoolsFromOtherOrgs() {
+    void shouldNotLetConsumersViewPoolsFromOtherOrgs() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner1 = this.createOwner(adminClient);
@@ -253,12 +248,12 @@ class PoolResourceSpecTest {
 
         // Consumers should be able to view their own pools
         PoolDTO fetched1 = consumerClient1.pools().getPool(owner1Pool.getId(), null, null);
-        assertNotNull(fetched1);
-        assertEquals(owner1Pool.getId(), fetched1.getId());
+        assertThat(fetched1).isNotNull();
+        assertThat(fetched1.getId()).isEqualTo(owner1Pool.getId());
 
         PoolDTO fetched2 = consumerClient2.pools().getPool(owner2Pool.getId(), null, null);
-        assertNotNull(fetched2);
-        assertEquals(owner2Pool.getId(), fetched2.getId());
+        assertThat(fetched2).isNotNull();
+        assertThat(fetched2.getId()).isEqualTo(owner2Pool.getId());
 
         // Consumers should not be able to view the other org's pools
         assertNotFound(() -> consumerClient1.pools().getPool(owner2Pool.getId(), null, null));
@@ -266,7 +261,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldNotReturnExpiredPools() {
+    void shouldNotReturnExpiredPools() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = this.createOwner(adminClient);
@@ -286,12 +281,12 @@ class PoolResourceSpecTest {
 
         List<PoolDTO> pools = ownerClient.pools().listPoolsByOwner(owner.getId());
 
-        assertNotNull(pools);
-        assertEquals(0, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void shouldNotListPoolsWithErrorsForConsumersWhenListAllIsUsed() {
+    void shouldNotListPoolsWithErrorsForConsumersWhenListAllIsUsed() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = this.createOwner(adminClient);
@@ -316,23 +311,23 @@ class PoolResourceSpecTest {
         String output = consumerClient1.consumers()
             .bind(consumer1.getUuid(), pool.getId(), null, 1, null, null, false, null, null);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         // Neither consumer should see a fully-consumed pool
         List<PoolDTO> pools1 = consumerClient1.pools().listPoolsByConsumer(consumer1.getUuid());
 
-        assertNotNull(pools1);
-        assertEquals(0, pools1.size());
+        assertThat(pools1).isNotNull();
+        assertThat(pools1).hasSize(0);
 
         // Consumer 2 shouldn't see a fully-consumed pool
         List<PoolDTO> pools2 = consumerClient2.pools().listPoolsByConsumer(consumer2.getUuid());
 
-        assertNotNull(pools2);
-        assertEquals(0, pools2.size());
+        assertThat(pools2).isNotNull();
+        assertThat(pools2).hasSize(0);
     }
 
     @Test
-    public void shouldListPoolsWithWarningsForConsumersWhenListAllIsUsed() {
+    void shouldListPoolsWithWarningsForConsumersWhenListAllIsUsed() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = this.createOwner(adminClient);
@@ -355,13 +350,13 @@ class PoolResourceSpecTest {
         // Consumer should see the pools regardless of warnings due to use of the "listall" flag
         List<PoolDTO> pools = consumerClient.pools().listPoolsByOwner(owner.getId());
 
-        assertNotNull(pools);
-        assertEquals(1, pools.size());
-        assertEquals(pool.getId(), pools.get(0).getId());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(1);
+        assertThat(pools.get(0).getId()).isEqualTo(pool.getId());
     }
 
     @Test
-    public void shouldAllowSuperAdminsToDeletePools() {
+    void shouldAllowSuperAdminsToDeletePools() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         PoolDTO pool = this.createPool(adminClient, owner);
@@ -376,19 +371,19 @@ class PoolResourceSpecTest {
         String output = consumerClient.consumers()
             .bind(consumer.getUuid(), pool.getId(), null, 1, null, null, false, null, null);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         // Could translate the output here, but it's less work to just query for it again
         List<EntitlementDTO> entitlements1 = consumerClient.consumers()
             .listEntitlements(consumer.getUuid());
 
-        assertNotNull(entitlements1);
-        assertEquals(1, entitlements1.size());
+        assertThat(entitlements1).isNotNull();
+        assertThat(entitlements1).hasSize(1);
 
         // Verify the pool exists and can be queried
         PoolDTO fetched = adminClient.pools().getPool(pool.getId(), null, null);
-        assertNotNull(fetched);
-        assertEquals(pool.getId(), fetched.getId());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.getId()).isEqualTo(pool.getId());
 
         // Delete the pool
         adminClient.pools().deletePool(pool.getId());
@@ -401,12 +396,12 @@ class PoolResourceSpecTest {
 
         List<EntitlementDTO> entitlements2 = consumerClient.consumers().listEntitlements(consumer.getUuid());
 
-        assertNotNull(entitlements2);
-        assertEquals(0, entitlements2.size());
+        assertThat(entitlements2).isNotNull();
+        assertThat(entitlements2).hasSize(0);
     }
 
     @Test
-    public void shouldNotAllowOrgAdminsToDeletePools() {
+    void shouldNotAllowOrgAdminsToDeletePools() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         PoolDTO pool = this.createPool(adminClient, owner);
@@ -417,7 +412,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumersToDeletePools() {
+    void shouldNotAllowConsumersToDeletePools() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         PoolDTO pool = this.createPool(adminClient, owner);
@@ -429,7 +424,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldDeleteChildrenPoolsWhenParentPoolIsDeleted() {
+    void shouldDeleteChildrenPoolsWhenParentPoolIsDeleted() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -444,21 +439,21 @@ class PoolResourceSpecTest {
         // Fetch the org's pools, verify the target pool and its unmapped guest pool exist
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
 
-        assertNotNull(pools);
-        assertEquals(2, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(2);
 
         Optional<PoolDTO> nfilter = pools.stream()
             .filter(p -> "NORMAL".equals(p.getType()))
             .findFirst();
 
-        assertTrue(nfilter.isPresent());
+        assertThat(nfilter).isPresent();
         PoolDTO npool = nfilter.get();
 
         Optional<PoolDTO> dfilter = pools.stream()
             .filter(p -> !"NORMAL".equalsIgnoreCase(p.getType()))
             .findFirst();
 
-        assertTrue(dfilter.isPresent());
+        assertThat(dfilter).isPresent();
         PoolDTO dpool = dfilter.get();
 
         // Delete the pool
@@ -467,15 +462,15 @@ class PoolResourceSpecTest {
         // Verify the both pools were deleted
         pools = adminClient.pools().listPoolsByOwner(owner.getId());
 
-        assertNotNull(pools);
-        assertEquals(0, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(0);
 
         assertNotFound(() -> adminClient.pools().getPool(npool.getId(), null, null));
         assertNotFound(() -> adminClient.pools().getPool(dpool.getId(), null, null));
     }
 
     @Test
-    public void shouldIncludeCalculatedAttributesWhenFetchingPools() {
+    void shouldIncludeCalculatedAttributesWhenFetchingPools() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         PoolDTO pool = this.createPool(adminClient, owner);
@@ -487,10 +482,10 @@ class PoolResourceSpecTest {
         ApiClient consumerClient = this.createConsumerClient(ownerClient, consumer);
 
         PoolDTO fetched = consumerClient.pools().getPool(pool.getId(), consumer.getUuid(), null);
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         Map<String, String> attributes = fetched.getCalculatedAttributes();
-        assertNotNull(attributes);
+        assertThat(attributes).isNotNull();
 
         assertThat(attributes)
             .isNotNull()
@@ -501,7 +496,7 @@ class PoolResourceSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldAllowFetchingCDNByPoolId() {
+    void shouldAllowFetchingCDNByPoolId() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         HostedTestApi upstreamClient = adminClient.hosted();
@@ -527,8 +522,8 @@ class PoolResourceSpecTest {
         // associated with it
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
 
-        assertNotNull(pools);
-        assertEquals(2, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(2);
 
         Optional<PoolDTO> bpfilter = pools.stream()
             .filter(p -> "NORMAL".equals(p.getType()))
@@ -538,23 +533,23 @@ class PoolResourceSpecTest {
             .filter(p -> !"NORMAL".equals(p.getType()))
             .findFirst();
 
-        assertTrue(bpfilter.isPresent());
-        assertTrue(dpfilter.isPresent());
+        assertThat(bpfilter).isPresent();
+        assertThat(dpfilter).isPresent();
 
         PoolDTO basePool = bpfilter.get();
         PoolDTO derivedPool = dpfilter.get();
 
         CdnDTO fetched1 = adminClient.pools().getPoolCdn(basePool.getId());
-        assertNotNull(fetched1);
-        assertEquals(cdn.getName(), fetched1.getName());
+        assertThat(fetched1).isNotNull();
+        assertThat(fetched1.getName()).isEqualTo(cdn.getName());
 
         CdnDTO fetched2 = adminClient.pools().getPoolCdn(derivedPool.getId());
-        assertNull(fetched2);
+        assertThat(fetched2).isNull();
     }
 
     @Nested
     @TestInstance(Lifecycle.PER_CLASS)
-    public class ListPoolsPagingTests {
+    class ListPoolsPagingTests {
         private ApiClient adminClient = ApiClients.admin();
 
         private OwnerDTO owner;
@@ -569,7 +564,7 @@ class PoolResourceSpecTest {
             "quantity", Comparator.comparing(PoolDTO::getQuantity));
 
         @BeforeAll
-        public void setup() {
+        void setup() {
             owner = adminClient.owners().createOwner(Owners.randomSca());
             ownerId = owner.getId();
             ownerKey = owner.getKey();
@@ -587,7 +582,7 @@ class PoolResourceSpecTest {
         }
 
         @Test
-        public void shouldPagePools() {
+        void shouldPagePools() {
             int pageSize = 5;
             List<String> actualPoolsIds = new ArrayList<>();
             for (int pageIndex = 1; pageIndex * pageSize <= numberOfPools; pageIndex++) {
@@ -609,7 +604,7 @@ class PoolResourceSpecTest {
         }
 
         @Test
-        public void shouldPagePoolsWithOrderByNotSpecified() {
+        void shouldPagePoolsWithOrderByNotSpecified() {
             int pageSize = 5;
             List<String> actualPoolsIds = new ArrayList<>();
             for (int pageIndex = 1; pageIndex * pageSize <= numberOfPools; pageIndex++) {
@@ -631,7 +626,7 @@ class PoolResourceSpecTest {
         }
 
         @Test
-        public void shouldPagePoolsInDescendingOrderWithOrderNotSpecified() {
+        void shouldPagePoolsInDescendingOrderWithOrderNotSpecified() {
             int pageSize = 5;
             List<String> actualPoolsIds = new ArrayList<>();
             for (int pageIndex = 1; pageIndex * pageSize <= numberOfPools; pageIndex++) {
@@ -655,7 +650,7 @@ class PoolResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPage(int page) {
+        void shouldFailWithInvalidPage(int page) {
             PoolsClient pools = adminClient.pools();
 
             assertBadRequest(() -> pools
@@ -664,7 +659,7 @@ class PoolResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPageSize(int pageSize) {
+        void shouldFailWithInvalidPageSize(int pageSize) {
             PoolsClient pools = adminClient.pools();
 
             assertBadRequest(() -> pools
@@ -672,7 +667,7 @@ class PoolResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOrderDirection() {
+        void shouldFailWithInvalidOrderDirection() {
             PoolsClient pools = adminClient.pools();
 
             assertBadRequest(() -> pools
@@ -681,7 +676,7 @@ class PoolResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "quantity" })
-        public void shouldOrderInAscendingOrder(String field) {
+        void shouldOrderInAscendingOrder(String field) {
             PoolsClient poolsClient = adminClient.pools();
             List<String> expectedPoolIds = pools.stream()
                 .sorted(comparatorMap.get(field))
@@ -699,7 +694,7 @@ class PoolResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "quantity" })
-        public void shouldOrderInDescendingOrder(String field) {
+        void shouldOrderInDescendingOrder(String field) {
             PoolsClient poolsClient = adminClient.pools();
             List<String> expectedPoolIds = pools.stream()
                 .sorted(comparatorMap.get(field).reversed())
@@ -717,7 +712,7 @@ class PoolResourceSpecTest {
     }
 
     @Test
-    public void shouldIncludeProductBrandingWhenFetchingPool() {
+    void shouldIncludeProductBrandingWhenFetchingPool() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -739,11 +734,11 @@ class PoolResourceSpecTest {
         PoolDTO pool = this.createPool(adminClient, owner, product);
 
         PoolDTO fetched = adminClient.pools().getPool(pool.getId(), null, null);
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         Set<BrandingDTO> branding = fetched.getBranding();
-        assertNotNull(branding);
-        assertEquals(2, branding.size());
+        assertThat(branding).isNotNull();
+        assertThat(branding).hasSize(2);
 
         Optional<BrandingDTO> b1filter = branding.stream()
             .filter(brand -> brand1.getName().equals(brand.getName()))
@@ -753,12 +748,12 @@ class PoolResourceSpecTest {
             .filter(brand -> brand2.getName().equals(brand.getName()))
             .findFirst();
 
-        assertTrue(b1filter.isPresent());
-        assertTrue(b2filter.isPresent());
+        assertThat(b1filter).isPresent();
+        assertThat(b2filter).isPresent();
     }
 
     @Test
-    public void shouldIncludesNullValuesInJson() {
+    void shouldIncludesNullValuesInJson() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -784,7 +779,7 @@ class PoolResourceSpecTest {
                 .returns(true, JsonNode::isObject);
 
             for (String field : fields) {
-                assertTrue(jsonNode.has(field));
+                assertThat(jsonNode.has(field)).isTrue();
                 assertThatObject(jsonNode.get(field))
                     .isNotNull()
                     .returns(true, JsonNode::isNull);

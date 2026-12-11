@@ -14,10 +14,7 @@
  */
 package org.candlepin.controller;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItems;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -73,9 +70,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 
-
 @ExtendWith(MockitoExtension.class)
-public class PoolServiceTest {
+class PoolServiceTest {
 
     private static final String STACK = "a-stack";
 
@@ -115,7 +111,7 @@ public class PoolServiceTest {
     }
 
     @Test
-    public void virtLimitFromFirstVirtLimitEntBatch() {
+    void virtLimitFromFirstVirtLimitEntBatch() {
         UserPrincipal principal = TestUtil.createOwnerPrincipal();
         Owner owner = principal.getOwners().get(0);
 
@@ -214,15 +210,16 @@ public class PoolServiceTest {
         List<PoolUpdate> updates = poolService.updatePoolsFromStack(consumer,
             Arrays.asList(stackDerivedPool1, stackDerivedPool2), null, false);
         Set<String> stackIds = arg.getValue();
-        assertEquals(2, stackIds.size());
-        assertThat(stackIds, hasItems(STACK, STACK + "3"));
+        assertThat(stackIds)
+                .hasSize(2)
+                .contains(STACK, STACK + "3");
 
         for (PoolUpdate update : updates) {
-            assertTrue(update.changed());
-            assertTrue(update.getQuantityChanged());
+            assertThat(update.changed()).isTrue();
+            assertThat(update.getQuantityChanged()).isTrue();
         }
-        assertEquals((Long) 2L, stackDerivedPool1.getQuantity());
-        assertEquals((Long) 9L, stackDerivedPool2.getQuantity());
+        assertThat(stackDerivedPool1.getQuantity()).isEqualTo((Long) 2L);
+        assertThat(stackDerivedPool2.getQuantity()).isEqualTo((Long) 9L);
     }
 
     private Pool copyFromSub(Subscription sub, int id) {
@@ -243,7 +240,7 @@ public class PoolServiceTest {
     }
 
     @Test
-    public void bulkUpdateDoesNotDeletesPoolsWithoutStackingEntitlements() {
+    void bulkUpdateDoesNotDeletesPoolsWithoutStackingEntitlements() {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = TestUtil.createConsumer(owner);
         Set<Consumer> consumers = Collections.singleton(consumer);
@@ -258,7 +255,7 @@ public class PoolServiceTest {
     }
 
     @Test
-    public void bulkUpdateDeletesPoolsWithoutStackingEntitlements() {
+    void bulkUpdateDeletesPoolsWithoutStackingEntitlements() {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = TestUtil.createConsumer(owner);
         Set<Consumer> consumers = Collections.singleton(consumer);
@@ -275,7 +272,7 @@ public class PoolServiceTest {
     }
 
     @Test
-    public void testNullArgumentsDontBreakStuff() {
+    void nullArgumentsDontBreakStuff() {
         Owner owner = TestUtil.createOwner();
 
         poolService.getBySubscriptionIds(owner.getId(), null);
@@ -284,7 +281,7 @@ public class PoolServiceTest {
     }
 
     @Test
-    public void testGetBySubscriptionIds() {
+    void getBySubscriptionIds() {
         Owner owner = TestUtil.createOwner();
         Product product = TestUtil.createProduct();
         List<Pool> pools = new ArrayList<>();
@@ -301,8 +298,8 @@ public class PoolServiceTest {
             .thenReturn(pools);
         List<Pool> found = poolService.getBySubscriptionIds(owner.getId(), subids);
         List<String> argument = poolsArg.getValue();
-        assertEquals(pools, found);
-        assertEquals(argument, subids);
+        assertThat(found).isEqualTo(pools);
+        assertThat(subids).containsExactlyElementsOf(argument);
     }
 
     private Entitlement createEntFromPool(Owner owner, Pool pool, Consumer consumer) {

@@ -15,11 +15,9 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.InstanceOfAssertFactories.iterable;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.model.activationkeys.ActivationKey;
 import org.candlepin.model.activationkeys.ActivationKeyContentOverride;
@@ -38,13 +36,12 @@ import java.util.List;
 import java.util.Set;
 
 
-
 class ActivationKeyCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         owner = new Owner()
             .setKey("test-owner")
             .setDisplayName("Test Owner");
@@ -57,7 +54,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
         List<ActivationKey> foundKeys = activationKeyCurator
             .findByKeyNames(owner.getKey(), Set.of("test-key1"));
 
-        assertTrue(foundKeys.isEmpty());
+        assertThat(foundKeys).isEmpty();
     }
 
     @Test
@@ -68,19 +65,19 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
         List<ActivationKey> foundKeys = activationKeyCurator
             .findByKeyNames(owner.getKey(), Set.of("test-key1"));
 
-        assertEquals(1, foundKeys.size());
-        assertTrue(foundKeys.stream().map(ActivationKey::getName).allMatch("test-key1"::equals));
+        assertThat(foundKeys).hasSize(1);
+        assertThat(foundKeys.stream().map(ActivationKey::getName).allMatch("test-key1"::equals)).isTrue();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testRemoveActivationKeyPoolsWithInvalidOwnerKey(String ownerKey) {
-        assertThrows(IllegalArgumentException.class, () -> activationKeyCurator
+    void removeActivationKeyPoolsWithInvalidOwnerKey(String ownerKey) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> activationKeyCurator
             .removeActivationKeyPools(ownerKey));
     }
 
     @Test
-    public void testRemoveActivationKeyPools() {
+    void removeActivationKeyPools() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -104,7 +101,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
         String expectedOwner2KeyPoolId = owner2Key.getPools().iterator().next().getId();
 
         int actual = activationKeyCurator.removeActivationKeyPools(owner1.getKey());
-        assertEquals(4, actual);
+        assertThat(actual).isEqualTo(4);
 
         assertThat(listAllActivationKeyPoolIdsByOwner(owner1.getKey()))
             .isEmpty();
@@ -134,18 +131,17 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerWithNullOwner() {
+    void listByOwnerWithNullOwner() {
         List<ActivationKey> actual = this.activationKeyCurator.listDetachedByOwner(null, null);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "   " })
     @NullAndEmptySource
-    public void testListByOwnerWithUnspecifiedKeyName(String keyName) {
+    void listByOwnerWithUnspecifiedKeyName(String keyName) {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -173,7 +169,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerWithActivationKeyName() {
+    void listByOwnerWithActivationKeyName() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -216,7 +212,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerPopulatesKeyFields() {
+    void listByOwnerPopulatesKeyFields() {
         ActivationKey expected = new ActivationKey(TestUtil.randomString("key-"), this.owner,
             "A test description")
             .setServiceLevel("Premium")
@@ -246,7 +242,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerPopulatesProductIds() {
+    void listByOwnerPopulatesProductIds() {
         Product product1 = this.createProduct();
         Product product2 = this.createProduct();
 
@@ -262,7 +258,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerPopulatesPools() {
+    void listByOwnerPopulatesPools() {
         Pool pool = this.createPool(this.owner, this.createProduct());
 
         this.activationKeyCurator.create(new ActivationKey(TestUtil.randomString("key-"), this.owner)
@@ -282,7 +278,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerPopulatesContentOverrides() {
+    void listByOwnerPopulatesContentOverrides() {
         ActivationKeyContentOverride override1 = new ActivationKeyContentOverride()
             .setContentLabel("content-label-1")
             .setName("override-name-1")
@@ -315,7 +311,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListByOwnerPopulatesAddOns() {
+    void listByOwnerPopulatesAddOns() {
         Set<String> addOns = Set.of("addon-1", "addon-2");
 
         this.activationKeyCurator.create(new ActivationKey(TestUtil.randomString("key-"), this.owner)
@@ -325,17 +321,16 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
 
         assertThat(actual)
             .singleElement()
-            .satisfies(key -> assertThat(key.getAddOns())
-                .containsExactlyInAnyOrderElementsOf(addOns));
+            .satisfies(key -> assertThat(key.getAddOns()).hasSameElementsAs(addOns));
     }
 
     @Test
-    public void testDeleteByOwnerWithNullOwner() {
-        assertEquals(0, this.activationKeyCurator.deleteByOwner(null));
+    void deleteByOwnerWithNullOwner() {
+        assertThat(this.activationKeyCurator.deleteByOwner(null)).isZero();
     }
 
     @Test
-    public void testDeleteByOwner() {
+    void deleteByOwner() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -367,7 +362,7 @@ class ActivationKeyCuratorTest extends DatabaseTestFixture {
 
         int deleted = this.activationKeyCurator.deleteByOwner(owner1);
 
-        assertEquals(2, deleted);
+        assertThat(deleted).isEqualTo(2);
         assertThat(this.activationKeyCurator.getByKeyName(owner1, key1.getName())).isNull();
         assertThat(this.activationKeyCurator.getByKeyName(owner1, key2.getName())).isNull();
         assertThat(this.activationKeyCurator.getByKeyName(owner2, owner2Key.getName()))

@@ -14,9 +14,7 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.auth.UserPrincipal;
@@ -60,13 +58,12 @@ import java.util.List;
 import java.util.Map;
 
 
-
 /**
  * JsPoolRulesTest: Tests for the default rules.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PoolRulesStackDerivedTest {
+class PoolRulesStackDerivedTest {
 
     private PoolRules poolRules;
     private Consumer consumer;
@@ -115,7 +112,7 @@ public class PoolRulesStackDerivedTest {
     private static final String STACK = "a-stack";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         // Load the default production rules:
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
         Rules rules = new Rules(Util.readFile(is));
@@ -246,74 +243,73 @@ public class PoolRulesStackDerivedTest {
     }
 
     @Test
-    public void initialDates() {
-        assertEquals(pool2.getStartDate(), stackDerivedPool.getStartDate());
-        assertEquals(pool2.getEndDate(), stackDerivedPool.getEndDate());
+    void initialDates() {
+        assertThat(stackDerivedPool.getStartDate()).isEqualTo(pool2.getStartDate());
+        assertThat(stackDerivedPool.getEndDate()).isEqualTo(pool2.getEndDate());
     }
 
     @Test
-    public void initialOrderInfo() {
-        assertEquals(pool2.getAccountNumber(), stackDerivedPool.getAccountNumber());
-        assertEquals(pool2.getAccountNumber(), stackDerivedPool.getAccountNumber());
-        assertEquals(pool2.getOrderNumber(), stackDerivedPool.getOrderNumber());
+    void initialOrderInfo() {
+        assertThat(stackDerivedPool.getAccountNumber()).isEqualTo(pool2.getAccountNumber());
+        assertThat(stackDerivedPool.getAccountNumber()).isEqualTo(pool2.getAccountNumber());
+        assertThat(stackDerivedPool.getOrderNumber()).isEqualTo(pool2.getOrderNumber());
     }
 
     @Test
-    public void initialProduct() {
-        assertEquals(pool2.getProductId(), stackDerivedPool.getProductId());
-        assertEquals(pool2.getProductName(), stackDerivedPool.getProductName());
+    void initialProduct() {
+        assertThat(stackDerivedPool.getProductId()).isEqualTo(pool2.getProductId());
+        assertThat(stackDerivedPool.getProductName()).isEqualTo(pool2.getProductName());
     }
 
     @Test
-    public void initialProvidedProducts() {
-        assertEquals(1, stackDerivedPool.getProduct().getProvidedProducts().size());
-        assertEquals(provided2.getUuid(),
-            stackDerivedPool.getProduct().getProvidedProducts().iterator().next().getUuid());
+    void initialProvidedProducts() {
+        assertThat(stackDerivedPool.getProduct().getProvidedProducts()).hasSize(1);
+        assertThat(stackDerivedPool.getProduct().getProvidedProducts().iterator().next().getUuid()).isEqualTo(provided2.getUuid());
     }
 
     @Test
-    public void initialAttributes() {
-        assertEquals(3, stackDerivedPool.getProduct().getAttributes().size());
-        assertEquals("2", stackDerivedPool.getProduct().getAttributeValue("testattr2"));
+    void initialAttributes() {
+        assertThat(stackDerivedPool.getProduct().getAttributes()).hasSize(3);
+        assertThat(stackDerivedPool.getProduct().getAttributeValue("testattr2")).isEqualTo("2");
     }
 
     @Test
-    public void addEarlierStartDate() {
+    void addEarlierStartDate() {
         stackedEnts.add(createEntFromPool(pool1));
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertTrue(update.getDatesChanged());
-        assertEquals(pool1.getStartDate(), stackDerivedPool.getStartDate());
-        assertEquals(pool2.getEndDate(), stackDerivedPool.getEndDate());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getDatesChanged()).isTrue();
+        assertThat(stackDerivedPool.getStartDate()).isEqualTo(pool1.getStartDate());
+        assertThat(stackDerivedPool.getEndDate()).isEqualTo(pool2.getEndDate());
     }
 
     @Test
-    public void addLaterEndDate() {
+    void addLaterEndDate() {
         stackedEnts.add(createEntFromPool(pool1));
         stackedEnts.add(createEntFromPool(pool3));
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertTrue(update.getDatesChanged());
-        assertEquals(pool1.getStartDate(), stackDerivedPool.getStartDate());
-        assertEquals(pool3.getEndDate(), stackDerivedPool.getEndDate());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getDatesChanged()).isTrue();
+        assertThat(stackDerivedPool.getStartDate()).isEqualTo(pool1.getStartDate());
+        assertThat(stackDerivedPool.getEndDate()).isEqualTo(pool3.getEndDate());
     }
 
     @Test
-    public void mergedProductAttributes() {
+    void mergedProductAttributes() {
         Entitlement ent1 = createEntFromPool(pool1);
         ent1.setCreated(new Date(System.currentTimeMillis() - 86400000));
 
         stackedEnts.add(ent1);
         stackedEnts.add(createEntFromPool(pool3));
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
+        assertThat(update.changed()).isTrue();
 
-        assertTrue(update.getProductAttributesChanged());
-        assertEquals(pool1.getProductAttributes(), stackDerivedPool.getProductAttributes());
+        assertThat(update.getProductAttributesChanged()).isTrue();
+        assertThat(stackDerivedPool.getProductAttributes()).containsExactlyInAnyOrderEntriesOf(pool1.getProductAttributes());
     }
 
     @Test
-    public void removeEldestEntitlement() {
+    void removeEldestEntitlement() {
         stackedEnts.add(createEntFromPool(pool1));
         stackedEnts.add(createEntFromPool(pool3));
         poolRules.updatePoolFromStack(stackDerivedPool, null);
@@ -321,20 +317,20 @@ public class PoolRulesStackDerivedTest {
         // Should change a variety of settings on the pool.
         stackedEnts.remove(0);
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertFalse(update.getDatesChanged());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getDatesChanged()).isFalse();
 
         // Should have changed from pool2 to pool1's info:
-        assertEquals(pool1.getProductId(), stackDerivedPool.getProductId());
-        assertEquals(pool1.getProductName(), stackDerivedPool.getProductName());
+        assertThat(stackDerivedPool.getProductId()).isEqualTo(pool1.getProductId());
+        assertThat(stackDerivedPool.getProductName()).isEqualTo(pool1.getProductName());
 
-        assertEquals(pool1.getAccountNumber(), stackDerivedPool.getAccountNumber());
-        assertEquals(pool1.getContractNumber(), stackDerivedPool.getContractNumber());
-        assertEquals(pool1.getOrderNumber(), stackDerivedPool.getOrderNumber());
+        assertThat(stackDerivedPool.getAccountNumber()).isEqualTo(pool1.getAccountNumber());
+        assertThat(stackDerivedPool.getContractNumber()).isEqualTo(pool1.getContractNumber());
+        assertThat(stackDerivedPool.getOrderNumber()).isEqualTo(pool1.getOrderNumber());
     }
 
     @Test
-    public void removeEarliestStartingEntitlement() {
+    void removeEarliestStartingEntitlement() {
         stackedEnts.add(createEntFromPool(pool1));
         stackedEnts.add(createEntFromPool(pool3));
         poolRules.updatePoolFromStack(stackDerivedPool, null);
@@ -342,42 +338,42 @@ public class PoolRulesStackDerivedTest {
         // Should change a variety of settings on the pool.
         stackedEnts.remove(1);
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertTrue(update.getDatesChanged());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getDatesChanged()).isTrue();
 
-        assertEquals(pool2.getStartDate(), stackDerivedPool.getStartDate());
-        assertEquals(pool3.getEndDate(), stackDerivedPool.getEndDate());
+        assertThat(stackDerivedPool.getStartDate()).isEqualTo(pool2.getStartDate());
+        assertThat(stackDerivedPool.getEndDate()).isEqualTo(pool3.getEndDate());
     }
 
     @Test
-    public void virtLimitFromFirstVirtLimitEnt() {
+    void virtLimitFromFirstVirtLimitEnt() {
         stackedEnts.clear();
         stackedEnts.add(createEntFromPool(pool1));
         stackedEnts.add(createEntFromPool(pool3));
 
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertTrue(update.getQuantityChanged());
-        assertEquals((Long) 2L, stackDerivedPool.getQuantity());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(stackDerivedPool.getQuantity()).isEqualTo((Long) 2L);
     }
 
     @Test
-    public void virtLimitFromLastVirtLimitEntWhenFirstIsRemoved() {
+    void virtLimitFromLastVirtLimitEntWhenFirstIsRemoved() {
         stackedEnts.clear();
         stackedEnts.add(createEntFromPool(pool1));
         stackedEnts.add(createEntFromPool(pool2));
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertEquals((Long) 2L, stackDerivedPool.getQuantity());
+        assertThat(stackDerivedPool.getQuantity()).isEqualTo((Long) 2L);
 
         stackedEnts.remove(0);
         update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertTrue(update.getQuantityChanged());
-        assertEquals(-1L, stackDerivedPool.getQuantity());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(stackDerivedPool.getQuantity()).isEqualTo(-1L);
     }
 
     @Test
-    public void virtLimitNotChangedWhenLastVirtEntIsRemovedFromStack() {
+    void virtLimitNotChangedWhenLastVirtEntIsRemovedFromStack() {
         // Remove virt_limit from pool1 so that it is not considered
         // as virt limiting.
         Product product = pool1.getProduct();
@@ -390,14 +386,14 @@ public class PoolRulesStackDerivedTest {
         stackedEnts.add(createEntFromPool(pool2));
 
         PoolUpdate update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertEquals(-1L, stackDerivedPool.getQuantity());
+        assertThat(stackDerivedPool.getQuantity()).isEqualTo(-1L);
 
         stackedEnts.remove(0);
         update = poolRules.updatePoolFromStack(stackDerivedPool, null);
-        assertTrue(update.changed());
-        assertTrue(update.getDatesChanged());
-        assertFalse(update.getQuantityChanged());
-        assertEquals(-1L, stackDerivedPool.getQuantity());
+        assertThat(update.changed()).isTrue();
+        assertThat(update.getDatesChanged()).isTrue();
+        assertThat(update.getQuantityChanged()).isFalse();
+        assertThat(stackDerivedPool.getQuantity()).isEqualTo(-1L);
     }
 
 }

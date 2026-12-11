@@ -14,8 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -49,8 +48,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-
-public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
+class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
 
     private ConsumerResource consumerResource;
     private PoolManager poolManager;
@@ -145,7 +143,7 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
      * Checking behavior when the physical pool has a numeric virt_limit
      */
     @Test
-    public void testLimitedPool() {
+    void limitedPool() {
         List<Pool> subscribedTo = new ArrayList<>();
         Consumer guestConsumer = TestUtil.createConsumer(systemType, owner);
         guestConsumer.setFact("virt.is_guest", "true");
@@ -153,7 +151,9 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
         consumerCurator.create(guestConsumer);
         Pool parentPool = null;
 
-        assertTrue(limitPools != null && limitPools.size() == 2);
+        assertThat(limitPools).isNotNull();
+
+        assertThat(limitPools).hasSize(2);
         for (Pool p : limitPools) {
             // bonus pools have the attribute pool_derived
             if (null != p.getAttributeValue(Pool.Attributes.DERIVED_POOL)) {
@@ -164,8 +164,8 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
                     10, null, null, false, null, null);
                 p = this.poolService.get(p.getId());
                 // ensure the correct # consumed from the bonus pool
-                assertEquals(20L, p.getConsumed());
-                assertEquals(100L, p.getQuantity());
+                assertThat(p.getConsumed()).isEqualTo(20L);
+                assertThat(p.getQuantity()).isEqualTo(100L);
                 // keep this list so we don't need to search again
                 subscribedTo.add(p);
             }
@@ -178,8 +178,8 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
             null, false, null, null);
         for (Pool p : subscribedTo) {
             p = this.poolService.get(p.getId());
-            assertEquals(20L, p.getConsumed());
-            assertEquals(30L, p.getQuantity());
+            assertThat(p.getConsumed()).isEqualTo(20L);
+            assertThat(p.getQuantity()).isEqualTo(30L);
         }
         // manifest consume from the physical pool and then check bonus pool quantities.
         // Should result in a revocation of one of the 10 count entitlements.
@@ -187,8 +187,8 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
             null, false, null, null);
         for (Pool p : subscribedTo) {
             p = this.poolService.get(p.getId());
-            assertEquals(10L, p.getConsumed());
-            assertEquals(10L, p.getQuantity());
+            assertThat(p.getConsumed()).isEqualTo(10L);
+            assertThat(p.getQuantity()).isEqualTo(10L);
         }
         // system consume from the physical pool and then check bonus pool quantities.
         // Should result in no change in the entitlements for the guest.
@@ -196,13 +196,13 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
             null, false, null, null);
         for (Pool p : subscribedTo) {
             p = this.poolService.get(p.getId());
-            assertEquals(10L, p.getConsumed());
-            assertEquals(10L, p.getQuantity());
+            assertThat(p.getConsumed()).isEqualTo(10L);
+            assertThat(p.getQuantity()).isEqualTo(10L);
         }
     }
 
     @Test
-    public void testUnlimitedPool() {
+    void unlimitedPool() {
         List<Pool> subscribedTo = new ArrayList<>();
         Consumer guestConsumer = TestUtil.createConsumer(systemType, owner);
         guestConsumer.setFact("virt.is_guest", "true");
@@ -210,7 +210,9 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
         consumerCurator.create(guestConsumer);
         Pool parentPool = null;
 
-        assertTrue(unlimitPools != null && unlimitPools.size() == 2);
+        assertThat(unlimitPools).isNotNull();
+
+        assertThat(unlimitPools).hasSize(2);
         for (Pool p : unlimitPools) {
             // bonus pools have the attribute pool_derived
             if (null != p.getAttributeValue(Pool.Attributes.DERIVED_POOL)) {
@@ -220,16 +222,16 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
                 consumerResource.bind(guestConsumer.getUuid(), p.getId(), null,
                     10, null, null, false, null, null);
                 p = this.poolService.get(p.getId());
-                assertEquals(20L, p.getConsumed());
-                assertEquals(-1L, p.getQuantity());
+                assertThat(p.getConsumed()).isEqualTo(20L);
+                assertThat(p.getQuantity()).isEqualTo(-1L);
 
                 this.refresherFactory.getRefresher(this.subAdapter)
                     .add(owner)
                     .run();
 
                 // double check after pools refresh
-                assertEquals(20L, p.getConsumed());
-                assertEquals(-1L, p.getQuantity());
+                assertThat(p.getConsumed()).isEqualTo(20L);
+                assertThat(p.getQuantity()).isEqualTo(-1L);
                 subscribedTo.add(p);
             }
             else {
@@ -240,8 +242,8 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
         consumerResource.bind(manifestConsumer.getUuid(), parentPool.getId(), null, 7, null,
             null, false, null, null);
         for (Pool p : subscribedTo) {
-            assertEquals(20, p.getConsumed());
-            assertEquals(-1L, p.getQuantity());
+            assertThat(p.getConsumed()).isEqualTo(20);
+            assertThat(p.getQuantity()).isEqualTo(-1L);
         }
         // Full consumption of physical pool causes revocation of bonus pool entitlements
         // and quantity change to 0
@@ -249,8 +251,8 @@ public class ConsumerResourceVirtEntitlementTest extends DatabaseTestFixture {
             null, false, null, null);
         for (Pool p : subscribedTo) {
             p = this.poolService.get(p.getId());
-            assertEquals(0L, p.getConsumed());
-            assertEquals(0L, p.getQuantity());
+            assertThat(p.getConsumed()).isZero();
+            assertThat(p.getQuantity()).isZero();
         }
     }
 

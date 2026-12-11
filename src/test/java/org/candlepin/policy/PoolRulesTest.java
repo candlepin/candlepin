@@ -15,14 +15,10 @@
 package org.candlepin.policy;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.candlepin.model.SourceSubscription.DERIVED_POOL_SUB_KEY;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyCollection;
 import static org.mockito.Mockito.anyString;
@@ -83,14 +79,13 @@ import java.util.stream.Stream;
 import jakarta.persistence.LockModeType;
 
 
-
 /**
  * JsPoolRulesTest: Tests for the default rules.
  */
 @Execution(ExecutionMode.CONCURRENT)
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PoolRulesTest {
+class PoolRulesTest {
 
     private static final String DERIVED_ATTR = "lookformeimderived";
 
@@ -109,7 +104,7 @@ public class PoolRulesTest {
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         // Load the default production rules:
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
         Rules rules = new Rules(Util.readFile(is));
@@ -168,7 +163,7 @@ public class PoolRulesTest {
     }
 
     @Test
-    public void hostedVirtLimitBadValueDoesntTraceBack() {
+    void hostedVirtLimitBadValueDoesntTraceBack() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
 
         Product product = TestUtil.createProduct()
@@ -180,24 +175,20 @@ public class PoolRulesTest {
         this.mockProductLookup(null, product);
 
         List<Pool> pools = null;
-        try {
+        assertDoesNotThrow(() -> {
             pools = poolRules.createAndEnrichPools(pool, new LinkedList<>());
-        }
-        catch (Exception e) {
-            fail("Create pools should not have thrown an exception on bad value for virt_limit: " +
-                e.getMessage());
-        }
-        assertEquals(1, pools.size());
+        }, "Create pools should not have thrown an exception on bad value for virt_limit: ");
+        assertThat(pools).hasSize(1);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
     }
 
     @Test
-    public void providedProductsChanged() {
+    void providedProductsChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         // Pool with two provided products:
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
@@ -214,16 +205,16 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getProductsChanged());
-        assertFalse(update.getDatesChanged());
-        assertFalse(update.getQuantityChanged());
+        assertThat(update.getProductsChanged()).isTrue();
+        assertThat(update.getDatesChanged()).isFalse();
+        assertThat(update.getQuantityChanged()).isFalse();
     }
 
     @Test
-    public void productNameChanged() {
+    void productNameChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
 
@@ -233,17 +224,17 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getProductsChanged());
-        assertFalse(update.getDatesChanged());
-        assertFalse(update.getQuantityChanged());
-        assertEquals(p.getProduct().getName(), update.getPool().getProductName());
+        assertThat(update.getProductsChanged()).isTrue();
+        assertThat(update.getDatesChanged()).isFalse();
+        assertThat(update.getQuantityChanged()).isFalse();
+        assertThat(update.getPool().getProductName()).isEqualTo(p.getProduct().getName());
     }
 
     @Test
-    public void testDatesChanged() {
+    void datesChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
 
@@ -255,16 +246,16 @@ public class PoolRulesTest {
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
 
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         PoolUpdate update = updates.get(0);
-        assertFalse(update.getProductsChanged());
-        assertTrue(update.getDatesChanged());
-        assertFalse(update.getQuantityChanged());
-        assertEquals(p.getEndDate(), update.getPool().getEndDate());
+        assertThat(update.getProductsChanged()).isFalse();
+        assertThat(update.getDatesChanged()).isTrue();
+        assertThat(update.getQuantityChanged()).isFalse();
+        assertThat(update.getPool().getEndDate()).isEqualTo(p.getEndDate());
     }
 
     @Test
-    public void quantityChanged() {
+    void quantityChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
 
@@ -275,16 +266,16 @@ public class PoolRulesTest {
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
 
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         PoolUpdate update = updates.get(0);
-        assertFalse(update.getProductsChanged());
-        assertFalse(update.getDatesChanged());
-        assertTrue(update.getQuantityChanged());
-        assertEquals(p.getQuantity(), update.getPool().getQuantity());
+        assertThat(update.getProductsChanged()).isFalse();
+        assertThat(update.getDatesChanged()).isFalse();
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(update.getPool().getQuantity()).isEqualTo(p.getQuantity());
     }
 
     @Test
-    public void productBrandingChanged() {
+    void productBrandingChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
 
@@ -299,16 +290,16 @@ public class PoolRulesTest {
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
 
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getProductsChanged());
-        assertFalse(update.getDatesChanged());
-        assertFalse(update.getQuantityChanged());
-        assertEquals(p.getProduct().getBranding().size(), update.getPool().getProduct().getBranding().size());
+        assertThat(update.getProductsChanged()).isTrue();
+        assertThat(update.getDatesChanged()).isFalse();
+        assertThat(update.getQuantityChanged()).isFalse();
+        assertThat(update.getPool().getProduct().getBranding()).hasSize(p.getProduct().getBranding().size());
     }
 
     @Test
-    public void productBrandingDidntChange() {
+    void productBrandingDidntChange() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
 
@@ -325,11 +316,11 @@ public class PoolRulesTest {
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
 
-        assertEquals(0, updates.size());
+        assertThat(updates).hasSize(0);
     }
 
     @Test
-    public void virtOnlyQuantityChanged() {
+    void virtOnlyQuantityChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "5");
@@ -342,18 +333,18 @@ public class PoolRulesTest {
         p1.setQuantity(40L);
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(), null);
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertFalse(update.getProductsChanged());
-        assertFalse(update.getDatesChanged());
-        assertFalse(update.getProductAttributesChanged());
-        assertTrue(update.getQuantityChanged());
-        assertEquals(50L, update.getPool().getQuantity());
+        assertThat(update.getProductsChanged()).isFalse();
+        assertThat(update.getDatesChanged()).isFalse();
+        assertThat(update.getProductAttributesChanged()).isFalse();
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(update.getPool().getQuantity()).isEqualTo(50L);
     }
 
     @Test
-    public void updatePoolSubProvidedProductsChanged() {
+    void updatePoolSubProvidedProductsChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
 
         // Pool with two provided products:
@@ -383,8 +374,8 @@ public class PoolRulesTest {
         List<PoolUpdate> updates = poolRules.updatePools(pool1, List.of(pool2), pool1.getQuantity(),
             TestUtil.stubChangedProducts(mktProduct1, subProduct1));
 
-        assertEquals(1, updates.size());
-        assertEquals(2, updates.get(0).getPool().getDerivedProduct().getProvidedProducts().size());
+        assertThat(updates).hasSize(1);
+        assertThat(updates.get(0).getPool().getDerivedProduct().getProvidedProducts()).hasSize(2);
     }
 
     /*
@@ -393,116 +384,116 @@ public class PoolRulesTest {
      * created during binding.
      */
     @Test
-    public void virtLimitWithHostLimitedCreatesTaggedBonusPool() {
+    void virtLimitWithHostLimitedCreatesTaggedBonusPool() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p1 = createVirtLimitPool("virtLimitProduct", 10, 10);
         p1.getProduct().setAttribute(Product.Attributes.HOST_LIMITED, "true");
         List<Pool> pools = poolRules.createAndEnrichPools(p1, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
         for (Pool p : pools) {
             if (p.getSourceSubscription().getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY)) {
-                assertTrue(p.hasAttribute(Pool.Attributes.UNMAPPED_GUESTS_ONLY));
-                assertEquals("true", p.getAttributeValue(Pool.Attributes.UNMAPPED_GUESTS_ONLY));
+                assertThat(p.hasAttribute(Pool.Attributes.UNMAPPED_GUESTS_ONLY)).isTrue();
+                assertThat(p.getAttributeValue(Pool.Attributes.UNMAPPED_GUESTS_ONLY)).isEqualTo("true");
             }
         }
     }
 
     // Make sure host_limited false is working:
     @Test
-    public void hostedVirtLimitWithHostLimitedFalseCreatesBonusPools() {
+    void hostedVirtLimitWithHostLimitedFalseCreatesBonusPools() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.getProduct().setAttribute(Product.Attributes.HOST_LIMITED, "false");
 
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
     }
 
     @Test
-    public void hostedVirtLimitSubCreatesBonusVirtOnlyPool() {
+    void hostedVirtLimitSubCreatesBonusVirtOnlyPool() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         Pool virtBonusPool = pools.get(1);
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be virt limit * sub quantity:
-        assertEquals(100L, virtBonusPool.getQuantity());
-        assertEquals("true", virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("10", virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(100L);
+        assertThat(virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("10");
     }
 
     @Test
-    public void hostedVirtLimitSubCreatesUnlimitedBonusVirtOnlyPool() {
+    void hostedVirtLimitSubCreatesUnlimitedBonusVirtOnlyPool() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "unlimited");
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool virtBonusPool = pools.get(1);
 
         // Quantity on bonus pool should be unlimited:
-        assertEquals(-1L, virtBonusPool.getQuantity());
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(-1L);
     }
 
     @Test
-    public void hostedVirtLimitSubUpdatesUnlimitedBonusVirtOnlyPool() {
+    void hostedVirtLimitSubUpdatesUnlimitedBonusVirtOnlyPool() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "unlimited");
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool virtBonusPool = pools.get(1);
 
         // Quantity on bonus pool should be unlimited:
-        assertEquals(-1L, virtBonusPool.getQuantity());
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(-1L);
 
         // Now we update the sub and see if that unlimited pool gets adjusted:
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "10");
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
-        assertEquals(2, updates.size());
+        assertThat(updates).hasSize(2);
 
         PoolUpdate virtUpdate = updates.get(1);
-        assertEquals(100L, virtUpdate.getPool().getQuantity());
+        assertThat(virtUpdate.getPool().getQuantity()).isEqualTo(100L);
     }
 
     @Test
-    public void hostedVirtLimitRemovedFromSkuWithoutDerivedProduct() {
+    void hostedVirtLimitRemovedFromSkuWithoutDerivedProduct() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "4");
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         // Now we remove virt_limit on the incoming subscription product and see if
         // the unlimited pool gets adjusted and flagged for cleanup:
         p.setProduct(TestUtil.createProduct(p.getProduct().getId(), p.getProduct().getName()));
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
-        assertEquals(2, updates.size());
+        assertThat(updates).hasSize(2);
 
         // Regular pool should be in a sane state:
         PoolUpdate baseUpdate = updates.get(0);
-        assertEquals(10L, baseUpdate.getPool().getQuantity());
-        assertFalse(baseUpdate.getPool().isMarkedForDelete());
+        assertThat(baseUpdate.getPool().getQuantity()).isEqualTo(10L);
+        assertThat(baseUpdate.getPool().isMarkedForDelete()).isFalse();
 
         // Virt bonus pool should have quantity 0 and be flagged for cleanup:
         PoolUpdate virtUpdate = updates.get(1);
-        assertEquals(0L, virtUpdate.getPool().getQuantity());
-        assertTrue(virtUpdate.getPool().isMarkedForDelete());
+        assertThat(virtUpdate.getPool().getQuantity()).isZero();
+        assertThat(virtUpdate.getPool().isMarkedForDelete()).isTrue();
     }
 
     @Test
-    public void hostedVirtLimitRemovedFromSkuWithDerivedProduct() {
+    void hostedVirtLimitRemovedFromSkuWithDerivedProduct() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
 
@@ -512,50 +503,50 @@ public class PoolRulesTest {
 
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "4");
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         // Now we remove virt_limit on the incoming subscription product and see if
         // the unlimited pool gets adjusted and flagged for cleanup:
         p.setProduct(TestUtil.createProduct(p.getProduct().getId(), p.getProduct().getName()));
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
-        assertEquals(2, updates.size());
+        assertThat(updates).hasSize(2);
 
         // Regular pool should be in a sane state:
         PoolUpdate baseUpdate = updates.get(0);
-        assertEquals(10L, baseUpdate.getPool().getQuantity());
-        assertFalse(baseUpdate.getPool().isMarkedForDelete());
+        assertThat(baseUpdate.getPool().getQuantity()).isEqualTo(10L);
+        assertThat(baseUpdate.getPool().isMarkedForDelete()).isFalse();
 
         // Virt bonus pool should have quantity 0 and be flagged for cleanup:
         PoolUpdate virtUpdate = updates.get(1);
-        assertEquals(0L, virtUpdate.getPool().getQuantity());
-        assertTrue(virtUpdate.getPool().isMarkedForDelete());
+        assertThat(virtUpdate.getPool().getQuantity()).isZero();
+        assertThat(virtUpdate.getPool().isMarkedForDelete()).isTrue();
     }
 
     @Test
-    public void hostedVirtLimitSubWithMultiplierCreatesUnlimitedBonusVirtOnlyPool() {
+    void hostedVirtLimitSubWithMultiplierCreatesUnlimitedBonusVirtOnlyPool() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "unlimited");
         p.getProduct().setMultiplier(5L);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool virtBonusPool = pools.get(1);
 
         // Quantity on bonus pool should be unlimited:
-        assertEquals(-1L, virtBonusPool.getQuantity());
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(-1L);
     }
 
     @Test
-    public void hostedVirtLimitSubCreateAttributesTest() {
+    void hostedVirtLimitSubCreateAttributesTest() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.getProduct().setAttribute(Pool.Attributes.PHYSICAL_ONLY, "true");
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
         // Should be no virt_only bonus pool:
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         int virtOnlyCount = 0;
         for (Pool pool : pools) {
@@ -563,15 +554,15 @@ public class PoolRulesTest {
 
             if ("true".equals(virtAttr)) {
                 virtOnlyCount++;
-                assertEquals("false", pool.getAttributeValue(Pool.Attributes.PHYSICAL_ONLY));
+                assertThat(pool.getAttributeValue(Pool.Attributes.PHYSICAL_ONLY)).isEqualTo("false");
             }
         }
 
-        assertEquals(1, virtOnlyCount);
+        assertThat(virtOnlyCount).isOne();
     }
 
     @Test
-    public void standaloneVirtLimitSubCreate() {
+    void standaloneVirtLimitSubCreate() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
 
@@ -595,10 +586,10 @@ public class PoolRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
         // Should be virt_only pool for unmapped guests:
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getAttributes()).isEmpty();
         assertProvidedProducts((Set<Product>) p.getProduct().getProvidedProducts(),
             (Set<Product>) physicalPool.getProduct().getProvidedProducts());
 
@@ -606,14 +597,14 @@ public class PoolRulesTest {
             (Set<Product>) physicalPool.getDerivedProduct().getProvidedProducts());
 
         Pool unmappedVirtPool = pools.get(1);
-        assertEquals("true", unmappedVirtPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("true", unmappedVirtPool.getAttributeValue(Pool.Attributes.UNMAPPED_GUESTS_ONLY));
+        assertThat(unmappedVirtPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(unmappedVirtPool.getAttributeValue(Pool.Attributes.UNMAPPED_GUESTS_ONLY)).isEqualTo("true");
 
         // The derived provided products of the sub should be promoted to provided products
         // on the unmappedVirtPool
         assertProvidedProducts((Set<Product>) p.getDerivedProduct().getProvidedProducts(),
             (Set<Product>) unmappedVirtPool.getProduct().getProvidedProducts());
-        assertNull(unmappedVirtPool.getDerivedProduct());
+        assertThat(unmappedVirtPool.getDerivedProduct()).isNull();
         // Test for BZ 1204311 - Refreshing pools should not change unmapped guest pools
         // Refresh is a no-op in multiorg
         // List<PoolUpdate> updates = poolRules.updatePools(s, pools);
@@ -621,7 +612,7 @@ public class PoolRulesTest {
     }
 
     @Test
-    public void standaloneVirtLimitSubCreateDerived() {
+    void standaloneVirtLimitSubCreateDerived() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
 
         Subscription s = createVirtLimitSubWithDerivedProducts("virtLimitProduct", "derivedProd", 10, 10);
@@ -633,47 +624,47 @@ public class PoolRulesTest {
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
         // Should be virt_only pool for unmapped guests:
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
-        assertEquals(0, physicalPool.getAttributes().size());
-        assertFalse(physicalPool.getProduct().hasAttribute(DERIVED_ATTR));
+        assertThat(physicalPool.getAttributes()).isEmpty();
+        assertThat(physicalPool.getProduct().hasAttribute(DERIVED_ATTR)).isFalse();
 
         Pool unmappedVirtPool = pools.get(1);
         assert ("true".equals(unmappedVirtPool.getAttributeValue(Product.Attributes.VIRT_ONLY)));
         assert ("true".equals(unmappedVirtPool.getAttributeValue(Pool.Attributes.UNMAPPED_GUESTS_ONLY)));
 
-        assertEquals("derivedProd", unmappedVirtPool.getProductId());
+        assertThat(unmappedVirtPool.getProductId()).isEqualTo("derivedProd");
         assertProvidedProductsForSub((Set<ProductData>) s.getDerivedProvidedProducts(),
             (Set<Product>) unmappedVirtPool.getProduct().getProvidedProducts());
-        assertNull(unmappedVirtPool.getDerivedProduct());
-        assertTrue(unmappedVirtPool.getProduct().hasAttribute(DERIVED_ATTR));
+        assertThat(unmappedVirtPool.getDerivedProduct()).isNull();
+        assertThat(unmappedVirtPool.getProduct().hasAttribute(DERIVED_ATTR)).isTrue();
     }
 
     @Test
-    public void standaloneVirtLimitSubUpdate() {
+    void standaloneVirtLimitSubUpdate() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
         // Should be unmapped virt_only pool:
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         p = createVirtLimitPool("virtLimitProduct", 10, 10);
         p.setQuantity(50L);
 
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(), Map.of());
-        assertEquals(2, updates.size());
+        assertThat(updates).hasSize(2);
         physicalPool = updates.get(0).getPool();
-        assertEquals(50L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(50L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
     }
 
     private void assertProvidedProducts(Set<Product> expectedProducts, Set<Product> providedProducts) {
-        assertEquals(expectedProducts.size(), providedProducts.size());
+        assertThat(providedProducts).hasSize(expectedProducts.size());
         for (Product expected : expectedProducts) {
             boolean found = false;
             for (Product provided : providedProducts) {
@@ -682,7 +673,7 @@ public class PoolRulesTest {
                     break;
                 }
             }
-            assertTrue(found);
+            assertThat(found).isTrue();
         }
     }
 
@@ -698,7 +689,7 @@ public class PoolRulesTest {
     private void assertProvidedProductsForSub(Set<ProductData> expectedProducts,
         Set<Product> providedProducts) {
 
-        assertEquals(expectedProducts.size(), providedProducts.size());
+        assertThat(providedProducts).hasSize(expectedProducts.size());
         for (ProductData expected : expectedProducts) {
             boolean found = false;
             for (Product provided : providedProducts) {
@@ -707,7 +698,7 @@ public class PoolRulesTest {
                     break;
                 }
             }
-            assertTrue(found);
+            assertThat(found).isTrue();
         }
     }
 
@@ -748,51 +739,51 @@ public class PoolRulesTest {
     }
 
     @Test
-    public void hostedVirtOnlySubCreate() {
+    void hostedVirtOnlySubCreate() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtOnlyPool("virtOnlyProduct", 10);
 
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
-        assertEquals(1, pools.size());
-        assertEquals("true", pools.get(0).getProduct().getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals(10L, pools.get(0).getQuantity());
+        assertThat(pools).hasSize(1);
+        assertThat(pools.get(0).getProduct().getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(pools.get(0).getQuantity()).isEqualTo(10L);
     }
 
     @Test
-    public void hostedVirtOnlySubCreateWithMultiplier() {
+    void hostedVirtOnlySubCreateWithMultiplier() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtOnlyPool("virtOnlyProduct", 10);
         p.getProduct().setMultiplier(5L);
 
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
 
-        assertEquals(1, pools.size());
-        assertEquals("true", pools.get(0).getProduct().getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals(50L, pools.get(0).getQuantity());
+        assertThat(pools).hasSize(1);
+        assertThat(pools.get(0).getProduct().getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(pools.get(0).getQuantity()).isEqualTo(50L);
     }
 
     @Test
-    public void hostedVirtOnlySubUpdate() {
+    void hostedVirtOnlySubUpdate() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtOnlyPool("virtOnlyProduct", 10);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         p = createVirtOnlyPool("virtOnlyProduct", 20);
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         Pool updated = updates.get(0).getPool();
-        assertEquals(20L, updated.getQuantity());
+        assertThat(updated.getQuantity()).isEqualTo(20L);
     }
 
     @Test
-    public void standaloneVirtSubPoolUpdateNoChanges() {
+    void standaloneVirtSubPoolUpdateNoChanges() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
         Entitlement ent = mock(Entitlement.class);
         when(ent.getQuantity()).thenReturn(1);
 
@@ -808,15 +799,15 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(0, updates.size());
+        assertThat(updates).hasSize(0);
     }
 
     @Test
-    public void standaloneVirtSubPoolUpdateVirtLimitChanged() {
+    void standaloneVirtSubPoolUpdateVirtLimitChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = createVirtLimitPool("virtLimitProduct", 10, 10);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
         p.setQuantity(20L);
         Entitlement ent = mock(Entitlement.class);
         when(ent.getQuantity()).thenReturn(4);
@@ -834,17 +825,17 @@ public class PoolRulesTest {
         p.getProduct().setAttribute(Product.Attributes.VIRT_LIMIT, "40");
         List<PoolUpdate> updates = poolRules.updatePools(p, pools, p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
-        assertEquals(3, updates.size());
+        assertThat(updates).hasSize(3);
         Pool regular = updates.get(0).getPool();
         Pool unmappedSubPool = updates.get(1).getPool();
         Pool subPool = updates.get(2).getPool();
-        assertEquals("40", regular.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
-        assertEquals(40L, subPool.getQuantity());
-        assertEquals(800L, unmappedSubPool.getQuantity());
+        assertThat(regular.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("40");
+        assertThat(subPool.getQuantity()).isEqualTo(40L);
+        assertThat(unmappedSubPool.getQuantity()).isEqualTo(800L);
     }
 
     @Test
-    public void dontUpdateVirtOnlyNoVirtLimit() {
+    void dontUpdateVirtOnlyNoVirtLimit() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
         p.setQuantity(10L);
@@ -857,11 +848,11 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(0, updates.size());
+        assertThat(updates).hasSize(0);
     }
 
     @Test
-    public void updateVirtOnlyNoVirtLimit() {
+    void updateVirtOnlyNoVirtLimit() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "false")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
         p.setQuantity(10L);
@@ -874,17 +865,17 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertFalse(update.getProductsChanged());
-        assertFalse(update.getDatesChanged());
-        assertTrue(update.getQuantityChanged());
-        assertEquals(Long.valueOf(10), update.getPool().getQuantity());
+        assertThat(update.getProductsChanged()).isFalse();
+        assertThat(update.getDatesChanged()).isFalse();
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(update.getPool().getQuantity()).isEqualTo(Long.valueOf(10));
     }
 
     @Test
-    public void contractNumberChanged() {
+    void contractNumberChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
         p.setContractNumber("123");
@@ -896,15 +887,15 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getOrderChanged());
-        assertEquals("123", update.getPool().getContractNumber());
+        assertThat(update.getOrderChanged()).isTrue();
+        assertThat(update.getPool().getContractNumber()).isEqualTo("123");
     }
 
     @Test
-    public void orderNumberChanged() {
+    void orderNumberChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
         p.setOrderNumber("123");
@@ -916,15 +907,15 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getOrderChanged());
-        assertEquals("123", update.getPool().getOrderNumber());
+        assertThat(update.getOrderChanged()).isTrue();
+        assertThat(update.getPool().getOrderNumber()).isEqualTo("123");
     }
 
     @Test
-    public void accountNumberChanged() {
+    void accountNumberChanged() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Pool p = TestUtil.createPool(owner, TestUtil.createProduct());
         p.setAccountNumber("123");
@@ -936,15 +927,15 @@ public class PoolRulesTest {
 
         List<PoolUpdate> updates = poolRules.updatePools(p, List.of(p1), p.getQuantity(),
             Collections.emptyMap());
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
 
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getOrderChanged());
-        assertEquals("123", update.getPool().getAccountNumber());
+        assertThat(update.getOrderChanged()).isTrue();
+        assertThat(update.getPool().getAccountNumber()).isEqualTo("123");
     }
 
     @Test
-    public void noPoolsCreatedTest() {
+    void noPoolsCreatedTest() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Product product = TestUtil.createProduct();
         List<Pool> existingPools = new ArrayList<>();
@@ -957,11 +948,11 @@ public class PoolRulesTest {
 
         List<Pool> pools = poolRules.createAndEnrichPools(primaryPool, existingPools);
 
-        assertEquals(0, pools.size());
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void derivedPoolCreateCreatedTest() {
+    void derivedPoolCreateCreatedTest() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.VIRT_LIMIT, "4");
@@ -973,12 +964,12 @@ public class PoolRulesTest {
 
         List<Pool> pools = poolRules.createAndEnrichPools(primaryPool, existingPools);
 
-        assertEquals(1, pools.size());
-        assertEquals(DERIVED_POOL_SUB_KEY, pools.get(0).getSubscriptionSubKey());
+        assertThat(pools).hasSize(1);
+        assertThat(pools.get(0).getSubscriptionSubKey()).isEqualTo(DERIVED_POOL_SUB_KEY);
     }
 
     @Test
-    public void cantCreatePrimaryPoolFromDerivedPoolTest() {
+    void cantCreatePrimaryPoolFromDerivedPoolTest() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
         Product product = TestUtil.createProduct();
         List<Pool> existingPools = new ArrayList<>();
@@ -986,12 +977,11 @@ public class PoolRulesTest {
         primaryPool.setSubscriptionSubKey(DERIVED_POOL_SUB_KEY);
         existingPools.add(primaryPool);
 
-        assertThrows(IllegalStateException.class,
-            () -> poolRules.createAndEnrichPools(primaryPool, existingPools));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> poolRules.createAndEnrichPools(primaryPool, existingPools));
     }
 
     @Test
-    public void testUpdatePoolDetectsDirtyPoolProducts() {
+    void updatePoolDetectsDirtyPoolProducts() {
         PoolRules poolRules = createRules(new DevConfig(Map.of(ConfigProperties.STANDALONE, "true")));
 
         Owner owner = TestUtil.createOwner();
@@ -1007,7 +997,7 @@ public class PoolRulesTest {
             .returns(true, PoolUpdate::getProductsChanged);
 
         // We're expecting that it cleared the dirty flag once inspecting it
-        assertFalse(pool.hasDirtyProduct());
+        assertThat(pool.hasDirtyProduct()).isFalse();
     }
 
     private PoolRules createRules(Configuration config) {

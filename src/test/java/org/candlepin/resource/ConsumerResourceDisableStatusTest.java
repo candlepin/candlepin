@@ -14,8 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.api.server.v1.ComplianceStatusDTO;
 import org.candlepin.dto.api.server.v1.SystemPurposeComplianceStatusDTO;
@@ -32,11 +31,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * ConsumerResourceEntitlementRulesTest
  */
-public class ConsumerResourceDisableStatusTest extends DatabaseTestFixture {
+class ConsumerResourceDisableStatusTest extends DatabaseTestFixture {
     private ConsumerResource consumerResource;
 
     private Consumer consumer;
@@ -44,7 +42,7 @@ public class ConsumerResourceDisableStatusTest extends DatabaseTestFixture {
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         consumerResource = injector.getInstance(ConsumerResource.class);
         ConsumerType standardSystemType = consumerTypeCurator.create(new ConsumerType("standard-system"));
 
@@ -69,44 +67,44 @@ public class ConsumerResourceDisableStatusTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void complianceStatusWhenGoldenTicketEnabled() {
+    void complianceStatusWhenGoldenTicketEnabled() {
         ComplianceStatusDTO status = consumerResource.getComplianceStatus(consumer.getUuid(), null);
-        assertEquals("disabled", status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals("gray", consumerResource.getConsumer(consumer.getUuid())
-            .getInstalledProducts().iterator().next().getStatus());
+        assertThat(status.getStatus()).isEqualTo("disabled");
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(consumerResource.getConsumer(consumer.getUuid())
+            .getInstalledProducts().iterator().next().getStatus()).isEqualTo("gray");
     }
 
     @Test
-    public void systemPurposeStatusWhenGoldenTicketEnabled() {
+    void systemPurposeStatusWhenGoldenTicketEnabled() {
         SystemPurposeComplianceStatusDTO status = consumerResource
             .getSystemPurposeComplianceStatus(consumer.getUuid(), null);
-        assertEquals("disabled", status.getStatus());
-        assertNull(status.getNonCompliantRole());
+        assertThat(status.getStatus()).isEqualTo("disabled");
+        assertThat(status.getNonCompliantRole()).isNull();
     }
 
     @Test
-    public void systemPurposeStatusWhenGoldenTicketDisabled() {
+    void systemPurposeStatusWhenGoldenTicketDisabled() {
         owner.setContentAccessMode("entitlement");
         ownerCurator.merge(owner);
         SystemPurposeComplianceStatusDTO status = consumerResource
             .getSystemPurposeComplianceStatus(consumer.getUuid(), null);
-        assertEquals("mismatched", status.getStatus());
-        assertEquals("myrole", status.getNonCompliantRole());
+        assertThat(status.getStatus()).isEqualTo("mismatched");
+        assertThat(status.getNonCompliantRole()).isEqualTo("myrole");
     }
 
     @Test
-    public void systemPurposeStatusWhenGoldenTicketReenabled() {
+    void systemPurposeStatusWhenGoldenTicketReenabled() {
         owner.setContentAccessMode("entitlement");
         ownerCurator.merge(owner);
         SystemPurposeComplianceStatusDTO status = consumerResource
             .getSystemPurposeComplianceStatus(consumer.getUuid(), null);
-        assertEquals("mismatched", status.getStatus());
+        assertThat(status.getStatus()).isEqualTo("mismatched");
 
         owner.setContentAccessMode("org_environment");
         ownerCurator.merge(owner);
         status = consumerResource.getSystemPurposeComplianceStatus(consumer.getUuid(), null);
-        assertEquals("disabled", status.getStatus());
-        assertNull(status.getNonCompliantRole());
+        assertThat(status.getStatus()).isEqualTo("disabled");
+        assertThat(status.getNonCompliantRole()).isNull();
     }
 }

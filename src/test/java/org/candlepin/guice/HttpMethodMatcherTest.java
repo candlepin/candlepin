@@ -14,8 +14,7 @@
  */
 package org.candlepin.guice;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +33,7 @@ import jakarta.ws.rs.PUT;
 /**
  * HttpMethodMatcherTest
  */
-public class HttpMethodMatcherTest {
+class HttpMethodMatcherTest {
     interface RestApiInterface {
         @POST
         void post();
@@ -92,7 +91,7 @@ public class HttpMethodMatcherTest {
     }
 
     @Test
-    public void testMatches() {
+    void matches() {
         HttpMethodMatcher matcher = new HttpMethodMatcher();
         List<Method> classDeclaredMethods = Arrays.asList(TestResource.class.getDeclaredMethods());
         List<String> methodNames = Arrays.asList(RestApiInterface.class.getDeclaredMethods())
@@ -100,10 +99,10 @@ public class HttpMethodMatcherTest {
 
         for (Method m : classDeclaredMethods) {
             if (methodNames.contains(m.getName())) {
-                assertTrue(matcher.matches(m));
+                assertThat(matcher.matches(m)).isTrue();
             }
             else {
-                assertFalse(matcher.matches(m));
+                assertThat(matcher.matches(m)).isFalse();
             }
         }
     }

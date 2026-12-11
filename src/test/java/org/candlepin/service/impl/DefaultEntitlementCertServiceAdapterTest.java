@@ -15,7 +15,7 @@
 package org.candlepin.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
@@ -52,7 +52,7 @@ import java.util.Map;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class DefaultEntitlementCertServiceAdapterTest {
+class DefaultEntitlementCertServiceAdapterTest {
     @Mock
     private CertificateSerialCurator serialCurator;
     @Mock
@@ -62,13 +62,13 @@ public class DefaultEntitlementCertServiceAdapterTest {
     private DefaultEntitlementCertServiceAdapter certServiceAdapter;
 
     @BeforeEach
-    public void setUp() throws CertificateException, IOException {
+    void setUp() throws CertificateException, IOException {
         certServiceAdapter = new DefaultEntitlementCertServiceAdapter(
             entitlementCertificateCurator, serialCurator, this.entitlementCertificateGenerator);
     }
 
     @Test
-    public void shouldGenerateEntitlementCertificate() throws Exception {
+    void shouldGenerateEntitlementCertificate() throws Exception {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = TestUtil.createConsumer(owner);
         Pool pool = TestUtil.createPool(owner);
@@ -84,7 +84,7 @@ public class DefaultEntitlementCertServiceAdapterTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testGenerateEntitlementCertThrowsExceptionWhenCryptoCapabilitiesException() throws Exception {
+    void generateEntitlementCertThrowsExceptionWhenCryptoCapabilitiesException() throws Exception {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = TestUtil.createConsumer(owner);
         Pool pool = TestUtil.createPool(owner);
@@ -97,14 +97,14 @@ public class DefaultEntitlementCertServiceAdapterTest {
             .generate(any(Consumer.class), any(Map.class), any(Map.class), any(Map.class), eq(true));
 
         try (TestLogCapture logs = new TestLogCapture(DefaultEntitlementCertServiceAdapter.class)) {
-            assertThrows(org.candlepin.service.exception.entitlementcert.CryptoCapabilitiesException.class, () ->
+            assertThatExceptionOfType(org.candlepin.service.exception.entitlementcert.CryptoCapabilitiesException.class).isThrownBy(() ->
                 this.certServiceAdapter.generateEntitlementCert(entitlement, product));
             assertThat(logs.getEvents(Level.WARN)).isEmpty();
         }
     }
 
     @Test
-    public void testGenerateEntitlementCertsThrowsExceptionWhenCryptoCapabilitiesException()
+    void generateEntitlementCertsThrowsExceptionWhenCryptoCapabilitiesException()
         throws Exception {
 
         Owner owner = TestUtil.createOwner();
@@ -126,7 +126,7 @@ public class DefaultEntitlementCertServiceAdapterTest {
             .generate(consumer, poolQuantities, entitlements, products, save);
 
         try (TestLogCapture logs = new TestLogCapture(DefaultEntitlementCertServiceAdapter.class)) {
-            assertThrows(org.candlepin.service.exception.entitlementcert.CryptoCapabilitiesException.class, () ->
+            assertThatExceptionOfType(org.candlepin.service.exception.entitlementcert.CryptoCapabilitiesException.class).isThrownBy(() ->
                 this.certServiceAdapter.generateEntitlementCerts(consumer, poolQuantities, entitlements, products,
                     save));
             assertThat(logs.getEvents(Level.WARN)).isEmpty();

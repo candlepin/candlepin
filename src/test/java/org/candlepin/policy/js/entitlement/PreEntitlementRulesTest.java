@@ -14,9 +14,7 @@
  */
 package org.candlepin.policy.js.entitlement;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.config.ConfigProperties;
@@ -45,10 +43,10 @@ import java.util.Map;
 
 
 @Execution(ExecutionMode.CONCURRENT)
-public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
+class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
     @Test
-    public void testBindForSameProductNotAllowed() {
+    void bindForSameProductNotAllowed() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         Pool pool = createPool(owner, product);
 
@@ -57,12 +55,12 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertTrue(result.hasErrors());
-        assertFalse(result.isSuccessful());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.isSuccessful()).isFalse();
     }
 
     @Test
-    public void testListForSufficientCores() {
+    void listForSufficientCores() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.CORES, "10");
         Pool pool = createPool(owner, product);
@@ -73,13 +71,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
-        assertTrue(result.isSuccessful());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
+        assertThat(result.isSuccessful()).isTrue();
     }
 
     @Test
-    public void testListForInsufficientCores() {
+    void listForInsufficientCores() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.CORES, "10");
         Pool pool = createPool(owner, product);
@@ -90,15 +88,14 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
-        assertTrue(result.isSuccessful());
-        assertEquals("rulewarning.unsupported.number.of.cores",
-            result.getWarnings().get(0).getResourceKey());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
+        assertThat(result.isSuccessful()).isTrue();
+        assertThat(result.getWarnings().get(0).getResourceKey()).isEqualTo("rulewarning.unsupported.number.of.cores");
     }
 
     @Test
-    public void testListForSufficientRAM() {
+    void listForSufficientRAM() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.RAM, "16");
         Pool pool = createPool(owner, product);
@@ -108,13 +105,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
-        assertTrue(result.isSuccessful());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
+        assertThat(result.isSuccessful()).isTrue();
     }
 
     @Test
-    public void testListForInsufficientRAM() {
+    void listForInsufficientRAM() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.RAM, "10");
         Pool pool = createPool(owner, product);
@@ -124,15 +121,14 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
-        assertTrue(result.isSuccessful());
-        assertEquals("rulewarning.unsupported.ram",
-            result.getWarnings().get(0).getResourceKey());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
+        assertThat(result.isSuccessful()).isTrue();
+        assertThat(result.getWarnings().get(0).getResourceKey()).isEqualTo("rulewarning.unsupported.ram");
     }
 
     @Test
-    public void testListForSufficientSockets() {
+    void listForSufficientSockets() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.SOCKETS, "2");
         Pool pool = createPool(owner, product);
@@ -142,13 +138,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
-        assertTrue(result.isSuccessful());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
+        assertThat(result.isSuccessful()).isTrue();
     }
 
     @Test
-    public void testListForInsufficientSockets() {
+    void listForInsufficientSockets() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.SOCKETS, "2");
         Pool pool = createPool(owner, product);
@@ -158,15 +154,14 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
-        assertTrue(result.isSuccessful());
-        assertEquals("rulewarning.unsupported.number.of.sockets",
-            result.getWarnings().get(0).getResourceKey());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
+        assertThat(result.isSuccessful()).isTrue();
+        assertThat(result.getWarnings().get(0).getResourceKey()).isEqualTo("rulewarning.unsupported.number.of.sockets");
     }
 
     @Test
-    public void bindWithQuantityNoMultiEntitle() {
+    void bindWithQuantityNoMultiEntitle() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         Pool pool = createPool(owner, product);
         pool.setId("TaylorSwift");
@@ -174,15 +169,14 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 10);
 
-        assertFalse(result.isSuccessful());
-        assertTrue(result.hasErrors());
-        assertEquals(1, result.getErrors().size());
-        assertTrue(result.getErrors().get(0).getResourceKey().contains(
-            "multi-entitlement"));
+        assertThat(result.isSuccessful()).isFalse();
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().get(0).getResourceKey()).contains("multi-entitlement");
     }
 
     @Test
-    public void bindWithQuantityNoMultiEntitleBatch() {
+    void bindWithQuantityNoMultiEntitleBatch() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         Pool pool = createPool(owner, product);
         pool.setId("TaylorSwift");
@@ -195,17 +189,17 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         Map<String, ValidationResult> results = enforcer.preEntitlement(consumer,
             createPoolQuantities(100, pool, pool2), CallerType.UNKNOWN);
 
-        assertEquals(2, results.size());
+        assertThat(results).hasSize(2);
         for (ValidationResult result : results.values()) {
-            assertFalse(result.isSuccessful());
-            assertTrue(result.hasErrors());
-            assertEquals(1, result.getErrors().size());
-            assertTrue(result.getErrors().get(0).getResourceKey().contains("multi-entitlement"));
+            assertThat(result.isSuccessful()).isFalse();
+            assertThat(result.hasErrors()).isTrue();
+            assertThat(result.getErrors()).hasSize(1);
+            assertThat(result.getErrors().get(0).getResourceKey()).contains("multi-entitlement");
         }
     }
 
     @Test
-    public void testBindFromSameProductAllowedWithMultiEntitlementAttribute() {
+    void bindFromSameProductAllowedWithMultiEntitlementAttribute() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "yes");
         Pool pool = createPool(owner, product);
@@ -214,13 +208,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         consumer.addEntitlement(e);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertTrue(result.isSuccessful());
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasErrors());
+        assertThat(result.isSuccessful()).isTrue();
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasErrors()).isFalse();
     }
 
     @Test
-    public void bindFromExhaustedPoolShouldFail() {
+    void bindFromExhaustedPoolShouldFail() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         Pool pool = TestUtil.createPool(owner, product, 0);
         pool.setId("fakeid" + TestUtil.randomInt());
@@ -230,43 +224,43 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
 
-        assertTrue(result.hasErrors());
-        assertFalse(result.isSuccessful());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.isSuccessful()).isFalse();
     }
 
     @Test
-    public void architectureALLShouldNotGenerateWarnings() {
+    void architectureALLShouldNotGenerateWarnings() {
         Pool pool = setupArchTest("arch", "ALL", "arch", "i686");
         pool.setId("fakeid" + TestUtil.randomInt());
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void architectureMismatchShouldGenerateWarning() {
+    void architectureMismatchShouldGenerateWarning() {
         Pool pool = setupArchTest("arch", "x86_64", "uname.machine", "i686");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void missingConsumerArchitectureShouldGenerateWarning() {
+    void missingConsumerArchitectureShouldGenerateWarning() {
         Pool pool = setupArchTest("arch", "x86_64", "uname.machine", "x86_64");
 
         // Get rid of the facts that setupTest set.
         consumer.setFacts(new HashMap<>());
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void missingConsumerArchitectureShouldNotGenerateWarningForNonSystem() {
+    void missingConsumerArchitectureShouldNotGenerateWarningForNonSystem() {
 
         String nonSystemType = "somethingElse";
         Product product = TestUtil.createProduct(productId, "A product for testing");
@@ -279,143 +273,143 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         consumer.setType(ctype);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void architectureMatches() {
+    void architectureMatches() {
         Pool pool = setupArchTest("arch", "x86_64", "uname.machine", "x86_64");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void x86ArchitectureProvidesI386() {
+    void x86ArchitectureProvidesI386() {
         Pool pool = setupArchTest("arch", "x86", "uname.machine", "i386");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void x86ArchitectureProvidesI586() {
+    void x86ArchitectureProvidesI586() {
         Pool pool = setupArchTest("arch", "x86", "uname.machine", "i586");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void x86ArchitectureProvidesI686() {
+    void x86ArchitectureProvidesI686() {
         Pool pool = setupArchTest("arch", "x86", "uname.machine", "i686");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void testEmptyUname() {
+    void emptyUname() {
         Pool pool = setupArchTest("arch", "s390x,x86", "uname.machine", "");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void testEmptyArch() {
+    void emptyArch() {
         Pool pool = setupArchTest("arch", "", "uname.machine", "x86_64");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void testDuplicateArchesMatches() {
+    void duplicateArchesMatches() {
         Pool pool = setupArchTest("arch", "x86_64,x86_64", "uname.machine", "x86_64");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void testDuplicateArchesNoMatches() {
+    void duplicateArchesNoMatches() {
         Pool pool = setupArchTest("arch", "x86_64,x86_64", "uname.machine", "z80");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void testCommaSplitArchesTrailingComma() {
+    void commaSplitArchesTrailingComma() {
         Pool pool = setupArchTest("arch", "x86_64,x86_64,", "uname.machine", "x86_64");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void testCommaSplitArchesExtraSpaces() {
+    void commaSplitArchesExtraSpaces() {
         Pool pool = setupArchTest("arch", "x86_64,  z80 ", "uname.machine", "x86_64");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void multipleArchesNoMatches() {
+    void multipleArchesNoMatches() {
         Pool pool = setupArchTest("arch", "s390x,z80,ppc64", "uname.machine", "i686");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void multipleArchesMatches() {
+    void multipleArchesMatches() {
         Pool pool = setupArchTest("arch", "s390x,x86", "uname.machine", "i686");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void goodArchNoUnameMachine() {
+    void goodArchNoUnameMachine() {
         Pool pool = setupArchTest("arch", "x86", "something.not.uname", "i686");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void fewerThanMaximumNumberOfSocketsShouldNotGenerateWarning() {
+    void fewerThanMaximumNumberOfSocketsShouldNotGenerateWarning() {
         Pool pool = setupArchTest("sockets", "128", Consumer.Facts.CPU_SOCKETS, "2");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void matchingNumberOfSocketsShouldNotGenerateWarning() {
+    void matchingNumberOfSocketsShouldNotGenerateWarning() {
         Pool pool = setupArchTest("sockets", "2", Consumer.Facts.CPU_SOCKETS, "2");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void matchingNumberOfSocketsShouldNotGenerateWarningBatch() {
+    void matchingNumberOfSocketsShouldNotGenerateWarningBatch() {
         Pool pool = setupArchTest("sockets", "2", Consumer.Facts.CPU_SOCKETS, "2");
         Pool pool2 = setupArchTest("sockets", "2", Consumer.Facts.CPU_SOCKETS, "2");
 
         Map<String, ValidationResult> results = enforcer.preEntitlement(consumer,
             createPoolQuantities(1, pool, pool2), CallerType.UNKNOWN);
-        assertEquals(2, results.size());
+        assertThat(results).hasSize(2);
         for (ValidationResult result : results.values()) {
-            assertFalse(result.hasErrors());
-            assertFalse(result.hasWarnings());
+            assertThat(result.hasErrors()).isFalse();
+            assertThat(result.hasWarnings()).isFalse();
         }
     }
 
@@ -428,7 +422,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
     }
 
     @Test
-    public void missingConsumerSocketsShouldNotGenerateWarning() {
+    void missingConsumerSocketsShouldNotGenerateWarning() {
         // non-system consumers do not have socket counts, no warning
         // should be generated (per IT)
         Pool pool = setupArchTest("sockets", "2", Consumer.Facts.CPU_SOCKETS, "2");
@@ -437,12 +431,12 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         consumer.setFacts(new HashMap<>());
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void testZeroConsumerSocketsShouldNotGenerateWarning() {
+    void zeroConsumerSocketsShouldNotGenerateWarning() {
         // there was a bug in an IT adapter where a null socket count was being
         // set to zero. As a hotfix, we do not generate a warning when socket
         // count is zero.
@@ -452,8 +446,8 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         consumer.setFacts(new HashMap<>());
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     private Pool setupArchTest(final String attributeName,
@@ -471,98 +465,98 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
     }
 
     @Test
-    public void exceedingNumberOfSocketsShouldGenerateWarning() {
+    void exceedingNumberOfSocketsShouldGenerateWarning() {
         Pool pool = setupArchTest("sockets", "2", Consumer.Facts.CPU_SOCKETS, "4");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void consumerHavingLessRamThanProductShouldNotGenerateWarning() {
+    void consumerHavingLessRamThanProductShouldNotGenerateWarning() {
         // Fact specified in kb
         Pool pool = setupArchTest("ram", "4", "memory.memtotal", "2000000");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void consumerHavingEqualRamAsProductShouldNotGenerateWarning() {
+    void consumerHavingEqualRamAsProductShouldNotGenerateWarning() {
         // Fact specified in kb
         Pool pool = setupArchTest("ram", "2", "memory.memtotal", "2000000");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void consumerRamIsRoundedToNearestGbAndShouldNotGenerateWarning() {
+    void consumerRamIsRoundedToNearestGbAndShouldNotGenerateWarning() {
         // Fact specified in kb - actual value of 2 GiB in kb.
         Pool pool = setupArchTest("ram", "2", "memory.memtotal", "2097152");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void consumerHavingMoreRamThanProductGeneratesWarning() {
+    void consumerHavingMoreRamThanProductGeneratesWarning() {
         Pool pool = setupArchTest("ram", "2", "memory.memtotal", "4000000");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertTrue(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isTrue();
     }
 
     @Test
-    public void correctConsumerTypeShouldNotGenerateError() {
+    void correctConsumerTypeShouldNotGenerateError() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.DOMAIN));
 
         Pool pool = setupProductWithConsumerTypeAttribute(ConsumerTypeEnum.DOMAIN);
         consumer.setType(ctype);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void mismatchingConsumerTypeShouldGenerateError() {
+    void mismatchingConsumerTypeShouldGenerateError() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.PERSON));
 
         Pool pool = setupProductWithConsumerTypeAttribute(ConsumerTypeEnum.DOMAIN);
         consumer.setType(ctype);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertTrue(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void userRestrictedPoolPassesPre() {
+    void userRestrictedPoolPassesPre() {
         Pool pool = setupUserRestrictedPool();
         consumer.setUsername("bob");
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void userRestrictedPoolFailsPre() {
+    void userRestrictedPoolFailsPre() {
         Pool pool = setupUserRestrictedPool();
         consumer.setUsername("notbob");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertTrue(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void virtOnlyPoolGuestHostMatches() {
+    void virtOnlyPoolGuestHostMatches() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         Consumer parent = new Consumer()
@@ -581,12 +575,12 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         when(consumerCurator.getHost(guestId, owner.getId())).thenReturn(parent);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void virtOnlyPoolGuestHostDoesNotMatch() {
+    void virtOnlyPoolGuestHostDoesNotMatch() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
@@ -615,14 +609,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         when(consumerCurator.getHost(guestId, owner.getId())).thenReturn(parent);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasWarnings());
-        assertEquals(1, result.getErrors().size());
-        assertEquals("virt.guest.host.does.not.match.pool.owner",
-            result.getErrors().get(0).getResourceKey());
+        assertThat(result.hasWarnings()).isFalse();
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().get(0).getResourceKey()).isEqualTo("virt.guest.host.does.not.match.pool.owner");
     }
 
     @Test
-    public void virtOnlyPoolGuestNoHost() {
+    void virtOnlyPoolGuestNoHost() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
@@ -643,56 +636,53 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         when(consumerCurator.getHost(guestId, owner.getId())).thenReturn(null);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasWarnings());
-        assertEquals(1, result.getErrors().size());
-        assertEquals("virt.guest.host.does.not.match.pool.owner",
-            result.getErrors().get(0).getResourceKey());
+        assertThat(result.hasWarnings()).isFalse();
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().get(0).getResourceKey()).isEqualTo("virt.guest.host.does.not.match.pool.owner");
     }
 
     @Test
-    public void virtOnlyPoolGuestNoHostIsPhysical() {
+    void virtOnlyPoolGuestNoHostIsPhysical() {
         Pool pool = setupVirtOnlyPool();
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertTrue(result.hasWarnings());
-        assertEquals(1, result.getWarnings().size());
-        assertEquals("rulewarning.virt.only",
-            result.getWarnings().get(0).getResourceKey());
+        assertThat(result.hasWarnings()).isTrue();
+        assertThat(result.getWarnings()).hasSize(1);
+        assertThat(result.getWarnings().get(0).getResourceKey()).isEqualTo("rulewarning.virt.only");
     }
 
     @Test
-    public void virtOnlyNonHostReqPool() {
+    void virtOnlyNonHostReqPool() {
         Pool pool = setupVirtOnlyPool();
         consumer.setFact(Consumer.Facts.VIRT_IS_GUEST, "true");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void physOnlyPoolGuestNoHostIsPhysical() {
+    void physOnlyPoolGuestNoHostIsPhysical() {
         Pool pool = setupPhysOnlyPool();
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void physOnlyVirtualConsumer() {
+    void physOnlyVirtualConsumer() {
         Pool pool = setupPhysOnlyPool();
         consumer.setFact(Consumer.Facts.VIRT_IS_GUEST, "true");
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertTrue(result.hasWarnings());
-        assertEquals(1, result.getWarnings().size());
-        assertEquals("rulewarning.physical.only",
-            result.getWarnings().get(0).getResourceKey());
+        assertThat(result.hasWarnings()).isTrue();
+        assertThat(result.getWarnings()).hasSize(1);
+        assertThat(result.getWarnings().get(0).getResourceKey()).isEqualTo("rulewarning.physical.only");
     }
 
     @Test
-    public void unmappedGuestGoodDate() {
+    void unmappedGuestGoodDate() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         Pool pool = setupUnmappedGuestPool();
@@ -706,12 +696,12 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setCreated(new Date());
 
         ValidationResult result = enforcer.preEntitlement(newborn, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void unmappedGuestBadDate() {
+    void unmappedGuestBadDate() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         Pool pool = setupUnmappedGuestPool();
@@ -726,14 +716,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         Date twentyFiveHoursAgo = new Date(new Date().getTime() - 25L * 60L * 60L * 1000L);
         tooOld.setCreated(twentyFiveHoursAgo);
         ValidationResult result = enforcer.preEntitlement(tooOld, pool, 1);
-        assertTrue(result.hasErrors());
-        assertEquals(1, result.getErrors().size());
-        assertEquals("virt.guest.cannot.use.unmapped.guest.pool.not.new",
-            result.getErrors().get(0).getResourceKey());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().get(0).getResourceKey()).isEqualTo("virt.guest.cannot.use.unmapped.guest.pool.not.new");
     }
 
     @Test
-    public void unmappedGuestFuturePoolDate() {
+    void unmappedGuestFuturePoolDate() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         Date fourHoursFromNow = new Date(new Date().getTime() + 4L * 60L * 60L * 1000L);
@@ -750,14 +739,13 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setCreated(new Date());
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1, CallerType.BIND);
-        assertTrue(result.hasErrors());
-        assertEquals(1, result.getErrors().size());
-        assertEquals("virt.guest.cannot.bind.future.unmapped.guest.pool",
-            result.getErrors().get(0).getResourceKey());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().get(0).getResourceKey()).isEqualTo("virt.guest.cannot.bind.future.unmapped.guest.pool");
     }
 
     @Test
-    public void mappedGuest() {
+    void mappedGuest() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         Consumer parent = new Consumer()
@@ -783,10 +771,9 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         when(consumerCurator.getHost(guestId, owner.getId())).thenReturn(parent);
 
         ValidationResult result = enforcer.preEntitlement(newborn, pool, 1);
-        assertTrue(result.hasErrors());
-        assertEquals(1, result.getErrors().size());
-        assertEquals("virt.guest.cannot.use.unmapped.guest.pool.has.host",
-            result.getErrors().get(0).getResourceKey());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().get(0).getResourceKey()).isEqualTo("virt.guest.cannot.use.unmapped.guest.pool.has.host");
     }
 
     private Pool setupUserRestrictedPool() {
@@ -826,27 +813,27 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
     }
 
     @Test
-    public void hypervisorForSystemNotGenerateError() {
+    void hypervisorForSystemNotGenerateError() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.HYPERVISOR));
 
         Pool pool = setupProductWithConsumerTypeAttribute(ConsumerTypeEnum.SYSTEM);
         consumer.setType(ctype);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertFalse(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     @Test
-    public void systemForHypervisorGeneratesError() {
+    void systemForHypervisorGeneratesError() {
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
 
         Pool pool = setupProductWithConsumerTypeAttribute(ConsumerTypeEnum.HYPERVISOR);
         consumer.setType(ctype);
 
         ValidationResult result = enforcer.preEntitlement(consumer, pool, 1);
-        assertTrue(result.hasErrors());
-        assertFalse(result.hasWarnings());
+        assertThat(result.hasErrors()).isTrue();
+        assertThat(result.hasWarnings()).isFalse();
     }
 
     private Pool setupProductWithConsumerTypeAttribute(ConsumerTypeEnum consumerType) {
@@ -858,7 +845,7 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
     }
 
     @Test
-    public void testBindForSameProductNotAllowedList() {
+    void bindForSameProductNotAllowedList() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         Pool pool = createPool(owner, product);
         List<Pool> pools = new LinkedList<>();
@@ -868,11 +855,11 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         consumer.addEntitlement(e);
 
         List<Pool> filtered = enforcer.filterPools(consumer, pools, true);
-        assertTrue(filtered.isEmpty());
+        assertThat(filtered).isEmpty();
     }
 
     @Test
-    public void testListForSufficientCoresList() {
+    void listForSufficientCoresList() {
         Product product = TestUtil.createProduct(productId, "A product for testing");
         product.setAttribute(Product.Attributes.CORES, "10");
         Pool pool = createPool(owner, product);
@@ -885,8 +872,8 @@ public class PreEntitlementRulesTest extends EntitlementRulesTestFixture {
         pools.add(pool);
         List<Pool> filtered = enforcer.filterPools(consumer, pools, false);
 
-        assertEquals(1, filtered.size());
-        assertTrue(filtered.contains(pool));
+        assertThat(filtered).hasSize(1);
+        assertThat(filtered).contains(pool);
     }
 
 }

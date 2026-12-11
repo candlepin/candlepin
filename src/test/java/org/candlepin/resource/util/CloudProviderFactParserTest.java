@@ -15,6 +15,7 @@
 
 package org.candlepin.resource.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.model.CloudIdentifierFacts.AWS_ACCOUNT_ID;
 import static org.candlepin.model.CloudIdentifierFacts.AWS_BILLING_PRODUCTS;
 import static org.candlepin.model.CloudIdentifierFacts.AWS_INSTANCE_ID;
@@ -28,7 +29,6 @@ import static org.candlepin.model.CloudIdentifierFacts.GCP_INSTANCE_ID;
 import static org.candlepin.model.CloudIdentifierFacts.GCP_LICENSE_CODES;
 import static org.candlepin.model.CloudIdentifierFacts.GCP_PROJECT_ID;
 import static org.candlepin.model.CloudIdentifierFacts.GCP_SHORT_NAME;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -38,44 +38,44 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-public class CloudProviderFactParserTest {
+class CloudProviderFactParserTest {
 
     @ParameterizedTest
     @MethodSource("provideTestData")
-    public void testGetAccountId(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
+    void getAccountId(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
         Optional<String> accountId = parser.getAccountId(argument.facts());
 
-        assertEquals(argument.accountId(), accountId.orElse(null));
+        assertThat(accountId.orElse(null)).isEqualTo(argument.accountId());
     }
 
     @ParameterizedTest
     @MethodSource("provideTestData")
-    public void testGetInstanceId(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
+    void getInstanceId(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
         Optional<String> instanceId = parser.getInstanceId(argument.facts());
 
-        assertEquals(argument.instanceId(), instanceId.orElse(null));
+        assertThat(instanceId.orElse(null)).isEqualTo(argument.instanceId());
     }
 
     @ParameterizedTest
     @MethodSource("provideTestData")
-    public void testGetOfferingIds(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
+    void getOfferingIds(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
         Optional<List<String>> offeringIds = parser.getOfferingIds(argument.facts());
 
-        assertEquals(argument.offeringIds(), offeringIds.orElse(null));
+        assertThat(offeringIds.orElse(null)).containsExactlyElementsOf(argument.offeringIds());
     }
 
     @ParameterizedTest
     @MethodSource("provideShortNameTestData")
-    public void testGetShortName(String expectedShortName, CloudProviderFactParser parser) {
+    void getShortName(String expectedShortName, CloudProviderFactParser parser) {
         String shortName = parser.getShortName();
 
-        assertEquals(expectedShortName, shortName);
+        assertThat(shortName).isEqualTo(expectedShortName);
     }
 
     @ParameterizedTest
     @MethodSource("provideTestData")
-    public void testIsSupported(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
-        assertEquals(argument.supported(), parser.isSupported(argument.facts()));
+    void isSupported(CloudProviderFactParser parser, CloudProviderFactParserArgument argument) {
+        assertThat(parser.isSupported(argument.facts())).isEqualTo(argument.supported());
     }
 
     static Stream<Arguments> provideShortNameTestData() {

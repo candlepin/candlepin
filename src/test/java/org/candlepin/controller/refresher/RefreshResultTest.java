@@ -14,14 +14,7 @@
  */
 package org.candlepin.controller.refresher;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.not;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.controller.refresher.RefreshResult.EntityState;
 import org.candlepin.model.AbstractHibernateObject;
@@ -46,7 +39,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -97,7 +89,7 @@ public class RefreshResultTest {
         RefreshResult refreshResult = new RefreshResult();
 
         RefreshResult output = refreshResult.addEntity(cls, entity, state);
-        assertSame(refreshResult, output);
+        assertThat(output).isSameAs(refreshResult);
 
         List<Class> classes = Arrays.asList(Product.class, Content.class, Pool.class);
 
@@ -105,10 +97,10 @@ public class RefreshResultTest {
             AbstractHibernateObject result = refreshResult.getEntity(testClass, entityId);
 
             if (testClass.equals(cls)) {
-                assertSame(entity, result);
+                assertThat(result).isSameAs(entity);
             }
             else {
-                assertNull(result);
+                assertThat(result).isNull();
             }
         }
     }
@@ -121,7 +113,7 @@ public class RefreshResultTest {
         RefreshResult refreshResult = new RefreshResult();
 
         RefreshResult output = refreshResult.addEntity(cls, entity, state);
-        assertSame(refreshResult, output);
+        assertThat(output).isSameAs(refreshResult);
 
         List<Class> classes = Arrays.asList(Product.class, Content.class, Pool.class);
 
@@ -130,17 +122,17 @@ public class RefreshResultTest {
                 AbstractHibernateObject result = refreshResult.getEntity(testClass, entityId, testState);
 
                 if (testClass.equals(cls) && testState == state) {
-                    assertSame(entity, result);
+                    assertThat(result).isSameAs(entity);
                 }
                 else {
-                    assertNull(result);
+                    assertThat(result).isNull();
                 }
             }
         }
     }
 
     @Test
-    public void testGetEntityRequiresCorrectClass() {
+    void getEntityRequiresCorrectClass() {
         String productId = "test_id";
 
         Product product = new Product();
@@ -151,14 +143,14 @@ public class RefreshResultTest {
 
 
         AbstractHibernateObject output = refreshResult.getEntity(Product.class, productId);
-        assertSame(product, output);
+        assertThat(output).isSameAs(product);
 
         output = refreshResult.getEntity(Content.class, productId);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetEntityRequiresCorrectId() {
+    void getEntityRequiresCorrectId() {
         String productId = "test_id";
         String badProductId = "bad_product_id";
 
@@ -170,14 +162,14 @@ public class RefreshResultTest {
 
 
         Product output = refreshResult.getEntity(Product.class, productId);
-        assertSame(product, output);
+        assertThat(output).isSameAs(product);
 
         output = refreshResult.getEntity(Product.class, badProductId);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetEntityDoesNotFetchWrongClass() {
+    void getEntityDoesNotFetchWrongClass() {
         String entityId = "test_id";
 
         Product product = new Product()
@@ -190,17 +182,17 @@ public class RefreshResultTest {
             .addEntity(Content.class, content, EntityState.CREATED);
 
         AbstractHibernateObject output = refreshResult.getEntity(Product.class, entityId);
-        assertSame(product, output);
+        assertThat(output).isSameAs(product);
 
         output = refreshResult.getEntity(Content.class, entityId);
-        assertSame(content, output);
+        assertThat(output).isSameAs(content);
 
         output = refreshResult.getEntity(Pool.class, entityId);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetEntityDoesNotFetchWrongId() {
+    void getEntityDoesNotFetchWrongId() {
         Product product1 = new Product();
         product1.setId("test_id-1");
 
@@ -212,13 +204,13 @@ public class RefreshResultTest {
             .addEntity(Product.class, product2, EntityState.CREATED);
 
         AbstractHibernateObject output = refreshResult.getEntity(Product.class, product1.getId());
-        assertSame(product1, output);
+        assertThat(output).isSameAs(product1);
 
         output = refreshResult.getEntity(Product.class, product2.getId());
-        assertSame(product2, output);
+        assertThat(output).isSameAs(product2);
 
         output = refreshResult.getEntity(Product.class, "bad_id");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     private RefreshResult buildRefreshResult(int perState) {
@@ -281,18 +273,17 @@ public class RefreshResultTest {
 
         Map<String, T> entities = refreshResult.getEntities(cls, stateFilter);
 
-        assertNotNull(entities);
-        assertEquals(expectedSize, entities.size());
+        assertThat(entities)
+                .hasSize(expectedSize);
 
         Set<T> retrieved = new HashSet<>();
 
         for (T entity : entities.values()) {
-            assertNotNull(entity);
-            assertThat(retrieved, not(hasItem(entity)));
+            assertThat(entity).isNotNull();
+            assertThat(retrieved).doesNotContain(entity);
 
             if (stateFilter != null) {
-                assertThat(stateFilter,
-                    hasItem(refreshResult.getEntityState(entity.getClass(), (String) entity.getId())));
+                assertThat(stateFilter).contains(refreshResult.getEntityState(entity.getClass(), (String) entity.getId()));
             }
 
             retrieved.add(entity);
@@ -300,7 +291,7 @@ public class RefreshResultTest {
     }
 
     @Test
-    public void testGetEntities() {
+    void getEntities() {
         int perState = 3;
 
         RefreshResult refreshResult = this.buildRefreshResult(perState);
@@ -328,7 +319,7 @@ public class RefreshResultTest {
 
     @ParameterizedTest(name = "{displayName} [{index}]: {1}")
     @MethodSource("stateFilterProvider")
-    public void testGetEntitiesFiltersByState(int perState, Collection<EntityState> stateFilter,
+    void getEntitiesFiltersByState(int perState, Collection<EntityState> stateFilter,
         int expectedSize) {
 
         RefreshResult refreshResult = this.buildRefreshResult(perState);
@@ -339,7 +330,7 @@ public class RefreshResultTest {
     }
 
     @Test
-    public void testGetEntitiesRequiresCorrectClass() {
+    void getEntitiesRequiresCorrectClass() {
         Product product1 = new Product();
         product1.setId("test_product-1");
 
@@ -362,22 +353,24 @@ public class RefreshResultTest {
             .addEntity(Content.class, content3, EntityState.UNCHANGED);
 
         Map<String, ? extends AbstractHibernateObject> output = refreshResult.getEntities(Product.class);
-        assertNotNull(output);
-        assertEquals(3, output.size());
-        assertThat(output, hasEntry(product1.getId(), product1));
-        assertThat(output, hasEntry(product2.getId(), product2));
-        assertThat(output, hasEntry(product3.getId(), product3));
+        assertThat(output).isNotNull();
+        assertThat(output.size()).isEqualTo(3);
+        assertThat(output)
+                .containsEntry(product1.getId(), product1)
+                .containsEntry(product2.getId(), product2)
+                .containsEntry(product3.getId(), product3);
 
         output = refreshResult.getEntities(Content.class);
-        assertNotNull(output);
-        assertEquals(3, output.size());
-        assertThat(output, hasEntry(content1.getId(), content1));
-        assertThat(output, hasEntry(content2.getId(), content2));
-        assertThat(output, hasEntry(content3.getId(), content3));
+        assertThat(output).isNotNull();
+        assertThat(output.size()).isEqualTo(3);
+        assertThat(output)
+                .containsEntry(content1.getId(), content1)
+                .containsEntry(content2.getId(), content2)
+                .containsEntry(content3.getId(), content3);
 
         output = refreshResult.getEntities(Pool.class);
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output.size()).isZero();
     }
 
 

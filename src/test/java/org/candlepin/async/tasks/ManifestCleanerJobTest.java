@@ -14,9 +14,8 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -42,14 +41,14 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 
 
-public class ManifestCleanerJobTest {
+class ManifestCleanerJobTest {
 
     private Path manifestDir;
     private ManifestManager manifestManager;
     private DevConfig config;
 
     @BeforeEach
-    public void setUp() throws IOException {
+    void setUp() throws IOException {
         this.manifestDir = Files.createTempDirectory("test_sync-");
         this.manifestManager = mock(ManifestManager.class);
 
@@ -91,7 +90,7 @@ public class ManifestCleanerJobTest {
 
     @ParameterizedTest
     @MethodSource("maxAgeProvider")
-    public void testStandardExecution(int maxAge) throws JobExecutionException, IOException {
+    void standardExecution(int maxAge) throws Exception {
         long now = System.currentTimeMillis();
         this.setMaxAgeConfig(maxAge);
 
@@ -106,20 +105,20 @@ public class ManifestCleanerJobTest {
         ManifestCleanerJob job = this.createJobInstance();
         job.execute(context);
 
-        assertFalse(manifest1.exists());
-        assertTrue(manifest2.exists());
-        assertFalse(manifest3.exists());
+        assertThat(manifest1.exists()).isFalse();
+        assertThat(manifest2).exists();
+        assertThat(manifest3.exists()).isFalse();
 
         verify(this.manifestManager, times(1)).cleanup(eq(maxAge));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "0", "-50" })
-    public void testBadAgeConfig(int maxAge) {
+    void badAgeConfig(int maxAge) {
         this.setMaxAgeConfig(maxAge);
 
         JobExecutionContext context = mock(JobExecutionContext.class);
         ManifestCleanerJob job = this.createJobInstance();
-        assertThrows(JobExecutionException.class, () -> job.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context));
     }
 }

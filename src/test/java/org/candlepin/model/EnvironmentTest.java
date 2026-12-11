@@ -14,12 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.test.TestUtil;
 
@@ -30,10 +26,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Date;
 
-public class EnvironmentTest {
+class EnvironmentTest {
 
     @Test
-    public void testGetOwnerKey() {
+    void getOwnerKey() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setId(TestUtil.randomString());
@@ -41,27 +37,27 @@ public class EnvironmentTest {
         Environment environment = new Environment();
         environment.setOwner(owner);
 
-        assertEquals(ownerKey, environment.getOwnerKey());
+        assertThat(environment.getOwnerKey()).isEqualTo(ownerKey);
     }
 
     @Test
-    public void testGetOwnerKeyWithNoOwner() {
+    void getOwnerKeyWithNoOwner() {
         Environment environment = new Environment();
 
-        assertNull(environment.getOwnerKey());
+        assertThat(environment.getOwnerKey()).isNull();
     }
 
     @Test
-    public void testIsOwnerAnonymousWithNullOwner() {
+    void isOwnerAnonymousWithNullOwner() {
         Environment environment = new Environment();
 
-        assertFalse(environment.isOwnerAnonymous());
+        assertThat(environment.isOwnerAnonymous()).isFalse();
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testIsOwnerAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void isOwnerAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(TestUtil.randomString())
             .setAnonymous(anonymous);
@@ -70,40 +66,40 @@ public class EnvironmentTest {
             .setOwner(owner);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, environment.isOwnerAnonymous());
+        assertThat(environment.isOwnerAnonymous()).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "normalPrefix", "abc", "TEST_123"})
-    void testSetContentPrefixValidValues(String prefix) {
+    void setContentPrefixValidValues(String prefix) {
         Environment environment = new Environment();
 
         environment.setContentPrefix(prefix);
 
-        assertEquals(prefix, environment.getContentPrefix());
+        assertThat(environment.getContentPrefix()).isEqualTo(prefix);
     }
 
     @Test
-    void testSetContentPrefixMaxLength() {
+    void setContentPrefixMaxLength() {
         Environment environment = new Environment();
         String maxLengthPrefix = "a".repeat(Environment.CONTENT_PREFIX_MAX_LENGTH);
 
         environment.setContentPrefix(maxLengthPrefix);
 
-        assertEquals(maxLengthPrefix, environment.getContentPrefix());
+        assertThat(environment.getContentPrefix()).isEqualTo(maxLengthPrefix);
     }
 
     @Test
-    void testSetContentPrefixTooLong() {
+    void setContentPrefixTooLong() {
         Environment environment = new Environment();
         String tooLongPrefix = "b".repeat(Environment.CONTENT_PREFIX_MAX_LENGTH + 1);
 
-        assertThrows(IllegalArgumentException.class, () -> environment.setContentPrefix(tooLongPrefix));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> environment.setContentPrefix(tooLongPrefix));
     }
 
     @Test
-    public void testSetContentPrefixChangesLastContentUpdate() {
+    void setContentPrefixChangesLastContentUpdate() {
         Environment environment = new Environment();
         Date before = minusTwoSeconds();
         environment.setLastContentUpdate(before);
@@ -111,42 +107,42 @@ public class EnvironmentTest {
         environment.setContentPrefix("newPrefix");
         Date after = environment.getLastContentUpdate();
 
-        assertTrue(after.after(before));
+        assertThat(after.after(before)).isTrue();
     }
 
     @Test
-    public void testSetLastContentUpdate() {
+    void setLastContentUpdate() {
         Environment environment = new Environment();
         Date date = minusTwoSeconds();
 
         environment.setLastContentUpdate(date);
 
-        assertEquals(date, environment.getLastContentUpdate());
+        assertThat(environment.getLastContentUpdate()).isEqualTo(date);
     }
 
     @Test
-    public void testSetLastContentUpdateThrowsExceptionOnNullInput() {
+    void setLastContentUpdateThrowsExceptionOnNullInput() {
         Environment environment = new Environment();
 
-        assertThrows(IllegalArgumentException.class, () -> environment.setLastContentUpdate(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> environment.setLastContentUpdate(null));
     }
 
     @Test
-    public void testGetLastContentUpdate() {
+    void getLastContentUpdate() {
         Environment environment = new Environment();
 
-        assertNotNull(environment.getLastContentUpdate());
+        assertThat(environment.getLastContentUpdate()).isNotNull();
     }
 
     @Test
-    public void testSyncLastContentUpdate() {
+    void syncLastContentUpdate() {
         Environment environment = new Environment();
         Date before = minusTwoSeconds();
         environment.setLastContentUpdate(before);
 
         environment.syncLastContentUpdate();
 
-        assertTrue(before.before(environment.getLastContentUpdate()));
+        assertThat(before.before(environment.getLastContentUpdate())).isTrue();
     }
 
     private Date minusTwoSeconds() {

@@ -16,8 +16,6 @@ package org.candlepin.spec.imports;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -65,7 +63,7 @@ import java.util.stream.Collectors;
 
 @SpecTest
 @OnlyInStandalone
-public class ImportUpdateSpecTest {
+class ImportUpdateSpecTest {
 
     private static ApiClient adminClient;
     private static OwnerClient ownerApi;
@@ -74,7 +72,7 @@ public class ImportUpdateSpecTest {
     private static OwnerContentApi ownerContentApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -105,7 +103,7 @@ public class ImportUpdateSpecTest {
     }
 
     @Test
-    public void shouldUpdateContentFromManifest() throws Exception {
+    void shouldUpdateContentFromManifest() throws Exception {
         String initialTags = "tag1,tag2,tag3";
         String updatedTags = "tagA,tagB";
 
@@ -159,7 +157,7 @@ public class ImportUpdateSpecTest {
     }
 
     @Test
-    public void shouldSuccessfullyUpdateTheImport() throws Exception {
+    void shouldSuccessfullyUpdateTheImport() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ContentDTO content1 = Contents.random();
@@ -176,7 +174,6 @@ public class ImportUpdateSpecTest {
 
         List<SubscriptionDTO> importedSubscriptions = ownerApi.getOwnerSubscriptions(owner.getKey());
         assertThat(importedSubscriptions)
-            .isNotNull()
             .hasSize(1);
 
         SubscriptionDTO importedSubscription = importedSubscriptions.get(0);
@@ -185,10 +182,10 @@ public class ImportUpdateSpecTest {
             .getId();
 
         ProductDTO importedProduct = ownerProductApi.getProductById(owner.getKey(), product1.getId());
-        assertNotNull(importedProduct);
+        assertThat(importedProduct).isNotNull();
 
         ContentDTO importedContent = ownerContentApi.getContentById(owner.getKey(), content1.getId());
-        assertNotNull(importedContent);
+        assertThat(importedContent).isNotNull();
 
         // Make some changes to the original manifest data and then import again
         product1.setName(product1.getName() + "-updated");
@@ -223,7 +220,6 @@ public class ImportUpdateSpecTest {
 
         List<SubscriptionDTO> updatedSubscriptions = ownerApi.getOwnerSubscriptions(owner.getKey());
         assertThat(updatedSubscriptions)
-            .isNotNull()
             .hasSize(3); // two additional subscriptions were added
 
         SubscriptionDTO updatedSubscription = updatedSubscriptions.stream()
@@ -240,7 +236,7 @@ public class ImportUpdateSpecTest {
     }
 
     @Test
-    public void shouldSuccessfullyUpdateTheImportExcess() throws Exception {
+    void shouldSuccessfullyUpdateTheImportExcess() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ContentDTO content = Contents.random();
@@ -261,7 +257,6 @@ public class ImportUpdateSpecTest {
 
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools)
-            .isNotNull()
             .hasSize(2);
 
         PoolDTO normalPool = pools.stream()
@@ -277,7 +272,6 @@ public class ImportUpdateSpecTest {
 
         // Ensure a bonus pool has popped into existence due to our consumption of the base pool
         assertThat(adminClient.pools().listPoolsByOwner(owner.getId()))
-            .isNotNull()
             .hasSize(3);
 
         // Sleep to create a gap between when the manifest was initially imported
@@ -308,7 +302,7 @@ public class ImportUpdateSpecTest {
     }
 
     @Test
-    public void shouldRemoveAllImportedSubscriptionsIfImportHasNoEntitlements() throws Exception {
+    void shouldRemoveAllImportedSubscriptionsIfImportHasNoEntitlements() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ContentDTO content = Contents.random();
@@ -325,7 +319,6 @@ public class ImportUpdateSpecTest {
 
         List<SubscriptionDTO> importedSubs = ownerApi.getOwnerSubscriptions(owner.getKey());
         assertThat(importedSubs)
-            .isNotNull()
             .hasSize(1);
 
         // Clear the subs from our manifest generator and re-import
@@ -339,7 +332,6 @@ public class ImportUpdateSpecTest {
 
         List<SubscriptionDTO> updatedSubs = ownerApi.getOwnerSubscriptions(owner.getKey());
         assertThat(updatedSubs)
-            .isNotNull()
             .isEmpty();
     }
 
@@ -383,7 +375,7 @@ public class ImportUpdateSpecTest {
     }
 
     @Test
-    public void shouldBeAbleToMaintainMultipleImportedEntitlementsFromTheSamePool() throws Exception {
+    void shouldBeAbleToMaintainMultipleImportedEntitlementsFromTheSamePool() throws Exception {
         // This test is a bit painful with the restriction that we can't create "global" data
         // manually via the API anymore. To get around this we use the fact that Candlepin will
         // gleefully let us chain manifests. So we use the manifest generator to generate a
@@ -447,7 +439,7 @@ public class ImportUpdateSpecTest {
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools)
             .hasSize(2)
-            .allSatisfy(pool -> assertEquals(product.getId(), pool.getProductId()))
+            .allSatisfy(pool -> assertThat(pool.getProductId()).isEqualTo(product.getId()))
             .map(PoolDTO::getQuantity)
             .containsExactlyInAnyOrderElementsOf(quantities);
     }

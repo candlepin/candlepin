@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Rules;
 import org.candlepin.model.RulesCurator;
@@ -30,7 +30,7 @@ import java.util.Base64;
 /**
  * RulesResourceTest
  */
-public class RulesResourceTest extends DatabaseTestFixture {
+class RulesResourceTest extends DatabaseTestFixture {
     private RulesCurator rulesCurator;
     private RulesResource rulesResource;
 
@@ -43,12 +43,12 @@ public class RulesResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGet() {
+    void get() {
         String rulesBuffer = TestUtil.createRulesBlob(10000);
         Rules rules = new Rules(rulesBuffer);
         rules.setRulesSource(Rules.RulesSourceEnum.DATABASE);
         rulesCurator.create(rules);
         String rulesBlob = rulesResource.getRules();
-        assertEquals(new String(Base64.getDecoder().decode(rulesBlob)), rulesBuffer);
+        assertThat(rulesBuffer).isEqualTo(new String(Base64.getDecoder().decode(rulesBlob)));
     }
 }

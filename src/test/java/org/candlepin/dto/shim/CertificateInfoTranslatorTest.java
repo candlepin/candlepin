@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.shim;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -30,7 +29,7 @@ import org.candlepin.service.model.CertificateInfo;
 /**
  * Test suite for the CertificateTranslator class
  */
-public class CertificateInfoTranslatorTest
+class CertificateInfoTranslatorTest
     extends AbstractTranslatorTest<CertificateInfo, CertificateDTO, CertificateInfoTranslator> {
 
     protected CertificateInfoTranslator translator = new CertificateInfoTranslator();
@@ -71,18 +70,18 @@ public class CertificateInfoTranslatorTest
     @Override
     protected void verifyOutput(CertificateInfo source, CertificateDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getCertificate(), dest.getCert());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getCert()).isEqualTo(source.getCertificate());
 
             if (childrenGenerated) {
                 this.serialTranslatorTest.verifyOutput(source.getSerial(), dest.getSerial(), true);
             }
             else {
-                assertNull(dest.getSerial());
+                assertThat(dest.getSerial()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

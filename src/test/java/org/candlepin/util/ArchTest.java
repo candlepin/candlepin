@@ -14,208 +14,215 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
 
-public class ArchTest {
+class ArchTest {
 
     @Test
-    public void testParseArches() {
+    void parseArches() {
         Set<String> arches = Arch.parseArches("x86,x86_64,ia64,s390x,ppc,s390,ppc64");
-        assertTrue(arches.contains("x86"));
-        assertTrue(arches.contains("x86_64"));
-        assertTrue(arches.contains("ia64"));
-        assertTrue(arches.contains("s390x"));
-        assertTrue(arches.contains("ppc"));
-        assertTrue(arches.contains("s390"));
-        assertTrue(arches.contains("ppc64"));
-        assertEquals(7, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .contains("x86_64")
+                .contains("ia64")
+                .contains("s390x")
+                .contains("ppc")
+                .contains("s390")
+                .contains("ppc64")
+                .hasSize(7);
     }
 
     @Test
-    public void testParseArchesTrailingComma() {
+    void parseArchesTrailingComma() {
         Set<String> arches = Arch.parseArches("x86,x86_64,ia64,s390x,ppc,s390,ppc64,");
-        assertTrue(arches.contains("x86"));
-        assertTrue(arches.contains("x86_64"));
-        assertTrue(arches.contains("ia64"));
-        assertTrue(arches.contains("s390x"));
-        assertTrue(arches.contains("ppc"));
-        assertTrue(arches.contains("s390"));
-        assertTrue(arches.contains("ppc64"));
-        assertEquals(7, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .contains("x86_64")
+                .contains("ia64")
+                .contains("s390x")
+                .contains("ppc")
+                .contains("s390")
+                .contains("ppc64")
+                .hasSize(7);
     }
 
     @Test
-    public void testParseArchesLeadingComma() {
+    void parseArchesLeadingComma() {
         String archString = ",x86";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("x86"));
-        assertEquals(1, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .hasSize(1);
     }
 
     @Test
-    public void testParseArchesLeadingCommas() {
+    void parseArchesLeadingCommas() {
         String archString = ",,,,x86";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("x86"));
-        assertEquals(1, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .hasSize(1);
     }
 
     @Test
-    public void testParseArchesMultipleCommas() {
+    void parseArchesMultipleCommas() {
         String archString = "x86,,,x86_64, , ,s390x";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("x86"));
-        assertEquals(3, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .hasSize(3);
     }
 
     @Test
-    public void testParseArchesMultipleSpaces() {
+    void parseArchesMultipleSpaces() {
         String archString = "x86,  x86_64,    , ,s390x   ";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("x86"));
-        assertTrue(arches.contains("x86_64"));
-        assertTrue(arches.contains("s390x"));
-        assertEquals(3, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .contains("x86_64")
+                .contains("s390x")
+                .hasSize(3);
     }
 
     @Test
-    public void testParseArchesSpuriousWhitespace() {
+    void parseArchesSpuriousWhitespace() {
         String archString = "  x86 ,   x86_64,ia64,s390x,ppc,s390,  ppc64,";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("x86"));
-        assertTrue(arches.contains("x86_64"));
-        assertTrue(arches.contains("ia64"));
-        assertTrue(arches.contains("s390x"));
-        assertTrue(arches.contains("ppc"));
-        assertTrue(arches.contains("s390"));
-        assertTrue(arches.contains("ppc64"));
-        assertEquals(7, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .contains("x86_64")
+                .contains("ia64")
+                .contains("s390x")
+                .contains("ppc")
+                .contains("s390")
+                .contains("ppc64")
+                .hasSize(7);
     }
 
     @Test
-    public void testParseArchesEmptyString() {
+    void parseArchesEmptyString() {
         String archString = "";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.isEmpty());
+        assertThat(arches).isEmpty();
     }
 
     @Test
-    public void testParseArchesJustComma() {
+    void parseArchesJustComma() {
         String archString = ",";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.isEmpty());
+        assertThat(arches).isEmpty();
     }
 
     @Test
-    public void testParseArchesDoubles() {
+    void parseArchesDoubles() {
         String archString = "x86,x86,x86";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("x86"));
-        assertEquals(1, arches.size());
+        assertThat(arches)
+                .contains("x86")
+                .hasSize(1);
     }
 
     @Test
-    public void testParseArchesAll() {
+    void parseArchesAll() {
         String archString = "ALL";
         Set<String> arches = Arch.parseArches(archString);
-        assertTrue(arches.contains("ALL"));
-        assertEquals(1, arches.size());
+        assertThat(arches)
+                .contains("ALL")
+                .hasSize(1);
     }
 
     @Test
-    public void testContentForConsumerExactMatch() {
-        assertTrue(Arch.contentForConsumer("i386", "i386"));
+    void contentForConsumerExactMatch() {
+        assertThat(Arch.contentForConsumer("i386", "i386")).isTrue();
     }
 
     @Test
-    public void testContentForConsumerWrongArch() {
-        assertFalse(Arch.contentForConsumer("i386", "s390x"));
+    void contentForConsumerWrongArch() {
+        assertThat(Arch.contentForConsumer("i386", "s390x")).isFalse();
     }
 
     @Test
-    public void testContentFori686ForX8664() {
-        assertFalse(Arch.contentForConsumer("i686", "x86_64"));
+    void contentFori686ForX8664() {
+        assertThat(Arch.contentForConsumer("i686", "x86_64")).isFalse();
     }
 
     @Test
-    public void testContentForConsumerX86Fori686() {
-        assertTrue(Arch.contentForConsumer("x86", "i686"));
+    void contentForConsumerX86Fori686() {
+        assertThat(Arch.contentForConsumer("x86", "i686")).isTrue();
     }
 
     @Test
-    public void testContentForConsumerX86Fori386() {
-        assertTrue(Arch.contentForConsumer("x86", "i386"));
+    void contentForConsumerX86Fori386() {
+        assertThat(Arch.contentForConsumer("x86", "i386")).isTrue();
     }
 
     @Test
-    public void testContentForConsumerX86ForX8664() {
-        assertFalse(Arch.contentForConsumer("x86", "x86_64"));
+    void contentForConsumerX86ForX8664() {
+        assertThat(Arch.contentForConsumer("x86", "x86_64")).isFalse();
     }
 
     @Test
-    public void testContentForConsumerX86Fors390x() {
-        assertFalse(Arch.contentForConsumer("x86", "s390x"));
+    void contentForConsumerX86Fors390x() {
+        assertThat(Arch.contentForConsumer("x86", "s390x")).isFalse();
     }
 
     @Test
-    public void testContentForConsumeri386Fori686() {
-        assertFalse(Arch.contentForConsumer("i686", "i386"));
+    void contentForConsumeri386Fori686() {
+        assertThat(Arch.contentForConsumer("i686", "i386")).isFalse();
     }
 
     @Test
-    public void testContentForConsumeri686Fori586() {
+    void contentForConsumeri686Fori586() {
         // an i586 can't use i686 content. Not that
         // RHEL or fedora run on an i586, but...
-        assertFalse(Arch.contentForConsumer("i686", "i586"));
+        assertThat(Arch.contentForConsumer("i686", "i586")).isFalse();
     }
 
     @Test
-    public void testContentForConsumerPpcForPpc64() {
-        assertFalse(Arch.contentForConsumer("ppc", "ppc64"));
+    void contentForConsumerPpcForPpc64() {
+        assertThat(Arch.contentForConsumer("ppc", "ppc64")).isFalse();
     }
 
     @Test
-    public void testContentForConsumerOthers() {
-        assertFalse(Arch.contentForConsumer("s390", "x86_64"));
-        assertFalse(Arch.contentForConsumer("s390x", "x86_64"));
-        assertFalse(Arch.contentForConsumer("ppc", "x86_64"));
-        assertFalse(Arch.contentForConsumer("ppc64", "x86_64"));
-        assertFalse(Arch.contentForConsumer("ia64", "x86_64"));
-        assertFalse(Arch.contentForConsumer("arm", "x86_64"));
+    void contentForConsumerOthers() {
+        assertThat(Arch.contentForConsumer("s390", "x86_64")).isFalse();
+        assertThat(Arch.contentForConsumer("s390x", "x86_64")).isFalse();
+        assertThat(Arch.contentForConsumer("ppc", "x86_64")).isFalse();
+        assertThat(Arch.contentForConsumer("ppc64", "x86_64")).isFalse();
+        assertThat(Arch.contentForConsumer("ia64", "x86_64")).isFalse();
+        assertThat(Arch.contentForConsumer("arm", "x86_64")).isFalse();
     }
 
     @Test
-    public void testContentForConsumerNoarch() {
-        assertTrue(Arch.contentForConsumer("noarch", "x86_64"));
-        assertTrue(Arch.contentForConsumer("noarch", "i386"));
-        assertTrue(Arch.contentForConsumer("noarch", "i586"));
-        assertTrue(Arch.contentForConsumer("noarch", "i686"));
-        assertTrue(Arch.contentForConsumer("noarch", "ia64"));
-        assertTrue(Arch.contentForConsumer("noarch", "ppc"));
-        assertTrue(Arch.contentForConsumer("noarch", "ppc64"));
-        assertTrue(Arch.contentForConsumer("noarch", "s390x"));
-        assertTrue(Arch.contentForConsumer("noarch", "s390"));
-        assertTrue(Arch.contentForConsumer("noarch", "z80"));
+    void contentForConsumerNoarch() {
+        assertThat(Arch.contentForConsumer("noarch", "x86_64")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "i386")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "i586")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "i686")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "ia64")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "ppc")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "ppc64")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "s390x")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "s390")).isTrue();
+        assertThat(Arch.contentForConsumer("noarch", "z80")).isTrue();
     }
 
     @Test
-    public void testContentForConsumerAll() {
-        assertTrue(Arch.contentForConsumer("ALL", "x86_64"));
-        assertTrue(Arch.contentForConsumer("ALL", "i386"));
-        assertTrue(Arch.contentForConsumer("ALL", "i586"));
-        assertTrue(Arch.contentForConsumer("ALL", "i686"));
-        assertTrue(Arch.contentForConsumer("ALL", "ia64"));
-        assertTrue(Arch.contentForConsumer("ALL", "ppc"));
-        assertTrue(Arch.contentForConsumer("ALL", "ppc64"));
-        assertTrue(Arch.contentForConsumer("ALL", "s390x"));
-        assertTrue(Arch.contentForConsumer("ALL", "s390"));
-        assertTrue(Arch.contentForConsumer("ALL", "z80"));
+    void contentForConsumerAll() {
+        assertThat(Arch.contentForConsumer("ALL", "x86_64")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "i386")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "i586")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "i686")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "ia64")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "ppc")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "ppc64")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "s390x")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "s390")).isTrue();
+        assertThat(Arch.contentForConsumer("ALL", "z80")).isTrue();
     }
 }

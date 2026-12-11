@@ -14,8 +14,6 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.jboss.resteasy.spi.ApplicationException;
 import org.junit.jupiter.api.Test;
 
@@ -23,29 +21,31 @@ import java.io.EOFException;
 
 import jakarta.ws.rs.core.Response;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 /**
  * ApplicationExceptionMapperTest
  */
 public class ApplicationExceptionMapperTest extends TestExceptionMapperBase {
 
     @Test
-    public void withCause() {
+    void withCause() {
         EOFException eofe = new EOFException("screwed");
         ApplicationException ae = new ApplicationException("oops", eofe);
         ApplicationExceptionMapper aem =
             injector.getInstance(ApplicationExceptionMapper.class);
         Response r = aem.toResponse(ae);
-        assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
         verifyMessage(r, rtmsg("oops"));
     }
 
     @Test
-    public void noCause() {
+    void noCause() {
         ApplicationException ae = new ApplicationException("oops", null);
         ApplicationExceptionMapper aem =
             injector.getInstance(ApplicationExceptionMapper.class);
         Response r = aem.toResponse(ae);
-        assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode());
         verifyMessage(r, rtmsg("oops"));
     }
 

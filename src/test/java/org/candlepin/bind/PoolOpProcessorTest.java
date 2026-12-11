@@ -38,7 +38,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 
 @ExtendWith(MockitoExtension.class)
-public class PoolOpProcessorTest {
+class PoolOpProcessorTest {
 
     @Mock
     private PoolCurator poolCurator;
@@ -52,7 +52,7 @@ public class PoolOpProcessorTest {
     }
 
     @Test
-    public void noPoolsToCreate() {
+    void noPoolsToCreate() {
         PoolOperations operations = new PoolOperations();
 
         processor.process(operations);
@@ -62,7 +62,7 @@ public class PoolOpProcessorTest {
     }
 
     @Test
-    public void testCreatePools() {
+    void createPools() {
         Owner owner = TestUtil.createOwner();
         Product product = TestUtil.createProduct();
         PoolOperations operations = new PoolOperations();
@@ -77,7 +77,7 @@ public class PoolOpProcessorTest {
     }
 
     @Test
-    public void testUpdateQuantities() {
+    void updateQuantities() {
         Owner owner = TestUtil.createOwner();
         Product product = TestUtil.createProduct();
         PoolOperations operations = new PoolOperations();

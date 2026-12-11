@@ -14,7 +14,7 @@
  */
 package org.candlepin.guice;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,26 +30,26 @@ import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-public class I18nProviderTest {
+class I18nProviderTest {
 
     private HttpServletRequest request;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.request = mock(HttpServletRequest.class);
     }
 
     @Test
-    public void shouldDefaultToUsLocale() {
+    void shouldDefaultToUsLocale() {
         I18nProvider provider = new I18nProvider(() -> this.request);
 
         I18n i18n = provider.get();
 
-        assertEquals(Locale.US, i18n.getLocale());
+        assertThat(i18n.getLocale()).isEqualTo(Locale.US);
     }
 
     @Test
-    public void shouldHandleConcurrentAccess() {
+    void shouldHandleConcurrentAccess() {
         when(this.request.getLocale()).thenReturn(Locale.FRANCE);
         I18nProvider provider = new I18nProvider(() -> this.request);
         CountDownLatch readyCounter = new CountDownLatch(5);
@@ -65,7 +65,7 @@ public class I18nProviderTest {
         awaitAll(doneCounter);
 
         for (Worker worker : workers) {
-            assertEquals(Locale.FRANCE, worker.result().getLocale());
+            assertThat(worker.result().getLocale()).isEqualTo(Locale.FRANCE);
         }
     }
 

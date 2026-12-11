@@ -14,12 +14,12 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.jboss.resteasy.spi.BadRequestException;
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.core.Response;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.ws.rs.core.Response.Status;
 
 /**
@@ -29,23 +29,23 @@ public class BadRequestExceptionMapperTest extends TestExceptionMapperBase {
     private BadRequestExceptionMapper rem;
 
     @Test
-    public void extractIllegalValue() {
+    void extractIllegalValue() {
         rem = injector.getInstance(BadRequestExceptionMapper.class);
         String foo = "jakarta.ws.rs.SomeThing(\"paramName\") value is 'strVal' for";
         BadRequestException bre = new BadRequestException(foo);
         Response r = rem.toResponse(bre);
 
-        assertEquals(Status.BAD_REQUEST.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Status.BAD_REQUEST.getStatusCode());
         verifyMessage(r, "strVal is not a valid value for paramName");
     }
 
     @Test
-    public void emptyMessage() {
+    void emptyMessage() {
         rem = injector.getInstance(BadRequestExceptionMapper.class);
         BadRequestException bre = new BadRequestException("");
         Response r = rem.toResponse(bre);
 
-        assertEquals(Status.BAD_REQUEST.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Status.BAD_REQUEST.getStatusCode());
         verifyMessage(r, "Bad Request");
     }
 

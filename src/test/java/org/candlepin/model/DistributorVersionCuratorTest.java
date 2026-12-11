@@ -15,7 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -27,18 +26,18 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import java.util.List;
 import java.util.Set;
 
-public class DistributorVersionCuratorTest extends DatabaseTestFixture {
+class DistributorVersionCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testFindByNameWithInvalidName(String name) {
+    void findByNameWithInvalidName(String name) {
         DistributorVersion actual = distributorVersionCurator.findByName(name);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testFindByNameWithNoExistingDistributorVersion() {
+    void findByNameWithNoExistingDistributorVersion() {
         DistributorVersion version = new DistributorVersion();
         version.setDisplayName(TestUtil.randomString());
         version.setName(TestUtil.randomString());
@@ -46,11 +45,11 @@ public class DistributorVersionCuratorTest extends DatabaseTestFixture {
 
         DistributorVersion actual = distributorVersionCurator.findByName(TestUtil.randomString());
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testFindByNameWithExistingDistributorVersion() {
+    void findByNameWithExistingDistributorVersion() {
         DistributorVersion version1 = new DistributorVersion();
         version1.setDisplayName(TestUtil.randomString());
         version1.setName(TestUtil.randomString());
@@ -69,16 +68,15 @@ public class DistributorVersionCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindByNameSearchWithNullName() {
+    void findByNameSearchWithNullName() {
         List<DistributorVersion> actual = distributorVersionCurator.findByNameSearch(null);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testFindByNameSearch() {
+    void findByNameSearch() {
         String name = TestUtil.randomString();
         DistributorVersion version1 = new DistributorVersion();
         version1.setDisplayName(TestUtil.randomString());
@@ -100,22 +98,20 @@ public class DistributorVersionCuratorTest extends DatabaseTestFixture {
             .findByNameSearch(substringOfName);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(version1, version2);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testFindByCapabilityWithInvalidCapabilityName(String name) {
+    void findByCapabilityWithInvalidCapabilityName(String name) {
         List<DistributorVersion> actual = distributorVersionCurator.findByCapability(name);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testFindByCapability() {
+    void findByCapability() {
         DistributorVersionCapability capability1 = new DistributorVersionCapability();
         capability1.setName(TestUtil.randomString());
 

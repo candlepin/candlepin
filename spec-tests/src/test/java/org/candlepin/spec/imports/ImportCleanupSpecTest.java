@@ -46,12 +46,12 @@ import java.util.List;
 
 @SpecTest
 @OnlyInStandalone
-public class ImportCleanupSpecTest {
+class ImportCleanupSpecTest {
 
     private static ApiClient adminClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -73,7 +73,7 @@ public class ImportCleanupSpecTest {
     }
 
     @Test
-    public void shouldRemoveStackDerivedPoolWhenParentPoolIsAbsentFromManifest() throws Exception {
+    void shouldRemoveStackDerivedPoolWhenParentPoolIsAbsentFromManifest() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         // Create and import a manifest that has a VDC (virtual datacenter) subscription

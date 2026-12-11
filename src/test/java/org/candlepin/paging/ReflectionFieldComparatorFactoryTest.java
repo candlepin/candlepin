@@ -14,10 +14,9 @@
  */
 package org.candlepin.paging;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,8 +24,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
-
-public class ReflectionFieldComparatorFactoryTest {
+class ReflectionFieldComparatorFactoryTest {
 
     private <T> ReflectionFieldComparatorFactory<T> buildFactory(Class<T> type, String defaultFieldName) {
         return new ReflectionFieldComparatorFactory<>(type, defaultFieldName);
@@ -37,19 +35,18 @@ public class ReflectionFieldComparatorFactoryTest {
     }
 
     @Test
-    public void testFactoryRequiresTypeAtBuildTime() {
-        assertThrows(IllegalArgumentException.class,
-            () -> new ReflectionFieldComparatorFactory<>(null, "default field name"));
+    void factoryRequiresTypeAtBuildTime() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new ReflectionFieldComparatorFactory<>(null, "default field name"));
     }
 
     @Test
-    public void testFactoryPermitsNullDefaultFieldName() {
+    void factoryPermitsNullDefaultFieldName() {
         assertDoesNotThrow(() -> new ReflectionFieldComparatorFactory<>(Object.class, null));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "myField", "MyField" })
-    public void testMethodFoundWithGetPrefix(String fieldName) {
+    void methodFoundWithGetPrefix(String fieldName) {
         Object obj = new Object() {
             public String getMyField() {
                 return "some value";
@@ -57,12 +54,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNotNull(factory.getComparator(fieldName));
+        assertThat(factory.getComparator(fieldName)).isNotNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "isPresent", "IsPresent" })
-    public void testMethodFoundWithIsPrefix(String fieldName) {
+    void methodFoundWithIsPrefix(String fieldName) {
         Object obj = new Object() {
             public Boolean getIsPresent() {
                 return true;
@@ -70,12 +67,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNotNull(factory.getComparator(fieldName));
+        assertThat(factory.getComparator(fieldName)).isNotNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "hasMoreFields", "HasMoreFields" })
-    public void testMethodFoundWithHasPrefix(String fieldName) {
+    void methodFoundWithHasPrefix(String fieldName) {
         Object obj = new Object() {
             public Boolean getHasMoreFields() {
                 return false;
@@ -83,12 +80,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNotNull(factory.getComparator(fieldName));
+        assertThat(factory.getComparator(fieldName)).isNotNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "a", "A" })
-    public void testMethodNameMayBeReallyShort(String fieldName) {
+    void methodNameMayBeReallyShort(String fieldName) {
         Object obj = new Object() {
             public String getA() {
                 return "A";
@@ -96,11 +93,11 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNotNull(factory.getComparator(fieldName));
+        assertThat(factory.getComparator(fieldName)).isNotNull();
     }
 
     @Test
-    public void testMethodMustNotRequireParameters() {
+    void methodMustNotRequireParameters() {
         Object obj = new Object() {
             public Boolean hasMethodWithParams(String p1) {
                 return true;
@@ -108,11 +105,11 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNull(factory.getComparator("MethodWithParams"));
+        assertThat(factory.getComparator("MethodWithParams")).isNull();
     }
 
     @Test
-    public void testMethodMustReturnAValue() {
+    void methodMustReturnAValue() {
         Object obj = new Object() {
             public void hasVoidMethod() {
                 // empty
@@ -120,11 +117,11 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNull(factory.getComparator("VoidMethod"));
+        assertThat(factory.getComparator("VoidMethod")).isNull();
     }
 
     @Test
-    public void testMethodMustReturnComparableValue() {
+    void methodMustReturnComparableValue() {
         Object obj = new Object() {
             public Object getNonConformingValue() {
                 return true;
@@ -132,13 +129,13 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass());
-        assertNull(factory.getComparator("NonConformingValue"));
+        assertThat(factory.getComparator("NonConformingValue")).isNull();
     }
 
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = { "", " ", "   " })
-    public void testFactoryIgnoresDefaultForStandardLookup(String emptyFieldName) {
+    void factoryIgnoresDefaultForStandardLookup(String emptyFieldName) {
         Object obj = new Object() {
             public String getFieldTwo() {
                 return "field two";
@@ -146,12 +143,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), "FieldTwo");
-        assertNull(factory.getComparator(emptyFieldName));
+        assertThat(factory.getComparator(emptyFieldName)).isNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "myField", "MyField" })
-    public void testDefaultMethodFoundWithGetPrefix(String fieldName) {
+    void defaultMethodFoundWithGetPrefix(String fieldName) {
         Object obj = new Object() {
             public String getMyField() {
                 return "some value";
@@ -159,12 +156,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), fieldName);
-        assertNotNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNotNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "isPresent", "IsPresent" })
-    public void testDefaultMethodFoundWithIsPrefix(String fieldName) {
+    void defaultMethodFoundWithIsPrefix(String fieldName) {
         Object obj = new Object() {
             public Boolean getIsPresent() {
                 return true;
@@ -172,12 +169,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), fieldName);
-        assertNotNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNotNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "hasMoreFields", "HasMoreFields" })
-    public void testDefaultMethodFoundWithHasPrefix(String fieldName) {
+    void defaultMethodFoundWithHasPrefix(String fieldName) {
         Object obj = new Object() {
             public Boolean getHasMoreFields() {
                 return false;
@@ -185,12 +182,12 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), fieldName);
-        assertNotNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNotNull();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "a", "A" })
-    public void testDefaultMethodNameMayBeReallyShort(String fieldName) {
+    void defaultMethodNameMayBeReallyShort(String fieldName) {
         Object obj = new Object() {
             public String getA() {
                 return "A";
@@ -198,11 +195,11 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), fieldName);
-        assertNotNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNotNull();
     }
 
     @Test
-    public void testDefaultMethodMustNotRequireParameters() {
+    void defaultMethodMustNotRequireParameters() {
         Object obj = new Object() {
             public Boolean hasMethodWithParams(String p1) {
                 return true;
@@ -210,11 +207,11 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), "MethodWithParams");
-        assertNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNull();
     }
 
     @Test
-    public void testDefaultMethodMustReturnAValue() {
+    void defaultMethodMustReturnAValue() {
         Object obj = new Object() {
             public void hasVoidMethod() {
                 // empty
@@ -222,11 +219,11 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), "VoidMethod");
-        assertNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNull();
     }
 
     @Test
-    public void testDefaultMethodMustReturnComparableValue() {
+    void defaultMethodMustReturnComparableValue() {
         Object obj = new Object() {
             public Object getNonConformingValue() {
                 return true;
@@ -234,7 +231,7 @@ public class ReflectionFieldComparatorFactoryTest {
         };
 
         ReflectionFieldComparatorFactory<?> factory = this.buildFactory(obj.getClass(), "NonConformingValue");
-        assertNull(factory.getDefaultComparator());
+        assertThat(factory.getDefaultComparator()).isNull();
     }
 
 }

@@ -15,10 +15,7 @@
 package org.candlepin.dto.shim;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -49,7 +46,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
-public class SubscriptionInfoTranslatorTest extends AbstractTranslatorTest<SubscriptionInfo, SubscriptionDTO,
+class SubscriptionInfoTranslatorTest extends AbstractTranslatorTest<SubscriptionInfo, SubscriptionDTO,
     SubscriptionInfoTranslator> {
 
     protected SubscriptionInfoTranslator translator = new SubscriptionInfoTranslator();
@@ -143,31 +140,31 @@ public class SubscriptionInfoTranslatorTest extends AbstractTranslatorTest<Subsc
     @SuppressWarnings("checkstyle:methodlength")
     protected void verifyOutput(SubscriptionInfo source, SubscriptionDTO dest, boolean childrenGenerated) {
         if (source == null) {
-            assertNull(dest);
+            assertThat(dest).isNull();
             return;
         }
 
-        assertEquals(source.getId(), dest.getId());
-        assertEquals(source.getLastModified(), Util.toDate(dest.getLastModified()));
-        assertEquals(source.getStartDate(), Util.toDate(dest.getStartDate()));
-        assertEquals(source.getEndDate(), Util.toDate(dest.getEndDate()));
-        assertEquals(source.getAccountNumber(), dest.getAccountNumber());
-        assertEquals(source.getContractNumber(), dest.getContractNumber());
-        assertEquals(source.getOrderNumber(), dest.getOrderNumber());
-        assertEquals(source.getQuantity(), dest.getQuantity());
-        assertEquals(source.getUpstreamConsumerId(), dest.getUpstreamConsumerId());
-        assertEquals(source.getUpstreamEntitlementId(), dest.getUpstreamEntitlementId());
-        assertEquals(source.getUpstreamPoolId(), dest.getUpstreamPoolId());
+        assertThat(dest.getId()).isEqualTo(source.getId());
+        assertThat(Util.toDate(dest.getLastModified())).isEqualTo(source.getLastModified());
+        assertThat(Util.toDate(dest.getStartDate())).isEqualTo(source.getStartDate());
+        assertThat(Util.toDate(dest.getEndDate())).isEqualTo(source.getEndDate());
+        assertThat(dest.getAccountNumber()).isEqualTo(source.getAccountNumber());
+        assertThat(dest.getContractNumber()).isEqualTo(source.getContractNumber());
+        assertThat(dest.getOrderNumber()).isEqualTo(source.getOrderNumber());
+        assertThat(dest.getQuantity()).isEqualTo(source.getQuantity());
+        assertThat(dest.getUpstreamConsumerId()).isEqualTo(source.getUpstreamConsumerId());
+        assertThat(dest.getUpstreamEntitlementId()).isEqualTo(source.getUpstreamEntitlementId());
+        assertThat(dest.getUpstreamPoolId()).isEqualTo(source.getUpstreamPoolId());
 
         // Validate other children that require the model translator
         if (!childrenGenerated) {
-            assertNull(dest.getCdn());
-            assertNull(dest.getCertificate());
-            assertNull(dest.getOwner());
-            assertNull(dest.getProduct());
-            assertNull(dest.getDerivedProduct());
-            assertTrue(dest.getProvidedProducts().isEmpty());
-            assertTrue(dest.getDerivedProvidedProducts().isEmpty());
+            assertThat(dest.getCdn()).isNull();
+            assertThat(dest.getCertificate()).isNull();
+            assertThat(dest.getOwner()).isNull();
+            assertThat(dest.getProduct()).isNull();
+            assertThat(dest.getDerivedProduct()).isNull();
+            assertThat(dest.getProvidedProducts()).isEmpty();
+            assertThat(dest.getDerivedProvidedProducts()).isEmpty();
         }
         else {
             this.certificateTranslatorTest
@@ -178,34 +175,33 @@ public class SubscriptionInfoTranslatorTest extends AbstractTranslatorTest<Subsc
             ProductInfo srcDerived = null;
 
             if (srcProduct != null) {
-                assertEquals(srcProduct.getId(), dest.getProduct().getId());
-                assertEquals(srcProduct.getName(), dest.getProduct().getName());
-                assertEquals(srcProduct.getAttributes(), Util.toMap(dest.getProduct().getAttributes()));
+                assertThat(dest.getProduct().getId()).isEqualTo(srcProduct.getId());
+                assertThat(dest.getProduct().getName()).isEqualTo(srcProduct.getName());
+                assertThat(Util.toMap(dest.getProduct().getAttributes())).containsExactlyInAnyOrderEntriesOf(srcProduct.getAttributes());
 
                 verifyProductCollection(srcProduct.getProvidedProducts(), dest.getProvidedProducts());
 
                 srcDerived = srcProduct.getDerivedProduct();
             }
             else {
-                assertNull(dest.getProduct().getId());
-                assertNull(dest.getProduct().getName());
-                assertNull(dest.getProduct().getAttributes());
+                assertThat(dest.getProduct().getId()).isNull();
+                assertThat(dest.getProduct().getName()).isNull();
+                assertThat(dest.getProduct().getAttributes()).isNull();
 
                 verifyProductCollection(null, dest.getProvidedProducts());
             }
 
             if (srcDerived != null) {
-                assertEquals(srcDerived.getId(), dest.getDerivedProduct().getId());
-                assertEquals(srcDerived.getName(), dest.getDerivedProduct().getName());
-                assertEquals(srcDerived.getAttributes(),
-                    Util.toMap(dest.getDerivedProduct().getAttributes()));
+                assertThat(dest.getDerivedProduct().getId()).isEqualTo(srcDerived.getId());
+                assertThat(dest.getDerivedProduct().getName()).isEqualTo(srcDerived.getName());
+                assertThat(Util.toMap(dest.getDerivedProduct().getAttributes())).containsExactlyInAnyOrderEntriesOf(srcDerived.getAttributes());
 
                 verifyProductCollection(srcDerived.getProvidedProducts(), dest.getDerivedProvidedProducts());
             }
             else {
-                assertNull(dest.getDerivedProduct().getId());
-                assertNull(dest.getDerivedProduct().getName());
-                assertNull(dest.getDerivedProduct().getAttributes());
+                assertThat(dest.getDerivedProduct().getId()).isNull();
+                assertThat(dest.getDerivedProduct().getName()).isNull();
+                assertThat(dest.getDerivedProduct().getAttributes()).isNull();
 
                 verifyProductCollection(null, dest.getDerivedProvidedProducts());
             }
@@ -225,7 +221,7 @@ public class SubscriptionInfoTranslatorTest extends AbstractTranslatorTest<Subsc
     private static void verifyProductCollection(Collection<? extends ProductInfo> source,
         Collection<ProductDTO> output) {
         if (source == null) {
-            assertNull(output);
+            assertThat(output).isNull();
             return;
         }
 
@@ -235,17 +231,17 @@ public class SubscriptionInfoTranslatorTest extends AbstractTranslatorTest<Subsc
         Map<String, ProductDTO> outProductMap = output.stream()
             .collect(Collectors.toMap(ProductDTO::getId, Function.identity()));
 
-        assertEquals(srcProductMap.keySet(), outProductMap.keySet());
+        assertThat(outProductMap.keySet()).isEqualTo(srcProductMap.keySet());
 
         for (String id : srcProductMap.keySet()) {
             ProductInfo srcProduct = srcProductMap.get(id);
             ProductDTO outProduct = outProductMap.get(id);
 
-            assertNotNull(srcProduct);
-            assertNotNull(outProduct);
+            assertThat(srcProduct).isNotNull();
+            assertThat(outProduct).isNotNull();
 
-            assertEquals(srcProduct.getId(), outProduct.getId());
-            assertEquals(srcProduct.getName(), outProduct.getName());
+            assertThat(outProduct.getId()).isEqualTo(srcProduct.getId());
+            assertThat(outProduct.getName()).isEqualTo(srcProduct.getName());
         }
     }
 }

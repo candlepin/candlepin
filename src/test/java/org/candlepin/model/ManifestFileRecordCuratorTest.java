@@ -14,9 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.sync.file.ManifestFileType;
 import org.candlepin.test.DatabaseTestFixture;
@@ -31,14 +29,13 @@ import java.nio.file.Path;
 import java.util.Calendar;
 
 
-
-public class ManifestFileRecordCuratorTest extends DatabaseTestFixture {
+class ManifestFileRecordCuratorTest extends DatabaseTestFixture {
 
     private File tempFile;
     private ManifestFileRecord record;
 
     @BeforeEach
-    public void setupTest() throws Exception {
+    void setupTest() throws Exception {
         Path temp = Files.createTempFile("test-manifest", ".zip");
         tempFile = temp.toFile();
         record = manifestFileRecordCurator.createFile(ManifestFileType.EXPORT, tempFile,
@@ -46,29 +43,29 @@ public class ManifestFileRecordCuratorTest extends DatabaseTestFixture {
     }
 
     @AfterEach
-    public void tearDownTest() {
+    void tearDownTest() {
         tempFile.delete();
     }
 
     @Test
-    public void testDeleteById() throws Exception {
-        assertNotNull(record);
-        assertTrue(manifestFileRecordCurator.deleteById(record.getId()));
+    void deleteById() throws Exception {
+        assertThat(record).isNotNull();
+        assertThat(manifestFileRecordCurator.deleteById(record.getId())).isTrue();
     }
 
     @Test
-    public void testFindFile() throws Exception {
-        assertNotNull(manifestFileRecordCurator.findFile(record.getId()));
+    void findFile() throws Exception {
+        assertThat(manifestFileRecordCurator.findFile(record.getId())).isNotNull();
     }
 
     @Test
-    public void testDeleteExpired() throws Exception {
+    void deleteExpired() throws Exception {
         Calendar cal = Calendar.getInstance();
         manifestFileRecordCurator.createFile(ManifestFileType.EXPORT, tempFile, "principalId", "ownerId");
 
         cal.add(Calendar.HOUR_OF_DAY, -4);
-        assertEquals(0, manifestFileRecordCurator.deleteExpired(cal.getTime()));
+        assertThat(manifestFileRecordCurator.deleteExpired(cal.getTime())).isZero();
         cal.add(Calendar.HOUR_OF_DAY, 8);
-        assertEquals(2, manifestFileRecordCurator.deleteExpired(cal.getTime()));
+        assertThat(manifestFileRecordCurator.deleteExpired(cal.getTime())).isEqualTo(2);
     }
 }

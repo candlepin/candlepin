@@ -80,7 +80,7 @@ class HostedTestSpecTest {
 
         List<SubscriptionDTO> found = hosted.listSubscriptions();
 
-        assertThat(found).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(found).isNotEmpty();
     }
 
     @Test
@@ -124,7 +124,7 @@ class HostedTestSpecTest {
 
         List<ProductDTO> foundProducts = hosted.listProducts();
 
-        assertThat(foundProducts).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(foundProducts).isNotEmpty();
     }
 
     @Test
@@ -169,7 +169,7 @@ class HostedTestSpecTest {
 
         List<ContentDTO> found = hosted.listContent();
 
-        assertThat(found).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(found).isNotEmpty();
     }
 
     @Test

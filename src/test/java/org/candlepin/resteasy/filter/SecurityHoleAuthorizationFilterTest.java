@@ -15,9 +15,9 @@
 
 package org.candlepin.resteasy.filter;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -97,7 +97,7 @@ public class SecurityHoleAuthorizationFilterTest {
     private SecurityHoleAuthorizationFilter interceptor;
 
     @BeforeEach
-    public void setUp() throws URISyntaxException, NoSuchMethodException {
+    void setUp() throws URISyntaxException, NoSuchMethodException {
         Injector injector = GuiceExtension.getInjector();
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
 
@@ -110,64 +110,66 @@ public class SecurityHoleAuthorizationFilterTest {
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         ResteasyContext.clearContextData();
     }
 
     @Test
-    public void testRunFilterWithAnonymousCloudConsumerPrincipalAndOrgNotCreated() {
+    void runFilterWithAnonymousCloudConsumerPrincipalAndOrgNotCreated() {
         setupAnonymousCloudConsumerPrincipal();
         when(mockCloudAdapter.checkCloudAccountOrgIsReady(anyString(), any(), anyString())).thenReturn(
             "owner_key");
         when(mockOwnerCurator.existsByKey(anyString())).thenReturn(false);
 
-        TooManyRequestsException thrown = assertThrows(TooManyRequestsException.class, () -> {
-            interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals());
-        });
+        ContainerRequestContext requestOpenToActivationKeyAndCloudPrincipals = requestOpenToActivationKeyAndCloudPrincipals();
+
+        TooManyRequestsException thrown = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() ->
+            interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals)).actual();
         assertRetryAfterHeader(SecurityHoleAuthorizationFilter.ORG_NOT_CREATED_IN_CANDLEPIN, thrown);
     }
 
     @Test
-    public void testRunFilterWithAnonymousCloudConsumerPrincipalAndOrgDoesNotHavePools() {
+    void runFilterWithAnonymousCloudConsumerPrincipalAndOrgDoesNotHavePools() {
         setupAnonymousCloudConsumerPrincipal();
         when(mockOwnerCurator.existsByKey(anyString())).thenReturn(true);
         when(mockCloudAdapter.checkCloudAccountOrgIsReady(anyString(), any(), anyString())).thenReturn(
             "owner_key");
         when(mockPoolCurator.hasPoolsForProducts(anyString(), any())).thenReturn(false);
 
-        TooManyRequestsException thrown = assertThrows(TooManyRequestsException.class, () -> {
-            interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals());
-        });
+        ContainerRequestContext requestOpenToActivationKeyAndCloudPrincipals = requestOpenToActivationKeyAndCloudPrincipals();
+
+        TooManyRequestsException thrown = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() ->
+            interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals)).actual();
         assertRetryAfterHeader(SecurityHoleAuthorizationFilter.ORG_DOES_NOT_HAVE_POOLS, thrown);
     }
 
     @Test
-    public void testRunFilterWithAnonymousCloudConsumerPrincipalAndOrgDoesNotExistAtAll() {
+    void runFilterWithAnonymousCloudConsumerPrincipalAndOrgDoesNotExistAtAll() {
         setupAnonymousCloudConsumerPrincipal();
         when(mockOwnerCurator.existsByKey(anyString())).thenReturn(true);
         when(mockCloudAdapter.checkCloudAccountOrgIsReady(anyString(), any(), anyString())).thenThrow(
             OrgForCloudAccountNotCreatedYetException.class);
 
-        TooManyRequestsException thrown = assertThrows(TooManyRequestsException.class, () -> {
-            interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals());
-        });
+        ContainerRequestContext requestOpenToActivationKeyAndCloudPrincipals = requestOpenToActivationKeyAndCloudPrincipals();
+
+        TooManyRequestsException thrown = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() ->
+            interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals)).actual();
         assertRetryAfterHeader(SecurityHoleAuthorizationFilter.ORG_DOES_NOT_EXIST_AT_ALL, thrown);
     }
 
     @Test
-    public void testRunFilterWithAnonymousCloudConsumerPrincipalAndCloudAccountNotEntitledYet() {
+    void runFilterWithAnonymousCloudConsumerPrincipalAndCloudAccountNotEntitledYet() {
         setupAnonymousCloudConsumerPrincipal();
         when(mockOwnerCurator.existsByKey(anyString())).thenReturn(true);
         when(mockCloudAdapter.checkCloudAccountOrgIsReady(anyString(), any(), anyString())).thenThrow(
             OrgForCloudAccountNotEntitledYetException.class);
 
-        TooManyRequestsException thrown = assertThrows(TooManyRequestsException.class,
-            () -> interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals()));
+        TooManyRequestsException thrown = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() -> interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals())).actual();
         assertRetryAfterHeader(SecurityHoleAuthorizationFilter.ORG_IS_NOT_ENTITLED, thrown);
     }
 
     @Test
-    public void testRunFilterWithAnonymousCloudConsumerPrincipalThatShouldPass() {
+    void runFilterWithAnonymousCloudConsumerPrincipalThatShouldPass() {
         setupAnonymousCloudConsumerPrincipal();
         when(mockOwnerCurator.existsByKey(anyString())).thenReturn(true);
         when(mockCloudAdapter.checkCloudAccountOrgIsReady(anyString(), any(), anyString())).thenReturn(
@@ -178,26 +180,26 @@ public class SecurityHoleAuthorizationFilterTest {
     }
 
     @Test
-    public void testRunFilterWithCloudConsumerPrincipalThatShouldPass() {
+    void runFilterWithCloudConsumerPrincipalThatShouldPass() {
         setupCloudConsumerPrincipal();
         interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals());
     }
 
     @Test
-    public void testRunFilterWithActivationKeyPrincipalThatShouldPass() {
+    void runFilterWithActivationKeyPrincipalThatShouldPass() {
         setupActivationKeyPrincipal();
         interceptor.runFilter(requestOpenToActivationKeyAndCloudPrincipals());
     }
 
     @Test
-    public void testRunFilterWithConsumerPrincipalThatShouldPass() {
+    void runFilterWithConsumerPrincipalThatShouldPass() {
         setupConsumerPrincipal();
         interceptor.runFilter(requestOpenToConsumerPrincipal());
     }
 
     @ParameterizedTest
     @MethodSource("principals")
-    public void shouldForbidAccessWithoutSecurityHole(Principal principal) {
+    void shouldForbidAccessWithoutSecurityHole(Principal principal) {
         when(mockSecurityContext.getUserPrincipal()).thenReturn(principal);
 
         assertThatThrownBy(() -> interceptor.runFilter(requestClosedToSpecificPrincipals()))
@@ -241,7 +243,7 @@ public class SecurityHoleAuthorizationFilterTest {
     }
 
     private void assertRetryAfterHeader(int expectedTime, TooManyRequestsException exception) {
-        assertEquals(expectedTime, exception.getRetryAfterTime());
+        assertThat(exception.getRetryAfterTime()).isEqualTo(expectedTime);
     }
 
     /**

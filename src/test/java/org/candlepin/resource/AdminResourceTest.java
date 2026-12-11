@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -28,31 +28,30 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-
 /**
  * AdminResourceTest
  */
-public class AdminResourceTest {
+class AdminResourceTest {
 
     private AdminResource ar;
     private EventSink sink;
 
     @BeforeEach
-    public void init() {
+    void init() {
         sink = mock(EventSink.class);
         ar = new AdminResource(sink);
     }
 
     @Test
-    public void testQueueStats() {
+    void queueStats() {
         when(sink.getQueueInfo()).thenReturn(new ArrayList<>());
-        assertEquals(0, ar.getQueueStats().size());
+        assertThat(ar.getQueueStats()).hasSize(0);
 
         List<QueueStatus> mockQueueStats = new ArrayList();
         mockQueueStats.add(new QueueStatus().queueName("test-1").pendingMessageCount(10L));
         mockQueueStats.add(new QueueStatus().queueName("test-2").pendingMessageCount(2L));
 
         when(sink.getQueueInfo()).thenReturn(mockQueueStats);
-        assertEquals(2, ar.getQueueStats().size());
+        assertThat(ar.getQueueStats()).hasSize(2);
     }
 }

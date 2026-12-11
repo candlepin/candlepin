@@ -14,15 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.equalToIgnoringCase;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.not;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
@@ -48,7 +40,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -153,7 +144,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindConsumersByOwner() {
+    void findConsumersByOwner() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Owner owner = created.stream()
@@ -165,7 +156,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> owner.getId().equals(consumer.getOwnerId()))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setOwner(owner);
@@ -173,17 +164,17 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertEquals(owner.getId(), consumer.getOwnerId());
+            assertThat(consumer.getOwnerId()).isEqualTo(owner.getId());
         }
     }
 
     @Test
-    public void testFindConsumersByOwnerNoMatch() {
+    void findConsumersByOwnerNoMatch() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Owner owner = this.createOwner();
@@ -195,13 +186,13 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
     @Test
-    public void testFindConsumersByUsername() {
+    void findConsumersByUsername() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String username = created.stream()
@@ -213,7 +204,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> username.equals(consumer.getUsername()))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setUsername(username);
@@ -221,17 +212,17 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertEquals(username, consumer.getUsername());
+            assertThat(consumer.getUsername()).isEqualTo(username);
         }
     }
 
     @Test
-    public void testFindConsumersByUsernameNoMatch() {
+    void findConsumersByUsernameNoMatch() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String username = "bad username";
@@ -243,22 +234,22 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
     @Test
-    public void testFindConsumersByUuids() {
+    void findConsumersByUuids() {
         List<Consumer> created = this.createConsumersForQueryTests();
-        assertTrue(created.size() > 3);
+        assertThat(created.size()).isGreaterThan(3);
 
         List<String> expectedUuids = created.subList(1, 3).stream()
             .map(Consumer::getUuid)
             .collect(Collectors.toList());
 
         long expected = expectedUuids.size();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setUuids(expectedUuids);
@@ -266,19 +257,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertThat(expectedUuids, hasItem(consumer.getUuid()));
+            assertThat(expectedUuids).contains(consumer.getUuid());
         }
     }
 
     @Test
-    public void testFindConsumersByUuidsWithExtraneous() {
+    void findConsumersByUuidsWithExtraneous() {
         List<Consumer> created = this.createConsumersForQueryTests();
-        assertTrue(created.size() > 3);
+        assertThat(created.size()).isGreaterThan(3);
 
         List<String> expectedUuids = created.subList(1, 3).stream()
             .map(Consumer::getUuid)
@@ -286,7 +277,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<String> extraneousUuids = Arrays.asList("bad_uuid-1", "bad_uuid-2", "bad_uuid-3");
 
         long expected = expectedUuids.size();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<String> uuids = new LinkedList<>();
         uuids.addAll(expectedUuids);
@@ -298,18 +289,18 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertThat(expectedUuids, hasItem(consumer.getUuid()));
-            assertThat(extraneousUuids, not(hasItem(consumer.getUuid())));
+            assertThat(expectedUuids).contains(consumer.getUuid());
+            assertThat(extraneousUuids).doesNotContain(consumer.getUuid());
         }
     }
 
     @Test
-    public void testFindConsumersByUuidsNoMatch() {
+    void findConsumersByUuidsNoMatch() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         List<String> extraneousUuids = Arrays.asList("bad_uuid-1", "bad_uuid-2", "bad_uuid-3");
@@ -321,13 +312,13 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
     @Test
-    public void testFindConsumersByTypes() {
+    void findConsumersByTypes() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Set<String> typeIds = created.stream()
@@ -345,7 +336,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expectedTypeIds.contains(consumer.getTypeId()))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setTypes(expectedTypes);
@@ -353,17 +344,17 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertThat(expectedTypeIds, hasItem(consumer.getTypeId()));
+            assertThat(expectedTypeIds).contains(consumer.getTypeId());
         }
     }
 
     @Test
-    public void testFindConsumersByTypesWithExtraneous() {
+    void findConsumersByTypesWithExtraneous() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Set<String> typeIds = created.stream()
@@ -389,7 +380,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expectedTypeIds.contains(consumer.getTypeId()))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<ConsumerType> searchTypes = new LinkedList<>();
         searchTypes.addAll(expectedTypes);
@@ -401,18 +392,18 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertThat(expectedTypeIds, hasItem(consumer.getTypeId()));
-            assertThat(extraneousTypeIds, not(hasItem(consumer.getTypeId())));
+            assertThat(expectedTypeIds).contains(consumer.getTypeId());
+            assertThat(extraneousTypeIds).doesNotContain(consumer.getTypeId());
         }
     }
 
     @Test
-    public void testFindConsumersByTypesNoMatch() {
+    void findConsumersByTypesNoMatch() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         List<ConsumerType> extraneousTypes = Stream.generate(this::createConsumerType)
@@ -427,13 +418,13 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
     @Test
-    public void testFindConsumersByHypervisorIds() {
+    void findConsumersByHypervisorIds() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Set<String> hypervisorIds = created.stream()
@@ -446,7 +437,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
             .collect(Collectors.toSet());
 
         long expected = expectedHids.size();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setHypervisorIds(expectedHids);
@@ -454,18 +445,18 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer.getHypervisorId());
-            assertThat(expectedHids, hasItem(consumer.getHypervisorId().getHypervisorId()));
+            assertThat(consumer.getHypervisorId()).isNotNull();
+            assertThat(expectedHids).contains(consumer.getHypervisorId().getHypervisorId());
         }
     }
 
     @Test
-    public void testFindConsumersByHypervisorIdsWithExtraneous() {
+    void findConsumersByHypervisorIdsWithExtraneous() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Set<String> hypervisorIds = created.stream()
@@ -480,7 +471,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<String> extraneousHids = Arrays.asList("bad_hv-1", "bad_hv-2", "bad_hv-3");
 
         long expected = expectedHids.size();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<String> hids = new LinkedList<>();
         hids.addAll(expectedHids);
@@ -492,20 +483,20 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer.getHypervisorId());
+            assertThat(consumer.getHypervisorId()).isNotNull();
 
-            assertThat(expectedHids, hasItem(consumer.getHypervisorId().getHypervisorId()));
-            assertThat(extraneousHids, not(hasItem(consumer.getHypervisorId().getHypervisorId())));
+            assertThat(expectedHids).contains(consumer.getHypervisorId().getHypervisorId());
+            assertThat(extraneousHids).doesNotContain(consumer.getHypervisorId().getHypervisorId());
         }
     }
 
     @Test
-    public void testFindConsumersByHypervisorIdsNoMatch() {
+    void findConsumersByHypervisorIdsNoMatch() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         List<String> extraneousHids = Arrays.asList("bad_hv-1", "bad_hv-2", "bad_hv-3");
@@ -517,20 +508,20 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
     @Test
-    public void testFindConsumersByHypervisorIdsWithNull() {
+    void findConsumersByHypervisorIdsWithNull() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         List<String> expectedHids = Arrays.asList((String) null);
         long expected = created.stream()
             .filter(consumer -> consumer.getHypervisorId() == null)
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setHypervisorIds(expectedHids);
@@ -538,17 +529,17 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNull(consumer.getHypervisorId());
+            assertThat(consumer.getHypervisorId()).isNull();
         }
     }
 
     @Test
-    public void testFindConsumersByHypervisorIdsWithNullsAndNonNulls() {
+    void findConsumersByHypervisorIdsWithNullsAndNonNulls() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Set<String> hypervisorIds = created.stream()
@@ -574,9 +565,9 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expectedNullHidCount + expectedNonNullHidCount, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expectedNullHidCount + expectedNonNullHidCount);
 
         int nullCount = 0;
         int nonNullCount = 0;
@@ -584,19 +575,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         for (Consumer consumer : fetched) {
             if (consumer.getHypervisorId() != null) {
                 ++nonNullCount;
-                assertThat(expectedHids, hasItem(consumer.getHypervisorId().getHypervisorId()));
+                assertThat(expectedHids).contains(consumer.getHypervisorId().getHypervisorId());
             }
             else {
                 ++nullCount;
             }
         }
 
-        assertEquals(expectedNullHidCount, nullCount);
-        assertEquals(expectedNonNullHidCount, nonNullCount);
+        assertThat(nullCount).isEqualTo(expectedNullHidCount);
+        assertThat(nonNullCount).isEqualTo(expectedNonNullHidCount);
     }
 
     @Test
-    public void testFindConsumersByFacts() {
+    void findConsumersByFacts() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-1";
@@ -605,7 +596,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expFactValue.equals(consumer.getFact(expFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, expFactValue);
@@ -613,19 +604,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertEquals(expFactValue, consumer.getFact(expFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(consumer.getFact(expFactKey)).isEqualTo(expFactValue);
         }
     }
 
     @Test
-    public void testFindConsumersByFactsUsesDisjunctionForMultiValueSingleFact() {
+    void findConsumersByFactsUsesDisjunctionForMultiValueSingleFact() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-1";
@@ -634,7 +625,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expFactValues.contains(consumer.getFact(expFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments();
         for (String factValue : expFactValues) {
@@ -644,19 +635,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertThat(expFactValues, hasItem(consumer.getFact(expFactKey)));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(expFactValues).contains(consumer.getFact(expFactKey));
         }
     }
 
     @Test
-    public void testFindConsumersByFactsUsesConjunctionForMultipleFacts() {
+    void findConsumersByFactsUsesConjunctionForMultipleFacts() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey1 = "factkey-1";
@@ -668,7 +659,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
             .filter(consumer -> expFactValue1.equals(consumer.getFact(expFactKey1)))
             .filter(consumer -> expFactValue2.equals(consumer.getFact(expFactKey2)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey1, expFactValue1)
@@ -677,24 +668,24 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
+            assertThat(consumer).isNotNull();
 
-            assertTrue(consumer.hasFact(expFactKey1));
-            assertTrue(consumer.hasFact(expFactKey2));
+            assertThat(consumer.hasFact(expFactKey1)).isTrue();
+            assertThat(consumer.hasFact(expFactKey2)).isTrue();
 
-            assertEquals(expFactValue1, consumer.getFact(expFactKey1));
-            assertEquals(expFactValue2, consumer.getFact(expFactKey2));
+            assertThat(consumer.getFact(expFactKey1)).isEqualTo(expFactValue1);
+            assertThat(consumer.getFact(expFactKey2)).isEqualTo(expFactValue2);
         }
     }
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testFindConsumersByFactsProperlyHandlesNullValues() {
+    void findConsumersByFactsProperlyHandlesNullValues() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-2";
@@ -705,7 +696,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
             .filter(consumer -> consumer.getFact(expFactKey) == null ||
                 consumer.getFact(expFactKey).isEmpty())
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, expFactValue);
@@ -713,21 +704,21 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
 
-            assertThat(Arrays.asList("", null), hasItem(consumer.getFact(expFactKey)));
+            assertThat(Arrays.asList("", null)).contains(consumer.getFact(expFactKey));
         }
     }
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testFindConsumersByFactsProperlyHandlesEmptyValues() {
+    void findConsumersByFactsProperlyHandlesEmptyValues() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-2";
@@ -738,7 +729,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
             .filter(consumer -> consumer.getFact(expFactKey) == null ||
                 consumer.getFact(expFactKey).isEmpty())
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, expFactValue);
@@ -746,21 +737,21 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
 
-            assertThat(Arrays.asList("", null), hasItem(consumer.getFact(expFactKey)));
+            assertThat(Arrays.asList("", null)).contains(consumer.getFact(expFactKey));
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"VALUE-1", "vAlUe-1", "value-1"})
-    public void testFindConsumersByFactsMatchesValuesCaseInsensitively(String factValue) {
+    @ValueSource(strings = { "VALUE-1", "vAlUe-1", "value-1" })
+    void findConsumersByFactsMatchesValuesCaseInsensitively(String factValue) {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-1";
@@ -768,7 +759,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> factValue.equalsIgnoreCase(consumer.getFact(expFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, factValue);
@@ -776,20 +767,20 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertThat(consumer.getFact(expFactKey), equalToIgnoringCase(factValue));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(consumer.getFact(expFactKey)).isEqualToIgnoringCase(factValue);
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"value-4!", "value_4!", "value%4!"})
-    public void testFindConsumersByFactsEscapesLikeWildcardsInValues(String expFactValue) {
+    @ValueSource(strings = { "value-4!", "value_4!", "value%4!" })
+    void findConsumersByFactsEscapesLikeWildcardsInValues(String expFactValue) {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-4";
@@ -797,7 +788,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expFactValue.equals(consumer.getFact(expFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, expFactValue);
@@ -805,19 +796,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertEquals(expFactValue, consumer.getFact(expFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(consumer.getFact(expFactKey)).isEqualTo(expFactValue);
         }
     }
 
     @Test
-    public void testFindConsumersByFactsConvertsShellSingleCharWildcardInValues() {
+    void findConsumersByFactsConvertsShellSingleCharWildcardInValues() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-4";
@@ -835,19 +826,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertTrue(Pattern.matches(expFactValueRegex, consumer.getFact(expFactKey)));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(Pattern.matches(expFactValueRegex, consumer.getFact(expFactKey))).isTrue();
         }
     }
 
     @Test
-    public void testFindConsumersByFactsConvertsShellMultiCharWildcardInValues() {
+    void findConsumersByFactsConvertsShellMultiCharWildcardInValues() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-1";
@@ -865,20 +856,20 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertTrue(Pattern.matches(expFactValueRegex, consumer.getFact(expFactKey)));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(Pattern.matches(expFactValueRegex, consumer.getFact(expFactKey))).isTrue();
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"factkey-6", "factkey_6", "factkey%6"})
-    public void testFindConsumersByFactsEscapesLikeWildcardsInKeys(String expFactKey) {
+    @ValueSource(strings = { "factkey-6", "factkey_6", "factkey%6" })
+    void findConsumersByFactsEscapesLikeWildcardsInKeys(String expFactKey) {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactValue = "value-6";
@@ -886,7 +877,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expFactValue.equals(consumer.getFact(expFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, expFactValue);
@@ -894,14 +885,14 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertEquals(expFactValue, consumer.getFact(expFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(consumer.getFact(expFactKey)).isEqualTo(expFactValue);
         }
     }
 
@@ -917,7 +908,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindConsumersByFactsConvertsShellSingleCharWildcardInKeys() {
+    void findConsumersByFactsConvertsShellSingleCharWildcardInKeys() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "fa??key-?";
@@ -934,18 +925,18 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumerHasFactMatching(consumer, expFactKeyRegex, expFactValue));
+            assertThat(consumer).isNotNull();
+            assertThat(consumerHasFactMatching(consumer, expFactKeyRegex, expFactValue)).isTrue();
         }
     }
 
     @Test
-    public void testFindConsumersByFactsConvertsShellMultiCharWildcardInKeys() {
+    void findConsumersByFactsConvertsShellMultiCharWildcardInKeys() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "fact*-*";
@@ -962,19 +953,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumerHasFactMatching(consumer, expFactKeyRegex, expFactValue));
+            assertThat(consumer).isNotNull();
+            assertThat(consumerHasFactMatching(consumer, expFactKeyRegex, expFactValue)).isTrue();
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"factkey-\\*", "factkey-\\?", "factkey\\7"})
-    public void testFindConsumerByFactsProperlyHandlesEscapesInKeys(String factKey) {
+    @ValueSource(strings = { "factkey-\\*", "factkey-\\?", "factkey\\7" })
+    void findConsumerByFactsProperlyHandlesEscapesInKeys(String factKey) {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String resolvedFactKey = factKey.replaceAll("\\\\([*?])", "$1");
@@ -983,7 +974,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> expFactValue.equals(consumer.getFact(resolvedFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(factKey, expFactValue);
@@ -991,20 +982,20 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(resolvedFactKey));
-            assertEquals(expFactValue, consumer.getFact(resolvedFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(resolvedFactKey)).isTrue();
+            assertThat(consumer.getFact(resolvedFactKey)).isEqualTo(expFactValue);
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"value-\\*", "value\\?\\?", "value\\5"})
-    public void testFindConsumerByFactsProperlyHandlesEscapesInValues(String factValue) {
+    @ValueSource(strings = { "value-\\*", "value\\?\\?", "value\\5" })
+    void findConsumerByFactsProperlyHandlesEscapesInValues(String factValue) {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String expFactKey = "factkey-5";
@@ -1013,7 +1004,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> resolvedFactValue.equals(consumer.getFact(expFactKey)))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .addFact(expFactKey, factValue);
@@ -1021,19 +1012,19 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertTrue(consumer.hasFact(expFactKey));
-            assertEquals(resolvedFactValue, consumer.getFact(expFactKey));
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.hasFact(expFactKey)).isTrue();
+            assertThat(consumer.getFact(expFactKey)).isEqualTo(resolvedFactValue);
         }
     }
 
     @Test
-    public void testFindConsumerAddsSecurityRestrictions() {
+    void findConsumerAddsSecurityRestrictions() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         Owner owner = created.stream()
@@ -1068,20 +1059,20 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected.size(), fetched.size());
-        assertEquals(expected.size(), fetchCount);
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).hasSize(expected.size());
+        assertThat(fetchCount).isEqualTo(expected.size());
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer);
-            assertEquals(owner, consumer.getOwner());
-            assertEquals(username, consumer.getUsername());
+            assertThat(consumer).isNotNull();
+            assertThat(consumer.getOwner()).isEqualTo(owner);
+            assertThat(consumer.getUsername()).isEqualTo(username);
         }
     }
 
     @Test
-    public void testFindConsumersByEnvironmentId() {
+    void findConsumersByEnvironmentId() {
         List<Consumer> created = this.createConsumersForQueryTests();
 
         String environmentId = created.stream()
@@ -1093,7 +1084,7 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         long expected = created.stream()
             .filter(consumer -> consumer.getEnvironmentIds().contains(environmentId))
             .count();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         ConsumerQueryArguments queryArgs = new ConsumerQueryArguments()
             .setEnvironmentId(environmentId);
@@ -1101,17 +1092,17 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertThat(consumer.getEnvironmentIds(), hasItem(environmentId));
+            assertThat(consumer.getEnvironmentIds()).contains(environmentId);
         }
     }
 
     @Test
-    public void testFindConsumersByEnvironmentIdNoMatch() {
+    void findConsumersByEnvironmentIdNoMatch() {
         this.createConsumersForQueryTests();
 
         String environmentId = "bad environment id";
@@ -1123,13 +1114,13 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
     @Test
-    public void testFindConsumersByLastCheckin() {
+    void findConsumersByLastCheckin() {
         Instant now = Instant.now();
         int period = 86400;
 
@@ -1148,18 +1139,18 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (Consumer consumer : fetched) {
-            assertNotNull(consumer.getLastCheckin());
-            assertFalse(consumer.getLastCheckin().before(target));
+            assertThat(consumer.getLastCheckin()).isNotNull();
+            assertThat(consumer.getLastCheckin().before(target)).isFalse();
         }
     }
 
     @Test
-    public void testFindConsumersByLastCheckinNoMatch() {
+    void findConsumersByLastCheckinNoMatch() {
         Instant now = Instant.now();
         int period = 86400;
 
@@ -1178,9 +1169,9 @@ public class ConsumerCuratorSearchTest extends DatabaseTestFixture {
         List<Consumer> fetched = this.consumerCurator.findConsumers(queryArgs);
         long fetchCount = this.consumerCurator.getConsumerCount(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(fetched.size(), fetchCount);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetchCount).isEqualTo(fetched.size());
+        assertThat(fetched).size().isEqualTo(expected);
     }
 
 

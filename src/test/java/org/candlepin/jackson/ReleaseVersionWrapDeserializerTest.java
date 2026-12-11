@@ -15,10 +15,8 @@
 
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.ReleaseVerDTO;
 import org.candlepin.exceptions.CandlepinJsonProcessingException;
@@ -30,16 +28,14 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
-import java.io.IOException;
 
-
-public class ReleaseVersionWrapDeserializerTest {
+class ReleaseVersionWrapDeserializerTest {
 
     private ObjectMapper mapper;
     private ReleaseVersionWrapDeserializer deserializer;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.deserializer = new ReleaseVersionWrapDeserializer();
 
         SimpleModule module = new SimpleModule();
@@ -51,39 +47,35 @@ public class ReleaseVersionWrapDeserializerTest {
     }
 
     @Test
-    public void shouldDeserializeSimpleStringValue() throws IOException {
+    void shouldDeserializeSimpleStringValue() throws Exception {
         String json = "\"10.1\"";
         ReleaseVerDTO releaseVersion = deserialize(json);
 
-        assertNotNull(releaseVersion);
-        assertEquals("10.1", releaseVersion.getReleaseVer());
+        assertThat(releaseVersion).isNotNull();
+        assertThat(releaseVersion.getReleaseVer()).isEqualTo("10.1");
     }
 
     @Test
-    public void shouldDeserializeObjectWithReleaseVerField() throws IOException {
+    void shouldDeserializeObjectWithReleaseVerField() throws Exception {
         String json = "{\"releaseVer\":\"10.1\"}";
         ReleaseVerDTO releaseVersion = deserialize(json);
 
-        assertNotNull(releaseVersion);
-        assertEquals("10.1", releaseVersion.getReleaseVer());
+        assertThat(releaseVersion).isNotNull();
+        assertThat(releaseVersion.getReleaseVer()).isEqualTo("10.1");
     }
 
     @Test
-    public void shouldThrowExceptionWhenObjectMissingReleaseVerField() {
+    void shouldThrowExceptionWhenObjectMissingReleaseVerField() {
         String json = "{\"id\":\"test-id\"}";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("The field releaseVer is missing from:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("The field releaseVer is missing from:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenValueIsArray() {
+    void shouldThrowExceptionWhenValueIsArray() {
         String json = "[\"value1\",\"value2\"]";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected releaseVer node type:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected releaseVer node type:");
     }
 
     private ReleaseVerDTO deserialize(String json) {

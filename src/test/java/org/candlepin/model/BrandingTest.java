@@ -14,47 +14,45 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
-
 
 
 /**
  * BrandingTest
  */
-public class BrandingTest {
+class BrandingTest {
 
     @Test
-    public void testBrandingDTOConstructor() {
+    void brandingDTOConstructor() {
         new Branding("branding id", "branding name", "branding type");
     }
 
     @Test
-    public void testBrandingProductConstructor() {
+    void brandingProductConstructor() {
         Product product = new Product();
         new Branding(product, "branding id", "branding name", "branding type");
     }
 
     @Test
-    public void testCannotCreateProductWithBrandingWithNullProductId() {
-        assertThrows(NullPointerException.class, () -> new Branding(null, "branding name", "branding type"));
+    void cannotCreateProductWithBrandingWithNullProductId() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new Branding(null, "branding name", "branding type"));
     }
 
     @Test
-    public void testCannotCreateProductWithBrandingWithNullName() {
-        assertThrows(NullPointerException.class, () -> new Branding("branding id", null, "branding type"));
+    void cannotCreateProductWithBrandingWithNullName() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new Branding("branding id", null, "branding type"));
     }
 
     @Test
-    public void testCannotCreateProductWithBrandingWithNullType() {
-        assertThrows(NullPointerException.class, () -> new Branding("branding id", "branding name", null));
+    void cannotCreateProductWithBrandingWithNullType() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new Branding("branding id", "branding name", null));
     }
 
     @Test
-    public void testCannotCreateProductWithBrandingWithNullProduct() {
-        assertThrows(NullPointerException.class,
-            () -> new Branding(null, "branding id", "branding name", "branding type"));
+    void cannotCreateProductWithBrandingWithNullProduct() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new Branding(null, "branding id", "branding name", "branding type"));
     }
 
 }

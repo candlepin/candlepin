@@ -26,29 +26,26 @@ import com.google.inject.persist.UnitOfWork;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 
 
 
-public class CandlepinPersistFilterTest {
+class CandlepinPersistFilterTest {
 
     private CandlepinPersistFilter filter;
     private UnitOfWork work;
 
     @BeforeEach
-    public void init() {
+    void init() {
         work = mock(UnitOfWork.class);
         filter = new CandlepinPersistFilter(work);
     }
 
     @Test
-    public void transaction() throws IOException, ServletException {
+    void transaction() throws Exception {
         ServletRequest req = mock(ServletRequest.class);
         ServletResponse rsp = mock(ServletResponse.class);
         FilterChain chain = mock(FilterChain.class);
@@ -59,14 +56,14 @@ public class CandlepinPersistFilterTest {
     }
 
     @Test
-    public void destroy() {
+    void destroy() {
         // make sure any changes don't cause an issue
         filter.destroy();
         verifyNoInteractions(work);
     }
 
     @Test
-    public void filterInit() throws ServletException {
+    void filterInit() throws Exception {
         FilterConfig fconfig  = mock(FilterConfig.class);
         filter.init(fconfig);
         verifyNoMoreInteractions(fconfig);

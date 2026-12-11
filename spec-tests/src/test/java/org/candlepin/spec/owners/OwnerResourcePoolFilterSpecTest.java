@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.ActivationKeyDTO;
 import org.candlepin.dto.api.client.v1.AttributeDTO;
@@ -51,10 +50,10 @@ import java.util.List;
 import java.util.Set;
 
 @SpecTest
-public class OwnerResourcePoolFilterSpecTest {
+class OwnerResourcePoolFilterSpecTest {
 
     @Test
-    public void shouldListPoolsWithMatchesAgainstProvidedProducts() throws ApiException {
+    void shouldListPoolsWithMatchesAgainstProvidedProducts() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -73,7 +72,6 @@ public class OwnerResourcePoolFilterSpecTest {
             null, null, null, null, List.of(providedName), null,
             null, null, null, null, null, null, null, null);
         assertThat(pools)
-            .isNotNull()
             .hasSize(1);
 
         PoolDTO pool = pools.get(0);
@@ -81,7 +79,6 @@ public class OwnerResourcePoolFilterSpecTest {
             .isNotNull()
             .returns(product.getId(), PoolDTO::getProductId)
             .extracting(PoolDTO::getProvidedProducts, as(collection(ProvidedProductDTO.class)))
-            .isNotNull()
             .hasSize(3);
 
         assertThat(pool.getOwner())
@@ -90,7 +87,7 @@ public class OwnerResourcePoolFilterSpecTest {
     }
 
     @Test
-    public void shouldAllowUserToListStandardPoolBySubscriptionId() throws ApiException {
+    void shouldAllowUserToListStandardPoolBySubscriptionId() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -102,11 +99,11 @@ public class OwnerResourcePoolFilterSpecTest {
         List<PoolDTO> pools = userClient.owners().listOwnerPools(owner.getKey(), null, null,
             null, pool.getSubscriptionId(), null, null, null, null,
             null, null, null, null, null, null, null, null);
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
     }
 
     @Test
-    public void shouldAllowUserToListBonusPoolAlsoBySubscriptionId() throws ApiException {
+    void shouldAllowUserToListBonusPoolAlsoBySubscriptionId() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -118,11 +115,11 @@ public class OwnerResourcePoolFilterSpecTest {
         List<PoolDTO> pools = userClient.owners().listOwnerPools(owner.getKey(), null, null,
             null, pool.getSubscriptionId(), null, null, null, null,
             null, null, null, null, null, null, null, null);
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
     }
 
     @Test
-    public void shouldAllowOwnersFilterPoolsByActivationKey() throws ApiException {
+    void shouldAllowOwnersFilterPoolsByActivationKey() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = adminClient.owners().createActivationKey(
@@ -149,13 +146,12 @@ public class OwnerResourcePoolFilterSpecTest {
             activationKey.getName(), null, null, null, null, null, null, null, null,
             null, null, null, null, null, null);
         assertThat(pools)
-            .isNotNull()
             .hasSize(1);
     }
 
     @Nested
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-    public class PoolAndSubscriptionFiltering {
+    class PoolAndSubscriptionFiltering {
 
         ApiClient adminClient;
         private OwnerDTO owner;
@@ -163,7 +159,7 @@ public class OwnerResourcePoolFilterSpecTest {
         private ProductDTO product2;
 
         @BeforeAll
-        public void setUp() throws ApiException {
+        void setUp() throws ApiException {
             adminClient = ApiClients.admin();
             owner = createOwner(adminClient);
 
@@ -181,7 +177,7 @@ public class OwnerResourcePoolFilterSpecTest {
         }
 
         @Test
-        public void shouldAllowOwnersFilterPoolsBySingleFilter() throws ApiException {
+        void shouldAllowOwnersFilterPoolsBySingleFilter() throws Exception {
             List<PoolDTO> filteredPools = adminClient.owners().listOwnerPoolsWithAttributes(
                 owner.getKey(), List.of("support_level:VIP"));
             assertThat(filteredPools)
@@ -209,7 +205,7 @@ public class OwnerResourcePoolFilterSpecTest {
         }
 
         @Test
-        public void shouldAllowOwnersFilterPoolsByMultipleFilter() throws ApiException {
+        void shouldAllowOwnersFilterPoolsByMultipleFilter() throws Exception {
             List<PoolDTO> filteredPools = adminClient.owners().listOwnerPoolsWithAttributes(
                 owner.getKey(), List.of("support_level:Supurb", "cores:4"));
             assertThat(filteredPools)
@@ -220,7 +216,7 @@ public class OwnerResourcePoolFilterSpecTest {
         }
 
         @Test
-        public void shouldNotAllowOwnersFilterPoolsWithBadFormatAttribute() throws ApiException {
+        void shouldNotAllowOwnersFilterPoolsWithBadFormatAttribute() throws Exception {
             OwnerDTO owner = createOwner(adminClient);
 
             // Try to send attribute with bad splitter(should be colon)
@@ -231,7 +227,7 @@ public class OwnerResourcePoolFilterSpecTest {
         }
 
         @Test
-        public void shouldAllowOwnersFilterPoolsByPoolId() throws ApiException {
+        void shouldAllowOwnersFilterPoolsByPoolId() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(owner.getKey());
             for (PoolDTO pool : pools) {
                 List<PoolDTO> filteredPools = adminClient.owners().listOwnerPoolsWithPoolIds(
@@ -243,12 +239,10 @@ public class OwnerResourcePoolFilterSpecTest {
         }
 
         @Test
-        public void shouldAllowOwnersFilterPoolsByMultiplePoolId() throws ApiException {
+        void shouldAllowOwnersFilterPoolsByMultiplePoolId() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(owner.getKey());
             assertThat(pools)
-                .isNotNull()
-                .size()
-                .isGreaterThan(1);
+                .isNotNull().hasSizeGreaterThan(1);
 
             List<PoolDTO> filteredPools = adminClient.owners().listOwnerPoolsWithPoolIds(
                 owner.getKey(), List.of(pools.get(0).getId(), pools.get(1).getId()));

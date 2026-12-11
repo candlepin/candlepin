@@ -15,13 +15,8 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -45,7 +40,6 @@ import org.candlepin.util.FactValidator;
 import org.candlepin.util.PropertyValidationException;
 import org.candlepin.util.Util;
 
-import org.assertj.core.api.Assertions;
 import org.hibernate.query.spi.QueryImplementor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,14 +70,14 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.CriteriaQuery;
 
-public class ConsumerCuratorTest extends DatabaseTestFixture {
+class ConsumerCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
     private ConsumerType ct;
     private Consumer factConsumer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         this.owner = this.createOwner("test-owner", "Test Owner");
 
         ct = new ConsumerType(ConsumerTypeEnum.SYSTEM);
@@ -111,7 +105,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void normalCreate() {
+    void normalCreate() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -121,21 +115,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<Consumer> results = this.getConsumersDirect();
 
-        assertEquals(1, results.size());
+        assertThat(results).hasSize(1);
     }
 
     @Test
-    public void testGetConsumersNoConsumers() {
+    void getConsumersNoConsumers() {
         List<Consumer> expected = this.getConsumersDirect();
-        assertTrue(expected.isEmpty());
+        assertThat(expected).isEmpty();
 
         List<String> cids = Arrays.asList("c1", "c2", "c3");
         Collection<Consumer> actual = consumerCurator.getConsumers(cids);
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testGetConsumersThreeConsumers() {
+    void getConsumersThreeConsumers() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -157,21 +151,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.flush();
 
         List<Consumer> expected = this.getConsumersDirect();
-        assertEquals(3, expected.size());
-        assertTrue(expected.contains(c1));
-        assertTrue(expected.contains(c2));
-        assertTrue(expected.contains(c3));
+        assertThat(expected).hasSize(3);
+        assertThat(expected).contains(c1);
+        assertThat(expected).contains(c2);
+        assertThat(expected).contains(c3);
 
         List<String> cids = Arrays.asList(c1.getId(), c2.getId(), c3.getId());
         Collection<Consumer> actual = consumerCurator.getConsumers(cids);
-        assertEquals(3, actual.size());
-        assertTrue(actual.contains(c1));
-        assertTrue(actual.contains(c2));
-        assertTrue(actual.contains(c3));
+        assertThat(actual).hasSize(3);
+        assertThat(actual).contains(c1);
+        assertThat(actual).contains(c2);
+        assertThat(actual).contains(c3);
     }
 
     @Test
-    public void testGetConsumersFetchThreeOfFiveConsumers() {
+    void getConsumersFetchThreeOfFiveConsumers() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -205,25 +199,25 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.flush();
 
         List<Consumer> expected = this.getConsumersDirect();
-        assertEquals(5, expected.size());
-        assertTrue(expected.contains(c1));
-        assertTrue(expected.contains(c2));
-        assertTrue(expected.contains(c3));
-        assertTrue(expected.contains(c4));
-        assertTrue(expected.contains(c5));
+        assertThat(expected).hasSize(5);
+        assertThat(expected).contains(c1);
+        assertThat(expected).contains(c2);
+        assertThat(expected).contains(c3);
+        assertThat(expected).contains(c4);
+        assertThat(expected).contains(c5);
 
         List<String> cids = Arrays.asList(c1.getId(), c3.getId(), c5.getId());
         Collection<Consumer> actual = consumerCurator.getConsumers(cids);
-        assertEquals(3, actual.size());
-        assertTrue(actual.contains(c1));
-        assertTrue(actual.contains(c3));
-        assertTrue(actual.contains(c5));
-        assertFalse(actual.contains(c2));
-        assertFalse(actual.contains(c4));
+        assertThat(actual).hasSize(3);
+        assertThat(actual).contains(c1);
+        assertThat(actual).contains(c3);
+        assertThat(actual).contains(c5);
+        assertThat(actual).doesNotContain(c2);
+        assertThat(actual).doesNotContain(c4);
     }
 
     @Test
-    public void testGetConsumersFetchFewerThanRequested() {
+    void getConsumersFetchFewerThanRequested() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -245,21 +239,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.flush();
 
         List<Consumer> expected = this.getConsumersDirect();
-        assertEquals(3, expected.size());
-        assertTrue(expected.contains(c1));
-        assertTrue(expected.contains(c2));
-        assertTrue(expected.contains(c3));
+        assertThat(expected).hasSize(3);
+        assertThat(expected).contains(c1);
+        assertThat(expected).contains(c2);
+        assertThat(expected).contains(c3);
 
         List<String> cids = Arrays.asList(c1.getId(), c2.getId(), c3.getId(), "c4", "c5");
         Collection<Consumer> actual = consumerCurator.getConsumers(cids);
-        assertEquals(3, actual.size());
-        assertTrue(actual.contains(c1));
-        assertTrue(actual.contains(c2));
-        assertTrue(actual.contains(c3));
+        assertThat(actual).hasSize(3);
+        assertThat(actual).contains(c1);
+        assertThat(actual).contains(c2);
+        assertThat(actual).contains(c3);
     }
 
     @Test
-    public void testGetConsumersNullInput() {
+    void getConsumersNullInput() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -281,17 +275,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.flush();
 
         List<Consumer> expected = this.getConsumersDirect();
-        assertEquals(3, expected.size());
-        assertTrue(expected.contains(c1));
-        assertTrue(expected.contains(c2));
-        assertTrue(expected.contains(c3));
+        assertThat(expected).hasSize(3);
+        assertThat(expected).contains(c1);
+        assertThat(expected).contains(c2);
+        assertThat(expected).contains(c3);
 
         Collection<Consumer> actual = consumerCurator.getConsumers(null);
-        assertEquals(0, actual.size());
+        assertThat(actual).hasSize(0);
     }
 
     @Test
-    public void testGetConsumerInputPartitioning() {
+    void getConsumerInputPartitioning() {
         int partitionBlockSize = 5;
 
         ConsumerCurator curator = Mockito.spy(consumerCurator);
@@ -331,16 +325,16 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         // Verify we can successfully fetch all of the requested consumers
         Collection<Consumer> output = curator.getConsumers(input);
 
-        assertEquals(output.size(), expected.size());
+        assertThat(expected).hasSize(output.size());
 
         for (Consumer consumer : expected) {
-            assertTrue(output.contains(consumer));
+            assertThat(output).contains(consumer);
         }
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testGetConsumerReturnsNullWhenEntityNotFoundExceptionIsThrown() {
+    void getConsumerReturnsNullWhenEntityNotFoundExceptionIsThrown() {
         ConsumerCurator spyCurator = Mockito.spy(this.consumerCurator);
         EntityManager spyEntityManager = Mockito.spy(this.getEntityManager());
         doReturn(spyEntityManager).when(spyCurator).getEntityManager();
@@ -351,11 +345,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Consumer actual = spyCurator.getConsumer("uuid");
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetConsumersEmptyInput() {
+    void getConsumersEmptyInput() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -377,17 +371,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.flush();
 
         List<Consumer> expected = this.getConsumersDirect();
-        assertEquals(3, expected.size());
-        assertTrue(expected.contains(c1));
-        assertTrue(expected.contains(c2));
-        assertTrue(expected.contains(c3));
+        assertThat(expected).hasSize(3);
+        assertThat(expected).contains(c1);
+        assertThat(expected).contains(c2);
+        assertThat(expected).contains(c3);
 
         Collection<Consumer> actual = consumerCurator.getConsumers(new LinkedList<>());
-        assertEquals(0, actual.size());
+        assertThat(actual).hasSize(0);
     }
 
     @Test
-    public void testGetDistinctSyspurposeRolesByOwnerReturnsAllRoles() {
+    void getDistinctSyspurposeRolesByOwnerReturnsAllRoles() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -423,14 +417,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             SystemPurposeAttributeType.ROLES);
 
         // Make sure 'common_role' is not duplicated in the result
-        assertEquals(3, result.size());
-        assertTrue(result.contains("role1"));
-        assertTrue(result.contains("role2"));
-        assertTrue(result.contains("common_role"));
+        assertThat(result)
+                .hasSize(3)
+                .contains("role1")
+                .contains("role2")
+                .contains("common_role");
     }
 
     @Test
-    public void testGetDistinctSyspurposeRolesByOwnerDoesNotReturnNullOrEmpty() {
+    void getDistinctSyspurposeRolesByOwnerDoesNotReturnNullOrEmpty() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -459,14 +454,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             SystemPurposeAttributeType.ROLES);
 
         // Make sure the result does not contain null or empty roles.
-        assertEquals(1, result.size());
-        assertTrue(result.contains("role1"));
-        assertFalse(result.contains(""));
-        assertFalse(result.contains(null));
+        assertThat(result)
+                .hasSize(1)
+                .contains("role1")
+                .doesNotContain("")
+                .doesNotContain(null);
     }
 
     @Test
-    public void testGetDistinctSyspurposeUsageByOwnerReturnsAllUsages() {
+    void getDistinctSyspurposeUsageByOwnerReturnsAllUsages() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -502,14 +498,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             SystemPurposeAttributeType.USAGE);
 
         // Make sure 'common_usage' is not duplicated in the result
-        assertEquals(3, result.size());
-        assertTrue(result.contains("usage1"));
-        assertTrue(result.contains("usage2"));
-        assertTrue(result.contains("common_usage"));
+        assertThat(result)
+                .hasSize(3)
+                .contains("usage1")
+                .contains("usage2")
+                .contains("common_usage");
     }
 
     @Test
-    public void testGetDistinctSyspurposeUsageByOwnerDoesNotReturnNullOrEmpty() {
+    void getDistinctSyspurposeUsageByOwnerDoesNotReturnNullOrEmpty() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -538,14 +535,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             SystemPurposeAttributeType.USAGE);
 
         // Make sure the result does not contain null or empty usages.
-        assertEquals(1, result.size());
-        assertTrue(result.contains("usage1"));
-        assertFalse(result.contains(""));
-        assertFalse(result.contains(null));
+        assertThat(result)
+                .hasSize(1)
+                .contains("usage1")
+                .doesNotContain("")
+                .doesNotContain(null);
     }
 
     @Test
-    public void testGetDistinctSyspurposeServiceLevelByOwnerReturnsAllServiceLevels() {
+    void getDistinctSyspurposeServiceLevelByOwnerReturnsAllServiceLevels() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -581,14 +579,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             SystemPurposeAttributeType.SERVICE_LEVEL);
 
         // Make sure 'common_sla' is not duplicated in the result
-        assertEquals(3, result.size());
-        assertTrue(result.contains("sla1"));
-        assertTrue(result.contains("sla2"));
-        assertTrue(result.contains("common_sla"));
+        assertThat(result)
+                .hasSize(3)
+                .contains("sla1")
+                .contains("sla2")
+                .contains("common_sla");
     }
 
     @Test
-    public void testGetDistinctSyspurposeServiceLevelByOwnerDoesNotReturnNullOrEmpty() {
+    void getDistinctSyspurposeServiceLevelByOwnerDoesNotReturnNullOrEmpty() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -617,14 +616,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             SystemPurposeAttributeType.SERVICE_LEVEL);
 
         // Make sure the result does not contain null or empty SLAs.
-        assertEquals(1, result.size());
-        assertTrue(result.contains("sla1"));
-        assertFalse(result.contains(""));
-        assertFalse(result.contains(null));
+        assertThat(result)
+                .hasSize(1)
+                .contains("sla1")
+                .doesNotContain("")
+                .doesNotContain(null);
     }
 
     @Test
-    public void testGetDistinctSyspurposeAddonsByOwnerReturnsAllAddons() {
+    void getDistinctSyspurposeAddonsByOwnerReturnsAllAddons() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -652,15 +652,16 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<String> result = consumerCurator.getDistinctSyspurposeAddonsByOwner(owner);
 
         // Make sure 'common_addon' is not duplicated in the result
-        assertEquals(4, result.size());
-        assertTrue(result.contains("addon1"));
-        assertTrue(result.contains("addon2"));
-        assertTrue(result.contains("addon3"));
-        assertTrue(result.contains("common_addon"));
+        assertThat(result)
+                .hasSize(4)
+                .contains("addon1")
+                .contains("addon2")
+                .contains("addon3")
+                .contains("common_addon");
     }
 
     @Test
-    public void testGetDistinctSyspurposeAddonsByOwnerDoesNotReturnNullOrEmpty() {
+    void getDistinctSyspurposeAddonsByOwnerDoesNotReturnNullOrEmpty() {
         Consumer c1 = new Consumer()
             .setName("c1")
             .setUsername("u1")
@@ -681,23 +682,23 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<String> result = consumerCurator.getDistinctSyspurposeAddonsByOwner(owner);
 
         // Make sure the result does not contain null or empty addons.
-        assertEquals(1, result.size());
-        assertTrue(result.contains("addon1"));
-        assertFalse(result.contains(""));
-        assertFalse(result.contains(null));
+        assertThat(result)
+                .hasSize(1)
+                .contains("addon1")
+                .doesNotContain("")
+                .doesNotContain(null);
     }
 
     @Test
-    public void testGetDistinctSyspurposeAddonsByOwnerReturnEmptyList() {
+    void getDistinctSyspurposeAddonsByOwnerReturnEmptyList() {
         List<String> result = consumerCurator.getDistinctSyspurposeAddonsByOwner(null);
 
         assertThat(result)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void addGuestConsumers() {
+    void addGuestConsumers() {
         Consumer consumer = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -723,11 +724,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(consumer);
 
         List<Consumer> guests = consumerCurator.getGuests(consumer);
-        assertEquals(2, guests.size());
+        assertThat(guests).hasSize(2);
     }
 
     @Test
-    public void addGuestConsumersReversedEndianGuestId() {
+    void addGuestConsumersReversedEndianGuestId() {
         Consumer consumer = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -757,11 +758,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(consumer);
 
         List<Consumer> guests = consumerCurator.getGuests(consumer);
-        assertEquals(2, guests.size());
+        assertThat(guests).hasSize(2);
     }
 
     @Test
-    public void caseInsensitiveVirtUuidMatching() {
+    void caseInsensitiveVirtUuidMatching() {
         Consumer host = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -781,11 +782,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(host);
 
         List<Consumer> guests = consumerCurator.getGuests(host);
-        assertEquals(1, guests.size());
+        assertThat(guests).hasSize(1);
     }
 
     @Test
-    public void caseInsensitiveVirtUuidMatchingDifferentOwners() {
+    void caseInsensitiveVirtUuidMatchingDifferentOwners() {
         Consumer host = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -810,11 +811,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(host);
 
         List<Consumer> guests = consumerCurator.getGuests(host);
-        assertEquals(0, guests.size());
+        assertThat(guests).hasSize(0);
     }
 
     @Test
-    public void addGuestsNotConsumers() {
+    void addGuestsNotConsumers() {
         Consumer consumer = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -826,11 +827,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(consumer);
 
         List<Consumer> guests = consumerCurator.getGuests(consumer);
-        assertEquals(0, guests.size());
+        assertThat(guests).hasSize(0);
     }
 
     @Test
-    public void getGuestConsumerSharedId() throws Exception {
+    void getGuestConsumerSharedId() throws Exception {
         Consumer hConsumer1 = new Consumer()
             .setName("hostConsumer1")
             .setUsername("testUser")
@@ -882,19 +883,19 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             .isNotNull()
             .isBefore(hGuest2.getUpdated());
 
-        assertEquals(0, guests1.size());
-        assertEquals(1, guests2.size());
-        assertEquals("guestConsumer2", guests2.get(0).getName());
+        assertThat(guests1).hasSize(0);
+        assertThat(guests2).hasSize(1);
+        assertThat(guests2.get(0).getName()).isEqualTo("guestConsumer2");
     }
 
     @Test
-    public void noHostRegistered() {
+    void noHostRegistered() {
         Consumer host = consumerCurator.getHost("system-uuid-for-guest", owner.getId());
-        assertNull(host);
+        assertThat(host).isNull();
     }
 
     @Test
-    public void oneHostRegistered() {
+    void oneHostRegistered() {
         Consumer host = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -914,11 +915,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(host);
 
         Consumer guestHost = consumerCurator.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba8", owner.getId());
-        assertEquals(host, guestHost);
+        assertThat(guestHost).isEqualTo(host);
     }
 
     @Test
-    public void caseInsensitiveGetHost() {
+    void caseInsensitiveGetHost() {
         Consumer host = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -939,11 +940,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Consumer guestHost = consumerCurator.getHost(
             "Daf0fe10-956b-7b4e-b7dc-B383CE681ba8", owner.getId());
-        assertEquals(host, guestHost);
+        assertThat(guestHost).isEqualTo(host);
     }
 
     @Test
-    public void oneHostRegisteredReverseEndian() {
+    void oneHostRegisteredReverseEndian() {
         Consumer host = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -964,11 +965,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Consumer guestHost = consumerCurator.getHost(
             "10fef0da-6b95-4e7b-b7dc-b383ce681ba8", owner.getId());
-        assertEquals(host, guestHost);
+        assertThat(guestHost).isEqualTo(host);
     }
 
     @Test
-    public void twoHostsRegisteredPickSecond() throws Exception {
+    void twoHostsRegisteredPickSecond() throws Exception {
         long base = System.currentTimeMillis() - 10000;
 
         Consumer host1 = new Consumer()
@@ -1014,11 +1015,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             .isNotNull()
             .isBefore(host2Guest.getUpdated());
 
-        assertEquals(host2.getUuid(), guestHost.getUuid());
+        assertThat(guestHost.getUuid()).isEqualTo(host2.getUuid());
     }
 
     @Test
-    public void twoHostsRegisteredPickFirst() throws Exception {
+    void twoHostsRegisteredPickFirst() throws Exception {
         long base = System.currentTimeMillis() - 10000;
 
         Consumer host1 = new Consumer()
@@ -1064,11 +1065,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             .isNotNull()
             .isAfter(host2Guest.getUpdated());
 
-        assertEquals(host1.getUuid(), guestHost.getUuid());
+        assertThat(guestHost.getUuid()).isEqualTo(host1.getUuid());
     }
 
     @Test
-    public void getHostOnceFromDb() {
+    void getHostOnceFromDb() {
         ConsumerCurator spy = Mockito.spy(consumerCurator);
         Consumer host = new Consumer()
             .setName("hostConsumer")
@@ -1089,16 +1090,16 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.update(host);
 
         Consumer guestHost = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba8", owner.getId());
-        assertEquals(host, guestHost);
+        assertThat(guestHost).isEqualTo(host);
         guestHost = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba8", owner.getId());
-        assertEquals(host, guestHost);
+        assertThat(guestHost).isEqualTo(host);
         guestHost = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba8", owner.getId());
-        assertEquals(host, guestHost);
+        assertThat(guestHost).isEqualTo(host);
         verify(spy, times(1)).getEntityManager();
     }
 
     @Test
-    public void getCorrectHostFromCache() {
+    void getCorrectHostFromCache() {
         ConsumerCurator spy = Mockito.spy(consumerCurator);
         Consumer hostA = new Consumer()
             .setName("hostConsumer")
@@ -1136,17 +1137,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Consumer guestHostA = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba8", owner.getId());
         Consumer guestHostB = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba9", owner.getId());
-        assertEquals(hostA, guestHostA);
-        assertEquals(hostB, guestHostB);
+        assertThat(guestHostA).isEqualTo(hostA);
+        assertThat(guestHostB).isEqualTo(hostB);
         guestHostA = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba8", owner.getId());
-        assertEquals(hostA, guestHostA);
+        assertThat(guestHostA).isEqualTo(hostA);
         guestHostB = spy.getHost("daf0fe10-956b-7b4e-b7dc-b383ce681ba9", owner.getId());
-        assertEquals(hostB, guestHostB);
+        assertThat(guestHostB).isEqualTo(hostB);
         verify(spy, times(2)).getEntityManager();
     }
 
     @Test
-    public void noGuestsRegistered() {
+    void noGuestsRegistered() {
         Consumer consumer = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -1155,11 +1156,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumer = consumerCurator.create(consumer);
 
         List<Consumer> guests = consumerCurator.getGuests(consumer);
-        assertEquals(0, guests.size());
+        assertThat(guests).hasSize(0);
     }
 
     @Test
-    public void updateCheckinTime() {
+    void updateCheckinTime() {
         Consumer consumer = new Consumer()
             .setName("hostConsumer")
             .setUsername("testUser")
@@ -1171,11 +1172,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.refresh(consumer);
         consumer = consumerCurator.get(consumer.getId());
 
-        assertEquals(consumer.getLastCheckin().getTime(), dt.getTime());
+        assertThat(dt.getTime()).isEqualTo(consumer.getLastCheckin().getTime());
     }
 
     @Test
-    public void updateLastCheckIn() throws Exception {
+    void updateLastCheckIn() throws Exception {
         Date date = new Date();
         Consumer consumer = new Consumer()
             .setName("hostConsumer")
@@ -1187,11 +1188,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumer = consumerCurator.create(consumer);
         consumerCurator.updateLastCheckin(consumer);
         consumerCurator.refresh(consumer);
-        assertTrue(consumer.getLastCheckin().getTime() > date.getTime());
+        assertThat(consumer.getLastCheckin().getTime()).isGreaterThan(date.getTime());
     }
 
     @Test
-    public void delete() {
+    void delete() {
         Consumer consumer = this.consumerCurator.create(new Consumer()
             .setUuid("test_consumer_uuid")
             .setName("test_consumer")
@@ -1220,7 +1221,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void deleteConsumerWithSameUuidTwiceInSameOrg() throws Exception {
+    void deleteConsumerWithSameUuidTwiceInSameOrg() throws Exception {
         // attempt to create and delete the same consumer uuid twice
         Owner owner = this.createOwner("test-owner-1", "Test Owner 1");
 
@@ -1274,12 +1275,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         // Verify that we have two entries for this uuid, and it's the two we created above.
         List<DeletedConsumer> deletedConsumers = this.deletedConsumerCurator.findByConsumerUuid(uuid);
         assertThat(deletedConsumers)
-            .isNotNull()
             .containsExactlyInAnyOrder(deletedConsumer1, deletedConsumer2);
     }
 
     @Test
-    public void deleteConsumerWithSameUuidTwiceInDifferentOrgs() throws Exception {
+    void deleteConsumerWithSameUuidTwiceInDifferentOrgs() throws Exception {
         // attempt to create and delete the same consumer uuid twice
         Owner owner1 = this.createOwner("test-owner-1", "Test Owner 1");
         Owner owner2 = this.createOwner("test-owner-2", "Test Owner 2");
@@ -1334,12 +1334,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         // Verify that we have two entries for this uuid, and it's the two we created above.
         List<DeletedConsumer> deletedConsumers = this.deletedConsumerCurator.findByConsumerUuid(uuid);
         assertThat(deletedConsumers)
-            .isNotNull()
             .containsExactlyInAnyOrder(deletedConsumer1, deletedConsumer2);
     }
 
     @Test
-    public void testDeleteRetainsPrincipalName() {
+    void deleteRetainsPrincipalName() {
         String principalName = "test_principal_name";
         this.setupAdminPrincipal(principalName);
 
@@ -1354,15 +1353,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         this.consumerCurator.delete(consumer);
 
         Consumer fetched = this.consumerCurator.get(consumer.getUuid());
-        assertNull(fetched);
+        assertThat(fetched).isNull();
 
         DeletedConsumer deletionRecord = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
-        assertNotNull(deletionRecord);
-        assertEquals(principalName, deletionRecord.getPrincipalName());
+        assertThat(deletionRecord).isNotNull();
+        assertThat(deletionRecord.getPrincipalName()).isEqualTo(principalName);
     }
 
     @Test
-    public void deletionRecordsSelfHealWhenDeletingTheSameConsumerTwice() {
+    void deletionRecordsSelfHealWhenDeletingTheSameConsumerTwice() {
         // This test verifies the self-healing nature of an explicit delete op. Note that this is different
         // than attempting to create two DeletedConsumer entries directly, which we would expect to fail with
         // a pkey collision.
@@ -1420,8 +1419,8 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         // Impl note: assertj does some very unnecessary subclass checking on .returns, .extracting, and date
         // assertions in general. For whatever reason, doing these tests in assertj will trigger assertion
         // errors if either of our date checks end up with a subclass of date, like java.sql.timestamp. :/
-        assertFalse(deletedConsumer2.getCreated().after(deletedConsumer1.getCreated()));
-        assertTrue(deletedConsumer2.getUpdated().after(deletedConsumer1.getUpdated()));
+        assertThat(deletedConsumer2.getCreated().after(deletedConsumer1.getCreated())).isFalse();
+        assertThat(deletedConsumer2.getUpdated().after(deletedConsumer1.getUpdated())).isTrue();
 
         // We should only have one record when fetching by uuid
         List<DeletedConsumer> deletionRecords = this.deletedConsumerCurator
@@ -1434,7 +1433,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testConsumerFactsVerifySuccess() {
+    void consumerFactsVerifySuccess() {
         Map<String, String> facts = new HashMap<>();
         facts.put("system.count", "3");
         facts.put("system.multiplier", "-2");
@@ -1442,59 +1441,59 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         factConsumer.setFacts(facts);
 
         factConsumer = consumerCurator.create(factConsumer);
-        assertEquals(consumerCurator.findByUuid(factConsumer.getUuid()), factConsumer);
-        assertEquals("3", factConsumer.getFact("system.count"));
-        assertEquals("-2", factConsumer.getFact("system.multiplier"));
+        assertThat(factConsumer).isEqualTo(consumerCurator.findByUuid(factConsumer.getUuid()));
+        assertThat(factConsumer.getFact("system.count")).isEqualTo("3");
+        assertThat(factConsumer.getFact("system.multiplier")).isEqualTo("-2");
     }
 
     @Test
-    public void testConsumerFactsVerifyBadInt() {
+    void consumerFactsVerifyBadInt() {
         Map<String, String> facts = new HashMap<>();
         facts.put("system.count", "zzz");
         facts.put("system.multiplier", "-2");
 
         factConsumer.setFacts(facts);
-        assertThrows(PropertyValidationException.class, () -> consumerCurator.create(factConsumer));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> consumerCurator.create(factConsumer));
     }
 
     @Test
-    public void testConsumerFactsVerifyBadPositive() {
+    void consumerFactsVerifyBadPositive() {
         Map<String, String> facts = new HashMap<>();
         facts.put("system.count", "-2");
         facts.put("system.multiplier", "-2");
 
         factConsumer.setFacts(facts);
-        assertThrows(PropertyValidationException.class, () -> consumerCurator.create(factConsumer));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> consumerCurator.create(factConsumer));
     }
 
     @Test
-    public void testConsumerFactsVerifyBadUpdateValue() {
+    void consumerFactsVerifyBadUpdateValue() {
         Map<String, String> facts = new HashMap<>();
         facts.put("system.count", "3");
         facts.put("system.multiplier", "-2");
 
         factConsumer.setFacts(facts);
         factConsumer = consumerCurator.create(factConsumer);
-        assertEquals(consumerCurator.findByUuid(factConsumer.getUuid()), factConsumer);
-        assertEquals("3", factConsumer.getFact("system.count"));
-        assertEquals("-2", factConsumer.getFact("system.multiplier"));
+        assertThat(factConsumer).isEqualTo(consumerCurator.findByUuid(factConsumer.getUuid()));
+        assertThat(factConsumer.getFact("system.count")).isEqualTo("3");
+        assertThat(factConsumer.getFact("system.multiplier")).isEqualTo("-2");
 
         factConsumer.setFact("system.count", "sss");
-        assertThrows(PropertyValidationException.class, () -> consumerCurator.update(factConsumer));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> consumerCurator.update(factConsumer));
     }
 
     @Test
-    public void testSubstringConfigList() {
+    void substringConfigList() {
         Map<String, String> facts = new HashMap<>();
         facts.put("system.cou", "this should not be checked");
 
         factConsumer.setFacts(facts);
         factConsumer = consumerCurator.create(factConsumer);
-        assertEquals(consumerCurator.findByUuid(factConsumer.getUuid()), factConsumer);
+        assertThat(factConsumer).isEqualTo(consumerCurator.findByUuid(factConsumer.getUuid()));
     }
 
     @Test
-    public void testFindByUuids() {
+    void findByUuids() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -1520,13 +1519,13 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumer3 = consumerCurator.create(consumer3);
 
         Collection<Consumer> results = consumerCurator.findByUuids(Arrays.asList("1", "2"));
-        assertTrue(results.contains(consumer));
-        assertTrue(results.contains(consumer2));
-        assertFalse(results.contains(consumer3));
+        assertThat(results).contains(consumer);
+        assertThat(results).contains(consumer2);
+        assertThat(results).doesNotContain(consumer3);
     }
 
     @Test
-    public void testFindByUuidsInputPartioning() {
+    void findByUuidsInputPartioning() {
         int partitionBlockSize = 5;
 
         ConsumerCurator curator = Mockito.spy(consumerCurator);
@@ -1562,15 +1561,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         // Verify we can successfully fetch all of the requested consumers
         Collection<Consumer> output = curator.findByUuids(input);
 
-        assertEquals(output.size(), expected.size());
+        assertThat(expected).hasSize(output.size());
 
         for (Consumer consumer : expected) {
-            assertTrue(output.contains(consumer));
+            assertThat(output).contains(consumer);
         }
     }
 
     @Test
-    public void testFindByUuidsAndOwner() {
+    void findByUuidsAndOwner() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -1602,13 +1601,13 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Collection<Consumer> results = consumerCurator
             .findByUuidsAndOwner(Arrays.asList("2"), owner2.getId());
-        assertTrue(results.contains(consumer2));
-        assertFalse(results.contains(consumer));
-        assertFalse(results.contains(consumer3));
+        assertThat(results).contains(consumer2);
+        assertThat(results).doesNotContain(consumer);
+        assertThat(results).doesNotContain(consumer3);
     }
 
     @Test
-    public void testFindByUuidsAndOwnerInputPartioning() {
+    void findByUuidsAndOwnerInputPartioning() {
         int partitionBlockSize = 5;
 
         ConsumerCurator curator = Mockito.spy(consumerCurator);
@@ -1644,15 +1643,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         // Verify we can successfully fetch all of the requested consumers
         Collection<Consumer> output = curator.findByUuidsAndOwner(input, owner.getId());
 
-        assertEquals(output.size(), expected.size());
+        assertThat(expected).hasSize(output.size());
 
         for (Consumer consumer : expected) {
-            assertTrue(output.contains(consumer));
+            assertThat(output).contains(consumer);
         }
     }
 
     @Test
-    public void getGuestConsumerMap() {
+    void getGuestConsumerMap() {
         String guestId1 = "06F81B41-AAC0-7685-FBE9-79AA4A326511";
         String guestId1ReverseEndian = "411bf806-c0aa-8576-fbe9-79aa4a326511";
         Consumer gConsumer1 = new Consumer()
@@ -1677,17 +1676,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         guestIds.add(guestId2); // direct match
         VirtConsumerMap guestMap = consumerCurator.getGuestConsumersMap(owner.getId(), guestIds);
 
-        assertEquals(2, guestMap.size());
+        assertThat(guestMap.size()).isEqualTo(2);
 
-        assertEquals(gConsumer1.getId(), guestMap.get(guestId1.toLowerCase()).getId());
-        assertEquals(gConsumer1.getId(), guestMap.get(guestId1ReverseEndian).getId());
+        assertThat(guestMap.get(guestId1.toLowerCase()).getId()).isEqualTo(gConsumer1.getId());
+        assertThat(guestMap.get(guestId1ReverseEndian).getId()).isEqualTo(gConsumer1.getId());
 
-        assertEquals(gConsumer2.getId(), guestMap.get(guestId2.toLowerCase()).getId());
-        assertEquals(gConsumer2.getId(), guestMap.get(Util.transformUuid(guestId2.toLowerCase())).getId());
+        assertThat(guestMap.get(guestId2.toLowerCase()).getId()).isEqualTo(gConsumer2.getId());
+        assertThat(guestMap.get(Util.transformUuid(guestId2.toLowerCase())).getId()).isEqualTo(gConsumer2.getId());
     }
 
     @Test
-    public void getGuestConsumerMapCaseInsensitive() {
+    void getGuestConsumerMapCaseInsensitive() {
         String guestId1 = "06f81b41-AAC0-7685-FBE9-79AA4A326511";
         String guestId1ReverseEndian = "411bf806-c0aa-8576-fbe9-79aa4a326511";
         Consumer gConsumer1 = new Consumer()
@@ -1712,17 +1711,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         guestIds.add(guestId2.toUpperCase()); // direct match
         VirtConsumerMap guestMap = consumerCurator.getGuestConsumersMap(owner.getId(), guestIds);
 
-        assertEquals(2, guestMap.size());
+        assertThat(guestMap.size()).isEqualTo(2);
 
-        assertEquals(gConsumer1.getId(), guestMap.get(guestId1.toLowerCase()).getId());
-        assertEquals(gConsumer1.getId(), guestMap.get(guestId1ReverseEndian).getId());
+        assertThat(guestMap.get(guestId1.toLowerCase()).getId()).isEqualTo(gConsumer1.getId());
+        assertThat(guestMap.get(guestId1ReverseEndian).getId()).isEqualTo(gConsumer1.getId());
 
-        assertEquals(gConsumer2.getId(), guestMap.get(guestId2.toLowerCase()).getId());
-        assertEquals(gConsumer2.getId(), guestMap.get(Util.transformUuid(guestId2.toLowerCase())).getId());
+        assertThat(guestMap.get(guestId2.toLowerCase()).getId()).isEqualTo(gConsumer2.getId());
+        assertThat(guestMap.get(Util.transformUuid(guestId2.toLowerCase())).getId()).isEqualTo(gConsumer2.getId());
     }
 
     @Test
-    public void testDoesConsumerExistNo() {
+    void doesConsumerExistNo() {
         Consumer consumer = new Consumer()
             .setUuid("1")
             .setName("testConsumer")
@@ -1731,11 +1730,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             .setType(ct);
         consumerCurator.create(consumer);
         boolean result = consumerCurator.doesConsumerExist("unknown");
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testDoesConsumerExistYes() {
+    void doesConsumerExistYes() {
         Consumer consumer = new Consumer()
             .setUuid("1")
             .setName("testConsumer")
@@ -1744,11 +1743,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             .setType(ct);
         consumerCurator.create(consumer);
         boolean result = consumerCurator.doesConsumerExist("1");
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testFindByUuid() {
+    void findByUuid() {
         Consumer consumer = new Consumer()
             .setUuid("1")
             .setName("testConsumer")
@@ -1758,17 +1757,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumer = consumerCurator.create(consumer);
 
         Consumer result = consumerCurator.findByUuid("1");
-        assertEquals(result, consumer);
+        assertThat(consumer).isEqualTo(result);
     }
 
     @Test
-    public void testFindByUuidDoesntMatch() {
+    void findByUuidDoesntMatch() {
         Consumer result = consumerCurator.findByUuid("1");
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void testVerifyAndLookupConsumer() {
+    void verifyAndLookupConsumer() {
         Consumer consumer = new Consumer()
             .setUuid("1")
             .setName("testConsumer")
@@ -1778,22 +1777,22 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumer = consumerCurator.create(consumer);
 
         Consumer result = consumerCurator.verifyAndLookupConsumer("1");
-        assertEquals(result, consumer);
+        assertThat(consumer).isEqualTo(result);
     }
 
     @Test
-    public void testVerifyAndLookupConsumerDoesntMatch() {
-        assertThrows(NotFoundException.class, () -> consumerCurator.verifyAndLookupConsumer("1"));
+    void verifyAndLookupConsumerDoesntMatch() {
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerCurator.verifyAndLookupConsumer("1"));
     }
 
     @Test
-    public void testExistingConsumerUuidsNullCheck() {
+    void existingConsumerUuidsNullCheck() {
         Set<String> existingIds = consumerCurator.getExistingConsumerUuids(null);
-        assertTrue(existingIds.isEmpty());
+        assertThat(existingIds).isEmpty();
     }
 
     @Test
-    public void testExistingConsumerUuidsWhenIdsExists() {
+    void existingConsumerUuidsWhenIdsExists() {
         Consumer consumer = new Consumer()
             .setUuid("fooBarPlus")
             .setName("testConsumer")
@@ -1807,34 +1806,34 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    void testExistingConsumerUuidsWhenIdsNotExist() {
+    void existingConsumerUuidsWhenIdsNotExist() {
         Set<String> existingId = consumerCurator.getExistingConsumerUuids(Arrays
             .asList("thisIdNotExists", "anotherNonExistingId"));
-        assertTrue(existingId.isEmpty());
+        assertThat(existingId).isEmpty();
     }
 
     @Test
-    public void testGetHypervisor() {
+    void getHypervisor() {
         Consumer consumer = createHypervisor(owner);
 
         Consumer result = consumerCurator.getHypervisor(
             consumer.getHypervisorId().getHypervisorId(), owner.getId());
 
-        assertEquals(consumer, result);
+        assertThat(result).isEqualTo(consumer);
     }
 
     @Test
-    public void testGetHypervisorCaseInsensitive() {
+    void getHypervisorCaseInsensitive() {
         Consumer consumer = createHypervisor(owner, "HYpervisor");
 
         Consumer result = consumerCurator.getHypervisor(
             consumer.getHypervisorId().getHypervisorId(), owner.getId());
 
-        assertEquals(consumer, result);
+        assertThat(result).isEqualTo(consumer);
     }
 
     @Test
-    public void testGetHypervisorWrongOwner() {
+    void getHypervisorWrongOwner() {
         Owner otherOwner = new Owner()
             .setKey("test-owner-other")
             .setDisplayName("Test Other Owner");
@@ -1844,11 +1843,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         Consumer result = consumerCurator.getHypervisor(
             consumer.getHypervisorId().getHypervisorId(), otherOwner.getId());
 
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void testCountHypervisorsBulk() {
+    void countHypervisorsBulk() {
         Consumer hypervisor1 = createHypervisor(owner);
         Consumer hypervisor2 = createHypervisor(owner);
         Consumer hypervisor3 = createHypervisor(owner);
@@ -1858,11 +1857,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
             hypervisor3.getHypervisorId().getHypervisorId()
         ));
 
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
     }
 
     @Test
-    public void testGetHypervisorsBulk() {
+    void getHypervisorsBulk() {
         Consumer consumer = createHypervisor(owner);
         List<String> hypervisorIds = List.of(
             consumer.getHypervisorId().getHypervisorId(), "not really a hypervisor"
@@ -1870,12 +1869,12 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<Consumer> results = consumerCurator.getHypervisorsBulk(owner.getId(), hypervisorIds);
 
-        assertEquals(1, results.size());
-        assertEquals(consumer, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(consumer);
     }
 
     @Test
-    public void testGetHypervisorsBulkCaseInsensitive() {
+    void getHypervisorsBulkCaseInsensitive() {
         Consumer consumer = createHypervisor(owner, "hYPervisor");
         List<String> hypervisorIds = List.of(
             consumer.getHypervisorId().getHypervisorId(), "NOT really a hypervisor"
@@ -1883,22 +1882,22 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<Consumer> results = consumerCurator.getHypervisorsBulk(owner.getId(), hypervisorIds);
 
-        assertEquals(1, results.size());
-        assertEquals(consumer, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(consumer);
     }
 
     @Test
-    public void testGetHypervisorsBulkEmpty() {
+    void getHypervisorsBulkEmpty() {
         Consumer consumer = createHypervisor(owner);
 
         List<Consumer> results = consumerCurator
             .getHypervisorsBulk(owner.getId(), new LinkedList<>());
 
-        assertEquals(0, results.size());
+        assertThat(results).hasSize(0);
     }
 
     @Test
-    public void testGetHypervisorsByOwner() {
+    void getHypervisorsByOwner() {
         Owner otherOwner = this.createOwner("other owner");
         Consumer hypervisor1 = createHypervisor(owner);
         Consumer hypervisor2 = createHypervisor(otherOwner);
@@ -1911,12 +1910,12 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(nonHypervisor);
 
         List<Consumer> results = consumerCurator.getHypervisorsForOwner(owner.getId());
-        assertEquals(1, results.size());
-        assertEquals(hypervisor1, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(hypervisor1);
     }
 
     @Test
-    public void testGetHypervisorsByOwnerWithPrincipal() {
+    void getHypervisorsByOwnerWithPrincipal() {
         Consumer hypervisor1 = createHypervisor(owner);
         // Create hypervisor for another owner
         createHypervisor(this.createOwner());
@@ -1943,7 +1942,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetHypervisorsByOwnerWithDifferentPrincipal() {
+    void getHypervisorsByOwnerWithDifferentPrincipal() {
         // Create hypervisor for target owner
         createHypervisor(owner);
 
@@ -1966,12 +1965,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<Consumer> results = consumerCurator.getHypervisorsForOwner(owner.getId());
 
         assertThat(results)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetHypervisorsByOwnerPaged() {
+    void getHypervisorsByOwnerPaged() {
         PageRequest pageRequest = new PageRequest();
         pageRequest.setPage(1);
         pageRequest.setPerPage(1);
@@ -1987,18 +1985,18 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(nonHypervisor);
 
         List<Consumer> results = consumerCurator.getHypervisorsForOwner(owner.getId(), pageRequest);
-        assertEquals(1, results.size());
-        assertEquals(hypervisor1, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(hypervisor1);
     }
 
     @Test
-    public void testCountHypervisorsByOwner() {
+    void countHypervisorsByOwner() {
         createHypervisor(owner);
         createHypervisor(owner);
 
         long count = consumerCurator.countHypervisorsForOwner(owner.getId());
 
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
     }
 
     private Consumer createHypervisor(Owner owner) {
@@ -2022,7 +2020,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetIdentityCertIdsWithExistingIdentityCerts() {
+    void getIdentityCertIdsWithExistingIdentityCerts() {
         Consumer consumerWithIdCert1 = new Consumer()
             .setName("consumerWithIdCert1")
             .setUsername("testUser")
@@ -2047,13 +2045,14 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<String> actual = consumerCurator.getIdentityCertIds(Arrays
             .asList(consumerWithIdCert1.getId(), consumerWithIdCert2.getId(), consumerWithNoIdCert.getId()));
 
-        assertEquals(2, actual.size());
-        assertTrue(actual.contains(consumerWithIdCert1.getIdCert().getId()));
-        assertTrue(actual.contains(consumerWithIdCert2.getIdCert().getId()));
+        assertThat(actual)
+                .hasSize(2)
+                .contains(consumerWithIdCert1.getIdCert().getId())
+                .contains(consumerWithIdCert2.getIdCert().getId());
     }
 
     @Test
-    public void testGetContentAccessCertIdsWithExistingContentAccessCerts() {
+    void getContentAccessCertIdsWithExistingContentAccessCerts() {
         Consumer consumerWithCACert1 = new Consumer()
             .setName("consumerWithCACert1")
             .setUsername("testUser")
@@ -2080,13 +2079,14 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<String> actual = consumerCurator.getContentAccessCertIds(Arrays
             .asList(consumerWithCACert1.getId(), consumerWithCACert2.getId(), consumerWithNoCACert.getId()));
 
-        assertEquals(2, actual.size());
-        assertTrue(actual.contains(consumerWithCACert1.getContentAccessCert().getId()));
-        assertTrue(actual.contains(consumerWithCACert2.getContentAccessCert().getId()));
+        assertThat(actual)
+                .hasSize(2)
+                .contains(consumerWithCACert1.getContentAccessCert().getId())
+                .contains(consumerWithCACert2.getContentAccessCert().getId());
     }
 
     @Test
-    public void testGetSerialIdsForCertsWithExistingSerials() {
+    void getSerialIdsForCertsWithExistingSerials() {
         SCACertificate caCert1 = createContentAccessCertificate();
         SCACertificate caCert2 = createContentAccessCertificate();
         IdentityCertificate idCert1 = createIdCert();
@@ -2096,39 +2096,38 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         List<Long> actual = consumerCurator.getSerialIdsForCerts(caCertIds, idCertIds);
 
-        assertEquals(4, actual.size());
-        assertTrue(actual.contains(caCert1.getSerial().getId()));
-        assertTrue(actual.contains(caCert2.getSerial().getId()));
-        assertTrue(actual.contains(idCert1.getSerial().getId()));
-        assertTrue(actual.contains(idCert2.getSerial().getId()));
+        assertThat(actual)
+                .hasSize(4)
+                .contains(caCert1.getSerial().getId())
+                .contains(caCert2.getSerial().getId())
+                .contains(idCert1.getSerial().getId())
+                .contains(idCert2.getSerial().getId());
     }
 
     @Test
-    public void testGetInactiveConsumersWithNullLastCheckedInRetentionDate() {
+    void getInactiveConsumersWithNullLastCheckedInRetentionDate() {
         Instant nonCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_LAST_UPDATED_IN_RETENTION_IN_DAYS, ChronoUnit.DAYS);
 
-        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
-            consumerCurator.getInactiveConsumers(null, nonCheckedInRetention);
-        });
+        Exception exception = assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            consumerCurator.getInactiveConsumers(null, nonCheckedInRetention)).actual();
 
-        assertEquals("Last checked-in retention date cannot be null.", exception.getMessage());
+        assertThat(exception.getMessage()).isEqualTo("Last checked-in retention date cannot be null.");
     }
 
     @Test
-    public void testGetInactiveConsumersWithNullLastUpdatedRetentionDate() {
+    void getInactiveConsumersWithNullLastUpdatedRetentionDate() {
         Instant lastCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS, ChronoUnit.DAYS);
 
-        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
-            consumerCurator.getInactiveConsumers(lastCheckedInRetention, null);
-        });
+        Exception exception = assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            consumerCurator.getInactiveConsumers(lastCheckedInRetention, null)).actual();
 
-        assertEquals("Last updated retention date cannot be null.", exception.getMessage());
+        assertThat(exception.getMessage()).isEqualTo("Last updated retention date cannot be null.");
     }
 
     @Test
-    public void testGetInactiveConsumersWithExpiredLastCheckedInDate() {
+    void getInactiveConsumersWithExpiredLastCheckedInDate() {
         Instant lastCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS, ChronoUnit.DAYS);
         Instant nonCheckedInRetention = Instant.now()
@@ -2165,7 +2164,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetInactiveConsumersShouldRetrieveConsumerFromNonAnonymousOwners() {
+    void getInactiveConsumersShouldRetrieveConsumerFromNonAnonymousOwners() {
         Owner owner = this.createOwner();
 
         Owner anonOwner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
@@ -2199,7 +2198,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetInactiveConsumersWithTypeThatHasManifest() {
+    void getInactiveConsumersWithTypeThatHasManifest() {
         Instant lastCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS, ChronoUnit.DAYS);
 
@@ -2221,11 +2220,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<InactiveConsumerRecord> actual = this.consumerCurator
             .getInactiveConsumers(lastCheckedInRetention, Instant.now());
 
-        assertEquals(0, actual.size());
+        assertThat(actual).hasSize(0);
     }
 
     @Test
-    public void testGetInactiveConsumersWithConsumerThatHasExistingEntitlements() {
+    void getInactiveConsumersWithConsumerThatHasExistingEntitlements() {
         Instant lastCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS, ChronoUnit.DAYS);
         Instant nonCheckedInRetention = Instant.now()
@@ -2248,18 +2247,17 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<InactiveConsumerRecord> actual = consumerCurator.getInactiveConsumers(lastCheckedInRetention,
             nonCheckedInRetention);
 
-        assertEquals(0, actual.size());
+        assertThat(actual).hasSize(0);
     }
 
     @Test
-    public void testGetInactiveConsumersFromAnonOwnersWithNullLastCheckedInRetention() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            this.consumerCurator.getInactiveConsumersFromAnonOwners(null);
-        });
+    void getInactiveConsumersFromAnonOwnersWithNullLastCheckedInRetention() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.consumerCurator.getInactiveConsumersFromAnonOwners(null));
     }
 
     @Test
-    public void testGetInactiveConsumersFromAnonOwners() {
+    void getInactiveConsumersFromAnonOwners() {
         Instant lastCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_ANON_OWNER_LAST_CHECKED_IN_RETENTION_IN_DAYS,
                 ChronoUnit.DAYS);
@@ -2298,15 +2296,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<InactiveConsumerRecord> actual = this.consumerCurator
             .getInactiveConsumersFromAnonOwners(lastCheckedInRetention);
 
-        assertEquals(expectedConsumers.size(), actual.size(), "unexpected number of inactive consumers");
+        assertThat(actual).as("unexpected number of inactive consumers").hasSize(expectedConsumers.size());
 
         // Verify that all of the expected consumers are returned
         for (InactiveConsumerRecord inactiveRecord : actual) {
-            assertNotNull(inactiveRecord);
+            assertThat(inactiveRecord).isNotNull();
 
             Consumer expected = expectedConsumers.get(inactiveRecord.consumerId());
 
-            assertNotNull(expected);
+            assertThat(expected).isNotNull();
             assertThat(inactiveRecord)
                 .returns(expected.getId(), InactiveConsumerRecord::consumerId)
                 .returns(expected.getUuid(), InactiveConsumerRecord::consumerUuid)
@@ -2316,7 +2314,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetInactiveConsumersFromAnonOwnersWithNonCheckedInSystems() {
+    void getInactiveConsumersFromAnonOwnersWithNonCheckedInSystems() {
         Instant lastCheckedInRetention = Instant.now()
             .minus(InactiveConsumerCleanerJob.DEFAULT_ANON_OWNER_LAST_CHECKED_IN_RETENTION_IN_DAYS + 5,
                 ChronoUnit.DAYS);
@@ -2387,7 +2385,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetConsumerIdsWithStartedEnts() {
+    void getConsumerIdsWithStartedEnts() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -2403,12 +2401,12 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         entitlementCurator.create(ent);
 
         List<String> results = consumerCurator.getConsumerIdsWithStartedEnts();
-        assertEquals(1, results.size());
-        assertEquals(consumer.getId(), results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(consumer.getId());
     }
 
     @Test
-    public void testGetConsumerIdsWithStartedEntsAlreadyDone() {
+    void getConsumerIdsWithStartedEntsAlreadyDone() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -2425,11 +2423,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         entitlementCurator.create(ent);
 
         List<String> results = consumerCurator.getConsumerIdsWithStartedEnts();
-        assertTrue(results.isEmpty());
+        assertThat(results).isEmpty();
     }
 
     @Test
-    public void testConsumerDeleteCascadesToContentTag() {
+    void consumerDeleteCascadesToContentTag() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -2442,15 +2440,15 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         consumerCurator.create(consumer);
         Long actual = (Long) em.createNativeQuery(countQuery).getSingleResult();
-        assertEquals(2L, actual);
+        assertThat(actual).isEqualTo(2L);
 
         consumerCurator.delete(consumer);
         actual = (Long) em.createNativeQuery(countQuery).getSingleResult();
-        assertEquals(0L, actual);
+        assertThat(actual).isZero();
     }
 
     @Test
-    public void unlinksIdCerts() {
+    void unlinksIdCerts() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -2474,21 +2472,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         this.consumerCurator.flush();
         this.consumerCurator.clear();
 
-        assertEquals(2, unlinkedConsumers);
+        assertThat(unlinkedConsumers).isEqualTo(2);
         for (Consumer c : this.consumerCurator.listAll()) {
-            assertNull(c.getIdCert());
+            assertThat(c.getIdCert()).isNull();
         }
     }
 
     @Test
-    public void noIdCertsToUnlink() {
-        assertEquals(0, consumerCurator.unlinkIdCertificates(null));
-        assertEquals(0, consumerCurator.unlinkIdCertificates(List.of()));
-        assertEquals(0, consumerCurator.unlinkIdCertificates(List.of("UnknownId")));
+    void noIdCertsToUnlink() {
+        assertThat(consumerCurator.unlinkIdCertificates(null)).isZero();
+        assertThat(consumerCurator.unlinkIdCertificates(List.of())).isZero();
+        assertThat(consumerCurator.unlinkIdCertificates(List.of("UnknownId"))).isZero();
     }
 
     @Test
-    public void unlinksContentAccessCerts() {
+    void unlinksContentAccessCerts() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -2512,21 +2510,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         this.consumerCurator.flush();
         this.consumerCurator.clear();
 
-        assertEquals(2, unlinkedConsumers);
+        assertThat(unlinkedConsumers).isEqualTo(2);
         for (Consumer c : this.consumerCurator.listAll()) {
-            assertNull(c.getContentAccessCert());
+            assertThat(c.getContentAccessCert()).isNull();
         }
     }
 
     @Test
-    public void noContentAccessCertsToUnlink() {
-        assertEquals(0, consumerCurator.unlinkCaCertificates(null));
-        assertEquals(0, consumerCurator.unlinkCaCertificates(List.of()));
-        assertEquals(0, consumerCurator.unlinkCaCertificates(List.of("UnknownId")));
+    void noContentAccessCertsToUnlink() {
+        assertThat(consumerCurator.unlinkCaCertificates(null)).isZero();
+        assertThat(consumerCurator.unlinkCaCertificates(List.of())).isZero();
+        assertThat(consumerCurator.unlinkCaCertificates(List.of("UnknownId"))).isZero();
     }
 
     @Test
-    public void shouldUpdateOwner() {
+    void shouldUpdateOwner() {
         Owner newOwner = createOwner();
         Consumer consumer1 = createConsumer(owner);
         Consumer consumer2 = createConsumer(owner);
@@ -2540,14 +2538,14 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         this.consumerCurator.clear();
 
         Collection<Consumer> consumers = this.consumerCurator.findByUuids(consumerUuids);
-        Assertions.assertThat(consumers)
+        assertThat(consumers)
             .hasSize(2)
             .extracting(Consumer::getOwnerId)
             .containsOnly(newOwner.getId());
     }
 
     @Test
-    public void shouldLockConsumersByIds() {
+    void shouldLockConsumersByIds() {
         Consumer consumer1 = createConsumer(owner);
         Consumer consumer2 = createConsumer(owner);
         List<String> consumerIds = List.of(
@@ -2557,23 +2555,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Collection<String> lockedIds = consumerCurator.lockAndLoadIds(consumerIds);
 
-        Assertions.assertThat(lockedIds)
-            .hasSize(2)
+        assertThat(lockedIds)
             .containsExactlyInAnyOrderElementsOf(consumerIds);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testLockAndLoadUuidsWithNullOrEmptyUuids(Collection<String> uuids) {
+    void lockAndLoadUuidsWithNullOrEmptyUuids(Collection<String> uuids) {
         List<String> actual = this.consumerCurator.lockAndLoadUuids(uuids);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void shouldLockConsumersByUuids() {
+    void shouldLockConsumersByUuids() {
         Consumer consumer1 = createConsumer(owner);
         Consumer consumer2 = createConsumer(owner);
         List<String> consumerUuids = List.of(
@@ -2590,23 +2586,21 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Collection<String> lockedIds = consumerCurator.lockAndLoadUuids(consumerUuids);
 
-        Assertions.assertThat(lockedIds)
-            .hasSize(2)
+        assertThat(lockedIds)
             .containsExactlyInAnyOrderElementsOf(consumerIds);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testGetSystemConsumerUuidsByOwnerWithInvalidOwnerKey(String ownerKey) {
+    void getSystemConsumerUuidsByOwnerWithInvalidOwnerKey(String ownerKey) {
         List<String> actual = consumerCurator.getSystemConsumerUuidsByOwner(ownerKey);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetSystemConsumerUuidsByOwner() {
+    void getSystemConsumerUuidsByOwner() {
         Consumer systemConsumer1 = new Consumer()
             .setName(TestUtil.randomString())
             .setUsername(TestUtil.randomString())
@@ -2634,39 +2628,38 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         List<String> actual = consumerCurator.getSystemConsumerUuidsByOwner(owner.getOwnerKey());
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(systemConsumer1.getUuid(), systemConsumer2.getUuid());
     }
 
     @Test
-    public void testConsumerFindByVirtUuid() {
+    void consumerFindByVirtUuid() {
         String uuid = UUID.randomUUID().toString();
         Consumer consumer = createConsumer(owner);
         consumer.setFact("virt.uuid", uuid);
 
         Consumer findedConsumer = consumerCurator.findByVirtUuid(uuid, owner.getId());
 
-        assertEquals(consumer.getId(), findedConsumer.getId());
+        assertThat(findedConsumer.getId()).isEqualTo(consumer.getId());
     }
 
     @Test
-    public void testConsumerFindByVirtUuidToGetNull() {
-        assertNull(consumerCurator.findByVirtUuid(null, owner.getId()));
-        assertNull(consumerCurator.findByVirtUuid(UUID.randomUUID().toString(), owner.getId()));
+    void consumerFindByVirtUuidToGetNull() {
+        assertThat(consumerCurator.findByVirtUuid(null, owner.getId())).isNull();
+        assertThat(consumerCurator.findByVirtUuid(UUID.randomUUID().toString(), owner.getId())).isNull();
     }
 
     @Test
-    public void testFindByUsername() {
+    void findByUsername() {
         ConsumerType consumerType = createConsumerType(ConsumerTypeEnum.PERSON.getLabel(), true);
         Consumer consumer = createConsumer(owner, consumerType);
 
         Consumer foundConsumer = consumerCurator.findByUsername(consumer.getUsername());
 
-        assertEquals(consumer.getId(), foundConsumer.getId());
+        assertThat(foundConsumer.getId()).isEqualTo(consumer.getId());
     }
 
     @Test
-    public void testFindByUsernameWithPrincipal() {
+    void findByUsernameWithPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Set<Permission> perms = new HashSet<>();
         perms.add(new OwnerPermission(owner, Access.ALL));
@@ -2678,11 +2671,11 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Consumer actual = consumerCurator.findByUsername(expected.getUsername());
 
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
     @Test
-    public void testFindByUsernameWithDifferentPrincipal() {
+    void findByUsernameWithDifferentPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Owner owner2 = this.createOwner();
         Set<Permission> perms = new HashSet<>();
@@ -2695,68 +2688,66 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
 
         Consumer actual = consumerCurator.findByUsername(expected.getUsername());
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testFindByUsernameWithNullConsumerType() {
+    void findByUsernameWithNullConsumerType() {
         Consumer consumer = createConsumer(owner);
 
         Consumer foundConsumer = consumerCurator.findByUsername(consumer.getUsername());
 
-        assertNull(foundConsumer);
+        assertThat(foundConsumer).isNull();
     }
 
     @Test
-    public void testFindByUsernameWithNotExistingUsername() {
+    void findByUsernameWithNotExistingUsername() {
         createConsumerType(ConsumerTypeEnum.PERSON.getLabel(), true);
 
         Consumer foundConsumer = consumerCurator.findByUsername(TestUtil.randomString());
 
-        assertNull(foundConsumer);
+        assertThat(foundConsumer).isNull();
     }
 
     @Test
-    public void testGetConsumerBySystemUuid() {
+    void getConsumerBySystemUuid() {
         String uuid = UUID.randomUUID().toString();
         Consumer consumer = createConsumer(owner).setFact(Consumer.Facts.DMI_SYSTEM_UUID, uuid);
 
         Consumer foundConsumer = consumerCurator.getConsumerBySystemUuid(
             owner.getId(), uuid);
 
-        assertEquals(consumer.getId(), foundConsumer.getId());
+        assertThat(foundConsumer.getId()).isEqualTo(consumer.getId());
     }
 
     @Test
-    public void testGetConsumerBySystemUuidWithNonExistingUuid() {
+    void getConsumerBySystemUuidWithNonExistingUuid() {
         Consumer foundConsumer = consumerCurator.getConsumerBySystemUuid(
             owner.getId(), UUID.randomUUID().toString());
 
-        assertNull(foundConsumer);
+        assertThat(foundConsumer).isNull();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testGetNonExistentConsumerUuidsWithInvalidOwnerKey(String ownerKey) {
+    void getNonExistentConsumerUuidsWithInvalidOwnerKey(String ownerKey) {
         Set<String> actual = consumerCurator.getNonExistentConsumerUuids(ownerKey, List.of("uuid"));
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testGetNonExistentConsumerUuidsWithNullOrEmptyConsumerUuids(List<String> consumerUuids) {
+    void getNonExistentConsumerUuidsWithNullOrEmptyConsumerUuids(List<String> consumerUuids) {
         Set<String> actual = consumerCurator.getNonExistentConsumerUuids("key", consumerUuids);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetNonExistentConsumerUuids() {
+    void getNonExistentConsumerUuids() {
         Owner owner1 = this.createOwner();
         Consumer c1 = createConsumer(owner1);
         Consumer c2 = createConsumer(owner1);
@@ -2774,13 +2765,12 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
         Set<String> actual = consumerCurator.getNonExistentConsumerUuids(owner1.getOwnerKey(), consumerUuids);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(unknown1, unknown2, c4.getUuid());
     }
 
     @ParameterizedTest
     @MethodSource("listOfIdsReturnZero")
-    public void testDeleteConsumerReturnZero(List<String> consumerIds) {
+    void deleteConsumerReturnZero(List<String> consumerIds) {
         int count = this.consumerCurator.deleteConsumers(consumerIds);
 
         assertThat(count)
@@ -2797,14 +2787,13 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeleteConsumer() {
+    void deleteConsumer() {
         Owner owner = this.createOwner();
         Consumer consumer = createConsumer(owner);
 
         int count = this.consumerCurator.deleteConsumers(List.of(consumer.getId()));
 
-        assertThat(count)
-            .isEqualTo(1);
+        assertThat(count).isOne();
 
         // Verify that specific consumer does not exist
         Consumer result = this.consumerCurator.findByUuid(consumer.getUuid());
@@ -2813,7 +2802,7 @@ public class ConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeleteConsumerCreateCorrespondingRecordInDeleteConsumerTable() {
+    void deleteConsumerCreateCorrespondingRecordInDeleteConsumerTable() {
         Owner owner = this.createOwner();
         Consumer consumer = createConsumer(owner);
 

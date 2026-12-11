@@ -29,10 +29,10 @@ import org.candlepin.spec.bootstrap.data.builder.Owners;
 import org.junit.jupiter.api.Test;
 
 @SpecTest
-public class LocalizationSpecTest {
+class LocalizationSpecTest {
 
     @Test
-    public void shouldReturnranslatedErrorMessage() {
+    void shouldReturnranslatedErrorMessage() {
         String expectedMessage = "Ungültige Berechtigungsnachweise";
         Request request = Request.from(ApiClients.basic("admin", "badpass"))
             .setMethod(Request.Method.POST)
@@ -45,7 +45,7 @@ public class LocalizationSpecTest {
     }
 
     @Test
-    public void shouldReturnTranslatedMessageForDeletedConsumer() throws ApiException {
+    void shouldReturnTranslatedMessageForDeletedConsumer() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ConsumerDTO consumer = createConsumer(adminClient, owner);

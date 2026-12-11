@@ -43,12 +43,12 @@ import java.util.List;
 
 @SpecTest
 @OnlyInStandalone
-public class ImportWarningSpecTest {
+class ImportWarningSpecTest {
 
     private static ApiClient adminClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -64,7 +64,7 @@ public class ImportWarningSpecTest {
     }
 
     @Test
-    public void shouldWarnAboutInactiveSubscriptions() throws Exception {
+    void shouldWarnAboutInactiveSubscriptions() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         OffsetDateTime now = OffsetDateTime.now();
@@ -102,7 +102,7 @@ public class ImportWarningSpecTest {
     }
 
     @Test
-    public void shouldWarnAboutNoActiveSubscriptions() throws Exception {
+    void shouldWarnAboutNoActiveSubscriptions() throws Exception {
         // Empty manifest with no subscriptions
         File manifest = new ExportGenerator().export();
 

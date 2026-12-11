@@ -16,9 +16,7 @@ package org.candlepin.resource;
 
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.ContentDTO;
 import org.candlepin.exceptions.BadRequestException;
@@ -50,11 +48,10 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 
-
 /**
  * ContentResourceTest
  */
-public class ContentResourceTest extends DatabaseTestFixture {
+class ContentResourceTest extends DatabaseTestFixture {
 
     @BeforeEach
     @Override
@@ -66,7 +63,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @AfterEach
-    public void cleanup() throws Exception {
+    void cleanup() throws Exception {
         // Also cleanup after ourselves for other tests
         ResteasyContext.clearContextData();
     }
@@ -76,14 +73,14 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void getContentNull() {
+    void getContentNull() {
         ContentResource resource = this.buildResource();
 
-        assertThrows(NotFoundException.class, () -> resource.getContentByUuid("10"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getContentByUuid("10"));
     }
 
     @Test
-    public void getContent() {
+    void getContent() {
         Content content = this.createContent("test_content");
 
         ContentResource resource = this.buildResource();
@@ -171,7 +168,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithNoFiltering() {
+    void getContentsFetchesWithNoFiltering() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -190,7 +187,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsDefaultsToActiveOnly() {
+    void getContentsDefaultsToActiveOnly() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "o1-content-1a", "o1-content-1b",
@@ -206,7 +203,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithOwnerFilter() {
+    void getContentsFetchesWithOwnerFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> ownerKeys = List.of("owner2", "owner3");
@@ -227,19 +224,19 @@ public class ContentResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_owner" })
     @NullAndEmptySource
-    public void testGetContentsErrorsWithInvalidOwners(String invalidOwnerKey) {
+    void getContentsErrorsWithInvalidOwners(String invalidOwnerKey) {
         this.createDataForEndpointQueryTesting();
 
         List<String> ownerKeys = Arrays.asList("owner1", invalidOwnerKey);
 
         ContentResource resource = this.buildResource();
 
-        assertThrows(NotFoundException.class, () -> resource.getContents(ownerKeys, null, null,
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getContents(ownerKeys, null, null,
             Inclusion.INCLUDE.name(), Inclusion.INCLUDE.name()));
     }
 
     @Test
-    public void testGetContentsFetchesWithIDFilter() {
+    void getContentsFetchesWithIDFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> contentIds = List.of("g-content-2a", "g-content-2b", "o1-content-1a", "o1-content-1b",
@@ -260,7 +257,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_id" })
     @NullAndEmptySource
-    public void testGetContentsFetchesWithInvalidIDs(String contentId) {
+    void getContentsFetchesWithInvalidIDs(String contentId) {
         this.createDataForEndpointQueryTesting();
 
         List<String> contentIds = Arrays.asList("o1-content-1a", "o1-content-1b", contentId);
@@ -277,7 +274,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithLabelFilter() {
+    void getContentsFetchesWithLabelFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> contentLabels = List.of("global content 3a", "owner1 content 2b", "owner3 content 1a");
@@ -296,7 +293,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_label" })
     @NullAndEmptySource
-    public void testGetContentsFetchesWithInvalidLabels(String contentLabel) {
+    void getContentsFetchesWithInvalidLabels(String contentLabel) {
         this.createDataForEndpointQueryTesting();
 
         List<String> contentLabels = Arrays.asList("owner1 content 2a", contentLabel);
@@ -313,7 +310,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithOmitActiveFilter() {
+    void getContentsFetchesWithOmitActiveFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("g-content-2a", "g-content-2b", "g-content-3a", "g-content-3b",
@@ -331,7 +328,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithOnlyActiveFilter() {
+    void getContentsFetchesWithOnlyActiveFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "o1-content-1a", "o1-content-1b",
@@ -348,7 +345,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithIncludeActiveFilter() {
+    void getContentsFetchesWithIncludeActiveFilter() {
         this.createDataForEndpointQueryTesting();
 
         // active = "include" with no other filters is effectively a "fetch the world" kind of option.
@@ -368,15 +365,15 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsErrorsWithInvalidActiveFilter() {
+    void getContentsErrorsWithInvalidActiveFilter() {
         ContentResource resource = this.buildResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getContents(null, null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getContents(null, null, null,
             "invalid_type", Inclusion.INCLUDE.name()));
     }
 
     @Test
-    public void testGetContentsFetchesWithOmitCustomFilter() {
+    void getContentsFetchesWithOmitCustomFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -393,7 +390,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithOnlyCustomFilter() {
+    void getContentsFetchesWithOnlyCustomFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("o1-content-1a", "o1-content-1b", "o1-content-2a",
@@ -411,7 +408,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsFetchesWithIncludeCustomFilter() {
+    void getContentsFetchesWithIncludeCustomFilter() {
         this.createDataForEndpointQueryTesting();
 
         // custom = "include" with no other filters is effectively a "fetch the world" kind of option.
@@ -431,15 +428,15 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsErrorsWithInvalidCustomFilter() {
+    void getContentsErrorsWithInvalidCustomFilter() {
         ContentResource resource = this.buildResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getContents(null, null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getContents(null, null, null,
             Inclusion.INCLUDE.name(), "invalid_type"));
     }
 
     @Test
-    public void testGetContentsFetchesWithMultipleFilters() {
+    void getContentsFetchesWithMultipleFilters() {
         this.createDataForEndpointQueryTesting();
 
         // This test configures a bunch of filters which loosely resolve to the following:
@@ -473,7 +470,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-    public void testGetContentsFetchesPagedResults(int pageSize) {
+    void getContentsFetchesPagedResults(int pageSize) {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -499,7 +496,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
             Stream<ContentDTO> output = resource.getContents(null, null, null, Inclusion.INCLUDE.name(),
                 Inclusion.INCLUDE.name());
 
-            assertNotNull(output);
+            assertThat(output).isNotNull();
             List<String> receivedPids = output.map(ContentDTO::getId)
                 .toList();
 
@@ -510,14 +507,14 @@ public class ContentResourceTest extends DatabaseTestFixture {
             found.addAll(receivedPids);
         }
 
-        assertEquals(expectedPages, pages);
+        assertThat(pages).isEqualTo(expectedPages);
         assertThat(found)
             .containsExactlyInAnyOrderElementsOf(expectedCids);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testGetContentsFetchesOrderedResults(String field) {
+    void getContentsFetchesOrderedResults(String field) {
         this.createDataForEndpointQueryTesting();
 
         Map<String, Comparator<Content>> comparatorMap = Map.of(
@@ -545,13 +542,13 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsErrorsWithInvalidOrderingRequest() {
+    void getContentsErrorsWithInvalidOrderingRequest() {
         this.createDataForEndpointQueryTesting();
 
         ResteasyContext.pushContext(PageRequest.class, new PageRequest().setSortBy("invalid_field_name"));
 
         ContentResource resource = this.buildResource();
-        assertThrows(BadRequestException.class, () -> resource.getContents(null, null, null, null, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getContents(null, null, null, null, null));
     }
 
     /**
@@ -563,7 +560,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
      * is a descendant of a product attached to a non-future pool that hasn't yet expired.
      */
     @Test
-    public void testGetActiveProductsOnlyConsidersActivePools() {
+    void getActiveProductsOnlyConsidersActivePools() {
         // - "active" only considers pools which have started but not expired (start time < now() < end time)
         Owner owner = this.createOwner("test_org");
 
@@ -603,7 +600,7 @@ public class ContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
+    void getActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
         // - "active" includes descendants of products attached to a pool
         Owner owner = this.createOwner("test_org");
 

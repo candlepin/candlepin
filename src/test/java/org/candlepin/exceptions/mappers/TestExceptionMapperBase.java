@@ -14,9 +14,8 @@
  */
 package org.candlepin.exceptions.mappers;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.exceptions.util.RegexMatcher.matchesRegex;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.exceptions.ExceptionMessage;
@@ -27,7 +26,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.servlet.RequestScoped;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.xnap.commons.i18n.I18n;
 
@@ -58,8 +56,8 @@ public abstract class TestExceptionMapperBase {
     protected void verifyMessage(Response r, String expectedmsg) {
         ExceptionMessage em = (ExceptionMessage) r.getEntity();
 
-        assertNotNull(em);
-        assertThat(em.getDisplayMessage(), matchesRegex(expectedmsg));
+        assertThat(em).isNotNull();
+        assertThat(em.getDisplayMessage()).satisfies(matchesRegex(expectedmsg));
     }
 
     public abstract Class<?> getMapperClass();

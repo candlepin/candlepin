@@ -14,11 +14,8 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -51,13 +48,13 @@ import java.util.stream.Stream;
 
 
 @ExtendWith(MockitoExtension.class)
-public class JobCleanerTest {
+class JobCleanerTest {
 
     private DevConfig config;
     private JobManager jobManager;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.jobManager = mock(JobManager.class);
         this.config = TestConfig.defaults();
     }
@@ -104,7 +101,7 @@ public class JobCleanerTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("maxAgeProvider")
-    public void testStandardExecution(int maxAge) throws JobExecutionException {
+    void standardExecution(int maxAge) throws Exception {
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_TERMINAL_JOB_AGE, maxAge);
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_NONTERMINAL_JOB_AGE, maxAge);
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_RUNNING_JOB_AGE, maxAge);
@@ -127,7 +124,7 @@ public class JobCleanerTest {
         Object result = resultCaptor.getValue();
 
         long maxTime = this.subtractMinutes(System.currentTimeMillis(), maxAge);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         verify(this.jobManager, times(1)).cleanupJobs(termCaptor.capture());
         verify(this.jobManager, times(2)).abortNonTerminalJobs(nontermCaptor.capture());
@@ -144,56 +141,56 @@ public class JobCleanerTest {
     private void verifyQueryArguments(AsyncJobStatusQueryArguments args, Set<JobState> expectedStates,
         long minTime, long maxTime) {
 
-        assertNotNull(args);
+        assertThat(args).isNotNull();
 
         // The job cleaner is not job-specific nor owner-specific
-        assertNull(args.getJobKeys());
-        assertNull(args.getOwnerIds());
+        assertThat(args.getJobKeys()).isNull();
+        assertThat(args.getOwnerIds()).isNull();
 
         // It should also not care about the origin, executor, or principals
-        assertNull(args.getOrigins());
-        assertNull(args.getExecutors());
-        assertNull(args.getPrincipalNames());
+        assertThat(args.getOrigins()).isNull();
+        assertThat(args.getExecutors()).isNull();
+        assertThat(args.getPrincipalNames()).isNull();
 
         // Verify the states are as we expect
         Collection<JobState> states = args.getJobStates();
 
-        assertNotNull(states);
-        assertEquals(expectedStates.size(), states.size());
+        assertThat(states).isNotNull();
+        assertThat(states).hasSize(expectedStates.size());
 
         for (JobState expectedState : expectedStates) {
-            assertTrue(states.contains(expectedState));
+            assertThat(states).contains(expectedState);
         }
 
         // It should not define an "after" date limit
-        assertNull(args.getStartDate());
+        assertThat(args.getStartDate()).isNull();
 
         // The cutoff date should be defined as the "end" date/time:
         Date endTime = args.getEndDate();
 
-        assertNotNull(endTime);
+        assertThat(endTime).isNotNull();
 
         // We allow a bit of leeway in the date to account for deltas in actual test
         // execution time
-        assertTrue(endTime.getTime() >= minTime);
-        assertTrue(endTime.getTime() <= maxTime);
+        assertThat(endTime.getTime()).isGreaterThanOrEqualTo(minTime);
+        assertThat(endTime.getTime()).isLessThanOrEqualTo(maxTime);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "0", "-50" })
-    public void testBadTerminalJobAgeConfig(int maxAge) {
+    void badTerminalJobAgeConfig(int maxAge) {
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_TERMINAL_JOB_AGE, maxAge);
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_NONTERMINAL_JOB_AGE, 60);
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_RUNNING_JOB_AGE, 60);
 
         JobExecutionContext context = mock(JobExecutionContext.class);
         JobCleaner job = this.createJobInstance();
-        assertThrows(JobExecutionException.class, () -> job.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "0", "-50" })
-    public void testDisabledNonTerminalJobAgeConfig(int maxAge) throws Exception {
+    void disabledNonTerminalJobAgeConfig(int maxAge) throws Exception {
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_TERMINAL_JOB_AGE, 60);
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_NONTERMINAL_JOB_AGE, maxAge);
         this.setMaxAgeConfig(JobCleaner.CFG_MAX_RUNNING_JOB_AGE, maxAge);
@@ -206,7 +203,7 @@ public class JobCleanerTest {
 
         verify(context, times(1)).setJobResult(resultCaptor.capture());
         Object result = resultCaptor.getValue();
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         verify(this.jobManager, times(1)).cleanupJobs(any(AsyncJobStatusQueryArguments.class));
         verify(this.jobManager, times(0)).abortNonTerminalJobs(any(AsyncJobStatusQueryArguments.class));

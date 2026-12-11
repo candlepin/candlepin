@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -30,11 +27,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-
 /**
  * Test suite for the ActivationKeyTranslator class for Rules
  */
-public class ActivationKeyTranslatorTest extends
+class ActivationKeyTranslatorTest extends
     AbstractTranslatorTest<ActivationKey, ActivationKeyDTO, ActivationKeyTranslator> {
 
     @Override
@@ -86,28 +82,27 @@ public class ActivationKeyTranslatorTest extends
     @Override
     protected void verifyOutput(ActivationKey source, ActivationKeyDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
+            assertThat(dest.getId()).isEqualTo(source.getId());
 
             for (ActivationKeyPool akPool : source.getPools()) {
                 boolean verified = false;
                 for (ActivationKeyDTO.ActivationKeyPoolDTO akPoolDto : dest.getPools()) {
-                    assertNotNull(akPool);
-                    assertNotNull(akPoolDto);
-                    assertNotNull(akPoolDto.getPool());
+                    assertThat(akPool).isNotNull();
+                    assertThat(akPoolDto).isNotNull();
+                    assertThat(akPoolDto.getPool()).isNotNull();
 
                     if (akPoolDto.getPool().getId().equals(akPool.getPool().getId())) {
-                        assertEquals(akPool.getQuantity(), akPoolDto.getQuantity());
-                        assertEquals(akPool.getPool().getAttributes(), akPoolDto.getPool().getAttributes());
-                        assertEquals(akPool.getPool().getProductAttributes(),
-                            akPoolDto.getPool().getProductAttributes());
+                        assertThat(akPoolDto.getQuantity()).isEqualTo(akPool.getQuantity());
+                        assertThat(akPoolDto.getPool().getAttributes()).containsExactlyInAnyOrderEntriesOf(akPool.getPool().getAttributes());
+                        assertThat(akPoolDto.getPool().getProductAttributes()).containsExactlyInAnyOrderEntriesOf(akPool.getPool().getProductAttributes());
                         verified = true;
                     }
                 }
-                assertTrue(verified);
+                assertThat(verified).isTrue();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

@@ -34,19 +34,19 @@ import org.junit.jupiter.api.Test;
 
 
 @SpecTest
-public class ConsumerResourceHypervisorIdSpecTest {
+class ConsumerResourceHypervisorIdSpecTest {
 
     private ApiClient adminClient;
     private OwnerDTO owner;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
     }
 
     @Test
-    public void shouldLetAConsumerRegisterWithAHypervisorId() {
+    void shouldLetAConsumerRegisterWithAHypervisorId() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -57,7 +57,7 @@ public class ConsumerResourceHypervisorIdSpecTest {
     }
 
     @Test
-    public void shouldNotLetAConsumerRegisterWithAUsedHypervisorIdInTheSameOrg() {
+    void shouldNotLetAConsumerRegisterWithAUsedHypervisorIdInTheSameOrg() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -72,7 +72,7 @@ public class ConsumerResourceHypervisorIdSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToUpdateTheirHypervisorId() {
+    void shouldAllowAConsumerToUpdateTheirHypervisorId() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -94,7 +94,7 @@ public class ConsumerResourceHypervisorIdSpecTest {
     }
 
     @Test
-    public void shouldNotAllowAConsumerToUpdateTheirHypervisorIdToOneInUseByOwner() {
+    void shouldNotAllowAConsumerToUpdateTheirHypervisorIdToOneInUseByOwner() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         String hypervisorId = StringUtil.random("hYpervisor");
         ConsumerDTO consumer1 = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -117,7 +117,7 @@ public class ConsumerResourceHypervisorIdSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToUnsetTheirHypervisorId() {
+    void shouldAllowAConsumerToUnsetTheirHypervisorId() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);

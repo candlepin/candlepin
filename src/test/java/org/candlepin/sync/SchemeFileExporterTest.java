@@ -15,7 +15,7 @@
 package org.candlepin.sync;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -42,7 +42,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.stream.Stream;
 
-public class SchemeFileExporterTest {
+class SchemeFileExporterTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private static Stream<Arguments> schemeSource() {
@@ -54,34 +54,32 @@ public class SchemeFileExporterTest {
     private CryptoManager cryptoManager;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         DevConfig config = TestConfig.defaults();
         this.cryptoManager = CryptoUtil.getCryptoManager(config);
     }
 
     @Test
-    public void testExportWithNullWriter() {
+    void exportWithNullWriter() {
         SchemeFileExporter exporter = new SchemeFileExporter(MAPPER);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            exporter.export(null, scheme);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            exporter.export(null, scheme));
     }
 
     @Test
-    public void testExportWithNullScheme() {
+    void exportWithNullScheme() {
         SchemeFileExporter exporter = new SchemeFileExporter(MAPPER);
         Writer writer = mock(Writer.class);
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            exporter.export(writer, null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            exporter.export(writer, null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testExport(Scheme scheme) throws Exception {
+    void export(Scheme scheme) throws Exception {
         File file = File.createTempFile("temp", "json");
         SchemeFileExporter exporter = new SchemeFileExporter(MAPPER);
 
@@ -96,7 +94,7 @@ public class SchemeFileExporterTest {
     }
 
     @Test
-    public void testExportWithSerializationError() throws Exception {
+    void exportWithSerializationError() throws Exception {
         Scheme scheme = this.cryptoManager.getDefaultCryptoScheme();
         File file = File.createTempFile("temp", "json");
 
@@ -105,7 +103,7 @@ public class SchemeFileExporterTest {
 
         SchemeFileExporter exporter = new SchemeFileExporter(mockMapper);
         try (FileWriter writer = new FileWriter(file)) {
-            assertThrows(IOException.class, () -> exporter.export(writer, scheme));
+            assertThatExceptionOfType(IOException.class).isThrownBy(() -> exporter.export(writer, scheme));
         }
     }
 

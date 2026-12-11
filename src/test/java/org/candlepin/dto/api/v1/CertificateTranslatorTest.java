@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -29,7 +28,7 @@ import org.candlepin.model.IdentityCertificate;
 /**
  * Test suite for the CertificateTranslator class
  */
-public class CertificateTranslatorTest
+class CertificateTranslatorTest
     extends AbstractTranslatorTest<Certificate, CertificateDTO, CertificateTranslator> {
 
     protected CertificateTranslator translator = new CertificateTranslator();
@@ -71,19 +70,19 @@ public class CertificateTranslatorTest
     @Override
     protected void verifyOutput(Certificate source, CertificateDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getCert(), dest.getCert());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getCert()).isEqualTo(source.getCert());
 
             if (childrenGenerated) {
                 this.certificateTranslatorTest.verifyOutput(source.getSerial(), dest.getSerial(), true);
             }
             else {
-                assertNull(dest.getSerial());
+                assertThat(dest.getSerial()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

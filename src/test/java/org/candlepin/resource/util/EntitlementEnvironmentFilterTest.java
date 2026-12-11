@@ -14,10 +14,8 @@
  */
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -40,10 +38,9 @@ import java.util.Map;
 import java.util.Set;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EntitlementEnvironmentFilterTest {
+class EntitlementEnvironmentFilterTest {
     private EntitlementCurator mockEntitlementCurator;
     private EnvironmentContentCurator mockEnvironmentContentCurator;
 
@@ -52,7 +49,7 @@ public class EntitlementEnvironmentFilterTest {
     private final Map<String, Set<String>> environmentContentIdMap = new HashMap<>();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.consumerEntitlementIdMap.clear();
         this.entitlementContentIdMap.clear();
         this.environmentContentIdMap.clear();
@@ -122,25 +119,25 @@ public class EntitlementEnvironmentFilterTest {
 
 
     @Test
-    public void testEEFRequiresNonNullInput() {
+    void eefRequiresNonNullInput() {
         EntitlementEnvironmentFilter filter = this.buildEEFilter();
 
-        assertThrows(IllegalArgumentException.class, () -> filter.filterEntitlements(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> filter.filterEntitlements(null));
     }
 
     @Test
-    public void testEEFReturnsEmptySetOnEmptyInput() {
+    void eefReturnsEmptySetOnEmptyInput() {
         EntitlementEnvironmentFilter filter = this.buildEEFilter();
 
         Set<String> output = this.buildEEFilter().filterEntitlements(new EnvironmentUpdates());
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     // Tests for adding environments
     @Test
-    public void testEEFReportsChangeWhenAddingEnvironmentWithNewEntitlementContent() {
+    void eefReportsChangeWhenAddingEnvironmentWithNewEntitlementContent() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2", "c3");
         this.mapEntitlementToContent("ent2", "c1", "c2");
@@ -153,13 +150,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertTrue(output.contains("ent1"));
+        assertThat(output)
+                .hasSize(1)
+                .contains("ent1");
     }
 
     @Test
-    public void testEEFReportsChangeWhenAddingEnvironmentProvidingExistingContentAtHigherPriority() {
+    void eefReportsChangeWhenAddingEnvironmentProvidingExistingContentAtHigherPriority() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
         this.mapEntitlementToContent("ent2", "c3");
@@ -172,13 +169,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertTrue(output.contains("ent1"));
+        assertThat(output)
+                .hasSize(1)
+                .contains("ent1");
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenAddingEnvironmentProvidingExistingContentAtLowerPriority() {
+    void eefIgnoresChangeWhenAddingEnvironmentProvidingExistingContentAtLowerPriority() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
         this.mapEntitlementToContent("ent2", "c3");
@@ -191,12 +188,12 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenAddingEnvironmentProvidingNoEntitlementContent() {
+    void eefIgnoresChangeWhenAddingEnvironmentProvidingNoEntitlementContent() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
         this.mapEntitlementToContent("ent2", "c3");
@@ -209,13 +206,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     // Tests for changing environments (reordering/reprioritization)
     @Test
-    public void testEEFReportsChangeWhenHighestPrioEnvProvidingContentChanges() {
+    void eefReportsChangeWhenHighestPrioEnvProvidingContentChanges() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
         this.mapEntitlementToContent("ent2", "c2", "c3");
@@ -227,13 +224,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertTrue(output.contains("ent1"));
+        assertThat(output)
+                .hasSize(1)
+                .contains("ent1");
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenHighestPrioEnvProvidingNoEntitlementContentChanges() {
+    void eefIgnoresChangeWhenHighestPrioEnvProvidingNoEntitlementContentChanges() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
@@ -248,12 +245,12 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenLowPriorityEnvsProvidingEntitlementContentChanges() {
+    void eefIgnoresChangeWhenLowPriorityEnvsProvidingEntitlementContentChanges() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
@@ -267,12 +264,12 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenLowPriorityEnvsProvidingNoEntitlementContentChanges() {
+    void eefIgnoresChangeWhenLowPriorityEnvsProvidingNoEntitlementContentChanges() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
@@ -286,13 +283,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     // Tests for removing environments
     @Test
-    public void testEEFReportsChangeWhenOnlyEnvironmentProvidingEntitlementContentIsRemoved() {
+    void eefReportsChangeWhenOnlyEnvironmentProvidingEntitlementContentIsRemoved() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2", "ent3");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer3", "ent1");
@@ -308,13 +305,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertTrue(output.contains("ent3"));
+        assertThat(output)
+                .hasSize(1)
+                .contains("ent3");
     }
 
     @Test
-    public void testEEFReportsChangeWhenHighestPriorityEnvProvidingContentIsRemoved() {
+    void eefReportsChangeWhenHighestPriorityEnvProvidingContentIsRemoved() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2", "ent3");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer3", "ent1");
@@ -330,13 +327,13 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertEquals(3, output.size());
-        assertEquals(Set.of("ent1", "ent2", "ent3"), output);
+        assertThat(output)
+                .hasSize(3)
+                .isEqualTo(Set.of("ent1", "ent2", "ent3"));
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenLowPriorityEnvProvidingContentIsRemoved() {
+    void eefIgnoresChangeWhenLowPriorityEnvProvidingContentIsRemoved() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
@@ -351,12 +348,12 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testEEFIgnoresChangeWhenEnvironmentProvidingNoEntitlementContentIsRemoved() {
+    void eefIgnoresChangeWhenEnvironmentProvidingNoEntitlementContentIsRemoved() {
         this.mapConsumerToEntitlements("consumer1", "ent1", "ent2");
         this.mapConsumerToEntitlements("consumer2", "ent1", "ent2");
         this.mapEntitlementToContent("ent1", "c1", "c2");
@@ -370,7 +367,7 @@ public class EntitlementEnvironmentFilterTest {
 
         Set<String> output = this.buildEEFilter().filterEntitlements(updates);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 }

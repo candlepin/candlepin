@@ -14,9 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.TestUtil;
 
@@ -25,10 +23,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-public class GuestIdTest {
+class GuestIdTest {
 
     @Test
-    public void testGetOwnerKey() {
+    void getOwnerKey() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setId(TestUtil.randomString());
@@ -40,27 +38,27 @@ public class GuestIdTest {
         GuestId guest = new GuestId(TestUtil.randomString());
         guest.setConsumer(consumer);
 
-        assertEquals(ownerKey, guest.getOwnerKey());
+        assertThat(guest.getOwnerKey()).isEqualTo(ownerKey);
     }
 
     @Test
-    public void testGetOwnerKeyWithNoConsumer() {
+    void getOwnerKeyWithNoConsumer() {
         GuestId guest = new GuestId(TestUtil.randomString());
 
-        assertNull(guest.getOwnerKey());
+        assertThat(guest.getOwnerKey()).isNull();
     }
 
     @Test
-    public void testIsOwnerAnonymousWithNullOwner() {
+    void isOwnerAnonymousWithNullOwner() {
         GuestId guest = new GuestId(TestUtil.randomString());
 
-        assertFalse(guest.isOwnerAnonymous());
+        assertThat(guest.isOwnerAnonymous()).isFalse();
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testIsOwnerAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void isOwnerAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(TestUtil.randomString())
             .setAnonymous(anonymous);
@@ -73,7 +71,7 @@ public class GuestIdTest {
         guest.setConsumer(consumer);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, guest.isOwnerAnonymous());
+        assertThat(guest.isOwnerAnonymous()).isEqualTo(expected);
     }
 
 }

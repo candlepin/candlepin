@@ -15,10 +15,7 @@
 package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
@@ -55,7 +52,7 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.stream.Stream;
 
-public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
+class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
     private static final int CERT_DURATION = 1; // in years
 
     private CryptoManager cryptoManager;
@@ -63,7 +60,7 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
     private IdentityCertificateGenerator identityCertificateGenerator;
 
     @BeforeEach
-    public void setUp() throws CertificateException, KeyException {
+    void setUp() throws CertificateException, KeyException {
         this.config.setProperty(ConfigProperties.IDENTITY_CERT_YEAR_ADDENDUM, String.valueOf(CERT_DURATION));
 
         this.cryptoManager = this.injector.getInstance(CryptoManager.class);
@@ -80,21 +77,20 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGenerateWithNullConsumer() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            this.identityCertificateGenerator.generate(null);
-        });
+    void generateWithNullConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.identityCertificateGenerator.generate(null));
     }
 
     @Test
-    public void testGenerateWithExistingIdentityCertificate() throws Exception {
+    void generateWithExistingIdentityCertificate() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         IdentityCertificate existing = this.createIdCert(consumer);
 
         IdentityCertificate actual = this.identityCertificateGenerator.generate(consumer);
 
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
         assertIdCert(existing, actual);
     }
 
@@ -106,10 +102,10 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerate(Scheme scheme) throws Exception {
+    void generate(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, scheme);
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getIdCert()).isNull();
 
         IdentityCertificate actual = this.identityCertificateGenerator.generate(consumer);
 
@@ -123,32 +119,32 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
             .doesNotReturn(null, IdentityCertificate::getSerial);
 
         IdentityCertificate persistedCert = this.identityCertificateCurator.get(actual.getId());
-        assertNotNull(persistedCert);
+        assertThat(persistedCert).isNotNull();
         assertIdCert(persistedCert, actual);
 
         CertificateSerial persistedSerial = this.certSerialCurator.get(actual.getSerial().getId());
-        assertNotNull(persistedSerial);
+        assertThat(persistedSerial).isNotNull();
         assertSerial(persistedSerial, actual.getSerial());
 
         this.assertScheme(scheme, persistedCert);
     }
 
     @Test
-    public void testGenerateWithNoConsumerScheme() throws Exception {
+    void generateWithNoConsumerScheme() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, null);
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getIdCert()).isNull();
 
         IdentityCertificate actual = this.identityCertificateGenerator.generate(consumer);
 
         // A certificate should be generated using the default scheme
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
 
         this.assertScheme(this.cryptoManager.getDefaultCryptoScheme(), actual);
     }
 
     @Test
-    public void testGenerateWithUnknownConsumerScheme() throws Exception {
+    void generateWithUnknownConsumerScheme() throws Exception {
         Owner owner = this.createOwner();
         ConsumerType consumerType = new ConsumerType(TestUtil.randomString("label-"))
             .setManifest(false);
@@ -162,16 +158,15 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
 
         CryptoUtil.configureConsumerWithNoSelectableScheme(consumer);
 
-        assertThrows(CryptoCapabilitiesException.class, () -> {
-            this.identityCertificateGenerator.generate(consumer);
-        });
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() ->
+            this.identityCertificateGenerator.generate(consumer));
     }
 
     @Test
-    public void testGenerateWithKeyException() throws Exception {
+    void generateWithKeyException() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, null);
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getIdCert()).isNull();
 
         ConsumerKeyPairGenerator keyPairGenerator = mock(ConsumerKeyPairGenerator.class);
 
@@ -186,19 +181,18 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
             this.identityCertificateCurator,
             this.certSerialCurator);
 
-        assertThrows(CertificateCreationException.class, () -> generator.generate(consumer));
+        assertThatExceptionOfType(CertificateCreationException.class).isThrownBy(() -> generator.generate(consumer));
     }
 
     @Test
-    public void testRegenerateWithNullConsumer() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            this.identityCertificateGenerator.regenerate(null);
-        });
+    void regenerateWithNullConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.identityCertificateGenerator.regenerate(null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testRegenerateWithExistingIdentityCertificate(Scheme scheme) throws Exception {
+    void regenerateWithExistingIdentityCertificate(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, scheme);
         IdentityCertificate existing = this.createIdCert(consumer);
@@ -216,10 +210,10 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testRegenerate(Scheme scheme) throws Exception {
+    void regenerate(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, scheme);
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getIdCert()).isNull();
 
         IdentityCertificate actual = this.identityCertificateGenerator.regenerate(consumer);
 
@@ -233,32 +227,32 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
             .doesNotReturn(null, IdentityCertificate::getSerial);
 
         IdentityCertificate persistedCert = this.identityCertificateCurator.get(actual.getId());
-        assertNotNull(persistedCert);
+        assertThat(persistedCert).isNotNull();
         assertIdCert(persistedCert, actual);
 
         CertificateSerial persistedSerial = this.certSerialCurator.get(actual.getSerial().getId());
-        assertNotNull(persistedSerial);
+        assertThat(persistedSerial).isNotNull();
         assertSerial(persistedSerial, actual.getSerial());
 
         this.assertScheme(scheme, persistedCert);
     }
 
     @Test
-    public void testRegenerateWithNoConsumerScheme() throws Exception {
+    void regenerateWithNoConsumerScheme() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, null);
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getIdCert()).isNull();
 
         IdentityCertificate actual = this.identityCertificateGenerator.regenerate(consumer);
 
         // A certificate should be generated using the default scheme
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
 
         this.assertScheme(this.cryptoManager.getDefaultCryptoScheme(), actual);
     }
 
     @Test
-    public void testRegenerateWithUnknownConsumerScheme() throws Exception {
+    void regenerateWithUnknownConsumerScheme() throws Exception {
         Owner owner = this.createOwner();
         ConsumerType consumerType = new ConsumerType(TestUtil.randomString("label-"))
             .setManifest(false);
@@ -272,16 +266,15 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
 
         CryptoUtil.configureConsumerWithNoSelectableScheme(consumer);
 
-        assertThrows(CryptoCapabilitiesException.class, () -> {
-            this.identityCertificateGenerator.regenerate(consumer);
-        });
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() ->
+            this.identityCertificateGenerator.regenerate(consumer));
     }
 
     @Test
-    public void testRegenerateWithKeyException() throws Exception {
+    void regenerateWithKeyException() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumerWithScheme(owner, null);
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getIdCert()).isNull();
 
         ConsumerKeyPairGenerator keyPairGenerator = mock(ConsumerKeyPairGenerator.class);
         doThrow(KeyException.class)
@@ -295,7 +288,7 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
             this.identityCertificateCurator,
             this.certSerialCurator);
 
-        assertThrows(CertificateCreationException.class, () -> generator.regenerate(consumer));
+        assertThatExceptionOfType(CertificateCreationException.class).isThrownBy(() -> generator.regenerate(consumer));
     }
 
     private Consumer createConsumerWithScheme(Owner owner, Scheme scheme) {
@@ -365,7 +358,7 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
         String expectedSigAlgorithmOid = oidUtil.getSignatureAlgorithmOid(scheme.signatureAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert algorithm name to an OID"));
 
-        assertEquals(expectedSigAlgorithmOid, x509cert.getSigAlgOID());
+        assertThat(x509cert.getSigAlgOID()).isEqualTo(expectedSigAlgorithmOid);
 
         PrivateKey privateKey = CryptoUtil.extractPrivateKeyFromContainer(certificate);
         String expectedKeyAlgorithmOid = oidUtil.getKeyAlgorithmOid(scheme.keyAlgorithm())
@@ -374,7 +367,7 @@ public class IdentityCertificateGeneratorTest extends DatabaseTestFixture {
         String actualKeyAlgorithmOid = oidUtil.getKeyAlgorithmOid(privateKey.getAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert algorithm name to an OID"));
 
-        assertEquals(expectedKeyAlgorithmOid, actualKeyAlgorithmOid);
+        assertThat(actualKeyAlgorithmOid).isEqualTo(expectedKeyAlgorithmOid);
 
         // Verify the cert was issued by the scheme's CA cert, and isn't self-signed
         assertThat(x509cert.getIssuerX500Principal())

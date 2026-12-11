@@ -15,10 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.model.ConsumerType.ConsumerTypeEnum;
 import org.candlepin.test.DatabaseTestFixture;
@@ -35,14 +31,14 @@ import java.util.Map;
 /**
  * ConsumerContentOverrideCuratorTest
  */
-public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
+class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
     private ConsumerType ct;
     private Consumer consumer;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         owner = this.createOwner("test-owner", "Test Owner");
         ct = new ConsumerType(ConsumerTypeEnum.SYSTEM);
         ct = consumerTypeCurator.create(ct);
@@ -65,7 +61,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void normalCreateAndRetrieve() {
+    void normalCreateAndRetrieve() {
         ConsumerContentOverride cco = this.buildConsumerContentOverride(this.consumer);
         this.consumerContentOverrideCurator.create(cco);
         this.consumerContentOverrideCurator.flush();
@@ -74,12 +70,12 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride fetched = consumerContentOverrideCurator.retrieve(this.consumer,
             cco.getContentLabel(), cco.getName());
 
-        assertNotNull(fetched);
-        assertEquals(cco.getValue(), fetched.getValue());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.getValue()).isEqualTo(cco.getValue());
     }
 
     @Test
-    public void normalCreateAndUpdate() {
+    void normalCreateAndUpdate() {
         ConsumerContentOverride cco = this.buildConsumerContentOverride(this.consumer);
         consumerContentOverrideCurator.create(cco);
         this.consumerContentOverrideCurator.flush();
@@ -92,12 +88,12 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride cco2 = consumerContentOverrideCurator.retrieve(this.consumer,
             cco.getContentLabel(), cco.getName());
 
-        assertNotNull(cco2);
-        assertEquals("value-update", cco2.getValue());
+        assertThat(cco2).isNotNull();
+        assertThat(cco2.getValue()).isEqualTo("value-update");
     }
 
     @Test
-    public void deleteByName() {
+    void deleteByName() {
         ConsumerContentOverride cco = this.buildConsumerContentOverride(this.consumer);
         consumerContentOverrideCurator.create(cco);
 
@@ -107,11 +103,11 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride cco2 = consumerContentOverrideCurator.retrieve(this.consumer,
             cco.getContentLabel(), cco.getName());
 
-        assertNull(cco2);
+        assertThat(cco2).isNull();
     }
 
     @Test
-    public void deleteByNameCaseInsensitive() {
+    void deleteByNameCaseInsensitive() {
         ConsumerContentOverride cco = this.buildConsumerContentOverride(this.consumer)
             .setName("naME");
         consumerContentOverrideCurator.create(cco);
@@ -122,11 +118,11 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride cco2 = consumerContentOverrideCurator.retrieve(this.consumer,
             cco.getContentLabel(), cco.getName());
 
-        assertNull(cco2);
+        assertThat(cco2).isNull();
     }
 
     @Test
-    public void retrieveByNameCaseInsensitive() {
+    void retrieveByNameCaseInsensitive() {
         ConsumerContentOverride cco = this.buildConsumerContentOverride(this.consumer)
             .setName("naME");
         this.consumerContentOverrideCurator.create(cco);
@@ -139,13 +135,13 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride ccof2 = consumerContentOverrideCurator.retrieve(this.consumer,
             cco.getContentLabel(), "Name");
 
-        assertNotNull(ccof1);
-        assertNotNull(ccof2);
-        assertEquals(ccof1, ccof2);
+        assertThat(ccof1).isNotNull();
+        assertThat(ccof2).isNotNull();
+        assertThat(ccof2).isEqualTo(ccof1);
     }
 
     @Test
-    public void deleteByLabel() {
+    void deleteByLabel() {
         ConsumerContentOverride cco1 = this.buildConsumerContentOverride(this.consumer)
             .setContentLabel("test-content");
         consumerContentOverrideCurator.create(cco1);
@@ -157,15 +153,15 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         this.consumerContentOverrideCurator.flush();
 
         List<ConsumerContentOverride> ccoList = consumerContentOverrideCurator.listAll();
-        assertEquals(2, ccoList.size());
+        assertThat(ccoList).hasSize(2);
 
         consumerContentOverrideCurator.removeByContentLabel(consumer, "test-content");
         List<ConsumerContentOverride> ccoList2 = consumerContentOverrideCurator.listAll();
-        assertEquals(0, ccoList2.size());
+        assertThat(ccoList2).hasSize(0);
     }
 
     @Test
-    public void deleteByConsumer() {
+    void deleteByConsumer() {
         ConsumerContentOverride cco1 = this.buildConsumerContentOverride(this.consumer);
         consumerContentOverrideCurator.create(cco1);
         ConsumerContentOverride cco2 = this.buildConsumerContentOverride(this.consumer);
@@ -173,30 +169,30 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
 
         this.consumerContentOverrideCurator.flush();
         List<ConsumerContentOverride> ccoList = consumerContentOverrideCurator.listAll();
-        assertEquals(2, ccoList.size());
+        assertThat(ccoList).hasSize(2);
 
         consumerContentOverrideCurator.removeByParent(consumer);
         List<ConsumerContentOverride> ccoList2 = consumerContentOverrideCurator.listAll();
-        assertEquals(0, ccoList2.size());
+        assertThat(ccoList2).hasSize(0);
     }
 
     @Test
-    public void testCreateOverride() {
+    void createOverride() {
         ConsumerContentOverride override = this.buildConsumerContentOverride(this.consumer);
-        assertEquals(override, this.consumerContentOverrideCurator.create(override));
+        assertThat(this.consumerContentOverrideCurator.create(override)).isEqualTo(override);
     }
 
     @Test
-    public void testCreateOverrideForcesLowercaseName() {
+    void createOverrideForcesLowercaseName() {
         ConsumerContentOverride override = this.buildConsumerContentOverride(this.consumer)
             .setName("GpGCheck");
 
         ConsumerContentOverride created = this.consumerContentOverrideCurator.create(override);
-        assertEquals("gpgcheck", created.getName());
+        assertThat(created.getName()).isEqualTo("gpgcheck");
     }
 
     @Test
-    public void testModifyOverride() {
+    void modifyOverride() {
         ConsumerContentOverride override = this.buildConsumerContentOverride(this.consumer)
             .setValue("1");
 
@@ -204,11 +200,11 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         created.setValue("0");
 
         ConsumerContentOverride merged = this.consumerContentOverrideCurator.merge(created);
-        assertEquals("0", merged.getValue());
+        assertThat(merged.getValue()).isEqualTo("0");
     }
 
     @Test
-    public void testModifyOverrideForcesNameToLowercase() {
+    void modifyOverrideForcesNameToLowercase() {
         ConsumerContentOverride override = this.buildConsumerContentOverride(this.consumer)
             .setName("gpgcheck");
 
@@ -216,11 +212,11 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         created.setName("GPGCHECK");
 
         ConsumerContentOverride merged = this.consumerContentOverrideCurator.merge(created);
-        assertEquals("gpgcheck", merged.getName());
+        assertThat(merged.getName()).isEqualTo("gpgcheck");
     }
 
     @Test
-    public void testRetrieveByName() {
+    void retrieveByName() {
         ConsumerContentOverride override = new ConsumerContentOverride()
             .setConsumer(this.consumer)
             .setContentLabel("test_content_label")
@@ -234,15 +230,15 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride found = consumerContentOverrideCurator
             .retrieve(this.consumer, override.getContentLabel(), override.getName());
 
-        assertNotNull(found);
-        assertEquals(override.getConsumer(), found.getConsumer());
-        assertEquals(override.getContentLabel(), found.getContentLabel());
-        assertEquals(override.getName(), found.getName());
-        assertEquals(override.getValue(), found.getValue());
+        assertThat(found).isNotNull();
+        assertThat(found.getConsumer()).isEqualTo(override.getConsumer());
+        assertThat(found.getContentLabel()).isEqualTo(override.getContentLabel());
+        assertThat(found.getName()).isEqualTo(override.getName());
+        assertThat(found.getValue()).isEqualTo(override.getValue());
     }
 
     @Test
-    public void testRetrieveByNameIsCaseInsensitive() {
+    void retrieveByNameIsCaseInsensitive() {
         ConsumerContentOverride override = this.buildConsumerContentOverride(this.consumer)
             .setName("gpgcheck");
 
@@ -253,15 +249,15 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride found = this.consumerContentOverrideCurator
             .retrieve(this.consumer, override.getContentLabel(), "GPGCheck");
 
-        assertNotNull(found);
-        assertEquals(override.getConsumer(), found.getConsumer());
-        assertEquals(override.getContentLabel(), found.getContentLabel());
-        assertEquals(override.getName(), found.getName());
-        assertEquals(override.getValue(), found.getValue());
+        assertThat(found).isNotNull();
+        assertThat(found.getConsumer()).isEqualTo(override.getConsumer());
+        assertThat(found.getContentLabel()).isEqualTo(override.getContentLabel());
+        assertThat(found.getName()).isEqualTo(override.getName());
+        assertThat(found.getValue()).isEqualTo(override.getValue());
     }
 
     @Test
-    public void testRetrieveByNameDoesntExist() {
+    void retrieveByNameDoesntExist() {
         ConsumerContentOverride override = this.buildConsumerContentOverride(this.consumer);
         this.consumerContentOverrideCurator.create(override);
         this.consumerContentOverrideCurator.flush();
@@ -269,11 +265,11 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         ConsumerContentOverride found = this.consumerContentOverrideCurator
             .retrieve(this.consumer, "not-a-repo", "gpgcheck");
 
-        assertNull(found);
+        assertThat(found).isNull();
     }
 
     @Test
-    public void testRemoveByName() {
+    void removeByName() {
         ConsumerContentOverride override1 = new ConsumerContentOverride()
             .setConsumer(this.consumer)
             .setContentLabel("test-repo")
@@ -297,12 +293,12 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         this.consumerContentOverrideCurator.flush();
 
         List<ConsumerContentOverride> remaining = consumerContentOverrideCurator.getList(consumer);
-        assertEquals(1, remaining.size());
-        assertEquals(override2.getName(), remaining.get(0).getName());
+        assertThat(remaining).hasSize(1);
+        assertThat(remaining.get(0).getName()).isEqualTo(override2.getName());
     }
 
     @Test
-    public void testRemoveByNameCaseInsensitive() {
+    void removeByNameCaseInsensitive() {
         ConsumerContentOverride override1 = new ConsumerContentOverride()
             .setConsumer(this.consumer)
             .setContentLabel("test-repo")
@@ -324,12 +320,12 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         this.consumerContentOverrideCurator.flush();
 
         List<ConsumerContentOverride> remaining = consumerContentOverrideCurator.getList(consumer);
-        assertEquals(1, remaining.size());
-        assertEquals(override2.getName(), remaining.get(0).getName());
+        assertThat(remaining).hasSize(1);
+        assertThat(remaining.get(0).getName()).isEqualTo(override2.getName());
     }
 
     @Test
-    public void testRemoveByContentLabel() {
+    void removeByContentLabel() {
         ConsumerContentOverride override1 = new ConsumerContentOverride()
             .setConsumer(this.consumer)
             .setContentLabel("test-repo")
@@ -358,13 +354,13 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         this.consumerContentOverrideCurator.flush();
 
         List<ConsumerContentOverride> remaining = consumerContentOverrideCurator.getList(consumer);
-        assertEquals(1, remaining.size());
-        assertEquals(override3.getContentLabel(), remaining.get(0).getContentLabel());
-        assertEquals(override3.getName(), remaining.get(0).getName());
+        assertThat(remaining).hasSize(1);
+        assertThat(remaining.get(0).getContentLabel()).isEqualTo(override3.getContentLabel());
+        assertThat(remaining.get(0).getName()).isEqualTo(override3.getName());
     }
 
     @Test
-    public void testRemoveByConsumer() {
+    void removeByConsumer() {
         Consumer consumer2 = this.createConsumer(owner);
 
         ConsumerContentOverride override1 = new ConsumerContentOverride()
@@ -393,12 +389,12 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         this.consumerContentOverrideCurator.removeByParent(this.consumer);
         this.consumerContentOverrideCurator.flush();
 
-        assertTrue(consumerContentOverrideCurator.getList(consumer).isEmpty());
-        assertEquals(1, consumerContentOverrideCurator.getList(consumer2).size());
+        assertThat(consumerContentOverrideCurator.getList(consumer)).isEmpty();
+        assertThat(consumerContentOverrideCurator.getList(consumer2)).hasSize(1);
     }
 
     @Test
-    public void testGetLayeredContentOverridesIncludesConsumerContentOverrides() {
+    void getLayeredContentOverridesIncludesConsumerContentOverrides() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -443,7 +439,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetLayeredContentOverridesIncludesEnvironmentContentOverrides() {
+    void getLayeredContentOverridesIncludesEnvironmentContentOverrides() {
         Owner owner = this.createOwner();
         Environment env1 = this.createEnvironment(owner);
         Environment env2 = this.createEnvironment(owner);
@@ -498,7 +494,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
      * no conflicting override on the consumer*.
      */
     @Test
-    public void testGetLayeredContentOverridesPrefersHighestPriorityEnvironment() {
+    void getLayeredContentOverridesPrefersHighestPriorityEnvironment() {
         Owner owner = this.createOwner();
         Environment env1 = this.createEnvironment(owner);
         Environment env2 = this.createEnvironment(owner);
@@ -556,7 +552,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
      * between the consumer's environments.
      */
     @Test
-    public void testGetLayeredContentOverridesPrefersConsumerOverride() {
+    void getLayeredContentOverridesPrefersConsumerOverride() {
         Owner owner = this.createOwner();
         Environment env1 = this.createEnvironment(owner);
         Environment env2 = this.createEnvironment(owner);
@@ -622,7 +618,7 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRetrieveAllWithNullConsumer() {
+    void retrieveAllWithNullConsumer() {
         ConsumerContentOverride override = new ConsumerContentOverride()
             .setContentLabel(TestUtil.randomString())
             .setName(TestUtil.randomString())
@@ -632,12 +628,11 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
             .retrieveAll(null, List.of(override));
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testRetrieveAll() {
+    void retrieveAll() {
         Owner owner = this.createOwner();
         Consumer c1 = this.createConsumer(owner);
         Consumer c2 = this.createConsumer(owner);
@@ -678,7 +673,6 @@ public class ConsumerContentOverrideCuratorTest extends DatabaseTestFixture {
         Map<String, ConsumerContentOverride> expected2 = Map.of(c2Override2.getName(), c2Override2);
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(2)
             .containsOnlyKeys(List.of(c2Override1.getContentLabel(), c2Override2.getContentLabel()))
             .extractingByKeys(c2Override1.getContentLabel(), c2Override2.getContentLabel())

@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Set;
 
 @SpecTest
-public class ConsumerBonusPoolSpecTest {
+class ConsumerBonusPoolSpecTest {
 
     private static ApiClient admin;
     private OwnerDTO owner;
@@ -55,7 +55,7 @@ public class ConsumerBonusPoolSpecTest {
 
     @Test
     @SuppressWarnings("indentation")
-    public void bonusPoolShouldHaveProvidedProducts() {
+    void bonusPoolShouldHaveProvidedProducts() {
         ProductDTO providedProduct = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.random());
         ProductDTO product = ownerClient.ownerProducts().createProduct(owner.getKey(),

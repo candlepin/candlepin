@@ -14,14 +14,8 @@
  */
 package org.candlepin.model.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Content;
 import org.candlepin.util.Util;
@@ -39,7 +33,7 @@ import java.util.stream.Stream;
 /**
  * Test suite for the ContentData class
  */
-public class ContentDataTest {
+class ContentDataTest {
 
     // public .* (?:get|is)(.*)\(\) {\npublic .* set\1\(.*\) {
 
@@ -63,279 +57,279 @@ public class ContentDataTest {
     }
 
     @Test
-    public void testGetSetUuid() {
+    void getSetUuid() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getUuid();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setUuid(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getUuid();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetId() {
+    void getSetId() {
         ContentData dto = new ContentData();
         String input = "test_id";
 
         String output = dto.getId();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setId(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getId();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @ParameterizedTest
     @MethodSource("getBadStringValues")
-    public void testGetSetIdBadValues(String input) {
+    void getSetIdBadValues(String input) {
         ContentData dto = new ContentData();
 
         String output = dto.getId();
-        assertNull(output);
-        assertThrows(IllegalArgumentException.class, () -> dto.setId(input));
+        assertThat(output).isNull();
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.setId(input));
     }
 
     @Test
-    public void testGetSetType() {
+    void getSetType() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getType();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setType(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getType();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetLabel() {
+    void getSetLabel() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getLabel();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setLabel(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getLabel();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetName() {
+    void getSetName() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getName();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setName(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getName();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetVendor() {
+    void getSetVendor() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getVendor();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setVendor(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getVendor();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetContentUrl() {
+    void getSetContentUrl() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getContentUrl();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setContentUrl(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getContentUrl();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetRequiredTags() {
+    void getSetRequiredTags() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getRequiredTags();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setRequiredTags(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getRequiredTags();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetReleaseVersion() {
+    void getSetReleaseVersion() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getReleaseVersion();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setReleaseVersion(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getReleaseVersion();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetGpgUrl() {
+    void getSetGpgUrl() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getGpgUrl();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setGpgUrl(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getGpgUrl();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetMetadataExpiration() {
+    void getSetMetadataExpiration() {
         ContentData dto = new ContentData();
         Long input = 12345L;
 
         Long output = dto.getMetadataExpiration();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setMetadataExpiration(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getMetadataExpiration();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetModifiedProductIds() {
+    void getSetModifiedProductIds() {
         ContentData dto = new ContentData();
         Collection<String> input = Arrays.asList("1", "2", "3");
 
         Collection<String> output = dto.getModifiedProductIds();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setModifiedProductIds(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getModifiedProductIds();
 
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
     }
 
     @Test
-    public void testAddModifiedProductId() {
+    void addModifiedProductId() {
         ContentData dto = new ContentData();
 
         Collection<String> pids = dto.getModifiedProductIds();
-        assertNull(pids);
+        assertThat(pids).isNull();
 
         boolean output = dto.addModifiedProductId("1");
         pids = dto.getModifiedProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1"), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1"), pids)).isTrue();
 
         output = dto.addModifiedProductId("2");
         pids = dto.getModifiedProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids)).isTrue();
 
         output = dto.addModifiedProductId("1");
         pids = dto.getModifiedProductIds();
 
-        assertFalse(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids));
+        assertThat(output).isFalse();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids)).isTrue();
     }
 
     @Test
-    public void testRemoveModifiedProductId() {
+    void removeModifiedProductId() {
         ContentData dto = new ContentData();
 
         Collection<String> pids = dto.getModifiedProductIds();
-        assertNull(pids);
+        assertThat(pids).isNull();
 
         boolean output = dto.removeModifiedProductId("1");
         pids = dto.getModifiedProductIds();
 
-        assertFalse(output);
-        assertNull(pids);
+        assertThat(output).isFalse();
+        assertThat(pids).isNull();
 
         dto.setModifiedProductIds(Arrays.asList("1", "2"));
         pids = dto.getModifiedProductIds();
 
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids));
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids)).isTrue();
 
         output = dto.removeModifiedProductId("1");
         pids = dto.getModifiedProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("2"), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("2"), pids)).isTrue();
 
         output = dto.removeModifiedProductId("3");
         pids = dto.getModifiedProductIds();
 
-        assertFalse(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("2"), pids));
+        assertThat(output).isFalse();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("2"), pids)).isTrue();
 
         output = dto.removeModifiedProductId("2");
         pids = dto.getModifiedProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.<String>asList(), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.<String>asList(), pids)).isTrue();
     }
 
     @Test
-    public void testGetSetArches() {
+    void getSetArches() {
         ContentData dto = new ContentData();
         String input = "test_value";
 
         String output = dto.getArches();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ContentData output2 = dto.setArches(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getArches();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     protected static Stream<Object[]> getValuesForEqualityAndReplication() {
@@ -384,20 +378,20 @@ public class ContentDataTest {
     }
 
     @Test
-    public void testBaseEquality() {
+    void baseEquality() {
         ContentData lhs = new ContentData();
         ContentData rhs = new ContentData();
 
-        assertFalse(lhs.equals(null));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
-        assertTrue(lhs.equals(rhs));
-        assertTrue(rhs.equals(lhs));
+        assertThat(lhs).isNotEqualTo(null);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testEquality(String valueName, Object value1, Object value2) throws Exception {
+    void equality(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -408,25 +402,25 @@ public class ContentDataTest {
         mutator.invoke(lhs, value1);
         mutator.invoke(rhs, value1);
 
-        assertEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertTrue(lhs.equals(rhs));
-        assertTrue(rhs.equals(lhs));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(accessor.invoke(rhs)).isEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
 
         mutator.invoke(rhs, value2);
 
-        assertNotEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertFalse(lhs.equals(rhs));
-        assertFalse(rhs.equals(lhs));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
+        assertThat(accessor.invoke(rhs)).isNotEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isNotEqualTo(lhs);
+        assertThat(lhs).isNotEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testClone(String valueName, Object value1, Object value2) throws Exception {
+    void testClone(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -437,14 +431,14 @@ public class ContentDataTest {
 
         ContentData clone = (ContentData) base.clone();
 
-        assertEquals(accessor.invoke(base), accessor.invoke(clone));
-        assertEquals(base, clone);
-        assertEquals(base.hashCode(), clone.hashCode());
+        assertThat(accessor.invoke(clone)).isEqualTo(accessor.invoke(base));
+        assertThat(clone).isEqualTo(base);
+        assertThat(clone).hasSameHashCodeAs(base);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testPopulateWithDTO(String valueName, Object value1, Object value2) throws Exception {
+    void populateWithDTO(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -467,15 +461,15 @@ public class ContentDataTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (value1 instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) value1, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(value1, output);
+                        assertThat(output).isEqualTo(value1);
                     }
                 }
                 else {
-                    assertNull(output);
+                    assertThat(output).isNull();
                 }
             }
         }
@@ -500,7 +494,7 @@ public class ContentDataTest {
 
     @ParameterizedTest
     @MethodSource("getValuesPopulationByEntity")
-    public void testPopulateWithEntity(String valueName, Object input, Object defaultValue) throws Exception {
+    void populateWithEntity(String valueName, Object input, Object defaultValue) throws Exception {
         Method accessor = null;
         Method mutator = null;
 
@@ -539,11 +533,11 @@ public class ContentDataTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (input instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) input, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) input, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(input, output);
+                        assertThat(output).isEqualTo(input);
                     }
                 }
                 else {
@@ -552,12 +546,12 @@ public class ContentDataTest {
                         Object[] values = i.next();
                         if (method.getName().endsWith((String) values[0])) {
                             if (values[2] instanceof Collection) {
-                                assertTrue(output instanceof Collection);
-                                assertTrue(Util.collectionsAreEqual((Collection) values[2],
-                                    (Collection) output));
+                                assertThat(output).isInstanceOf(Collection.class);
+                                assertThat(Util.collectionsAreEqual((Collection) values[2],
+                                    (Collection) output)).isTrue();
                             }
                             else {
-                                assertEquals(values[2], output);
+                                assertThat(output).isEqualTo(values[2]);
                             }
                         }
                     }

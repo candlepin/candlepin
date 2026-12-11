@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -26,11 +25,10 @@ import java.time.ZoneOffset;
 import java.util.Date;
 
 
-
 /**
  * Test suite for the OwnerTranslator class
  */
-public class OwnerTranslatorTest extends
+class OwnerTranslatorTest extends
     AbstractTranslatorTest<Owner, OwnerDTO, OwnerTranslator> {
 
     protected OwnerTranslator translator = new OwnerTranslator();
@@ -89,24 +87,24 @@ public class OwnerTranslatorTest extends
     @Override
     protected void verifyOutput(Owner source, OwnerDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getDisplayName(), dest.getDisplayName());
-            assertEquals(source.getContentPrefix(), dest.getContentPrefix());
-            assertEquals(source.getDefaultServiceLevel(), dest.getDefaultServiceLevel());
-            assertEquals(source.getLogLevel(), dest.getLogLevel());
-            assertEquals(source.isAutobindDisabled(), dest.getAutobindDisabled());
-            assertEquals(source.getContentAccessMode(), dest.getContentAccessMode());
-            assertEquals(source.getContentAccessModeList(), dest.getContentAccessModeList());
-            assertEquals(source.getLastRefreshed() != null ? source.getLastRefreshed()
-                .toInstant().atOffset(ZoneOffset.UTC) : null, dest.getLastRefreshed());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getDisplayName()).isEqualTo(source.getDisplayName());
+            assertThat(dest.getContentPrefix()).isEqualTo(source.getContentPrefix());
+            assertThat(dest.getDefaultServiceLevel()).isEqualTo(source.getDefaultServiceLevel());
+            assertThat(dest.getLogLevel()).isEqualTo(source.getLogLevel());
+            assertThat(dest.getAutobindDisabled()).isEqualTo(source.isAutobindDisabled());
+            assertThat(dest.getContentAccessMode()).isEqualTo(source.getContentAccessMode());
+            assertThat(dest.getContentAccessModeList()).isEqualTo(source.getContentAccessModeList());
+            assertThat(dest.getLastRefreshed()).isEqualTo(source.getLastRefreshed() != null ? source.getLastRefreshed()
+                .toInstant().atOffset(ZoneOffset.UTC) : null);
 
             if (childrenGenerated) {
                 this.nestedOwnerTranslatorTest.verifyOutput(source.getParentOwner(),
                     dest.getParentOwner(), childrenGenerated);
             }
             else {
-                assertNull(dest.getUpstreamConsumer());
+                assertThat(dest.getUpstreamConsumer()).isNull();
             }
 
             if (childrenGenerated) {
@@ -114,11 +112,11 @@ public class OwnerTranslatorTest extends
                     dest.getUpstreamConsumer(), true);
             }
             else {
-                assertNull(dest.getUpstreamConsumer());
+                assertThat(dest.getUpstreamConsumer()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

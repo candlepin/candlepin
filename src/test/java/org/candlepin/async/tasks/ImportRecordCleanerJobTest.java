@@ -14,8 +14,8 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -44,14 +44,14 @@ import java.util.stream.Stream;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
+class ImportRecordCleanerJobTest extends DatabaseTestFixture {
 
     private ImportRecordCleanerJob createJobInstance() {
         return new ImportRecordCleanerJob(this.importRecordCurator, this.ownerCurator, this.config);
     }
 
     @Test
-    public void noRecords() throws Exception {
+    void noRecords() throws Exception {
         Owner owner = new Owner()
             .setKey("owner")
             .setDisplayName("owner");
@@ -73,11 +73,11 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals("No import records were deleted.", result);
+        assertThat(result).isEqualTo("No import records were deleted.");
     }
 
     @Test
-    public void singleOwner() throws Exception {
+    void singleOwner() throws Exception {
         Owner owner = new Owner()
             .setKey("owner")
             .setDisplayName("owner");
@@ -101,12 +101,12 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
 
         List<ImportRecord> records = this.importRecordCurator.findRecords(owner);
 
-        assertEquals(10, records.size());
-        assertEquals("Deleted 3 import records.", result);
+        assertThat(records).hasSize(10);
+        assertThat(result).isEqualTo("Deleted 3 import records.");
     }
 
     @Test
-    public void lessThanThreshold() throws Exception {
+    void lessThanThreshold() throws Exception {
         Owner owner = new Owner()
             .setKey("owner")
             .setDisplayName("owner");
@@ -130,12 +130,12 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
 
         List<ImportRecord> records = this.importRecordCurator.findRecords(owner);
 
-        assertEquals(7, records.size());
-        assertEquals("No import records were deleted.", result);
+        assertThat(records).hasSize(7);
+        assertThat(result).isEqualTo("No import records were deleted.");
     }
 
     @Test
-    public void multipleOwners() throws Exception {
+    void multipleOwners() throws Exception {
         Owner owner1 = new Owner()
             .setKey("owner1")
             .setDisplayName("owner1");
@@ -168,9 +168,9 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(10, importRecordCurator.findRecords(owner1).size());
-        assertEquals(4, importRecordCurator.findRecords(owner2).size());
-        assertEquals("Deleted 13 import records.", result);
+        assertThat(importRecordCurator.findRecords(owner1)).hasSize(10);
+        assertThat(importRecordCurator.findRecords(owner2)).hasSize(4);
+        assertThat(result).isEqualTo("Deleted 13 import records.");
     }
 
     private void setNumOfRecordsToKeep(int numOfRecordsToKeep) {
@@ -191,7 +191,7 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(ints = { -1, -50 })
-    public void singleOwnerBadKeepConfig(int keep) {
+    void singleOwnerBadKeepConfig(int keep) {
         this.setNumOfRecordsToKeep(keep);
         Owner owner = new Owner()
             .setKey("owner")
@@ -206,12 +206,12 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
 
         JobExecutionContext context = mock(JobExecutionContext.class);
         ImportRecordCleanerJob job = createJobInstance();
-        assertThrows(JobExecutionException.class, () -> job.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context));
     }
 
     @ParameterizedTest
     @MethodSource("numOfRecordsToKeepProvider")
-    public void singleOwnerCustomConfigSettings(int keep) throws Exception {
+    void singleOwnerCustomConfigSettings(int keep) throws Exception {
         this.setNumOfRecordsToKeep(keep);
         Owner owner = new Owner()
             .setKey("owner")
@@ -237,12 +237,12 @@ public class ImportRecordCleanerJobTest extends DatabaseTestFixture {
         int expectedDeletedRecords = existingRecords - keep;
         int expectedKeptRecords = existingRecords > keep ? keep : existingRecords;
 
-        assertEquals(expectedKeptRecords, importRecordCurator.findRecords(owner).size());
+        assertThat(importRecordCurator.findRecords(owner)).hasSize(expectedKeptRecords);
         if (expectedDeletedRecords > 0) {
-            assertEquals("Deleted " + expectedDeletedRecords + " import records.", result);
+            assertThat(result).isEqualTo("Deleted " + expectedDeletedRecords + " import records.");
         }
         else {
-            assertEquals("No import records were deleted.", result);
+            assertThat(result).isEqualTo("No import records were deleted.");
         }
     }
 }

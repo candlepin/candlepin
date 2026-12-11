@@ -14,9 +14,8 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
@@ -26,7 +25,6 @@ import static org.mockito.Mockito.when;
 
 import org.candlepin.async.JobArguments;
 import org.candlepin.async.JobConfig;
-import org.candlepin.async.JobConfigValidationException;
 import org.candlepin.async.JobExecutionContext;
 import org.candlepin.async.JobExecutionException;
 import org.candlepin.model.AsyncJobStatus;
@@ -55,57 +53,57 @@ class CloudAccountOrgSetupJobTest {
     protected OwnerCurator ownerCurator;
 
     @Test
-    void testJobConfigSetCloudAccountId() {
+    void jobConfigSetCloudAccountId() {
         String accountId = TestUtil.randomString();
         JobConfig config = CloudAccountOrgSetupJob.createJobConfig()
             .setCloudAccountId(accountId);
 
         JobArguments args = config.getJobArguments();
 
-        assertThrows(IllegalArgumentException.class, () -> CloudAccountOrgSetupJob.createJobConfig()
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> CloudAccountOrgSetupJob.createJobConfig()
             .setCloudAccountId(""));
-        assertThrows(IllegalArgumentException.class, () -> CloudAccountOrgSetupJob.createJobConfig()
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> CloudAccountOrgSetupJob.createJobConfig()
             .setCloudAccountId(null));
 
-        assertTrue(args.containsKey(CloudAccountOrgSetupJob.CLOUD_ACCOUNT_ID));
-        assertEquals(accountId, args.getAsString(CloudAccountOrgSetupJob.CLOUD_ACCOUNT_ID));
+        assertThat(args.containsKey(CloudAccountOrgSetupJob.CLOUD_ACCOUNT_ID)).isTrue();
+        assertThat(args.getAsString(CloudAccountOrgSetupJob.CLOUD_ACCOUNT_ID)).isEqualTo(accountId);
     }
 
     @Test
-    void testJobConfigSetCloudOfferingId() {
+    void jobConfigSetCloudOfferingId() {
         String offeringId = TestUtil.randomString();
         JobConfig config = CloudAccountOrgSetupJob.createJobConfig()
             .setCloudOfferingId(offeringId);
 
         JobArguments args = config.getJobArguments();
 
-        assertThrows(IllegalArgumentException.class, () -> CloudAccountOrgSetupJob.createJobConfig()
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> CloudAccountOrgSetupJob.createJobConfig()
             .setCloudOfferingId(""));
-        assertThrows(IllegalArgumentException.class, () -> CloudAccountOrgSetupJob.createJobConfig()
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> CloudAccountOrgSetupJob.createJobConfig()
             .setCloudOfferingId(null));
 
-        assertTrue(args.containsKey(CloudAccountOrgSetupJob.OFFERING_ID));
-        assertEquals(offeringId, args.getAsString(CloudAccountOrgSetupJob.OFFERING_ID));
+        assertThat(args.containsKey(CloudAccountOrgSetupJob.OFFERING_ID)).isTrue();
+        assertThat(args.getAsString(CloudAccountOrgSetupJob.OFFERING_ID)).isEqualTo(offeringId);
     }
 
     @Test
-    void testJobConfigSetCloudProvider() {
+    void jobConfigSetCloudProvider() {
         String expectedCloudProvider = "azure";
         JobConfig config = CloudAccountOrgSetupJob.createJobConfig()
             .setCloudProvider(expectedCloudProvider);
 
         JobArguments args = config.getJobArguments();
 
-        assertThrows(IllegalArgumentException.class, () -> CloudAccountOrgSetupJob.createJobConfig()
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> CloudAccountOrgSetupJob.createJobConfig()
             .setCloudProvider(null));
 
-        assertTrue(args.containsKey(CloudAccountOrgSetupJob.CLOUD_PROVIDER));
-        assertEquals(expectedCloudProvider, args.getAsString(CloudAccountOrgSetupJob.CLOUD_PROVIDER));
+        assertThat(args.containsKey(CloudAccountOrgSetupJob.CLOUD_PROVIDER)).isTrue();
+        assertThat(args.getAsString(CloudAccountOrgSetupJob.CLOUD_PROVIDER)).isEqualTo(expectedCloudProvider);
     }
 
     @Test
     void ensureJobSuccessWithNewAnonymousOrganization()
-        throws JobExecutionException, CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any()))
             .thenReturn(new CloudAccountData("owner_key", true));
 
@@ -136,13 +134,12 @@ class CloudAccountOrgSetupJobTest {
         verify(context).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(String.format("Entitled offering %s to owner owner_key (anonymous: true).", offering),
-            result);
+        assertThat(result).isEqualTo(String.format("Entitled offering %s to owner owner_key (anonymous: true).", offering));
     }
 
     @Test
     void ensureJobSuccessWithNewNonAnonymousOrganization()
-        throws JobExecutionException, CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any()))
             .thenReturn(new CloudAccountData("owner_key", false));
 
@@ -173,13 +170,12 @@ class CloudAccountOrgSetupJobTest {
         verify(context).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(String.format("Entitled offering %s to owner owner_key (anonymous: false).", offering),
-            result);
+        assertThat(result).isEqualTo(String.format("Entitled offering %s to owner owner_key (anonymous: false).", offering));
     }
 
     @Test
     void ensureJobSuccessWithExistingAnonymousOrganization()
-        throws JobExecutionException, CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any()))
             .thenReturn(new CloudAccountData("owner_key1", true));
 
@@ -217,13 +213,12 @@ class CloudAccountOrgSetupJobTest {
         verify(context).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(String.format("Entitled offering %s to owner owner_key1 (anonymous: true).", offering),
-            result);
+        assertThat(result).isEqualTo(String.format("Entitled offering %s to owner owner_key1 (anonymous: true).", offering));
     }
 
     @Test
     void ensureJobSuccessWithExistingNonAnonymousOrganization()
-        throws JobExecutionException, CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any()))
             .thenReturn(new CloudAccountData("owner_key1", false));
 
@@ -254,12 +249,11 @@ class CloudAccountOrgSetupJobTest {
         verify(context).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(String.format("Entitled offering %s to owner owner_key1 (anonymous: false).", offering),
-            result);
+        assertThat(result).isEqualTo(String.format("Entitled offering %s to owner owner_key1 (anonymous: false).", offering));
     }
 
     @Test
-    void ensureJobExceptionThrownIfLockIsNotAcquired() throws CouldNotAcquireCloudAccountLockException {
+    void ensureJobExceptionThrownIfLockIsNotAcquired() throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any())).thenThrow(
             CouldNotAcquireCloudAccountLockException.class);
 
@@ -275,12 +269,12 @@ class CloudAccountOrgSetupJobTest {
         JobExecutionContext context = spy(new JobExecutionContext(status));
         when(status.getJobArguments()).thenReturn(jobConfig.getJobArguments());
 
-        assertThrows(JobExecutionException.class, () -> regJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> regJob.execute(context));
     }
 
     @Test
     void ensureJobExceptionThrownIfCouldNotEntitleOrganization()
-        throws CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any())).thenThrow(
             CouldNotEntitleOrganizationException.class);
 
@@ -297,12 +291,12 @@ class CloudAccountOrgSetupJobTest {
         JobExecutionContext context = spy(new JobExecutionContext(status));
         when(status.getJobArguments()).thenReturn(jobConfig.getJobArguments());
 
-        assertThrows(JobExecutionException.class, () -> regJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> regJob.execute(context));
     }
 
     @Test
     void shouldThrowJobExceptionWhenCloudAccountOrgMismatchHappens()
-        throws CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any())).thenThrow(
             CloudAccountOrgMismatchException.class);
 
@@ -318,12 +312,12 @@ class CloudAccountOrgSetupJobTest {
         JobExecutionContext context = spy(new JobExecutionContext(status));
         when(status.getJobArguments()).thenReturn(jobConfig.getJobArguments());
 
-        assertThrows(JobExecutionException.class, () -> regJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> regJob.execute(context));
     }
 
     @Test
     void shouldThrowIllegalStateExceptionWithNullCloudAccountData()
-        throws CouldNotAcquireCloudAccountLockException {
+        throws Exception {
         when(cloudReg.setupCloudAccountOrg(anyString(), anyString(), any()))
             .thenReturn(null);
 
@@ -339,11 +333,11 @@ class CloudAccountOrgSetupJobTest {
         JobExecutionContext context = spy(new JobExecutionContext(status));
         when(status.getJobArguments()).thenReturn(jobConfig.getJobArguments());
 
-        assertThrows(IllegalStateException.class, () -> regJob.execute(context));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> regJob.execute(context));
     }
 
     @Test
-    void testJobConfigValidation() throws JobConfigValidationException {
+    void jobConfigValidation() throws Exception {
         CloudAccountOrgSetupJob.CloudAccountOrgSetupJobConfig jobConfig = CloudAccountOrgSetupJob
             .createJobConfig()
             .setCloudAccountId(TestUtil.randomString())
@@ -353,10 +347,10 @@ class CloudAccountOrgSetupJobTest {
     }
 
     @Test
-    void testAnonymousOwnerRecord() {
+    void anonymousOwnerRecord() {
         new CloudAccountData("owner_key", true);
-        assertThrows(IllegalArgumentException.class, () -> new CloudAccountData(null, true));
-        assertThrows(IllegalArgumentException.class, () -> new CloudAccountData("", true));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new CloudAccountData(null, true));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new CloudAccountData("", true));
     }
 
 }

@@ -14,8 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,18 +32,17 @@ import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.Map;
 import java.util.Set;
 
 
-public class ConsumerTypeImporterTest {
+class ConsumerTypeImporterTest {
     private ObjectMapper mapper;
 
     @BeforeEach
-    public void init() {
+    void init() {
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "false"));
 
@@ -52,27 +50,27 @@ public class ConsumerTypeImporterTest {
     }
 
     @Test
-    public void testDeserialize() throws IOException {
+    void deserialize() throws Exception {
         String consumerTypeString = "{\"id\":15, \"label\":\"prosumer\"}";
 
         Reader reader = new StringReader(consumerTypeString);
         ConsumerType consumerType = new ConsumerTypeImporter(null).createObject(this.mapper, reader);
 
-        assertEquals("prosumer", consumerType.getLabel());
+        assertThat(consumerType.getLabel()).isEqualTo("prosumer");
     }
 
     @Test
-    public void testDeserializeIdIsNull() throws IOException {
+    void deserializeIdIsNull() throws Exception {
         String consumerTypeString = "{\"id\":15, \"label\":\"prosumer\"}";
 
         Reader reader = new StringReader(consumerTypeString);
         ConsumerType consumerType = new ConsumerTypeImporter(null).createObject(this.mapper, reader);
 
-        assertNull(consumerType.getId());
+        assertThat(consumerType.getId()).isNull();
     }
 
     @Test
-    public void testSingleConsumerTypeInDbAndListCausesNoChange() {
+    void singleConsumerTypeInDbAndListCausesNoChange() {
         final ConsumerType testType = new ConsumerType();
         testType.setLabel("prosumer");
 
@@ -88,7 +86,7 @@ public class ConsumerTypeImporterTest {
     }
 
     @Test
-    public void testSingleConsumerTypeInListEmptyDbCausesInsert() {
+    void singleConsumerTypeInListEmptyDbCausesInsert() {
         final ConsumerType testType = new ConsumerType();
         testType.setLabel("prosumer");
 

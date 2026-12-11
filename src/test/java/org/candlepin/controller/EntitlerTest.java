@@ -14,10 +14,9 @@
  */
 package org.candlepin.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
@@ -127,7 +126,7 @@ public class EntitlerTest {
     }
 
     @BeforeEach
-    public void init() {
+    void init() {
         i18n = I18nFactory.getI18n(
             getClass(),
             Locale.US,
@@ -139,7 +138,7 @@ public class EntitlerTest {
     }
 
     @Test
-    public void bindByPoolString() throws EntitlementRefusedException {
+    void bindByPoolString() throws Exception {
         String poolid = "pool10";
         Entitlement ent = mock(Entitlement.class);
         List<Entitlement> eList = new ArrayList<>();
@@ -152,12 +151,12 @@ public class EntitlerTest {
         when(pm.entitleByPools(consumer, pQs)).thenReturn(eList);
 
         List<Entitlement> ents = entitler.bindByPoolQuantities("abcd1234", pQs);
-        assertNotNull(ents);
-        assertEquals(ent, ents.get(0));
+        assertThat(ents).isNotNull();
+        assertThat(ents.get(0)).isEqualTo(ent);
     }
 
     @Test
-    public void bindByPool() throws EntitlementRefusedException {
+    void bindByPool() throws Exception {
         String poolid = "pool10";
         Entitlement ent = mock(Entitlement.class);
         List<Entitlement> eList = new ArrayList<>();
@@ -168,12 +167,12 @@ public class EntitlerTest {
         when(pm.entitleByPools(consumer, pQs)).thenReturn(eList);
 
         List<Entitlement> ents = entitler.bindByPoolQuantity(consumer, poolid, 1);
-        assertNotNull(ents);
-        assertEquals(ent, ents.get(0));
+        assertThat(ents).isNotNull();
+        assertThat(ents.get(0)).isEqualTo(ent);
     }
 
     @Test
-    public void bindByProductsString() throws Exception {
+    void bindByProductsString() throws Exception {
         Owner owner = new Owner()
             .setId(TestUtil.randomString())
             .setKey("o1")
@@ -194,7 +193,7 @@ public class EntitlerTest {
     }
 
     @Test
-    public void bindByProducts() throws Exception {
+    void bindByProducts() throws Exception {
         Set<String> pids = Set.of("prod1", "prod2", "prod3");
         AutobindData data = new AutobindData(consumer, owner)
             .forProducts(pids);
@@ -205,48 +204,48 @@ public class EntitlerTest {
     }
 
     @Test
-    public void bindByProductsConsumerDevAutoDisabled() {
+    void bindByProductsConsumerDevAutoDisabled() {
         AutobindData data = new AutobindData(consumer, owner);
         when(owner.isAutobindDisabled()).thenReturn(true);
-        assertThrows(AutobindDisabledForOwnerException.class, () -> entitler.bindByProducts(data));
+        assertThatExceptionOfType(AutobindDisabledForOwnerException.class).isThrownBy(() -> entitler.bindByProducts(data));
     }
 
     @Test
-    public void bindByProductsConsumerDevAutoHypervisorDisabledHypervisor() {
+    void bindByProductsConsumerDevAutoHypervisorDisabledHypervisor() {
         AutobindData data = new AutobindData(consumer, owner);
         when(owner.isAutobindDisabled()).thenReturn(false);
         when(owner.isAutobindHypervisorDisabled()).thenReturn(true);
         when(consumerTypeCurator.getConsumerType(eq(consumer)))
             .thenReturn(new ConsumerType(ConsumerType.ConsumerTypeEnum.HYPERVISOR));
-        assertThrows(AutobindHypervisorDisabledException.class, () -> entitler.bindByProducts(data));
+        assertThatExceptionOfType(AutobindHypervisorDisabledException.class).isThrownBy(() -> entitler.bindByProducts(data));
     }
 
     @Test
-    public void bindByProductsConsumerDevAutoDisabledSCA() throws Exception {
+    void bindByProductsConsumerDevAutoDisabledSCA() throws Exception {
         AutobindData data = new AutobindData(consumer, owner);
         when(owner.isUsingSimpleContentAccess()).thenReturn(true);
-        assertEquals(0, entitler.bindByProducts(data).size());
+        assertThat(entitler.bindByProducts(data)).hasSize(0);
     }
 
     @Test
-    public void adjustEntitlementQuantity() {
+    void adjustEntitlementQuantity() {
         Entitlement ent = mock(Entitlement.class);
         assertDoesNotThrow(() -> entitler.adjustEntitlementQuantity(consumer, ent, 4));
     }
 
     @Test
-    public void adjustEntitlementQuantityException() throws Exception {
+    void adjustEntitlementQuantityException() throws Exception {
         Entitlement ent = mock(Entitlement.class);
         ValidationResult vr = new ValidationResult();
         vr.addError("Error");
         Map<String, ValidationResult> results = Map.of("test", vr);
         when(pm.adjustEntitlementQuantity(consumer, ent, 4))
             .thenThrow(new EntitlementRefusedException(results));
-        assertThrows(ForbiddenException.class, () -> entitler.adjustEntitlementQuantity(consumer, ent, 4));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> entitler.adjustEntitlementQuantity(consumer, ent, 4));
     }
 
     @Test
-    public void nullPool() throws EntitlementRefusedException {
+    void nullPool() throws Exception {
         String poolid = "foo";
         Consumer c = TestUtil.createConsumer(); // keeps me from casting null
         Map<String, Integer> pQs = new HashMap<>();
@@ -254,66 +253,66 @@ public class EntitlerTest {
         when(cc.findByUuid(c.getUuid())).thenReturn(c);
         when(pm.entitleByPools(c, pQs)).thenThrow(new IllegalArgumentException());
 
-        assertThrows(BadRequestException.class, () -> entitler.bindByPoolQuantities(c.getUuid(), pQs));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entitler.bindByPoolQuantities(c.getUuid(), pQs));
     }
 
     @Test
-    public void someOtherErrorPool() {
-        assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest("do.not.match"));
+    void someOtherErrorPool() {
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest("do.not.match"));
     }
 
     @Test
-    public void consumerTypeMismatchPool() {
+    void consumerTypeMismatchPool() {
         String msg = "rulefailed.consumer.type.mismatch";
-        assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg));
     }
 
     @Test
-    public void alreadyHasProductPool() {
+    void alreadyHasProductPool() {
         String msg = "rulefailed.consumer.already.has.product";
-        assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg));
     }
 
     @Test
-    public void noEntitlementsAvailable() {
+    void noEntitlementsAvailable() {
         String msg = "rulefailed.no.entitlements.available";
-        assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg));
     }
 
     @Test
-    public void consumerDoesntSupportInstanceBased() {
+    void consumerDoesntSupportInstanceBased() {
         String expected = "Unit does not support instance based calculation required by pool \"pool10\"";
         String msg = "rulefailed.instance.unsupported.by.consumer";
 
-        ForbiddenException e = assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
-        assertEquals(expected, e.getMessage());
+        ForbiddenException e = assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg)).actual();
+        assertThat(e.getMessage()).isEqualTo(expected);
     }
 
     @Test
-    public void consumerDoesntSupportCores() {
+    void consumerDoesntSupportCores() {
         String expected = "Unit does not support core calculation required by pool \"pool10\"";
         String msg = "rulefailed.cores.unsupported.by.consumer";
 
-        ForbiddenException e = assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
-        assertEquals(expected, e.getMessage());
+        ForbiddenException e = assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg)).actual();
+        assertThat(e.getMessage()).isEqualTo(expected);
     }
 
     @Test
-    public void consumerDoesntSupportRam() {
+    void consumerDoesntSupportRam() {
         String expected = "Unit does not support RAM calculation required by pool \"pool10\"";
         String msg = "rulefailed.ram.unsupported.by.consumer";
 
-        ForbiddenException e = assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
-        assertEquals(expected, e.getMessage());
+        ForbiddenException e = assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg)).actual();
+        assertThat(e.getMessage()).isEqualTo(expected);
     }
 
     @Test
-    public void consumerDoesntSupportDerived() {
+    void consumerDoesntSupportDerived() {
         String expected = "Unit does not support derived products data required by pool \"pool10\"";
         String msg = "rulefailed.derivedproduct.unsupported.by.consumer";
 
-        ForbiddenException e = assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
-        assertEquals(expected, e.getMessage());
+        ForbiddenException e = assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg)).actual();
+        assertThat(e.getMessage()).isEqualTo(expected);
     }
 
     private void bindByPoolErrorTest(String msg) throws EntitlementRefusedException {
@@ -332,44 +331,44 @@ public class EntitlerTest {
     }
 
     @Test
-    public void alreadyHasProduct() {
+    void alreadyHasProduct() {
         String msg = "rulefailed.consumer.already.has.product";
-        assertThrows(ForbiddenException.class, () -> bindByProductErrorTest(msg));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByProductErrorTest(msg));
     }
 
     @Test
-    public void noEntitlementsForProduct() {
+    void noEntitlementsForProduct() {
         String msg = "rulefailed.no.entitlements.available";
-        assertThrows(ForbiddenException.class, () -> bindByProductErrorTest(msg));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByProductErrorTest(msg));
     }
 
     @Test
-    public void mismatchByProduct() {
+    void mismatchByProduct() {
         String msg = "rulefailed.consumer.type.mismatch";
-        assertThrows(ForbiddenException.class, () -> bindByProductErrorTest(msg));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByProductErrorTest(msg));
     }
 
     @Test
-    public void virtOnly() {
+    void virtOnly() {
         String expected = "Pool is restricted to virtual guests: \"pool10\".";
         String msg = "rulefailed.virt.only";
 
-        ForbiddenException e = assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
-        assertEquals(expected, e.getMessage());
+        ForbiddenException e = assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg)).actual();
+        assertThat(e.getMessage()).isEqualTo(expected);
     }
 
     @Test
-    public void physicalOnly() {
+    void physicalOnly() {
         String expected = "Pool is restricted to physical systems: \"pool10\".";
         String msg = "rulefailed.physical.only";
 
-        ForbiddenException e = assertThrows(ForbiddenException.class, () -> bindByPoolErrorTest(msg));
-        assertEquals(expected, e.getMessage());
+        ForbiddenException e = assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByPoolErrorTest(msg)).actual();
+        assertThat(e.getMessage()).isEqualTo(expected);
     }
 
     @Test
-    public void allOtherErrors() {
-        assertThrows(ForbiddenException.class, () -> bindByProductErrorTest("generic.error"));
+    void allOtherErrors() {
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> bindByProductErrorTest("generic.error"));
     }
 
     private void bindByProductErrorTest(String msg) throws EntitlementRefusedException,
@@ -388,7 +387,7 @@ public class EntitlerTest {
     }
 
     @Test
-    public void events() {
+    void events() {
         List<Entitlement> ents = new ArrayList<>();
         ents.add(mock(Entitlement.class));
         ents.add(mock(Entitlement.class));
@@ -405,20 +404,20 @@ public class EntitlerTest {
     }
 
     @Test
-    public void noEventsWhenEntitlementsNull() {
+    void noEventsWhenEntitlementsNull() {
         entitler.sendEvents(null);
         verify(sink, never()).queueEvent(any(Event.class));
     }
 
     @Test
-    public void noEventsWhenListEmpty() {
+    void noEventsWhenListEmpty() {
         List<Entitlement> ents = new ArrayList<>();
         entitler.sendEvents(ents);
         verify(sink, never()).queueEvent(any(Event.class));
     }
 
     @Test
-    public void testRevokesLapsedUnmappedGuestEntitlementsOnAutoHeal() throws Exception {
+    void revokesLapsedUnmappedGuestEntitlementsOnAutoHeal() throws Exception {
         Owner owner1 = new Owner()
             .setId(TestUtil.randomString())
             .setKey("o1")
@@ -460,7 +459,7 @@ public class EntitlerTest {
     }
 
     @Test
-    public void testUnmappedGuestRevocation() {
+    void unmappedGuestRevocation() {
         Pool pool1 = createValidPool("1");
         Pool pool2 = createExpiredPool("2");
 
@@ -470,12 +469,12 @@ public class EntitlerTest {
 
         int total = entitler.revokeUnmappedGuestEntitlements();
 
-        assertEquals(1, total);
+        assertThat(total).isOne();
         verify(poolService).revokeEntitlements(List.of(entOf(pool2)));
     }
 
     @Test
-    public void unmappedGuestRevocationShouldBePartitioned() {
+    void unmappedGuestRevocationShouldBePartitioned() {
         Pool pool1 = createExpiredPool("1");
         Pool pool2 = createExpiredPool("2");
 
@@ -485,7 +484,7 @@ public class EntitlerTest {
 
         int total = entitler.revokeUnmappedGuestEntitlements();
 
-        assertEquals(2, total);
+        assertThat(total).isEqualTo(2);
         verify(poolService).revokeEntitlements(List.of(entOf(pool1)));
         verify(poolService).revokeEntitlements(List.of(entOf(pool2)));
     }

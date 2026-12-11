@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,11 +27,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
 /**
  * Test suite for the GuestIdTranslator class
  */
-public class GuestIdTranslatorTest extends AbstractTranslatorTest<GuestId, GuestIdDTO, GuestIdTranslator> {
+class GuestIdTranslatorTest extends AbstractTranslatorTest<GuestId, GuestIdDTO, GuestIdTranslator> {
 
     protected GuestIdTranslator guestIdTranslator = new GuestIdTranslator();
 
@@ -73,14 +71,14 @@ public class GuestIdTranslatorTest extends AbstractTranslatorTest<GuestId, Guest
     @Override
     protected void verifyOutput(GuestId source, GuestIdDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getGuestId(), dto.getGuestId());
-            assertEquals(source.getAttributes(), dto.getAttributes());
-            assertEquals(source.getCreated(), Util.toDate(dto.getCreated()));
-            assertEquals(source.getUpdated(), Util.toDate(dto.getUpdated()));
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getGuestId()).isEqualTo(source.getGuestId());
+            assertThat(dto.getAttributes()).containsExactlyInAnyOrderEntriesOf(source.getAttributes());
+            assertThat(Util.toDate(dto.getCreated())).isEqualTo(source.getCreated());
+            assertThat(Util.toDate(dto.getUpdated())).isEqualTo(source.getUpdated());
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

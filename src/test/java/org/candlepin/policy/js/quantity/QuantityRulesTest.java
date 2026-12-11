@@ -14,8 +14,7 @@
  */
 package org.candlepin.policy.js.quantity;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.dto.ModelTranslator;
@@ -63,7 +62,7 @@ import java.util.Set;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class QuantityRulesTest {
+class QuantityRulesTest {
 
     private static final String SOCKET_ATTRIBUTE = "sockets";
     private static final String INSTANCE_ATTRIBUTE = "instance_multiplier";
@@ -97,7 +96,7 @@ public class QuantityRulesTest {
     private EnvironmentCurator environmentCurator;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         // Load the default production rules:
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
         Rules rules = new Rules(Util.readFile(is));
@@ -148,43 +147,43 @@ public class QuantityRulesTest {
     }
 
     @Test
-    public void testNonMultiEntitlementPool() {
+    void nonMultiEntitlementPool() {
         pool.getProduct().setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "no");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool,
             TestUtil.createConsumer(), new Date());
-        assertEquals(1L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isOne();
     }
 
     @Test
-    public void testNonMultiEntitlementPoolMultiPool() {
+    void nonMultiEntitlementPoolMultiPool() {
         pool.getProduct().setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "no");
         List<Pool> pools = new LinkedList<>();
         pools.add(pool);
         Map<String, SuggestedQuantityDTO> results = quantityRules.getSuggestedQuantities(
             pools, TestUtil.createConsumer(), new Date());
-        assertTrue(results.containsKey(pool.getId()));
+        assertThat(results).containsKey(pool.getId());
         SuggestedQuantityDTO suggested = results.get(pool.getId());
-        assertEquals(1L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isOne();
     }
 
     @Test
-    public void testPhysicalDefaultToNumSocketsBySocketCount() {
+    void physicalDefaultToNumSocketsBySocketCount() {
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testPhysicalRoundsUp() {
+    void physicalRoundsUp() {
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "3");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testPhysicalAccountsForCurrentlyConsumed() {
+    void physicalAccountsForCurrentlyConsumed() {
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "1");
 
@@ -197,20 +196,20 @@ public class QuantityRulesTest {
         consumer.setEntitlements(ents);
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testVirtDefaultToNumCpusByVcpuCount() {
+    void virtDefaultToNumCpusByVcpuCount() {
         consumer.setFact(IS_VIRT, "true");
         consumer.setFact(CORES_FACT, "8");
         pool.getProduct().setAttribute(VCPU_ATTRIBUTE, "4");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void shouldUseCoresIfNoVcpu() {
+    void shouldUseCoresIfNoVcpu() {
         consumer.setFact(IS_VIRT, "true");
         consumer.setFact(SOCKET_FACT, "1");
         consumer.setFact(CORES_FACT, "8");
@@ -220,42 +219,42 @@ public class QuantityRulesTest {
         final SuggestedQuantityDTO suggested = quantityRules
             .getSuggestedQuantity(pool, consumer, new Date());
 
-        assertEquals(4L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
     }
 
     @Test
-    public void testVirtIgnoresSockets() {
+    void virtIgnoresSockets() {
         // Ensure that we start this test with no entitlements.
         consumer.setEntitlements(null);
         consumer.setFact(IS_VIRT, "true");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(1L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isOne();
     }
 
     @Test
-    public void testVirtUses1IfNoVcpu() {
+    void virtUses1IfNoVcpu() {
         // Ensure that we start this test with no entitlements.
         consumer.setEntitlements(null);
         consumer.setFact(IS_VIRT, "true");
         consumer.setFact(SOCKET_FACT, "4");
         consumer.setFact(CORES_FACT, "8");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(1L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isOne();
     }
 
     @Test
-    public void testVirtRoundsUp() {
+    void virtRoundsUp() {
         consumer.setFact(IS_VIRT, "true");
         consumer.setFact(CORES_FACT, "8");
         pool.getProduct().setAttribute(VCPU_ATTRIBUTE, "6");
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testVirtAccountsForCurrentlyConsumed() {
+    void virtAccountsForCurrentlyConsumed() {
         consumer.setFact(IS_VIRT, "true");
         consumer.setFact(CORES_FACT, "4");
         pool.getProduct().setAttribute(VCPU_ATTRIBUTE, "1");
@@ -269,67 +268,67 @@ public class QuantityRulesTest {
         consumer.setEntitlements(ents);
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testUnlimitedQuantity() {
+    void unlimitedQuantity() {
         consumer.setFact(SOCKET_FACT, "8");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
         pool.setQuantity(-1L);
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(4L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
     }
 
     @Test
-    public void testIsNotVirtWhenFactIsFalse() {
+    void isNotVirtWhenFactIsFalse() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
-        assertEquals(1L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
+        assertThat(suggested.getIncrement()).isOne();
     }
 
     @Test
-    public void testInstanceBasedOnPhysical() {
+    void instanceBasedOnPhysical() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
         pool.getProduct().setAttribute(INSTANCE_ATTRIBUTE, "2");
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(4L, suggested.getSuggested());
-        assertEquals(2L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
+        assertThat(suggested.getIncrement()).isEqualTo(2L);
     }
 
     @Test
-    public void testInstanceBasedOnSingleSocketPhysical() {
+    void instanceBasedOnSingleSocketPhysical() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "1");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
         pool.getProduct().setAttribute(INSTANCE_ATTRIBUTE, "2");
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
-        assertEquals(2L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
+        assertThat(suggested.getIncrement()).isEqualTo(2L);
     }
 
     @Test
-    public void testSingleSocketInstanceBasedOnPhysical() {
+    void singleSocketInstanceBasedOnPhysical() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "1");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "1");
         pool.getProduct().setAttribute(INSTANCE_ATTRIBUTE, "2");
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
-        assertEquals(2L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
+        assertThat(suggested.getIncrement()).isEqualTo(2L);
     }
 
     @Test
-    public void testInstanceBasedOnPhysicalNotEnoughAvailable() {
+    void instanceBasedOnPhysicalNotEnoughAvailable() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "40"); // lots of ents required
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
@@ -337,12 +336,12 @@ public class QuantityRulesTest {
 
         pool.setQuantity(4L);
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(4L, suggested.getSuggested());
-        assertEquals(2L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
+        assertThat(suggested.getIncrement()).isEqualTo(2L);
     }
 
     @Test
-    public void testInstanceBasedOnPhysicalNotEnoughAvailableUneven() {
+    void instanceBasedOnPhysicalNotEnoughAvailableUneven() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "40"); // lots of ents required
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
@@ -350,12 +349,12 @@ public class QuantityRulesTest {
 
         pool.setQuantity(3L);
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
-        assertEquals(2L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
+        assertThat(suggested.getIncrement()).isEqualTo(2L);
     }
 
     @Test
-    public void testInstanceBasedOnGuest() {
+    void instanceBasedOnGuest() {
         // Ensure that we start this test with no entitlements.
         consumer.setEntitlements(null);
         consumer.setFact(IS_VIRT, "true");
@@ -364,22 +363,22 @@ public class QuantityRulesTest {
         pool.getProduct().setAttribute(INSTANCE_ATTRIBUTE, "2");
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(1L, suggested.getSuggested());
-        assertEquals(1L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isOne();
+        assertThat(suggested.getIncrement()).isOne();
     }
 
     @Test
-    public void testIsNotVirtWhenFactIsEmpty() {
+    void isNotVirtWhenFactIsEmpty() {
         consumer.setFact(IS_VIRT, "");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testTotalConsumedIsZeroWhenNoMatches() {
+    void totalConsumedIsZeroWhenNoMatches() {
         consumer.setFact(IS_VIRT, "");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
@@ -396,11 +395,11 @@ public class QuantityRulesTest {
         consumer.setEntitlements(ents);
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testCalculatedValueIsZeroWhenNegativeIsCalculated() {
+    void calculatedValueIsZeroWhenNegativeIsCalculated() {
         consumer.setFact(IS_VIRT, "");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
@@ -414,11 +413,11 @@ public class QuantityRulesTest {
         consumer.setEntitlements(ents);
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(0L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isZero();
     }
 
     @Test
-    public void testTotalConsumedDoesNotIncludeFutureEntitlements() {
+    void totalConsumedDoesNotIncludeFutureEntitlements() {
         consumer.setFact(IS_VIRT, "");
         consumer.setFact(SOCKET_FACT, "4");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
@@ -435,11 +434,11 @@ public class QuantityRulesTest {
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(
             pool, consumer, TestUtil.createDate(2010, 1, 1));
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testFutureSuggested() {
+    void futureSuggested() {
         consumer.setFact(SOCKET_FACT, "4");
 
         pool.setStartDate(TestUtil.createDate(9000, 1, 1));
@@ -463,16 +462,16 @@ public class QuantityRulesTest {
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(
             currentPool, consumer, TestUtil.createDate(2010, 6, 1));
-        assertEquals(0L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isZero();
 
         // Make sure current coverage does not affect the future
         suggested = quantityRules.getSuggestedQuantity(pool, consumer,
             TestUtil.createDate(9000, 6, 1));
-        assertEquals(2L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(2L);
     }
 
     @Test
-    public void testPhysicalIgnoresFutureConsumed() {
+    void physicalIgnoresFutureConsumed() {
         // Setup a future pool for the same product:
         Pool futurePool = TestUtil.createPool(owner, product);
         futurePool.setStartDate(TestUtil.createDate(2050, 1, 1));
@@ -497,11 +496,11 @@ public class QuantityRulesTest {
         consumer.setEntitlements(ents);
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(4L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
     }
 
     @Test
-    public void testPhysicalIgnoresPastConsumed() {
+    void physicalIgnoresPastConsumed() {
         pool.getProduct().setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "yes");
         pool.getProduct().setAttribute(Product.Attributes.STACKING_ID, "1");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "1");
@@ -522,11 +521,11 @@ public class QuantityRulesTest {
         c.setTime(pool.getEndDate());
         Date futureDate = TestUtil.createDate(c.get(Calendar.YEAR) + 1, 1, 1);
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, futureDate);
-        assertEquals(4L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
     }
 
     @Test
-    public void testStackOnlyStacksWithSameStackingId() {
+    void stackOnlyStacksWithSameStackingId() {
         consumer.setFact(IS_VIRT, "false");
         consumer.setFact(SOCKET_FACT, "8");
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
@@ -551,14 +550,14 @@ public class QuantityRulesTest {
 
         // Ensure the 2 attached entitlements do not cause the suggested quantity to change
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(4L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
     }
 
     /*
      * Guest limit should not have any bearing on the suggested quantity
      */
     @Test
-    public void testInsufficientGuestLimit() {
+    void insufficientGuestLimit() {
         consumer.setFact(SOCKET_FACT, "8");
         Map<String, String> guestAttrs = new HashMap<>();
         guestAttrs.put("virtWhoType", "libvirt");
@@ -571,14 +570,14 @@ public class QuantityRulesTest {
         pool.getProduct().setAttribute(SOCKET_ATTRIBUTE, "2");
         pool.setQuantity(-1L);
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, consumer, new Date());
-        assertEquals(4L, suggested.getSuggested());
+        assertThat(suggested.getSuggested()).isEqualTo(4L);
     }
 
     /*
      * Distributors should always get suggested=1, increment=1
      */
     @Test
-    public void testInstanceBasedOnDistributor() {
+    void instanceBasedOnDistributor() {
         Consumer dist = TestUtil.createConsumer(owner);
         dist.setFact(IS_VIRT, "false");
         dist.setFact(SOCKET_FACT, "4");
@@ -589,7 +588,7 @@ public class QuantityRulesTest {
         when(consumerTypeCurator.getConsumerType(dist)).thenReturn(ctype);
 
         SuggestedQuantityDTO suggested = quantityRules.getSuggestedQuantity(pool, dist, new Date());
-        assertEquals(1L, suggested.getSuggested());
-        assertEquals(1L, suggested.getIncrement());
+        assertThat(suggested.getSuggested()).isOne();
+        assertThat(suggested.getIncrement()).isOne();
     }
 }

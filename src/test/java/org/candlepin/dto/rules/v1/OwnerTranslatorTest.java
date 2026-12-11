@@ -14,13 +14,11 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
 import org.candlepin.model.Owner;
-
 
 
 /**
@@ -58,11 +56,11 @@ public class OwnerTranslatorTest extends AbstractTranslatorTest<Owner, OwnerDTO,
     @Override
     public void verifyOutput(Owner source, OwnerDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getDefaultServiceLevel(), dest.getDefaultServiceLevel());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getDefaultServiceLevel()).isEqualTo(source.getDefaultServiceLevel());
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

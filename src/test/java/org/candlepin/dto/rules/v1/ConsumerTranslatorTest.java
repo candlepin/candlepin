@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -33,6 +30,7 @@ import org.candlepin.model.Owner;
 import org.candlepin.model.OwnerCurator;
 
 import java.util.HashMap;
+
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -40,7 +38,7 @@ import java.util.Set;
 /**
  * Test suite for the ConsumerTranslator (Rules framework) class
  */
-public class ConsumerTranslatorTest extends
+class ConsumerTranslatorTest extends
     AbstractTranslatorTest<Consumer, ConsumerDTO, ConsumerTranslator> {
 
     protected ConsumerTypeCurator mockConsumerTypeCurator;
@@ -130,67 +128,67 @@ public class ConsumerTranslatorTest extends
     protected void verifyOutput(Consumer source, ConsumerDTO dest, boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getUsername(), dest.getUsername());
-            assertEquals(source.getServiceLevel(), dest.getServiceLevel());
-            assertEquals(source.getRole(), dest.getRole());
-            assertEquals(source.getUsage(), dest.getUsage());
-            assertEquals(source.getAddOns(), dest.getAddOns());
-            assertEquals(source.getFacts(), dest.getFacts());
-            assertEquals(source.getCreated(), dest.getCreated());
-            assertEquals(source.getUpdated(), dest.getUpdated());
-            assertEquals(source.getServiceType(), dest.getServiceType());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getUsername()).isEqualTo(source.getUsername());
+            assertThat(dest.getServiceLevel()).isEqualTo(source.getServiceLevel());
+            assertThat(dest.getRole()).isEqualTo(source.getRole());
+            assertThat(dest.getUsage()).isEqualTo(source.getUsage());
+            assertThat(dest.getAddOns()).hasSameElementsAs(source.getAddOns());
+            assertThat(dest.getFacts()).containsExactlyInAnyOrderEntriesOf(source.getFacts());
+            assertThat(dest.getCreated()).isEqualTo(source.getCreated());
+            assertThat(dest.getUpdated()).isEqualTo(source.getUpdated());
+            assertThat(dest.getServiceType()).isEqualTo(source.getServiceType());
 
             if (childrenGenerated) {
                 ConsumerType ctype = this.mockConsumerTypeCurator.getConsumerType(source);
 
-                assertEquals(source.getOwnerId(), dest.getOwner() != null ? dest.getOwner().getId() : null);
+                assertThat(dest.getOwner() != null ? dest.getOwner().getId() : null).isEqualTo(source.getOwnerId());
                 this.consumerTypeTranslatorTest.verifyOutput(ctype, dest.getType(), true);
 
                 if (source.getInstalledProducts() != null) {
                     for (ConsumerInstalledProduct cip : source.getInstalledProducts()) {
                         boolean verified = false;
                         for (String cipDTO : dest.getInstalledProducts()) {
-                            assertNotNull(cip);
-                            assertNotNull(cipDTO);
+                            assertThat(cip).isNotNull();
+                            assertThat(cipDTO).isNotNull();
                             if (cip.getProductId().contentEquals(cipDTO)) {
                                 verified = true;
                             }
                         }
-                        assertTrue(verified);
+                        assertThat(verified).isTrue();
                     }
                 }
                 else {
-                    assertNull(dest.getInstalledProducts());
+                    assertThat(dest.getInstalledProducts()).isNull();
                 }
 
                 if (source.getCapabilities() != null) {
                     for (ConsumerCapability cc : source.getCapabilities()) {
                         boolean verified = false;
                         for (String ccDTO : dest.getCapabilities()) {
-                            assertNotNull(cc);
-                            assertNotNull(ccDTO);
+                            assertThat(cc).isNotNull();
+                            assertThat(ccDTO).isNotNull();
                             if (cc.getName().contentEquals(ccDTO)) {
                                 verified = true;
                             }
                         }
-                        assertTrue(verified);
+                        assertThat(verified).isTrue();
                     }
                 }
                 else {
-                    assertNull(dest.getCapabilities());
+                    assertThat(dest.getCapabilities()).isNull();
                 }
 
             }
             else {
-                assertNull(dest.getOwner());
-                assertNull(dest.getType());
-                assertNull(dest.getInstalledProducts());
-                assertNull(dest.getCapabilities());
+                assertThat(dest.getOwner()).isNull();
+                assertThat(dest.getType()).isNull();
+                assertThat(dest.getInstalledProducts()).isNull();
+                assertThat(dest.getCapabilities()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

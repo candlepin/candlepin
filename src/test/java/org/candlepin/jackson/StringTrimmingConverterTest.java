@@ -14,37 +14,37 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class StringTrimmingConverterTest {
+class StringTrimmingConverterTest {
     private StringTrimmingConverter converter;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         converter = new StringTrimmingConverter();
     }
 
     @Test
-    public void testRemovesNullBytes() {
+    void removesNullBytes() {
         String in = "Hello world\0";
         String out = converter.convert(in);
-        assertEquals("Hello world", out);
+        assertThat(out).isEqualTo("Hello world");
     }
 
     @Test
-    public void testLeavesOtherStringsAlone() {
+    void leavesOtherStringsAlone() {
         String in = "Hello world";
         String out = converter.convert(in);
-        assertEquals(in, out);
+        assertThat(out).isEqualTo(in);
     }
 
     @Test
-    public void testStripsOtherWhiteSpace() {
+    void stripsOtherWhiteSpace() {
         String in = "Hello world   ";
         String out = converter.convert(in);
-        assertEquals("Hello world", out);
+        assertThat(out).isEqualTo("Hello world");
     }
 }

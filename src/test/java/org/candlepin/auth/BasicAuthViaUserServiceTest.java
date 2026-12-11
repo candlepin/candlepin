@@ -15,10 +15,7 @@
 package org.candlepin.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
@@ -57,7 +54,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -80,7 +76,7 @@ import jakarta.ws.rs.core.Response.Status;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class BasicAuthViaUserServiceTest {
+class BasicAuthViaUserServiceTest {
 
     @Mock
     private HttpRequest request;
@@ -96,8 +92,7 @@ public class BasicAuthViaUserServiceTest {
     private BasicAuth auth;
 
     @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    void setUp() {
         headerMap = new MultivaluedMapImpl<>();
         when(mockHeaders.getRequestHeaders()).thenReturn(headerMap);
         when(request.getHttpHeaders()).thenReturn(mockHeaders);
@@ -117,8 +112,8 @@ public class BasicAuthViaUserServiceTest {
      *
      */
     @Test
-    public void noAuth() {
-        assertNull(this.auth.getPrincipal(request));
+    void noAuth() {
+        assertThat(this.auth.getPrincipal(request)).isNull();
     }
 
     /**
@@ -126,9 +121,9 @@ public class BasicAuthViaUserServiceTest {
      *
      */
     @Test
-    public void notBasicAuth() {
+    void notBasicAuth() {
         headerMap.add("Authorization", "DIGEST username=billy");
-        assertNull(this.auth.getPrincipal(request));
+        assertThat(this.auth.getPrincipal(request)).isNull();
     }
 
     /**
@@ -137,7 +132,7 @@ public class BasicAuthViaUserServiceTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "madison")
-    public void invalidUserPassword(String password) {
+    void invalidUserPassword(String password) {
         if (password == null) {
             this.setUserNoPassword("billy");
         }
@@ -146,11 +141,10 @@ public class BasicAuthViaUserServiceTest {
         }
         when(this.userService.validateUser("billy", password)).thenReturn(false);
 
-        NotAuthorizedException result = assertThrows(NotAuthorizedException.class,
-            () -> this.auth.getPrincipal(request));
+        NotAuthorizedException result = assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
-        assertEquals(Status.UNAUTHORIZED, result.httpReturnCode());
-        assertEquals("Invalid Credentials", result.getMessage());
+        assertThat(result.httpReturnCode()).isEqualTo(Status.UNAUTHORIZED);
+        assertThat(result.getMessage()).isEqualTo("Invalid Credentials");
         assertThat(result.headers()).containsEntry("WWW-Authenticate", "Basic Realm=candlepin");
         verify(this.userService, never()).findByLogin(anyString());
     }
@@ -159,7 +153,7 @@ public class BasicAuthViaUserServiceTest {
      * Valid credentials are given - checks if the correct principal is created.
      */
     @Test
-    public void correctPrincipal() {
+    void correctPrincipal() {
         Owner owner = new Owner()
             .setKey("user")
             .setDisplayName("user");
@@ -174,11 +168,11 @@ public class BasicAuthViaUserServiceTest {
         when(userService.findByLogin("user")).thenReturn(new User());
 
         UserPrincipal expected = new UserPrincipal("user", new ArrayList<>(permissions), false);
-        assertEquals(expected, this.auth.getPrincipal(request));
+        assertThat(this.auth.getPrincipal(request)).isEqualTo(expected);
     }
 
     @Test
-    public void correctPrincipalColonPassword() {
+    void correctPrincipalColonPassword() {
         Owner owner = new Owner()
             .setKey("user")
             .setDisplayName("user");
@@ -192,11 +186,11 @@ public class BasicAuthViaUserServiceTest {
         when(userService.findByLogin("user")).thenReturn(new User());
 
         UserPrincipal expected = new UserPrincipal("user", new ArrayList<>(permissions), false);
-        assertEquals(expected, this.auth.getPrincipal(request));
+        assertThat(this.auth.getPrincipal(request)).isEqualTo(expected);
     }
 
     @Test
-    public void correctPrincipalNoPassword() {
+    void correctPrincipalNoPassword() {
         Owner owner = new Owner()
             .setKey("user")
             .setDisplayName("user");
@@ -211,7 +205,7 @@ public class BasicAuthViaUserServiceTest {
         when(userService.findByLogin("user")).thenReturn(new User());
 
         UserPrincipal expected = new UserPrincipal("user", new ArrayList<>(permissions), false);
-        assertEquals(expected, this.auth.getPrincipal(request));
+        assertThat(this.auth.getPrincipal(request)).isEqualTo(expected);
     }
 
     private static Stream<Arguments> expectedAuthenticationFailures() {
@@ -232,7 +226,7 @@ public class BasicAuthViaUserServiceTest {
 
     @ParameterizedTest
     @MethodSource("expectedAuthenticationFailures")
-    public void testExpectedFailuresReturnAppropriateMessages(boolean lookup, UserServiceException failure,
+    void expectedFailuresReturnAppropriateMessages(boolean lookup, UserServiceException failure,
         String responseMessage, String logDetail) {
 
         setUserAndPassword("alice", "password");
@@ -247,8 +241,7 @@ public class BasicAuthViaUserServiceTest {
         try (TestLogCapture authLogs = new TestLogCapture(BasicAuth.class);
             TestLogCapture lookupLogs = new TestLogCapture(UserAuth.class)) {
 
-            CandlepinException result = assertThrows(CandlepinException.class,
-                () -> this.auth.getPrincipal(request));
+            CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
             assertThat(result)
                 .returns(Status.UNAUTHORIZED, CandlepinException::httpReturnCode)
@@ -261,9 +254,9 @@ public class BasicAuthViaUserServiceTest {
             RuntimeExceptionMapper mapper = spy(new RuntimeExceptionMapper());
             doReturn(MediaType.APPLICATION_JSON_TYPE).when(mapper).determineBestMediaType();
             try (Response response = mapper.toResponse(result)) {
-                assertEquals(401, response.getStatus());
-                assertEquals(responseMessage, ((ExceptionMessage) response.getEntity()).getDisplayMessage());
-                assertEquals("Basic Realm=candlepin", response.getHeaderString("WWW-Authenticate"));
+                assertThat(response.getStatus()).isEqualTo(401);
+                assertThat(((ExceptionMessage) response.getEntity()).getDisplayMessage()).isEqualTo(responseMessage);
+                assertThat(response.getHeaderString("WWW-Authenticate")).isEqualTo("Basic Realm=candlepin");
             }
 
             List<ILoggingEvent> events = Stream.concat(
@@ -273,16 +266,16 @@ public class BasicAuthViaUserServiceTest {
             assertThat(events)
                 .singleElement()
                 .satisfies(event -> {
-                    assertEquals(Level.WARN, event.getLevel());
+                    assertThat(event.getLevel()).isEqualTo(Level.WARN);
                     assertThat(event.getFormattedMessage()).contains(logDetail);
-                    assertNull(event.getThrowableProxy());
+                    assertThat(event.getThrowableProxy()).isNull();
                 });
         }
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    public void testPreservesAlreadyTranslatedAuthenticationFailures(boolean lookup) {
+    @ValueSource(booleans = { false, true })
+    void preservesAlreadyTranslatedAuthenticationFailures(boolean lookup) {
         this.setUserAndPassword("alice", "password");
         NotAuthorizedException failure = new NotAuthorizedException("Account requires attention", false);
         if (lookup) {
@@ -293,39 +286,36 @@ public class BasicAuthViaUserServiceTest {
             when(this.userService.validateUser("alice", "password")).thenThrow(failure);
         }
 
-        NotAuthorizedException result = assertThrows(NotAuthorizedException.class,
-            () -> this.auth.getPrincipal(this.request));
+        NotAuthorizedException result = assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> this.auth.getPrincipal(this.request)).actual();
 
-        assertSame(failure, result);
+        assertThat(result).isSameAs(failure);
     }
 
     @Test
-    public void testUnexpectedCredentialValidationFailureReturnsServiceUnavailable() {
+    void unexpectedCredentialValidationFailureReturnsServiceUnavailable() {
         setUserAndPassword("alice", "password");
         UserServiceException failure = new UserServiceException("unavailable");
         when(userService.validateUser("alice", "password")).thenThrow(failure);
 
-        CandlepinException result = assertThrows(CandlepinException.class,
-            () -> this.auth.getPrincipal(request));
+        CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
-        assertEquals(Status.SERVICE_UNAVAILABLE, result.httpReturnCode());
-        assertEquals("Error contacting user service", result.getMessage());
-        assertSame(failure, result.getCause());
+        assertThat(result.httpReturnCode()).isEqualTo(Status.SERVICE_UNAVAILABLE);
+        assertThat(result.getMessage()).isEqualTo("Error contacting user service");
+        assertThat(result.getCause()).isSameAs(failure);
     }
 
     @Test
-    public void testRetainsServiceUnavailableForUnexpectedUserLookupFailure() {
+    void retainsServiceUnavailableForUnexpectedUserLookupFailure() {
         setUserAndPassword("alice", "password");
         when(userService.validateUser("alice", "password")).thenReturn(true);
         UserServiceException failure = new UserServiceException("unavailable");
         when(userService.findByLogin("alice")).thenThrow(failure);
 
-        CandlepinException result = assertThrows(CandlepinException.class,
-            () -> this.auth.getPrincipal(request));
+        CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
-        assertEquals(Status.SERVICE_UNAVAILABLE, result.httpReturnCode());
-        assertEquals("Error contacting user service", result.getMessage());
-        assertSame(failure, result.getCause());
+        assertThat(result.httpReturnCode()).isEqualTo(Status.SERVICE_UNAVAILABLE);
+        assertThat(result.getMessage()).isEqualTo("Error contacting user service");
+        assertThat(result.getCause()).isSameAs(failure);
     }
 
     // TODO:  Add in owner creation/retrieval tests?

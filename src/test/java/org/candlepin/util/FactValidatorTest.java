@@ -14,8 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -34,7 +34,7 @@ import java.util.Locale;
 import jakarta.inject.Provider;
 
 
-public class FactValidatorTest {
+class FactValidatorTest {
 
     private static final I18n I18N = I18nFactory
         .getI18n(FactValidatorTest.class, Locale.US, I18nFactory.FALLBACK);
@@ -42,31 +42,31 @@ public class FactValidatorTest {
     private DevConfig config;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"true", "false", "1", "0", "-1", "string value"})
-    public void testLongFactKeyFailure(String value) {
+    @ValueSource(strings = { "true", "false", "1", "0", "-1", "string value" })
+    void longFactKeyFailure(String value) {
         StringBuilder builder = new StringBuilder(FactValidator.FACT_MAX_LENGTH + 2);
         for (int i = 0; i < FactValidator.FACT_MAX_LENGTH + 1; ++i) {
             builder.append(i % 10);
         }
 
         FactValidator validator = new FactValidator(this.config, I18N_PROVIDER);
-        assertThrows(PropertyValidationException.class, () -> validator.validate(builder.toString(), value));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> validator.validate(builder.toString(), value));
     }
 
     @Test
-    public void testLongFactValueFailure() {
+    void longFactValueFailure() {
         StringBuilder builder = new StringBuilder(FactValidator.FACT_MAX_LENGTH + 2);
         for (int i = 0; i < FactValidator.FACT_MAX_LENGTH + 1; ++i) {
             builder.append(i % 10);
         }
 
         FactValidator validator = new FactValidator(this.config, I18N_PROVIDER);
-        assertThrows(PropertyValidationException.class, () -> validator.validate("key", builder.toString()));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> validator.validate("key", builder.toString()));
     }
 
     @ParameterizedTest
@@ -118,8 +118,8 @@ public class FactValidatorTest {
         "nnintfact, 9223372036854775807, false",
         "nnintfact, -9223372036854775808, false",
         "nnintfact, 3.14, false",
-        "nnintfact, -2.72, false"})
-    public void testFactValidation(String key, String value, boolean shouldValidate) {
+        "nnintfact, -2.72, false" })
+    void factValidation(String key, String value, boolean shouldValidate) {
         this.config.setProperty(ConfigProperties.INTEGER_FACTS, "fact1,intfact,fact2");
         this.config.setProperty(ConfigProperties.NON_NEG_INTEGER_FACTS, "nnintfact");
 
@@ -135,7 +135,7 @@ public class FactValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
 }

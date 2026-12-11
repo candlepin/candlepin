@@ -48,3 +48,6 @@ openApiGenerate {
         useRuntimeException: true
     ]
 }
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}

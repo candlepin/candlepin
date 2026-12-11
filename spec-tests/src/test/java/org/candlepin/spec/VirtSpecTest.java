@@ -26,7 +26,6 @@ import org.candlepin.dto.api.client.v1.GuestIdDTO;
 import org.candlepin.dto.api.client.v1.OwnerDTO;
 import org.candlepin.dto.api.client.v1.PoolDTO;
 import org.candlepin.dto.api.client.v1.ProductDTO;
-import org.candlepin.invoker.client.ApiException;
 import org.candlepin.spec.bootstrap.assertions.OnlyInStandalone;
 import org.candlepin.spec.bootstrap.client.ApiClient;
 import org.candlepin.spec.bootstrap.client.ApiClients;
@@ -91,7 +90,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldAttachHostProvidedPoolsBeforeOtherAvailablePools() throws ApiException {
+    void shouldAttachHostProvidedPoolsBeforeOtherAvailablePools() throws Exception {
         ConsumerDTO otherGuest = createGuest(owner, OTHER_GUEST_UUID);
         ApiClient otherGuestClient = ApiClients.ssl(otherGuest);
         ConsumerDTO otherHost = createHost();
@@ -165,7 +164,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldCreateVirtOnlyPoolForHostsGuests() throws ApiException {
+    void shouldCreateVirtOnlyPoolForHostsGuests() throws Exception {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ConsumerDTO otherGuest = createGuest(owner, OTHER_GUEST_UUID);
         ApiClient otherGuestClient = ApiClients.ssl(otherGuest);
@@ -183,7 +182,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldListHostRestrictedPoolOnlyForItsGuests() throws ApiException {
+    void shouldListHostRestrictedPoolOnlyForItsGuests() throws Exception {
         ProductDTO virtLimitProduct = createVirtLimitProduct("3");
         admin.owners().createPool(owner.getKey(), Pools.randomUpstream(virtLimitProduct));
 
@@ -196,7 +195,7 @@ class VirtSpecTest {
 
     // Covers BZ 1379849
     @Test
-    public void shouldRevokeGuestEntitlementsWhenMigrationHappens() {
+    void shouldRevokeGuestEntitlementsWhenMigrationHappens() {
         ConsumerDTO otherHost = createHost();
         ApiClient otherHostClient = ApiClients.ssl(otherHost);
         linkHostToGuests(hostClient, host, GUEST_UUID);
@@ -221,7 +220,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldRevokeGuestEntitlementsWhenHostUnbinds() {
+    void shouldRevokeGuestEntitlementsWhenHostUnbinds() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("2");
         PoolDTO virtLimitPool = admin.owners()
@@ -238,7 +237,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldRevokeGuestEntitlementsWhenHostUnregisters() {
+    void shouldRevokeGuestEntitlementsWhenHostUnregisters() {
         ConsumerDTO otherGuest = createGuest(owner, OTHER_GUEST_UUID);
         ApiClient otherGuestClient = ApiClients.ssl(otherGuest);
         linkHostToGuests(hostClient, host, GUEST_UUID, OTHER_GUEST_UUID);
@@ -262,7 +261,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldRevokeGuestEntitlementsAndRemoveActivationKeysWhenHostUnbinds() {
+    void shouldRevokeGuestEntitlementsAndRemoveActivationKeysWhenHostUnbinds() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("2");
         PoolDTO virtLimitPool = admin.owners()
@@ -283,7 +282,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotRevokeGuestEntitlementsWhenHostStopsReportingGuestID() {
+    void shouldNotRevokeGuestEntitlementsWhenHostStopsReportingGuestID() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("2");
         PoolDTO virtLimitPool = admin.owners()
@@ -300,7 +299,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotRevokeGuestEntitlementsWhenHostRemovesGuestIdThroughNewApi() {
+    void shouldNotRevokeGuestEntitlementsWhenHostRemovesGuestIdThroughNewApi() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("2");
         PoolDTO virtLimitPool = admin.owners().
@@ -317,7 +316,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldLoseEntitlementWhenGuestStopsAndIsRestartedElsewhere() {
+    void shouldLoseEntitlementWhenGuestStopsAndIsRestartedElsewhere() {
         ConsumerDTO otherHost = createHost();
         ApiClient otherHostClient = ApiClients.ssl(otherHost);
         linkHostToGuests(hostClient, host, GUEST_UUID);
@@ -336,7 +335,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldAutoHealWhenGuestIsMigratedToAnotherHost() throws Exception {
+    void shouldAutoHealWhenGuestIsMigratedToAnotherHost() throws Exception {
         ConsumerDTO otherHost = createHost();
         ApiClient otherHostClient = ApiClients.ssl(otherHost);
         ConsumerDTO otherGuest = createGuest(owner, OTHER_GUEST_UUID);
@@ -389,14 +388,13 @@ class VirtSpecTest {
             guestClient, guest, virtLimitProduct);
         assertThat(hostEntitlements)
             .map(EntitlementDTO::getPool)
-            .map(PoolDTO::getId)
-            .doesNotContainSequence(originalPoolId);
+            .map(PoolDTO::getId).doesNotContain(originalPoolId);
         // Entitlements should have remained the same for other guest as its host is the same.
         assertThatEntitlementsOf(otherGuestClient, otherGuest).hasSize(1);
     }
 
     @Test
-    public void shouldHealTheHostBeforeHealingItself() {
+    void shouldHealTheHostBeforeHealingItself() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("1");
         admin.owners().createPool(owner.getKey(), Pools.randomUpstream(virtLimitProduct));
@@ -415,7 +413,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotBindProductsOnHostIfVirtOnlyAreAlreadyAvailableForGuest() {
+    void shouldNotBindProductsOnHostIfVirtOnlyAreAlreadyAvailableForGuest() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("1");
         ProductDTO otherProduct = admin.ownerProducts().createProduct(owner.getKey(),
@@ -439,7 +437,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotHealHostIfNothingIsInstalled() {
+    void shouldNotHealHostIfNothingIsInstalled() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("1");
         admin.owners().createPool(owner.getKey(), Pools.randomUpstream(virtLimitProduct));
@@ -458,7 +456,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotHealTheHostIfTheProductIsAlreadyCompliant() {
+    void shouldNotHealTheHostIfTheProductIsAlreadyCompliant() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("1");
         ProductDTO otherProduct = admin.ownerProducts().createProduct(owner.getKey(),
@@ -495,7 +493,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotHealOtherHostProducts() {
+    void shouldNotHealOtherHostProducts() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO virtLimitProduct = createVirtLimitProduct("1");
         ProductDTO otherProduct = admin.ownerProducts()
@@ -529,7 +527,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotAutoBindVirtLimitingProductsThatDoNotCoverGuests() {
+    void shouldNotAutoBindVirtLimitingProductsThatDoNotCoverGuests() {
         createGuest(owner, OTHER_GUEST_UUID);
         ProductDTO virtLimitProduct = admin.ownerProducts()
             .createProduct(owner.getKey(), Products.withAttributes(
@@ -547,7 +545,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldAutoBindVirtLimitingProductsThatDoCoverGuests() {
+    void shouldAutoBindVirtLimitingProductsThatDoCoverGuests() {
         ProductDTO virtLimitProduct = createVirtLimitProduct("8");
         admin.owners().createPool(owner.getKey(), Pools.randomUpstream(virtLimitProduct));
         Set<ConsumerInstalledProductDTO> installedProducts = toInstalled(virtLimitProduct);
@@ -567,7 +565,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotChangeTheQuantityOnSubPoolWhenTheSourceEntitlementQuantityChanges() {
+    void shouldNotChangeTheQuantityOnSubPoolWhenTheSourceEntitlementQuantityChanges() {
         linkHostToGuests(hostClient, host, GUEST_UUID);
         ProductDTO product = admin.ownerProducts()
             .createProduct(owner.getKey(), Products.withAttributes(
@@ -609,7 +607,7 @@ class VirtSpecTest {
     }
 
     @Test
-    public void shouldNotBlockVirtGuest() {
+    void shouldNotBlockVirtGuest() {
         ProductDTO instanceBased = admin.ownerProducts()
             .createProduct(owner.getKey(), Products.withAttributes(
                 ProductAttributes.InstanceMultiplier.withValue("2"),

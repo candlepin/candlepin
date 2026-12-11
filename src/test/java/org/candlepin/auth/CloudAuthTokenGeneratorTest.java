@@ -15,8 +15,7 @@
 package org.candlepin.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.ConfigurationException;
@@ -57,8 +56,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
-public class CloudAuthTokenGeneratorTest {
+class CloudAuthTokenGeneratorTest {
     private static final String TOKEN_SUBJECT_DEFAULT = "cloud_auth";
 
     private DevConfig config;
@@ -66,7 +64,7 @@ public class CloudAuthTokenGeneratorTest {
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         this.config = TestConfig.defaults();
 
         CertificateReader certReader = CryptoUtil.getCertificateReader();
@@ -75,7 +73,7 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testConstructorWithNoCertConfigurations() {
+    void constructorWithNoCertConfigurations() {
         DevConfig modifiedConfig = TestConfig.defaults();
         modifiedConfig.clearProperty(ConfigProperties.JWT_CRYPTO_CERT);
         modifiedConfig.clearProperty(ConfigProperties.LEGACY_CA_CERT);
@@ -83,13 +81,13 @@ public class CloudAuthTokenGeneratorTest {
         CertificateReader certReader = CryptoUtil.getCertificateReader();
         PrivateKeyReader privateKeyReader = CryptoUtil.getPrivateKeyReader();
 
-        assertThrows(ConfigurationException.class, () -> {
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> {
             new CloudAuthTokenGenerator(modifiedConfig, certReader, privateKeyReader);
         });
     }
 
     @Test
-    public void testConstructorWithNoKeyConfigurations() {
+    void constructorWithNoKeyConfigurations() {
         DevConfig modifiedConfig = TestConfig.defaults();
         modifiedConfig.clearProperty(ConfigProperties.JWT_CRYPTO_KEY);
         modifiedConfig.clearProperty(ConfigProperties.LEGACY_CA_KEY);
@@ -97,13 +95,13 @@ public class CloudAuthTokenGeneratorTest {
         CertificateReader certReader = CryptoUtil.getCertificateReader();
         PrivateKeyReader privateKeyReader = CryptoUtil.getPrivateKeyReader();
 
-        assertThrows(ConfigurationException.class, () -> {
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> {
             new CloudAuthTokenGenerator(modifiedConfig, certReader, privateKeyReader);
         });
     }
 
     @Test
-    public void testConstructorShouldPrioritizeJWTCertAndKeyConfigurations() throws Exception {
+    void constructorShouldPrioritizeJWTCertAndKeyConfigurations() throws Exception {
         String expectedPassword = TestUtil.randomString();
 
         String signatureAlgorithm = "SHA256WithRSA";
@@ -149,7 +147,7 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testConstructorShouldDefaultToLegacyCertAndKeyConfigurations() throws Exception {
+    void constructorShouldDefaultToLegacyCertAndKeyConfigurations() throws Exception {
         String expectedPassword = TestUtil.randomString();
 
         String signatureAlgorithm = "SHA256WithRSA";
@@ -197,19 +195,19 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testConstructorWithInvalidCertPath() {
+    void constructorWithInvalidCertPath() {
         DevConfig otherConfig  = TestConfig.defaults();
         otherConfig.setProperty(ConfigProperties.JWT_CRYPTO_CERT, "bad-path");
 
         CertificateReader certReader = CryptoUtil.getCertificateReader();
         PrivateKeyReader privateKeyReader = CryptoUtil.getPrivateKeyReader();
-        assertThrows(ConfigurationException.class, () -> {
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> {
             new CloudAuthTokenGenerator(otherConfig, certReader, privateKeyReader);
         });
     }
 
     @Test
-    public void testConstructorWithIncorrectPrivateKeyPassword() throws Exception {
+    void constructorWithIncorrectPrivateKeyPassword() throws Exception {
         String signatureAlgorithm = "SHA256WithRSA";
         String keyAlgorithm = "rsa";
         int keySize = 4096;
@@ -232,20 +230,19 @@ public class CloudAuthTokenGeneratorTest {
 
         CertificateReader certReader = CryptoUtil.getCertificateReader();
         PrivateKeyReader privateKeyReader = CryptoUtil.getPrivateKeyReader();
-        assertThrows(ConfigurationException.class, () -> {
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> {
             new CloudAuthTokenGenerator(otherConfig, certReader, privateKeyReader);
         });
     }
 
     @Test
-    public void testGenerateAuthTokenWithNullPrincipal() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            this.tokenGenerator.generateAuthToken(null, "audience", "type", 1000L);
-        });
+    void generateAuthTokenWithNullPrincipal() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.tokenGenerator.generateAuthToken(null, "audience", "type", 1000L));
     }
 
     @Test
-    public void testGenerateAuthToken() throws Exception {
+    void generateAuthToken() throws Exception {
         String expectedAudience = TestUtil.randomString("audience-");
         String expectedType = TestUtil.randomString("type-");
         String expectedSubject = TestUtil.randomString("subject-");
@@ -261,7 +258,7 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testGenerateAuthTokenWithNullAudience() throws Exception {
+    void generateAuthTokenWithNullAudience() throws Exception {
         String expectedType = TestUtil.randomString("type-");
         String expectedSubject = TestUtil.randomString("subject-");
         Principal principal = new UserPrincipal(expectedSubject, null, false);
@@ -276,7 +273,7 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testGenerateAuthTokenWithNullType() throws Exception {
+    void generateAuthTokenWithNullType() throws Exception {
         String expectedAudience = TestUtil.randomString("audience-");
         String expectedSubject = TestUtil.randomString("subject-");
         Principal principal = new UserPrincipal(expectedSubject, null, false);
@@ -291,7 +288,7 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testGenerateAuthTokenWithNullSubject() throws Exception {
+    void generateAuthTokenWithNullSubject() throws Exception {
         String expectedAudience = TestUtil.randomString("audience-");
         String expectedType = TestUtil.randomString("type-");
         Principal principal = new UserPrincipal(null, null, false);
@@ -307,12 +304,12 @@ public class CloudAuthTokenGeneratorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testValidateTokenWithNullOrEmptyToken(String token) {
-        assertThrows(VerificationException.class, () -> this.tokenGenerator.validateToken(token));
+    void validateTokenWithNullOrEmptyToken(String token) {
+        assertThatExceptionOfType(VerificationException.class).isThrownBy(() -> this.tokenGenerator.validateToken(token));
     }
 
     @Test
-    public void testValidateTokenWithInvalidSignature() throws Exception {
+    void validateTokenWithInvalidSignature() throws Exception {
         String signatureAlgorithm = "SHA256WithRSA";
         String keyAlgorithm = "rsa";
         int keySize = 4096;
@@ -344,11 +341,11 @@ public class CloudAuthTokenGeneratorTest {
         Principal principal = new UserPrincipal("test-user", null, false);
         String token = otherTokenGenerator.generateAuthToken(principal, "owner", "type", 1000L);
 
-        assertThrows(VerificationException.class, () -> this.tokenGenerator.validateToken(token));
+        assertThatExceptionOfType(VerificationException.class).isThrownBy(() -> this.tokenGenerator.validateToken(token));
     }
 
     @Test
-    public void testValidateToken() throws Exception {
+    void validateToken() throws Exception {
         String expectedOwnerKey = "owner-key";
         String expectedSubject = "test-user";
         Principal principal = new UserPrincipal(expectedSubject, null, false);
@@ -361,7 +358,7 @@ public class CloudAuthTokenGeneratorTest {
     }
 
     @Test
-    public void testValidateTokenWithExpiredToken() {
+    void validateTokenWithExpiredToken() {
         long now = System.currentTimeMillis() / 1000;
         String token = this.createTokenFromDefaultScheme(new JsonWebToken()
             .type("type")
@@ -371,11 +368,11 @@ public class CloudAuthTokenGeneratorTest {
             .nbf(now - 1000)
             .exp(now - 500));
 
-        assertThrows(VerificationException.class, () -> this.tokenGenerator.validateToken(token));
+        assertThatExceptionOfType(VerificationException.class).isThrownBy(() -> this.tokenGenerator.validateToken(token));
     }
 
     @Test
-    public void testValidateTokenWithNotYetActiveToken() {
+    void validateTokenWithNotYetActiveToken() {
         long now = System.currentTimeMillis() / 1000;
         String token = this.createTokenFromDefaultScheme(new JsonWebToken()
             .type("type")
@@ -385,7 +382,7 @@ public class CloudAuthTokenGeneratorTest {
             .nbf(now + 500)
             .exp(now + 1000));
 
-        assertThrows(VerificationException.class, () -> this.tokenGenerator.validateToken(token));
+        assertThatExceptionOfType(VerificationException.class).isThrownBy(() -> this.tokenGenerator.validateToken(token));
     }
 
     private String createTokenFromDefaultScheme(JsonWebToken token) {
@@ -434,9 +431,10 @@ public class CloudAuthTokenGeneratorTest {
         String body = new String(decoder.decode(chunks[1]));
         Map<String, String> bodyMap = this.objectMapper.readValue(body, HashMap.class);
 
-        assertEquals(expectedType, bodyMap.get("typ"));
-        assertEquals(expectedAudience, bodyMap.get("aud"));
-        assertEquals(subject, bodyMap.get("sub"));
+        assertThat(bodyMap)
+                .containsEntry("typ", expectedType)
+                .containsEntry("aud", expectedAudience)
+                .containsEntry("sub", subject);
     }
 
 }

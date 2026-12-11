@@ -14,9 +14,7 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -36,7 +34,7 @@ import org.candlepin.model.PoolCurator;
 import org.candlepin.model.Product;
 import org.candlepin.test.TestUtil;
 
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -55,8 +53,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 
-
-public class SystemPurposeComplianceRulesTest {
+class SystemPurposeComplianceRulesTest {
+    private AutoCloseable mocks;
 
     private SystemPurposeComplianceRules complianceRules;
 
@@ -67,8 +65,8 @@ public class SystemPurposeComplianceRulesTest {
     @Mock private PoolCurator poolCurator;
 
     @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    void setUp() {
+        mocks = MockitoAnnotations.openMocks(this);
         Locale locale = new Locale("en_US");
         I18n i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale,
             I18nFactory.FALLBACK);
@@ -150,7 +148,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's role value case insensitively.
      */
     @Test
-    public void testConsumerRoleIsCompliantCaseInsensitively() {
+    void consumerRoleIsCompliantCaseInsensitively() {
         Consumer consumer = mockConsumer();
         consumer.setRole("mY_rOlE");
 
@@ -162,9 +160,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantRole());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantRole()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -172,7 +170,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's addon value case insensitively.
      */
     @Test
-    public void testConsumerAddonIsCompliantCaseInsensitively() {
+    void consumerAddonIsCompliantCaseInsensitively() {
         Consumer consumer = mockConsumer();
         Set<String> addons = new HashSet<>();
         addons.add("mY_aDDoN");
@@ -186,9 +184,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertEquals(0, status.getNonCompliantAddOns().size());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantAddOns()).isEmpty();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -196,7 +194,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's usage value case insensitively.
      */
     @Test
-    public void testConsumerUsageIsCompliantCaseInsensitively() {
+    void consumerUsageIsCompliantCaseInsensitively() {
         Consumer consumer = mockConsumer();
         consumer.setUsage("mY_uSaGe");
 
@@ -208,9 +206,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantUsage());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantUsage()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -218,7 +216,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's SLA value case insensitively.
      */
     @Test
-    public void testConsumerSLAIsCompliantCaseInsensitively() {
+    void consumerSLAIsCompliantCaseInsensitively() {
         Consumer consumer = mockConsumer();
         consumer.setServiceLevel("mY_sLA");
 
@@ -230,13 +228,13 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantSLA());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantSLA()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     @Test
-    public void testGetStatusWithOwnerHavingNullServiceLevelAndCompliantSLA() {
+    void getStatusWithOwnerHavingNullServiceLevelAndCompliantSLA() {
         Consumer consumer = mockConsumer();
         String sla = "test-sla";
 
@@ -253,9 +251,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantSLA());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantSLA()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -263,7 +261,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's role value which happens to have trailing white space.
      */
     @Test
-    public void testConsumerRoleIsCompliantAgainstPoolRoleWithTrailingSpaces() {
+    void consumerRoleIsCompliantAgainstPoolRoleWithTrailingSpaces() {
         Consumer consumer = mockConsumer();
         consumer.setRole("mY_rOlE");
 
@@ -275,9 +273,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantRole());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantRole()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -285,7 +283,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's addon value which happens to have trailing white space.
      */
     @Test
-    public void testConsumerAddonIsCompliantAgainstPoolAddonWithTrailingSpaces() {
+    void consumerAddonIsCompliantAgainstPoolAddonWithTrailingSpaces() {
         Consumer consumer = mockConsumer();
         Set<String> addons = new HashSet<>();
         addons.add("mY_aDDoN");
@@ -299,9 +297,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertEquals(0, status.getNonCompliantAddOns().size());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantAddOns()).isEmpty();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -309,7 +307,7 @@ public class SystemPurposeComplianceRulesTest {
      * whitespaces) matches their entitlement's role value (which doesn't have trailing whitespaces).
      */
     @Test
-    public void testConsumerRoleWithTrailingWhitespaceIsCompliant() {
+    void consumerRoleWithTrailingWhitespaceIsCompliant() {
         Consumer consumer = mockConsumer();
         consumer.setRole(" mY_rOlE ");
 
@@ -321,9 +319,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantRole());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantRole()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -331,7 +329,7 @@ public class SystemPurposeComplianceRulesTest {
      * whitespaces) matches their entitlement's addon value (which doesn't have trailing whitespaces).
      */
     @Test
-    public void testConsumerAddonWithTrailingWhitespaceIsCompliant() {
+    void consumerAddonWithTrailingWhitespaceIsCompliant() {
         Consumer consumer = mockConsumer();
         Set<String> addons = new HashSet<>();
         addons.add(" mY_aDDoN ");
@@ -345,9 +343,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertEquals(0, status.getNonCompliantAddOns().size());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantAddOns()).isEmpty();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -355,7 +353,7 @@ public class SystemPurposeComplianceRulesTest {
      * entitlement's service type value case insensitively.
      */
     @Test
-    public void testConsumerServiceTypeIsCompliantCaseInsensitively() {
+    void consumerServiceTypeIsCompliantCaseInsensitively() {
         Consumer consumer = mockConsumer();
         consumer.setServiceType("ServicE_TypE");
 
@@ -367,9 +365,9 @@ public class SystemPurposeComplianceRulesTest {
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
 
-        assertTrue(status.isCompliant());
-        assertNull(status.getNonCompliantServiceType());
-        assertEquals(0, status.getReasons().size());
+        assertThat(status.isCompliant()).isTrue();
+        assertThat(status.getNonCompliantServiceType()).isNull();
+        assertThat(status.getReasons()).isEmpty();
     }
 
     /*
@@ -377,7 +375,7 @@ public class SystemPurposeComplianceRulesTest {
      *  status changes and that the compliance status hash is not changed
      */
     @Test
-    public void testConsumerSystemPurposeStatusHash() {
+    void consumerSystemPurposeStatusHash() {
         Consumer consumer = mockConsumer();
         consumer.setRole(" my_role ");
 
@@ -390,9 +388,14 @@ public class SystemPurposeComplianceRulesTest {
         consumer.setComplianceStatusHash("hash2");
         SystemPurposeComplianceStatus status =
             complianceRules.getStatus(consumer, ents, null, false);
-        Assertions.assertNotNull(consumer.getSystemPurposeStatusHash());
-        Assertions.assertNotEquals(consumer.getSystemPurposeStatusHash(), "hash1");
-        Assertions.assertNotNull(consumer.getComplianceStatusHash());
-        Assertions.assertEquals(consumer.getComplianceStatusHash(), "hash2");
+        assertThat(consumer.getSystemPurposeStatusHash()).isNotNull();
+        assertThat(consumer.getSystemPurposeStatusHash()).isNotEqualTo("hash1");
+        assertThat(consumer.getComplianceStatusHash()).isNotNull();
+        assertThat(consumer.getComplianceStatusHash()).isEqualTo("hash2");
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        mocks.close();
     }
 }

@@ -14,14 +14,10 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.async.JobExecutionContext;
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerInstalledProduct;
 import org.candlepin.model.ConsumerType;
@@ -36,8 +32,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
-public class ActiveEntitlementJobTest extends DatabaseTestFixture {
+class ActiveEntitlementJobTest extends DatabaseTestFixture {
 
     private ActiveEntitlementJob job;
 
@@ -75,7 +70,7 @@ public class ActiveEntitlementJobTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testActiveEntitlementJob() throws JobExecutionException {
+    void activeEntitlementJob() throws Exception {
         Pool p = createPool(owner, prod, 5L, Util.yesterday(), Util.tomorrow());
         Entitlement ent = this.createEntitlement(owner, consumer, p,
             createEntitlementCertificate("entkey", "ecert"));
@@ -84,20 +79,20 @@ public class ActiveEntitlementJobTest extends DatabaseTestFixture {
         entitlementCurator.create(ent);
 
         consumerCurator.refresh(consumer);
-        assertNotEquals("valid", consumer.getEntitlementStatus());
+        assertThat(consumer.getEntitlementStatus()).isNotEqualTo("valid");
 
         JobExecutionContext context = mock(JobExecutionContext.class);
         job.execute(context);
 
         consumerCurator.refresh(consumer);
-        assertEquals("valid", consumer.getEntitlementStatus());
+        assertThat(consumer.getEntitlementStatus()).isEqualTo("valid");
 
         // Should have changed
-        assertTrue(entitlementCurator.get(ent.getId()).isUpdatedOnStart());
+        assertThat(entitlementCurator.get(ent.getId()).isUpdatedOnStart()).isTrue();
     }
 
     @Test
-    public void testActiveEntitlementJobNoChange() throws JobExecutionException {
+    void activeEntitlementJobNoChange() throws Exception {
         Pool p = createPool(owner, prod, 5L, Util.yesterday(), Util.tomorrow());
         Entitlement ent = this
             .createEntitlement(owner, consumer, p, createEntitlementCertificate("entkey", "ecert"));
@@ -109,11 +104,11 @@ public class ActiveEntitlementJobTest extends DatabaseTestFixture {
         job.execute(context);
 
         // Unchanged
-        assertTrue(entitlementCurator.get(ent.getId()).isUpdatedOnStart());
+        assertThat(entitlementCurator.get(ent.getId()).isUpdatedOnStart()).isTrue();
     }
 
     @Test
-    public void testActiveEntitlementJobStillInactive() throws JobExecutionException {
+    void activeEntitlementJobStillInactive() throws Exception {
         // Future pool
         Pool p = createPool(owner, prod, 5L, Util.tomorrow(), Util.addDaysToDt(10));
         Entitlement ent = this
@@ -123,15 +118,15 @@ public class ActiveEntitlementJobTest extends DatabaseTestFixture {
         entitlementCurator.create(ent);
 
         consumerCurator.refresh(consumer);
-        assertNotEquals("valid", consumer.getEntitlementStatus());
+        assertThat(consumer.getEntitlementStatus()).isNotEqualTo("valid");
 
         JobExecutionContext context = mock(JobExecutionContext.class);
         job.execute(context);
         consumerCurator.refresh(consumer);
         // still not valid. Probably not even set, but that doesn't matter
-        assertNotEquals("valid", consumer.getEntitlementStatus());
+        assertThat(consumer.getEntitlementStatus()).isNotEqualTo("valid");
 
         // Should not have changed
-        assertFalse(entitlementCurator.get(ent.getId()).isUpdatedOnStart());
+        assertThat(entitlementCurator.get(ent.getId()).isUpdatedOnStart()).isFalse();
     }
 }

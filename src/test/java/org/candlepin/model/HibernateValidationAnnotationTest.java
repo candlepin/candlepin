@@ -14,8 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.activationkeys.ActivationKey;
 
@@ -39,13 +38,13 @@ import jakarta.validation.constraints.Size;
  *
  *  Tests to determine if the correct validation annotations are set in the bean classes.
  */
-public class HibernateValidationAnnotationTest {
+class HibernateValidationAnnotationTest {
 
     private static class NonNullColumnMatcher extends AbstractMatcher<AnnotatedElement> {
 
         @Override
         public boolean matches(AnnotatedElement elem) {
-            assertNotNull(elem);
+            assertThat(elem).isNotNull();
 
             Column annotation = elem.getAnnotation(Column.class);
             return annotation != null && !annotation.nullable();
@@ -59,7 +58,7 @@ public class HibernateValidationAnnotationTest {
 
 
     @Test
-    public void abstractCertificateTest() throws Exception {
+    void abstractCertificateTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(AbstractCertificate.class.getDeclaredField("key"), notNull);
         fm.put(AbstractCertificate.class.getDeclaredField("cert"), notNull);
@@ -67,7 +66,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void activationKeyTest() throws Exception {
+    void activationKeyTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ActivationKey.class.getDeclaredField("id"), notNull);
         fm.put(ActivationKey.class.getDeclaredField("name"), sizeAndNotNull);
@@ -78,7 +77,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void brandingTest() throws Exception {
+    void brandingTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Branding.class.getDeclaredField("id"), notNull);
         fm.put(Branding.class.getDeclaredField("productId"), sizeAndNotNull);
@@ -88,7 +87,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void cdnTest() throws Exception {
+    void cdnTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Cdn.class.getDeclaredField("id"), notNull);
         fm.put(Cdn.class.getDeclaredField("label"), sizeAndNotNull);
@@ -98,14 +97,14 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void cdnCertificateTest() throws Exception {
+    void cdnCertificateTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(CdnCertificate.class.getDeclaredField("id"), notNull);
         runMap(fm);
     }
 
     @Test
-    public void certificateSerialTest() throws Exception {
+    void certificateSerialTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(CertificateSerial.class.getDeclaredField("id"), notNull);
         fm.put(CertificateSerial.class.getDeclaredField("revoked"), notNull);
@@ -113,7 +112,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void consumerTest() throws Exception {
+    void consumerTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Consumer.class.getDeclaredField("id"), notNull);
         fm.put(Consumer.class.getDeclaredField("uuid"), sizeAndNotNull);
@@ -126,7 +125,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void consumerInstalledProductTest() throws Exception {
+    void consumerInstalledProductTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ConsumerInstalledProduct.class.getDeclaredField("id"), notNull);
         fm.put(ConsumerInstalledProduct.class.getDeclaredField("productId"), notNull);
@@ -137,7 +136,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void consumerTypeTest() throws Exception {
+    void consumerTypeTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ConsumerType.class.getDeclaredField("id"), notNull);
         fm.put(ConsumerType.class.getDeclaredField("label"), sizeAndNotNull);
@@ -146,7 +145,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void contentTest() throws Exception {
+    void contentTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Content.class.getDeclaredField("uuid"), notNull);
         fm.put(Content.class.getDeclaredField("id"), sizeAndNotNull);
@@ -164,7 +163,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void contentOverrideTest() throws Exception {
+    void contentOverrideTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ContentOverride.class.getDeclaredField("id"), notNull);
         fm.put(ContentOverride.class.getDeclaredField("contentLabel"), sizeAndNotNull);
@@ -174,7 +173,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void deletedConsumerTest() throws Exception {
+    void deletedConsumerTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(DeletedConsumer.class.getDeclaredField("id"), notNull);
         fm.put(DeletedConsumer.class.getDeclaredField("consumerUuid"), sizeAndNotNull);
@@ -185,7 +184,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void distributorVersionTest() throws Exception {
+    void distributorVersionTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(DistributorVersion.class.getDeclaredField("id"), notNull);
         fm.put(DistributorVersion.class.getDeclaredField("name"), sizeAndNotNull);
@@ -194,7 +193,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void distributorVersionCapabilityTest() throws Exception {
+    void distributorVersionCapabilityTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(DistributorVersionCapability.class.getDeclaredField("id"), notNull);
         fm.put(DistributorVersionCapability.class.getDeclaredField("name"), sizeAndNotNull);
@@ -202,7 +201,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void entitlementTest() throws Exception {
+    void entitlementTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Entitlement.class.getDeclaredField("id"), notNull);
         fm.put(Entitlement.class.getDeclaredField("owner"), notNull);
@@ -212,7 +211,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void entitlementCertificateTest() throws Exception {
+    void entitlementCertificateTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(EntitlementCertificate.class.getDeclaredField("id"), notNull);
         fm.put(EntitlementCertificate.class.getDeclaredField("entitlement"), notNull);
@@ -220,7 +219,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void environmentTest() throws Exception {
+    void environmentTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Environment.class.getDeclaredField("id"), notNull);
         fm.put(Environment.class.getDeclaredField("ownerId"), nonNullableColumn);
@@ -230,7 +229,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void environmentContentTest() throws Exception {
+    void environmentContentTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(EnvironmentContent.class.getDeclaredField("id"), notNull);
         fm.put(EnvironmentContent.class.getDeclaredField("environmentId"), nonNullableColumn);
@@ -239,7 +238,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void exporterMetadataTest() throws Exception {
+    void exporterMetadataTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ExporterMetadata.class.getDeclaredField("id"), notNull);
         fm.put(ExporterMetadata.class.getDeclaredField("exported"), notNull);
@@ -248,7 +247,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void guestIdTest() throws Exception {
+    void guestIdTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(GuestId.class.getDeclaredField("id"), notNull);
         fm.put(GuestId.class.getDeclaredField("guestId"), sizeAndNotNull);
@@ -258,7 +257,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void hypervisorIdTest() throws Exception {
+    void hypervisorIdTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(HypervisorId.class.getDeclaredField("id"), notNull);
         fm.put(HypervisorId.class.getDeclaredField("hypervisorId"), sizeAndNotNull);
@@ -268,14 +267,14 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void identityCertificateTest() throws Exception {
+    void identityCertificateTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(IdentityCertificate.class.getDeclaredField("id"), notNull);
         runMap(fm);
     }
 
     @Test
-    public void importRecordTest() throws Exception {
+    void importRecordTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ImportRecord.class.getDeclaredField("id"), notNull);
         fm.put(ImportRecord.class.getDeclaredField("statusMessage"), size);
@@ -285,7 +284,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void importUpstreamConsumerTest() throws Exception {
+    void importUpstreamConsumerTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ImportUpstreamConsumer.class.getDeclaredField("id"), notNull);
         fm.put(ImportUpstreamConsumer.class.getDeclaredField("uuid"), sizeAndNotNull);
@@ -298,14 +297,14 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void keyPairTest() throws Exception {
+    void keyPairTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(KeyPairData.class.getDeclaredField("id"), notNull);
         runMap(fm);
     }
 
     @Test
-    public void ownerTest() throws Exception {
+    void ownerTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Owner.class.getDeclaredField("id"), notNull);
         fm.put(Owner.class.getDeclaredField("key"), sizeAndNotNull);
@@ -317,7 +316,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void permissionBlueprintTest() throws Exception {
+    void permissionBlueprintTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(PermissionBlueprint.class.getDeclaredField("id"), notNull);
         fm.put(PermissionBlueprint.class.getDeclaredField("owner"), notNull);
@@ -327,7 +326,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void poolTest() throws Exception {
+    void poolTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Pool.class.getDeclaredField("id"), notNull);
         fm.put(Pool.class.getDeclaredField("owner"), notNull);
@@ -345,7 +344,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void productTest() throws Exception {
+    void productTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Product.class.getDeclaredField("id"), notNull);
         fm.put(Product.class.getDeclaredField("name"), sizeAndNotNull);
@@ -353,7 +352,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void productCertificateTest() throws Exception {
+    void productCertificateTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ProductCertificate.class.getDeclaredField("id"), notNull);
         fm.put(ProductCertificate.class.getDeclaredField("product"), notNull);
@@ -361,7 +360,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void productContentTest() throws Exception {
+    void productContentTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(ProductContent.class.getDeclaredField("product"), notNull);
         fm.put(ProductContent.class.getDeclaredField("content"), notNull);
@@ -369,7 +368,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void roleTest() throws Exception {
+    void roleTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Role.class.getDeclaredField("id"), notNull);
         fm.put(Role.class.getDeclaredField("name"), sizeAndNotNull);
@@ -377,7 +376,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void ruleTest() throws Exception {
+    void ruleTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(Rules.class.getDeclaredField("id"), notNull);
         fm.put(Rules.class.getDeclaredField("version"), sizeAndNotNull);
@@ -385,7 +384,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void sourceStackTest() throws Exception {
+    void sourceStackTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(SourceStack.class.getDeclaredField("id"), notNull);
         fm.put(SourceStack.class.getDeclaredField("sourceStackId"), sizeAndNotNull);
@@ -395,14 +394,14 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void subscriptionsCertificateTest() throws Exception {
+    void subscriptionsCertificateTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(SubscriptionsCertificate.class.getDeclaredField("id"), notNull);
         runMap(fm);
     }
 
     @Test
-    public void upstreamConsumerTest() throws Exception {
+    void upstreamConsumerTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(UpstreamConsumer.class.getDeclaredField("id"), notNull);
         fm.put(UpstreamConsumer.class.getDeclaredField("uuid"), sizeAndNotNull);
@@ -415,7 +414,7 @@ public class HibernateValidationAnnotationTest {
     }
 
     @Test
-    public void userTest() throws Exception {
+    void userTest() throws Exception {
         Map<Field, Matcher<AnnotatedElement>> fm = new HashMap<>();
         fm.put(User.class.getDeclaredField("id"), notNull);
         fm.put(User.class.getDeclaredField("username"), sizeAndNotNull);
@@ -428,7 +427,7 @@ public class HibernateValidationAnnotationTest {
         for (Map.Entry<Field, Matcher<AnnotatedElement>> entry : fm.entrySet()) {
             Matcher<AnnotatedElement> matcher = entry.getValue();
             Field field = entry.getKey();
-            assertTrue(matcher.matches(field));
+            assertThat(matcher.matches(field)).isTrue();
         }
     }
 

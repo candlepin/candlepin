@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -27,7 +26,7 @@ import java.util.Date;
 /**
  * Test suite for the CertificateSerialTranslator (manifest import/export) class
  */
-public class CertificateSerialTranslatorTest extends
+class CertificateSerialTranslatorTest extends
     AbstractTranslatorTest<CertificateSerial, CertificateSerialDTO, CertificateSerialTranslator> {
 
     protected CertificateSerialTranslator translator = new CertificateSerialTranslator();
@@ -69,14 +68,14 @@ public class CertificateSerialTranslatorTest extends
             // This DTO does not have any nested objects, so we don't need to worry about the
             // childrenGenerated flag
 
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getSerial(), dest.getSerial());
-            assertEquals(source.getExpiration(), dest.getExpiration());
-            assertEquals(source.isRevoked(), dest.isRevoked());
-            assertEquals(false, dest.isCollected()); // we export this to false by default now
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getSerial()).isEqualTo(source.getSerial());
+            assertThat(dest.getExpiration()).isEqualTo(source.getExpiration());
+            assertThat(dest.isRevoked()).isEqualTo(source.isRevoked());
+            assertThat(dest.isCollected()).isFalse(); // we export this to false by default now
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

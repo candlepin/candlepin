@@ -15,8 +15,7 @@
 package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -54,7 +53,7 @@ import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class RefresherTest extends DatabaseTestFixture {
+class RefresherTest extends DatabaseTestFixture {
     @Inject
     private PoolManager poolManager;
     @Inject
@@ -66,7 +65,7 @@ public class RefresherTest extends DatabaseTestFixture {
     private Refresher refresher;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         this.refresher = new Refresher(this.poolManager, this.subAdapter, this.ownerCurator, this.poolCurator,
             this.poolConverter);
 
@@ -74,31 +73,31 @@ public class RefresherTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(booleans = {true, false})
-    public void testSetLazyCertificateRegeneration(boolean lazy) {
+    @ValueSource(booleans = { true, false })
+    void setLazyCertificateRegeneration(boolean lazy) {
         this.refresher.setLazyCertificateRegeneration(lazy);
 
         boolean actual = this.refresher.getLazyCertificateRegeneration();
 
-        assertEquals(lazy, actual);
+        assertThat(actual).isEqualTo(lazy);
     }
 
     @Test
-    public void testAddOwnerWithNullValue() {
+    void addOwnerWithNullValue() {
         Owner owner = null;
 
-        assertThrows(IllegalArgumentException.class, () -> this.refresher.add(owner));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.refresher.add(owner));
     }
 
     @Test
-    public void testAddOwnerWithKeylessOwner() {
+    void addOwnerWithKeylessOwner() {
         Owner owner = new Owner();
 
-        assertThrows(IllegalArgumentException.class, () -> this.refresher.add(owner));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.refresher.add(owner));
     }
 
     @Test
-    public void testRunWithNoExistingPoolsForSubs() {
+    void runWithNoExistingPoolsForSubs() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -160,15 +159,14 @@ public class RefresherTest extends DatabaseTestFixture {
 
         List<Pool> owner2Pools = this.poolCurator.listByOwner(owner2);
         assertThat(owner2Pools)
-            .isNotNull()
             .hasSize(2)
             .extracting(Pool::getProductUuid)
             .containsExactlyInAnyOrder(product2.getUuid(), product3.getUuid());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(classes = {ConstraintViolationException.class, LockAcquisitionException.class})
-    public void testRunShouldRetryTransactionForCertainException(Class<? extends Throwable> exception) {
+    @ValueSource(classes = { ConstraintViolationException.class, LockAcquisitionException.class })
+    void runShouldRetryTransactionForCertainException(Class<? extends Throwable> exception) {
         PoolManager mockPoolManager = Mockito.mock(PoolManager.class);
         refresher = new Refresher(mockPoolManager, this.subAdapter, this.ownerCurator, this.poolCurator,
             this.poolConverter);

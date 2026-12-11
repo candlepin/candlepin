@@ -15,7 +15,6 @@
 package org.candlepin.spec.owners;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTOArrayElement;
@@ -36,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 @SpecTest
-public class OwnerResourceConsumerFactFilterSpecTest {
+class OwnerResourceConsumerFactFilterSpecTest {
 
     private static ApiClient adminClient;
     private static OwnerDTO owner;
@@ -45,7 +44,7 @@ public class OwnerResourceConsumerFactFilterSpecTest {
     private static ConsumerDTO consumer3;
 
     @BeforeAll
-    public static void setUp() throws ApiException {
+    static void setUp() throws ApiException {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner);
@@ -62,10 +61,10 @@ public class OwnerResourceConsumerFactFilterSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnersFilterConsumersByASingleFact() throws ApiException {
+    void shouldAllowOwnersFilterConsumersByASingleFact() throws Exception {
         List<ConsumerDTOArrayElement> consumers = adminClient.owners().listConsumers(
             owner.getKey(), null, null, null, null, List.of("key:value"), null, null, null, null);
-        assertEquals(2, consumers.size());
+        assertThat(consumers).hasSize(2);
 
         consumers = adminClient.owners().listConsumers(
             owner.getKey(), null, null, null, null, List.of("newkey:somevalue"), null, null, null, null);
@@ -77,7 +76,7 @@ public class OwnerResourceConsumerFactFilterSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnersFilterConsumersByMultipleFacts() throws ApiException {
+    void shouldAllowOwnersFilterConsumersByMultipleFacts() throws Exception {
         List<ConsumerDTOArrayElement> consumers = adminClient.owners().listConsumers(
             owner.getKey(), null, null, null, null, List.of("key:value", "otherkey:someval"),
             null, null, null, null);
@@ -89,21 +88,19 @@ public class OwnerResourceConsumerFactFilterSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnersFilterConsumersByMultipleFactsSameKeyAsOr() throws ApiException {
+    void shouldAllowOwnersFilterConsumersByMultipleFactsSameKeyAsOr() throws Exception {
         List<ConsumerDTOArrayElement> consumers = adminClient.owners().listConsumers(
             owner.getKey(), null, null, null, null, List.of("otherkey:othervalue", "otherkey:someval"),
             null, null, null, null);
         assertThat(consumers)
-            .isNotNull()
             .hasSize(2);
     }
 
     @Test
-    public void shouldAllowOwnersFilterConsumersByFactsWithWildcards() throws ApiException {
+    void shouldAllowOwnersFilterConsumersByFactsWithWildcards() throws Exception {
         List<ConsumerDTOArrayElement> consumers = adminClient.owners().listConsumers(
             owner.getKey(), null, null, null, null, List.of("*key*:*val*"), null, null, null, null);
         assertThat(consumers)
-            .isNotNull()
             .hasSize(3);
 
         // Also make sure the value half is checked case insensitively

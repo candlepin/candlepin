@@ -24,19 +24,18 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-public class PermissionBlueprintCuratorTest extends DatabaseTestFixture {
+class PermissionBlueprintCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void testFindByOwnerWithNullOwner() {
+    void findByOwnerWithNullOwner() {
         List<PermissionBlueprint> actual = this.permissionBlueprintCurator.findByOwner(null);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testFindByOwner() {
+    void findByOwner() {
         Owner owner1 = new Owner()
             .setKey(TestUtil.randomString())
             .setDisplayName(TestUtil.randomString());
@@ -72,7 +71,7 @@ public class PermissionBlueprintCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindByOwnerWithNoExistingBlueprint() {
+    void findByOwnerWithNoExistingBlueprint() {
         Owner owner = new Owner()
             .setKey(TestUtil.randomString())
             .setDisplayName(TestUtil.randomString());
@@ -81,7 +80,6 @@ public class PermissionBlueprintCuratorTest extends DatabaseTestFixture {
         List<PermissionBlueprint> actual = this.permissionBlueprintCurator.findByOwner(owner);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 

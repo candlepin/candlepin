@@ -14,8 +14,8 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.eq;
@@ -80,7 +80,7 @@ import jakarta.inject.Provider;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class GuestIdResourceTest {
+class GuestIdResourceTest {
 
     private I18n i18n;
     private Provider<I18n> i18nProvider = () -> i18n;
@@ -107,7 +107,7 @@ public class GuestIdResourceTest {
     private GuestMigration testMigration;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
         this.testMigration = spy(new GuestMigration(consumerCurator));
 
@@ -150,33 +150,32 @@ public class GuestIdResourceTest {
     }
 
     @Test
-    public void getGuestIdsEmpty() {
+    void getGuestIdsEmpty() {
         List<GuestId> queryList = new LinkedList<>();
         List<GuestIdDTOArrayElement> dtoQueryList = new LinkedList<>();
         when(guestIdCurator.listByConsumer(eq(consumer))).thenReturn(queryList);
 
         Stream<GuestIdDTOArrayElement> result = resource.getGuestIds(consumer.getUuid());
-        assertEquals(result.toList(), dtoQueryList);
+        assertThat(dtoQueryList).isEqualTo(result.toList());
     }
 
     @Test
-    public void getGuestIdNoGuests() {
+    void getGuestIdNoGuests() {
         when(guestIdCurator.findByConsumerAndId(eq(consumer), any(String.class))).thenReturn(null);
 
-        assertThrows(NotFoundException.class,
-            () -> resource.getGuestId(consumer.getUuid(), "some-id"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getGuestId(consumer.getUuid(), "some-id"));
     }
 
     @Test
-    public void getGuestId() {
+    void getGuestId() {
         when(guestIdCurator.findByConsumerAndId(eq(consumer), any(String.class)))
             .thenReturn(new GuestId("guest"));
         GuestIdDTO result = resource.getGuestId(consumer.getUuid(), "some-id");
-        assertEquals(TestUtil.createGuestIdDTO("guest"), result);
+        assertThat(result).isEqualTo(TestUtil.createGuestIdDTO("guest"));
     }
 
     @Test
-    public void updateGuests() {
+    void updateGuests() {
         List<GuestIdDTO> guestIds = new LinkedList<>();
         guestIds.add(TestUtil.createGuestIdDTO("1"));
 
@@ -188,7 +187,7 @@ public class GuestIdResourceTest {
     }
 
     @Test
-    public void updateGuestsNoUpdate() {
+    void updateGuestsNoUpdate() {
         List<GuestIdDTO> guestIds = new LinkedList<>();
         guestIds.add(TestUtil.createGuestIdDTO("1"));
 
@@ -200,7 +199,7 @@ public class GuestIdResourceTest {
     }
 
     @Test
-    public void updateGuest() {
+    void updateGuest() {
         GuestIdDTO guest = TestUtil.createGuestIdDTO("some_guest");
         GuestId guestEnt = new GuestId();
         guestEnt.setId("some_id");
@@ -209,15 +208,14 @@ public class GuestIdResourceTest {
         ArgumentCaptor<GuestId> guestCaptor = ArgumentCaptor.forClass(GuestId.class);
         verify(guestIdCurator, times(1)).merge(guestCaptor.capture());
         GuestId result = guestCaptor.getValue();
-        assertEquals(consumer, result.getConsumer());
+        assertThat(result.getConsumer()).isEqualTo(consumer);
     }
 
     @Test
-    public void updateGuestMismatchedGuestId() {
+    void updateGuestMismatchedGuestId() {
         GuestIdDTO guest = TestUtil.createGuestIdDTO("some_guest");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.updateGuest(consumer.getUuid(), "other_id", guest));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.updateGuest(consumer.getUuid(), "other_id", guest));
     }
 
     /*
@@ -225,7 +223,7 @@ public class GuestIdResourceTest {
      * if it does not already have one.
      */
     @Test
-    public void updateGuestNoGuestId() {
+    void updateGuestNoGuestId() {
         GuestIdDTO guestIdDTO = new GuestIdDTO();
 
         resource.updateGuest(consumer.getUuid(), "some_id", guestIdDTO);
@@ -233,13 +231,13 @@ public class GuestIdResourceTest {
         ArgumentCaptor<GuestId> guestCaptor = ArgumentCaptor.forClass(GuestId.class);
         verify(guestIdCurator, times(1)).merge(guestCaptor.capture());
         GuestId guest = guestCaptor.getValue();
-        assertEquals(consumer, guest.getConsumer());
-        assertEquals("some_id", guest.getGuestId());
+        assertThat(guest.getConsumer()).isEqualTo(consumer);
+        assertThat(guest.getGuestId()).isEqualTo("some_id");
         verify(guestIdCurator, times(1)).merge(eq(guest));
     }
 
     @Test
-    public void deleteGuestNoConsumer() {
+    void deleteGuestNoConsumer() {
         GuestId guest = new GuestId("guest-id", consumer);
         when(guestIdCurator.findByConsumerAndId(eq(consumer),
             eq(guest.getGuestId()))).thenReturn(guest);
@@ -253,7 +251,7 @@ public class GuestIdResourceTest {
     }
 
     @Test
-    public void updateGuestRevokeHostSpecific() {
+    void updateGuestRevokeHostSpecific() {
         Consumer guestConsumer = new Consumer()
             .setName("guest_consumer")
             .setUsername("guest_consumer")
@@ -275,14 +273,14 @@ public class GuestIdResourceTest {
         verify(guestIdCurator, times(1)).merge(captor.capture());
 
         GuestId guestId = captor.getValue();
-        assertEquals("guest-id", guestId.getGuestId());
+        assertThat(guestId.getGuestId()).isEqualTo("guest-id");
 
         // We now check for migration when the system checks in, not during guest ID updates.
         verify(testMigration, never()).migrate();
     }
 
     @Test
-    public void deleteGuestAndUnregister() {
+    void deleteGuestAndUnregister() {
         Consumer guestConsumer = new Consumer()
             .setUuid(Util.generateUUID())
             .setName("guest_consumer")
@@ -308,7 +306,7 @@ public class GuestIdResourceTest {
      * Should behave just like deleteGuest with no consumer
      */
     @Test
-    public void deleteGuestNotFound() {
+    void deleteGuestNotFound() {
         GuestId guest = new GuestId("guest-id", consumer);
 
         when(guestIdCurator.findByConsumerAndId(eq(consumer), eq(guest.getGuestId()))).thenReturn(guest);

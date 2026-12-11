@@ -14,7 +14,7 @@
  */
 package org.candlepin.spec.bootstrap.data.util;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.api.client.v1.CertificateDTO;
 import org.candlepin.spec.bootstrap.client.cert.X509Cert;
@@ -41,7 +41,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.DataFormatException;
 import java.util.zip.InflaterInputStream;
-
 
 
 public final class CertificateUtil {
@@ -242,7 +241,7 @@ public final class CertificateUtil {
     public static Map<String, List<String>> toProductContentIdMap(JsonNode certNode) {
         Map<String, List<String>> output = new HashMap<>();
         JsonNode products = certNode.get("products");
-        assertNotNull(products);
+        assertThat(products).isNotNull();
         products.forEach(productNode -> {
             String productId = productNode.get("id").asText();
 

@@ -15,12 +15,7 @@
 package org.candlepin.pki;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.Configuration;
@@ -58,7 +53,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -141,7 +135,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testCryptoManagerThrowsExceptionOnMalformedKeyAlgorithm(Scheme scheme) throws Exception {
+    public void cryptoManagerThrowsExceptionOnMalformedKeyAlgorithm(Scheme scheme) throws Exception {
         // This test validates that the crypto manager immediately fails when a scheme is fully configured,
         // but has an invalid key algorithm/size
 
@@ -166,12 +160,12 @@ public abstract class CryptoManagerTest {
 
         DevConfig config = addSchemeConfig(TestConfig.defaults(), List.of(scheme, malformed));
 
-        assertThrows(ConfigurationException.class, () -> this.buildCryptoManager(config));
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> this.buildCryptoManager(config));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testCryptoManagerThrowsExceptionOnMalformedSignatureAlgorithm(Scheme scheme)
+    public void cryptoManagerThrowsExceptionOnMalformedSignatureAlgorithm(Scheme scheme)
         throws Exception {
 
         // This test validates that the crypto manager immediately fails when a scheme is fully configured,
@@ -198,26 +192,26 @@ public abstract class CryptoManagerTest {
 
         DevConfig config = addSchemeConfig(TestConfig.defaults(), List.of(scheme, malformed));
 
-        assertThrows(ConfigurationException.class, () -> this.buildCryptoManager(config));
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> this.buildCryptoManager(config));
     }
 
     @Test
-    public void testGetSecurityProvider() {
+    public void getSecurityProvider() {
         CryptoManager cryptoManager = this.buildCryptoManager();
         java.security.Provider securityProvider = cryptoManager.getSecurityProvider();
 
-        assertNotNull(securityProvider);
+        assertThat(securityProvider).isNotNull();
 
         // This should not change from call to call. Verify that we get the same instance on repeated
         // invocations.
         for (int i = 0; i < 3; ++i) {
             java.security.Provider output = cryptoManager.getSecurityProvider();
-            assertSame(securityProvider, output);
+            assertThat(output).isSameAs(securityProvider);
         }
     }
 
     @Test
-    public void testGetCryptoSchemes() throws Exception {
+    public void getCryptoSchemes() throws Exception {
         // We won't know exactly *what* order we'll get here; but we can guarantee that from this point on,
         // the schemes are deduplicated and in a reproducible order.
         List<Scheme> expected = new ArrayList<>(CryptoUtil.SUPPORTED_SCHEMES.values());
@@ -227,7 +221,6 @@ public abstract class CryptoManagerTest {
         List<Scheme> schemes = cryptoManager.getCryptoSchemes();
 
         assertThat(schemes)
-            .isNotNull()
             .containsExactlyElementsOf(expected);
 
         // This should not change from call to call. The exact list instance may change, depending on the
@@ -235,12 +228,12 @@ public abstract class CryptoManagerTest {
         // Verify that we get equal lists on repeated invocations.
         for (int i = 0; i < 3; ++i) {
             List<Scheme> output = cryptoManager.getCryptoSchemes();
-            assertEquals(schemes, output);
+            assertThat(output).isEqualTo(schemes);
         }
     }
 
     @Test
-    public void testGetCryptoScheme() throws Exception {
+    public void getCryptoScheme() throws Exception {
         List<Scheme> supportedSchemes = new ArrayList<>(CryptoUtil.SUPPORTED_SCHEMES.values());
         DevConfig config = addSchemeConfig(TestConfig.defaults(), supportedSchemes);
 
@@ -258,7 +251,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "", "   ", "\t", "does_not_exist" })
-    public void testGetCryptoSchemeWhenNotPresent(String schemeName) throws Exception {
+    public void getCryptoSchemeWhenNotPresent(String schemeName) throws Exception {
         List<Scheme> schemes = new ArrayList<>(CryptoUtil.SUPPORTED_SCHEMES.values());
         DevConfig config = addSchemeConfig(TestConfig.defaults(), schemes);
 
@@ -266,12 +259,11 @@ public abstract class CryptoManagerTest {
 
         Optional<Scheme> output = cryptoManager.getCryptoScheme(schemeName);
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetCryptoSchemeDoesNotReturnSchemeNotInSchemesList() throws Exception {
+    public void getCryptoSchemeDoesNotReturnSchemeNotInSchemesList() throws Exception {
         // This test validates that CryptoManager::getCryptoScheme requires that returned schemes are in the
         // schemes list.
 
@@ -296,19 +288,18 @@ public abstract class CryptoManagerTest {
         // Fetching MLDSA should not
         Optional<Scheme> mldsaOutput = cryptoManager.getCryptoScheme(mldsaScheme.name());
         assertThat(mldsaOutput)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetCryptoRejectsNullSchemesNames() {
+    public void getCryptoRejectsNullSchemesNames() {
         CryptoManager cryptoManager = this.buildCryptoManager();
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getCryptoScheme((String) null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getCryptoScheme((String) null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerCryptoScheme(Scheme scheme) throws Exception {
+    public void getConsumerCryptoScheme(Scheme scheme) throws Exception {
         OidUtil oidUtil = CryptoUtil.getOidUtil();
 
         String keyAlgoOid = oidUtil.getKeyAlgorithmOid(scheme.keyAlgorithm())
@@ -335,7 +326,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerCryptoSchemeRespectsSchemeConfigPriorityOrder(Scheme target) throws Exception {
+    public void getConsumerCryptoSchemeRespectsSchemeConfigPriorityOrder(Scheme target) throws Exception {
         DevConfig config = TestConfig.defaults();
         OidUtil oidUtil = CryptoUtil.getOidUtil();
 
@@ -378,7 +369,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerCryptoSchemeAllowsIndicatingOnlyKeyCapabilities(Scheme scheme)
+    public void getConsumerCryptoSchemeAllowsIndicatingOnlyKeyCapabilities(Scheme scheme)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -407,7 +398,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerCryptoSchemeAllowsIndicatingOnlySignatureCapabilities(Scheme scheme)
+    public void getConsumerCryptoSchemeAllowsIndicatingOnlySignatureCapabilities(Scheme scheme)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -435,7 +426,7 @@ public abstract class CryptoManagerTest {
     }
 
     @Test
-    public void testGetConsumerCryptoSchemeReturnsDefaultSchemeWhenNoCapabilitiesAreDefined()
+    public void getConsumerCryptoSchemeReturnsDefaultSchemeWhenNoCapabilitiesAreDefined()
         throws Exception {
 
         Consumer consumer = new Consumer()
@@ -450,7 +441,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerCryptoSchemeThrowsExceptionWhenKeyAlgorithmIsNotSupported(Scheme scheme)
+    public void getConsumerCryptoSchemeThrowsExceptionWhenKeyAlgorithmIsNotSupported(Scheme scheme)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -474,12 +465,12 @@ public abstract class CryptoManagerTest {
 
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
-        assertThrows(CryptoCapabilitiesException.class, () -> cryptoManager.getCryptoScheme(consumer));
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() -> cryptoManager.getCryptoScheme(consumer));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerCryptoSchemeThrowsExceptionWhenSignatureAlgorithmIsNotSupported(Scheme scheme)
+    public void getConsumerCryptoSchemeThrowsExceptionWhenSignatureAlgorithmIsNotSupported(Scheme scheme)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -503,19 +494,19 @@ public abstract class CryptoManagerTest {
 
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
-        assertThrows(CryptoCapabilitiesException.class, () -> cryptoManager.getCryptoScheme(consumer));
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() -> cryptoManager.getCryptoScheme(consumer));
     }
 
     @Test
-    public void testGetConsumerCryptoSchemeThrowsExceptionOnNullConsumer() throws Exception {
+    public void getConsumerCryptoSchemeThrowsExceptionOnNullConsumer() throws Exception {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getCryptoScheme((Consumer) null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getCryptoScheme((Consumer) null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetAnonCloudConsumerCryptoScheme(Scheme scheme) throws Exception {
+    public void getAnonCloudConsumerCryptoScheme(Scheme scheme) throws Exception {
         OidUtil oidUtil = CryptoUtil.getOidUtil();
 
         String keyAlgoOid = oidUtil.getKeyAlgorithmOid(scheme.keyAlgorithm())
@@ -542,7 +533,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetAnonCloudConsumerCryptoSchemeRespectsSchemeConfigPriorityOrder(Scheme target)
+    public void getAnonCloudConsumerCryptoSchemeRespectsSchemeConfigPriorityOrder(Scheme target)
         throws Exception {
 
         DevConfig config = TestConfig.defaults();
@@ -587,7 +578,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetAnonCloudConsumerCryptoSchemeAllowsIndicatingOnlyKeyCapabilities(Scheme scheme)
+    public void getAnonCloudConsumerCryptoSchemeAllowsIndicatingOnlyKeyCapabilities(Scheme scheme)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -616,7 +607,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetAnonCloudConsumerCryptoSchemeAllowsIndicatingOnlySignatureCapabilities(Scheme scheme)
+    public void getAnonCloudConsumerCryptoSchemeAllowsIndicatingOnlySignatureCapabilities(Scheme scheme)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -644,7 +635,7 @@ public abstract class CryptoManagerTest {
     }
 
     @Test
-    public void testGetAnonCloudConsumerCryptoSchemeReturnsDefaultSchemeWhenNoCapabilitiesAreDefined()
+    public void getAnonCloudConsumerCryptoSchemeReturnsDefaultSchemeWhenNoCapabilitiesAreDefined()
         throws Exception {
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
@@ -659,7 +650,7 @@ public abstract class CryptoManagerTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetAnonCloudConsumerCryptoSchemeThrowsExceptionWhenKeyAlgorithmIsNotSupported(
+    public void getAnonCloudConsumerCryptoSchemeThrowsExceptionWhenKeyAlgorithmIsNotSupported(
         Scheme scheme) throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -683,12 +674,12 @@ public abstract class CryptoManagerTest {
 
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
-        assertThrows(CryptoCapabilitiesException.class, () -> cryptoManager.getCryptoScheme(consumer));
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() -> cryptoManager.getCryptoScheme(consumer));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetAnonCloudConsumerCryptoSchemeThrowsExceptionWhenSignatureAlgorithmIsNotSupported(
+    public void getAnonCloudConsumerCryptoSchemeThrowsExceptionWhenSignatureAlgorithmIsNotSupported(
         Scheme scheme) throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -712,34 +703,33 @@ public abstract class CryptoManagerTest {
 
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
-        assertThrows(CryptoCapabilitiesException.class, () -> cryptoManager.getCryptoScheme(consumer));
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() -> cryptoManager.getCryptoScheme(consumer));
     }
 
     @Test
-    public void testGetAnonCloudConsumerCryptoSchemeThrowsExceptionOnNullConsumer() throws Exception {
+    public void getAnonCloudConsumerCryptoSchemeThrowsExceptionOnNullConsumer() throws Exception {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> cryptoManager.getCryptoScheme((AnonymousCloudConsumer) null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getCryptoScheme((AnonymousCloudConsumer) null));
     }
 
     @Test
-    public void testGetDefaultCryptoScheme() throws Exception {
+    public void getDefaultCryptoScheme() throws Exception {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         Scheme defaultScheme = cryptoManager.getDefaultCryptoScheme();
-        assertNotNull(defaultScheme);
+        assertThat(defaultScheme).isNotNull();
 
         // This should not change from call to call. The exact instance *shouldn't* change, but it wouoldn't
         // break things if it does. We'll just verify that it's equal on each invocation.
         for (int i = 0; i < 3; ++i) {
             Scheme output = cryptoManager.getDefaultCryptoScheme();
-            assertEquals(defaultScheme, output);
+            assertThat(output).isEqualTo(defaultScheme);
         }
     }
 
     @Test
-    public void testGetDefaultCryptoSchemeRespectsConfiguration() throws Exception {
+    public void getDefaultCryptoSchemeRespectsConfiguration() throws Exception {
         List<Scheme> supportedSchemes = new ArrayList<>(CryptoUtil.SUPPORTED_SCHEMES.values());
         DevConfig config = addSchemeConfig(TestConfig.defaults(), supportedSchemes);
 
@@ -748,12 +738,12 @@ public abstract class CryptoManagerTest {
             CryptoManager cryptoManager = this.buildCryptoManager(config);
 
             Scheme actual = cryptoManager.getDefaultCryptoScheme();
-            assertEquals(expected, actual);
+            assertThat(actual).isEqualTo(expected);
         }
     }
 
     @Test
-    public void testGetDefaultCryptoSchemeDoesNotRequirePresenceInSchemeList() throws Exception {
+    public void getDefaultCryptoSchemeDoesNotRequirePresenceInSchemeList() throws Exception {
         // This test validates that CryptoManager::getDefaultCryptoScheme does not require that the scheme
         // is present in the configured scheme list
         Scheme rsaScheme = CryptoUtil.generateRsaScheme();
@@ -770,11 +760,11 @@ public abstract class CryptoManagerTest {
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
         Scheme output = cryptoManager.getDefaultCryptoScheme();
-        assertEquals(mldsaScheme, output);
+        assertThat(output).isEqualTo(mldsaScheme);
     }
 
     @Test
-    public void testGetUpstreamCertificates() throws Exception {
+    public void getUpstreamCertificates() throws Exception {
         Set<X509Certificate> upstreamCerts = new HashSet<>();
         for (Scheme scheme : CryptoUtil.SUPPORTED_SCHEMES.values()) {
             upstreamCerts.add(CryptoUtil.generateX509Certificate(scheme));
@@ -786,13 +776,11 @@ public abstract class CryptoManagerTest {
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
         Set<X509Certificate> output = cryptoManager.getUpstreamCertificates();
-        assertThat(output)
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(upstreamCerts);
+        assertThat(output).hasSameElementsAs(upstreamCerts);
     }
 
     @Test
-    public void testGetUpstreamCertificatesReturnsEmptySetWhenNoUpstreamCertsFound() throws Exception {
+    public void getUpstreamCertificatesReturnsEmptySetWhenNoUpstreamCertsFound() throws Exception {
         Set<X509Certificate> upstreamCerts = new HashSet<>();
         DevConfig config = addUpstreamCertConfig(TestConfig.defaults(), upstreamCerts);
 
@@ -800,12 +788,11 @@ public abstract class CryptoManagerTest {
 
         Set<X509Certificate> output = cryptoManager.getUpstreamCertificates();
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetUpstreamCertificatesFallsBackToLegacyConfig() throws Exception {
+    public void getUpstreamCertificatesFallsBackToLegacyConfig() throws Exception {
         Set<X509Certificate> upstreamCerts = new HashSet<>();
         for (Scheme scheme : CryptoUtil.SUPPORTED_SCHEMES.values()) {
             upstreamCerts.add(CryptoUtil.generateX509Certificate(scheme));
@@ -820,13 +807,11 @@ public abstract class CryptoManagerTest {
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
         Set<X509Certificate> output = cryptoManager.getUpstreamCertificates();
-        assertThat(output)
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(upstreamCerts);
+        assertThat(output).hasSameElementsAs(upstreamCerts);
     }
 
     @Test
-    public void testGetUpstreamCertificatesReturnsEmptySetWhenDirectoryIsMissing() throws Exception {
+    public void getUpstreamCertificatesReturnsEmptySetWhenDirectoryIsMissing() throws Exception {
         DevConfig config = TestConfig.defaults();
         config.setProperty(ConfigProperties.CRYPTO_UPSTREAM_CERT_REPO, "/some/missing/directory");
 
@@ -834,12 +819,11 @@ public abstract class CryptoManagerTest {
 
         Set<X509Certificate> output = cryptoManager.getUpstreamCertificates();
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetUpstreamCertificatesThrowsExceptionWhenDirectoryIsReplacedByFile() throws Exception {
+    public void getUpstreamCertificatesThrowsExceptionWhenDirectoryIsReplacedByFile() throws Exception {
         // Impl note: Remove/replace this test if we ever add PKCS12 repo support
 
         File tempDir = Files.createTempDirectory("cp_upstream_certs").toFile();
@@ -850,24 +834,24 @@ public abstract class CryptoManagerTest {
         CryptoManager cryptoManager = this.buildCryptoManager(config);
 
         Set<X509Certificate> output = cryptoManager.getUpstreamCertificates();
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         // Delete the directory and replace it with a file so it'll still exist, but will be busted
         tempDir.delete();
         tempDir.createNewFile();
         tempDir.deleteOnExit();
 
-        assertThrows(CertificateException.class, () -> cryptoManager.getUpstreamCertificates());
+        assertThatExceptionOfType(CertificateException.class).isThrownBy(() -> cryptoManager.getUpstreamCertificates());
     }
 
     @Nested
     @TestInstance(Lifecycle.PER_CLASS)
-    public class TrustedCertificateTests {
+    class TrustedCertificateTests {
         private CryptoManager cryptoManager;
         private List<Scheme> upstreamCertSchemes;
 
         @BeforeAll
-        public void init() throws Exception {
+        void init() throws Exception {
             DevConfig config = TestConfig.defaults();
 
             // Ensure that our supported schemes are present in the config
@@ -915,19 +899,19 @@ public abstract class CryptoManagerTest {
         }
 
         @Test
-        public void testIsTrustedCertificateVerifiesCertFromSchemeInSchemeList() throws Exception {
+        void isTrustedCertificateVerifiesCertFromSchemeInSchemeList() throws Exception {
             List<Scheme> schemes = this.cryptoManager.getCryptoSchemes();
 
             for (Scheme scheme : schemes) {
                 X509Certificate testCert = scheme.certificate();
 
                 boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-                assertTrue(output);
+                assertThat(output).isTrue();
             }
         }
 
         @Test
-        public void testIsTrustedCertificateVerifiesCertSignedByCertFromSchemeInSchemeList()
+        void isTrustedCertificateVerifiesCertSignedByCertFromSchemeInSchemeList()
             throws Exception {
 
             List<Scheme> schemes = this.cryptoManager.getCryptoSchemes();
@@ -936,45 +920,45 @@ public abstract class CryptoManagerTest {
                 X509Certificate testCert = CryptoUtil.generateSignedX509Certificate(scheme);
 
                 boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-                assertTrue(output);
+                assertThat(output).isTrue();
             }
         }
 
         @Test
-        public void testIsTrustedCertificateVerifiesCertFromDefaultScheme() throws Exception {
+        void isTrustedCertificateVerifiesCertFromDefaultScheme() throws Exception {
             Scheme defaultScheme = this.cryptoManager.getDefaultCryptoScheme();
             X509Certificate testCert = defaultScheme.certificate();
 
             boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-            assertTrue(output);
+            assertThat(output).isTrue();
         }
 
         @Test
-        public void testIsTrustedCertificateVerifiesCertSignedByCertFromDefaultScheme() throws Exception {
+        void isTrustedCertificateVerifiesCertSignedByCertFromDefaultScheme() throws Exception {
             Scheme defaultScheme = this.cryptoManager.getDefaultCryptoScheme();
             X509Certificate testCert = CryptoUtil.generateSignedX509Certificate(defaultScheme);
 
             boolean output = cryptoManager.isTrustedCertificate(testCert);
-            assertTrue(output);
+            assertThat(output).isTrue();
         }
 
         @Test
-        public void testIsTrustedCertificateVerifiesCertFromUpstreamCertRepo() throws Exception {
+        void isTrustedCertificateVerifiesCertFromUpstreamCertRepo() throws Exception {
             for (Scheme scheme : this.upstreamCertSchemes) {
                 X509Certificate testCert = scheme.certificate();
 
                 boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-                assertTrue(output);
+                assertThat(output).isTrue();
             }
         }
 
         @Test
-        public void testIsTrustedCertificateVerifiesCertSignedByCertFromUpstreamCertRepo() throws Exception {
+        void isTrustedCertificateVerifiesCertSignedByCertFromUpstreamCertRepo() throws Exception {
             for (Scheme scheme : this.upstreamCertSchemes) {
                 X509Certificate testCert = CryptoUtil.generateSignedX509Certificate(scheme);
 
                 boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-                assertTrue(output);
+                assertThat(output).isTrue();
             }
         }
 
@@ -986,7 +970,7 @@ public abstract class CryptoManagerTest {
 
         @ParameterizedTest
         @MethodSource("schemeSource")
-        public void testIsTrustedCertificateRejectsUnknownSelfSignedCertificate(Scheme scheme)
+        void isTrustedCertificateRejectsUnknownSelfSignedCertificate(Scheme scheme)
             throws Exception {
 
             // Ensure the scheme from which we generate our cert is disconnected from those in our config
@@ -994,39 +978,39 @@ public abstract class CryptoManagerTest {
             X509Certificate testCert = CryptoUtil.generateX509Certificate(alt);
 
             boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-            assertFalse(output);
+            assertThat(output).isFalse();
         }
 
         @ParameterizedTest
         @MethodSource("schemeSource")
-        public void testIsTrustedCertificateRejectsUnknownSignedCertificate(Scheme scheme) throws Exception {
+        void isTrustedCertificateRejectsUnknownSignedCertificate(Scheme scheme) throws Exception {
             // Ensure the scheme from which we generate our cert is disconnected from those in our config
             Scheme alt = CryptoUtil.generateSchemeFromScheme(scheme);
             X509Certificate testCert = CryptoUtil.generateSignedX509Certificate(alt);
 
             boolean output = this.cryptoManager.isTrustedCertificate(testCert);
-            assertFalse(output);
+            assertThat(output).isFalse();
         }
     }
 
     @Test
-    public void testIsTrustedCertificateThrowsExceptionOnNullInput() throws Exception {
+    public void isTrustedCertificateThrowsExceptionOnNullInput() throws Exception {
         CryptoManager cryptoManager = this.buildCryptoManager();
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.isTrustedCertificate(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.isTrustedCertificate(null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetSigner(Scheme scheme) {
+    public void getSigner(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         Signer output = cryptoManager.getSigner(scheme);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetSignerRequiresSchemeWithPrivateKey(Scheme scheme) {
+    public void getSignerRequiresSchemeWithPrivateKey(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         Scheme keyless = new Scheme.Builder()
@@ -1037,27 +1021,27 @@ public abstract class CryptoManagerTest {
             .setKeySize(scheme.keySize().orElse(null))
             .build();
 
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getSigner(keyless));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getSigner(keyless));
     }
 
     @Test
-    public void testGetSignerThrowsExceptionOnNullInput() {
+    public void getSignerThrowsExceptionOnNullInput() {
         CryptoManager cryptoManager = this.buildCryptoManager();
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getSigner(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getSigner(null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetSignatureValidator(Scheme scheme) {
+    public void getSignatureValidator(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         SignatureValidator output = cryptoManager.getSignatureValidator(scheme);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetSignatureValidatorAllowsSchemeWithoutPrivateKey(Scheme scheme) {
+    public void getSignatureValidatorAllowsSchemeWithoutPrivateKey(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         Scheme keyless = new Scheme.Builder()
@@ -1069,27 +1053,27 @@ public abstract class CryptoManagerTest {
             .build();
 
         SignatureValidator output = cryptoManager.getSignatureValidator(keyless);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @Test
-    public void testGetSignatureValidatorThrowsExceptionOnNullInput() {
+    public void getSignatureValidatorThrowsExceptionOnNullInput() {
         CryptoManager cryptoManager = this.buildCryptoManager();
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getSignatureValidator(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getSignatureValidator(null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetCertificateBuilder(Scheme scheme) {
+    public void getCertificateBuilder(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         X509CertificateBuilder output = cryptoManager.getCertificateBuilder(scheme);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetCertificateBuilderRequiresSchemeWithPrivateKey(Scheme scheme) {
+    public void getCertificateBuilderRequiresSchemeWithPrivateKey(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         Scheme keyless = new Scheme.Builder()
@@ -1100,27 +1084,27 @@ public abstract class CryptoManagerTest {
             .setKeySize(scheme.keySize().orElse(null))
             .build();
 
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getCertificateBuilder(keyless));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getCertificateBuilder(keyless));
     }
 
     @Test
-    public void testGetCertificateBuilderThrowsExceptionOnNullInput() {
+    public void getCertificateBuilderThrowsExceptionOnNullInput() {
         CryptoManager cryptoManager = this.buildCryptoManager();
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getCertificateBuilder(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getCertificateBuilder(null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetKeyPairGenerator(Scheme scheme) {
+    public void getKeyPairGenerator(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         KeyPairGenerator output = cryptoManager.getKeyPairGenerator(scheme);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetKeyPairGeneratorAllowsSchemeWithoutPrivateKey(Scheme scheme) {
+    public void getKeyPairGeneratorAllowsSchemeWithoutPrivateKey(Scheme scheme) {
         CryptoManager cryptoManager = this.buildCryptoManager();
 
         Scheme keyless = new Scheme.Builder()
@@ -1132,13 +1116,13 @@ public abstract class CryptoManagerTest {
             .build();
 
         KeyPairGenerator output = cryptoManager.getKeyPairGenerator(keyless);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @Test
-    public void testGetKeyPairGeneratorThrowsExceptionOnNullInput() {
+    public void getKeyPairGeneratorThrowsExceptionOnNullInput() {
         CryptoManager cryptoManager = this.buildCryptoManager();
-        assertThrows(IllegalArgumentException.class, () -> cryptoManager.getKeyPairGenerator(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> cryptoManager.getKeyPairGenerator(null));
     }
 
 }

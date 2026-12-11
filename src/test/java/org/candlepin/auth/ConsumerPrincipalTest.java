@@ -14,10 +14,7 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -34,14 +31,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class ConsumerPrincipalTest {
+class ConsumerPrincipalTest {
 
     private ConsumerPrincipal principal;
     private Consumer consumer;
     private Owner o;
 
     @BeforeEach
-    public void init() {
+    void init() {
         o = mock(Owner.class);
         when(o.getKey()).thenReturn("donaldduck");
         when(o.getId()).thenReturn("dd-owner-id");
@@ -54,46 +51,46 @@ public class ConsumerPrincipalTest {
     }
 
     @Test
-    public void noFullAccess() {
-        assertFalse(new ConsumerPrincipal(consumer, o).hasFullAccess());
+    void noFullAccess() {
+        assertThat(new ConsumerPrincipal(consumer, o).hasFullAccess()).isFalse();
     }
 
     @Test
-    public void nullAccess() {
-        assertFalse(new ConsumerPrincipal(consumer, o).canAccess(null, null, null));
-        assertFalse(new ConsumerPrincipal(consumer, o).canAccessAll(null, null, null));
+    void nullAccess() {
+        assertThat(new ConsumerPrincipal(consumer, o).canAccess(null, null, null)).isFalse();
+        assertThat(new ConsumerPrincipal(consumer, o).canAccessAll(null, null, null)).isFalse();
     }
 
     @Test
-    public void type() {
-        assertEquals("consumer", principal.getType());
+    void type() {
+        assertThat(principal.getType()).isEqualTo("consumer");
     }
 
     @Test
-    public void name() {
+    void name() {
         when(consumer.getUuid()).thenReturn("ae5ba-some-name");
-        assertEquals("ae5ba-some-name", principal.getPrincipalName());
+        assertThat(principal.getPrincipalName()).isEqualTo("ae5ba-some-name");
     }
 
     @Test
-    public void equalsNull() {
-        assertNotEquals(null, principal);
+    void equalsNull() {
+        assertThat(principal).isNotEqualTo(null);
     }
 
     @Test
-    public void equalsOtherObject() {
-        assertNotEquals(principal, new Object());
+    void equalsOtherObject() {
+        assertThat(new Object()).isNotEqualTo(principal);
     }
 
     @Test
-    public void equalsAnotherConsumerPrincipal() {
+    void equalsAnotherConsumerPrincipal() {
         // create a new one with same consumer
         ConsumerPrincipal cp = new ConsumerPrincipal(consumer, o);
-        assertEquals(principal, cp);
+        assertThat(cp).isEqualTo(principal);
     }
 
     @Test
-    public void equalsDifferentConsumer() {
+    void equalsDifferentConsumer() {
         ConsumerType ctype = new ConsumerType(ConsumerType.ConsumerTypeEnum.SYSTEM);
         ctype.setId("test-ctype");
 
@@ -109,33 +106,33 @@ public class ConsumerPrincipalTest {
             .setType(ctype);
 
         ConsumerPrincipal cp = new ConsumerPrincipal(c, o);
-        assertNotEquals(principal, cp);
+        assertThat(cp).isNotEqualTo(principal);
     }
 
     @Test
-    public void getConsumer() {
-        assertEquals(principal.getConsumer(), consumer);
+    void getConsumer() {
+        assertThat(consumer).isEqualTo(principal.getConsumer());
     }
 
     @Test
-    public void accessToConsumer() {
+    void accessToConsumer() {
         Consumer c = mock(Consumer.class);
         when(c.getUuid()).thenReturn("consumer-uuid");
-        assertTrue(principal.canAccess(consumer, SubResource.NONE, Access.ALL));
+        assertThat(principal.canAccess(consumer, SubResource.NONE, Access.ALL)).isTrue();
     }
 
     @Test
-    public void accessToConsumerEntitlement() {
+    void accessToConsumerEntitlement() {
         Consumer c = mock(Consumer.class);
         when(c.getUuid()).thenReturn("consumer-uuid");
         Entitlement e = mock(Entitlement.class);
         when(e.getConsumer()).thenReturn(c);
 
-        assertTrue(principal.canAccess(e, SubResource.NONE, Access.ALL));
+        assertThat(principal.canAccess(e, SubResource.NONE, Access.ALL)).isTrue();
     }
 
     @Test
-    public void accessToMultipleConsumerEntitlements() {
+    void accessToMultipleConsumerEntitlements() {
         Consumer c = mock(Consumer.class);
         when(c.getUuid()).thenReturn("consumer-uuid");
         List<Entitlement> entitlements = new ArrayList<>();
@@ -145,11 +142,11 @@ public class ConsumerPrincipalTest {
             entitlements.add(e);
         }
 
-        assertTrue(principal.canAccessAll(entitlements, SubResource.NONE, Access.ALL));
+        assertThat(principal.canAccessAll(entitlements, SubResource.NONE, Access.ALL)).isTrue();
     }
 
     @Test
-    public void denyAccessToOtherConsumerEntitlements() {
+    void denyAccessToOtherConsumerEntitlements() {
         Consumer c = mock(Consumer.class);
         Consumer c0 = mock(Consumer.class);
         when(c.getUuid()).thenReturn("consumer-uuid");
@@ -166,31 +163,31 @@ public class ConsumerPrincipalTest {
             entitlements.add(e);
         }
 
-        assertFalse(principal.canAccessAll(entitlements, SubResource.NONE, Access.ALL));
+        assertThat(principal.canAccessAll(entitlements, SubResource.NONE, Access.ALL)).isFalse();
     }
 
     @Test
-    public void accessToPools() {
+    void accessToPools() {
         Pool p = mock(Pool.class);
         when(p.getOwner()).thenReturn(o);
 
-        assertTrue(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE));
+        assertThat(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE)).isTrue();
     }
 
     @Test
-    public void accessToBindToPool() {
+    void accessToBindToPool() {
         Pool p = mock(Pool.class);
         when(p.getOwner()).thenReturn(o);
 
-        assertTrue(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE));
-        assertFalse(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.READ_ONLY));
+        assertThat(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE)).isTrue();
+        assertThat(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void noAccessToListEntitlementsInPool() {
+    void noAccessToListEntitlementsInPool() {
         Pool p = mock(Pool.class);
         when(p.getOwner()).thenReturn(o);
 
-        assertFalse(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.READ_ONLY));
+        assertThat(principal.canAccess(p, SubResource.ENTITLEMENTS, Access.READ_ONLY)).isFalse();
     }
 }

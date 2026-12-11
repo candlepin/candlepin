@@ -14,10 +14,9 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static java.util.List.of;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doAnswer;
@@ -49,7 +48,6 @@ import ch.qos.logback.classic.LoggerContext;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Module;
-
 import org.jboss.resteasy.core.ResteasyContext;
 import org.jboss.resteasy.mock.MockHttpRequest;
 import org.jboss.resteasy.spi.HttpRequest;
@@ -82,10 +80,9 @@ import jakarta.ws.rs.core.UriInfo;
 import javax.security.auth.x500.X500Principal;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
+class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     private StoreFactory storeFactory;
     private SSLAuth sslAuth;
 
@@ -107,7 +104,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     }
 
     @BeforeEach
-    public void setUp() throws NoSuchMethodException, SecurityException {
+    void setUp() throws NoSuchMethodException, SecurityException {
         storeFactory = injector.getInstance(StoreFactory.class);
         sslAuth = injector.getInstance(SSLAuth.class);
 
@@ -173,7 +170,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAccessToConsumer() throws Exception {
+    void accessToConsumer() throws Exception {
         testAccessToConsumerForResource(FakeResource.class);
     }
 
@@ -183,7 +180,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
      * map keys and only one of the two parameters survives to be checked.
      */
     @Test
-    public void filterShouldDenyWhenDuplicateVerifyAnnotationsHideAnInaccessibleEntity() throws Exception {
+    void filterShouldDenyWhenDuplicateVerifyAnnotationsHideAnInaccessibleEntity() throws Exception {
         configureResourceMethod("duplicateVerifyParams", String.class, String.class);
 
         Owner owner = createOwner();
@@ -198,17 +195,16 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
         Method method = FakeResource.class.getMethod("duplicateVerifyParams", String.class, String.class);
         List<VerifyAuthorizationFilter.VerifiedArgument> arguments = interceptor.getArguments(
             mockRequestContext, method);
-        assertEquals(List.of(inaccessible.getUuid(), accessible.getUuid()),
-            arguments.stream().map(VerifyAuthorizationFilter.VerifiedArgument::value).toList());
+        assertThat(arguments.stream().map(VerifyAuthorizationFilter.VerifiedArgument::value).toList()).containsExactlyElementsOf(of(inaccessible.getUuid(), accessible.getUuid()));
 
         Principal principal = this.buildPrincipalDeniedConsumerUuid(inaccessible.getUuid());
         when(mockSecurityContext.getUserPrincipal()).thenReturn(principal);
 
-        assertThrows(ForbiddenException.class, () -> interceptor.filter(mockRequestContext));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> interceptor.filter(mockRequestContext));
     }
 
     @Test
-    void testAccessToConsumerSpecFirst() throws Exception {
+    void accessToConsumerSpecFirst() throws Exception {
         testAccessToConsumerForResource(FakeApi.class);
     }
 
@@ -240,7 +236,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void noAccessToOtherConsumer() throws Exception {
+    void noAccessToOtherConsumer() throws Exception {
         noAccessToOtherConsumerForResource(FakeResource.class);
     }
 
@@ -272,11 +268,11 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
         Principal p = sslAuth.getPrincipal(mockReq);
         when(mockSecurityContext.getUserPrincipal()).thenReturn(p);
 
-        assertThrows(ForbiddenException.class, () -> interceptor.filter(mockRequestContext));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> interceptor.filter(mockRequestContext));
     }
 
     @Test
-    public void testAccessForMultiValueVerifyParameterWithExistingConsumer() throws Exception {
+    void accessForMultiValueVerifyParameterWithExistingConsumer() throws Exception {
         configureResourceMethod("multiValueVerify", String.class);
 
         Consumer consumer = createConsumer(createOwner());
@@ -302,7 +298,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAccessForMultiValueVerifyParameterWithExistingAnonymousCloudConsumer() throws Exception {
+    void accessForMultiValueVerifyParameterWithExistingAnonymousCloudConsumer() throws Exception {
         configureResourceMethod("multiValueVerify", String.class);
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
@@ -322,7 +318,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAccessForMultiValueVerifyParameterWithUnknownUuid() throws Exception {
+    void accessForMultiValueVerifyParameterWithUnknownUuid() throws Exception {
         configureResourceMethod("multiValueVerify", String.class);
 
         String uuid = Util.generateUUID();
@@ -340,11 +336,11 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
 
         doReturn(sslAuth.getPrincipal(mockReq)).when(mockSecurityContext).getUserPrincipal();
 
-        assertThrows(NotFoundException.class, () -> interceptor.filter(mockRequestContext));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> interceptor.filter(mockRequestContext));
     }
 
     @Test
-    public void testAccessForCollectionWithExistingValue() throws Exception {
+    void accessForCollectionWithExistingValue() throws Exception {
         configureResourceMethod("multiValueVerify", String.class);
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
@@ -354,7 +350,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
             .setProductIds(List.of("product-id"))
             .setCloudProviderShortName(TestUtil.randomString());
         consumer = this.anonymousCloudConsumerCurator.create(consumer);
-        mockPathParameters.addAll("uuid", List.of(consumer.getUuid(), Util.generateUUID()));
+        mockPathParameters.addAll("uuid", of(consumer.getUuid(), Util.generateUUID()));
 
         doReturn(new AnonymousCloudConsumerPrincipal(consumer)).when(mockSecurityContext).getUserPrincipal();
 
@@ -426,7 +422,7 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void hasAccessShouldDenyWhenALaterVerifyParameterIsInaccessible() {
+    void hasAccessShouldDenyWhenALaterVerifyParameterIsInaccessible() {
         Owner owner = createOwner();
         Consumer consumer = new Consumer().setOwner(owner);
         Pool pool = new Pool().setOwner(owner);
@@ -441,45 +437,45 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
             "consumer-uuid", List.of(consumer),
             "pool-id", List.of(pool)));
 
-        assertFalse(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(pool), Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(pool), Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void hasAccessShouldDenyWhenALaterEntityInASingleVerifyParameterIsInaccessible() {
+    void hasAccessShouldDenyWhenALaterEntityInASingleVerifyParameterIsInaccessible() {
         Owner owner = createOwner();
         Consumer accessible = new Consumer().setOwner(owner);
         Consumer inaccessible = new Consumer().setOwner(owner);
 
         List<VerifyAuthorizationFilter.VerifiedArgument> arguments = List.of(
             new VerifyAuthorizationFilter.VerifiedArgument(
-                this.buildVerifyAnnotationOf("getCollection", 0), List.of("uuid-1", "uuid-2")));
+                this.buildVerifyAnnotationOf("getCollection", 0), of("uuid-1", "uuid-2")));
 
         VerifyAuthorizationFilter filter = this.buildFilterResolving(Map.of(
-            List.of("uuid-1", "uuid-2"), List.of(accessible, inaccessible)));
+            of("uuid-1", "uuid-2"), List.of(accessible, inaccessible)));
 
-        assertFalse(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(inaccessible),
-            Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(inaccessible),
+            Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void hasAccessShouldDenyWhenTheFirstEntityInASingleVerifyParameterIsInaccessible() {
+    void hasAccessShouldDenyWhenTheFirstEntityInASingleVerifyParameterIsInaccessible() {
         Owner owner = createOwner();
         Consumer inaccessible = new Consumer().setOwner(owner);
         Consumer accessible = new Consumer().setOwner(owner);
 
         List<VerifyAuthorizationFilter.VerifiedArgument> arguments = List.of(
             new VerifyAuthorizationFilter.VerifiedArgument(
-                this.buildVerifyAnnotationOf("getCollection", 0), List.of("uuid-1", "uuid-2")));
+                this.buildVerifyAnnotationOf("getCollection", 0), of("uuid-1", "uuid-2")));
 
         VerifyAuthorizationFilter filter = this.buildFilterResolving(Map.of(
-            List.of("uuid-1", "uuid-2"), List.of(inaccessible, accessible)));
+            of("uuid-1", "uuid-2"), List.of(inaccessible, accessible)));
 
-        assertFalse(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(inaccessible),
-            Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(inaccessible),
+            Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void hasAccessShouldGrantWhenAnEntityHasNoRegisteredEntityStore() {
+    void hasAccessShouldGrantWhenAnEntityHasNoRegisteredEntityStore() {
         Persisted proxied = new ProxiedOwner();
 
         List<VerifyAuthorizationFilter.VerifiedArgument> arguments = List.of(
@@ -488,28 +484,28 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
 
         VerifyAuthorizationFilter filter = this.buildFilterResolving(Map.of("owner-key", List.of(proxied)));
 
-        assertTrue(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(), Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(), Access.READ_ONLY)).isTrue();
     }
 
     @Test
-    public void hasAccessShouldKeepCheckingAfterAnEntityWithNoRegisteredEntityStore() {
+    void hasAccessShouldKeepCheckingAfterAnEntityWithNoRegisteredEntityStore() {
         Owner owner = createOwner();
         Persisted proxied = new ProxiedOwner();
         Consumer inaccessible = new Consumer().setOwner(owner);
 
         List<VerifyAuthorizationFilter.VerifiedArgument> arguments = List.of(
             new VerifyAuthorizationFilter.VerifiedArgument(
-                this.buildVerifyAnnotationOf("getCollection", 0), List.of("uuid-1", "uuid-2")));
+                this.buildVerifyAnnotationOf("getCollection", 0), of("uuid-1", "uuid-2")));
 
         VerifyAuthorizationFilter filter = this.buildFilterResolving(Map.of(
-            List.of("uuid-1", "uuid-2"), List.of(proxied, inaccessible)));
+            of("uuid-1", "uuid-2"), List.of(proxied, inaccessible)));
 
-        assertFalse(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(inaccessible),
-            Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(inaccessible),
+            Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void hasAccessShouldGrantWhenAnEarlierNullableVerifyParameterResolvedNoEntities() {
+    void hasAccessShouldGrantWhenAnEarlierNullableVerifyParameterResolvedNoEntities() {
         Owner owner = createOwner();
         Consumer consumer = new Consumer().setOwner(owner);
 
@@ -522,25 +518,25 @@ public class VerifyAuthorizationFilterTest extends DatabaseTestFixture {
         VerifyAuthorizationFilter filter = this.buildFilterResolving(Map.of(
             "consumer-uuid", List.of(consumer)));
 
-        assertTrue(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(), Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(), Access.READ_ONLY)).isTrue();
     }
 
     @Test
-    public void hasAccessShouldDenyWhenNoVerifyParameterResolvedAnyEntity() {
+    void hasAccessShouldDenyWhenNoVerifyParameterResolvedAnyEntity() {
         List<VerifyAuthorizationFilter.VerifiedArgument> arguments = List.of(
             new VerifyAuthorizationFilter.VerifiedArgument(
                 this.buildVerifyAnnotationOf("nullableVerifyFirst", 0), "absent-pool-id"));
 
         VerifyAuthorizationFilter filter = this.buildFilterResolving(Map.of());
 
-        assertFalse(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(), Access.READ_ONLY));
+        assertThat(filter.hasAccess(arguments, this.buildPrincipalThatIsDenied(), Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void testVerifyTypesToString() throws Exception {
+    void verifyTypesToString() throws Exception {
         Class<? extends Persisted>[] values = new Class[]{Pool.class, Product.class};
-        assertEquals("[Pool, Product]", interceptor.verifyTypesToString(values));
-        assertEquals("Pool", interceptor.verifyTypesToString(Arrays.copyOfRange(values, 0, 1)));
+        assertThat(interceptor.verifyTypesToString(values)).isEqualTo("[Pool, Product]");
+        assertThat(interceptor.verifyTypesToString(Arrays.copyOfRange(values, 0, 1))).isEqualTo("Pool");
     }
 
     /**

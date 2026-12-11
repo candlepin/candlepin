@@ -14,7 +14,7 @@
  */
 package org.candlepin.pki.impl.bc;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.bouncycastle.cert.jcajce.JcaX509ExtensionUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,20 +25,19 @@ import java.security.KeyPairGenerator;
 import java.util.List;
 
 
-
-public class BouncyCastleSubjectKeyIdentifierWriterTest {
+class BouncyCastleSubjectKeyIdentifierWriterTest {
 
     private KeyPair keyPair;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(2048);
         keyPair = generator.generateKeyPair();
     }
 
     @Test
-    public void getSubjectKeyIdentifier() throws Exception {
+    void getSubjectKeyIdentifier() throws Exception {
         BouncyCastleSubjectKeyIdentifierWriter writer = new BouncyCastleSubjectKeyIdentifierWriter();
 
         byte[] actual = writer.getSubjectKeyIdentifier(keyPair, List.of());
@@ -47,6 +46,6 @@ public class BouncyCastleSubjectKeyIdentifierWriterTest {
             .createSubjectKeyIdentifier(keyPair.getPublic())
             .getEncoded();
 
-        assertArrayEquals(expected, actual);
+        assertThat(actual).containsExactly(expected);
     }
 }

@@ -14,12 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.ConsumerType.ConsumerTypeEnum;
 import org.candlepin.test.DatabaseTestFixture;
@@ -27,114 +23,113 @@ import org.candlepin.test.DatabaseTestFixture;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * Test suite for the ConsumerTypeCurator
  */
-public class ConsumerTypeCuratorTest extends DatabaseTestFixture {
+class ConsumerTypeCuratorTest extends DatabaseTestFixture {
     @Test
-    public void testGetConsumerType() {
+    void getConsumerType() {
         ConsumerType ctype = this.createConsumerType();
         Consumer consumer = new Consumer();
 
         consumer.setTypeId(ctype.getId());
 
         ConsumerType test = this.consumerTypeCurator.getConsumerType(consumer);
-        assertSame(ctype, test);
+        assertThat(test).isSameAs(ctype);
     }
 
     @Test
-    public void testGetConsumerTypeRequiresConsumer() {
-        assertThrows(IllegalArgumentException.class, () -> consumerTypeCurator.getConsumerType(null));
+    void getConsumerTypeRequiresConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerTypeCurator.getConsumerType(null));
     }
 
     @Test
-    public void testGetConsumerTypeRequiresConsumerWithType() {
+    void getConsumerTypeRequiresConsumerWithType() {
         ConsumerType ctype = this.createConsumerType();
         Consumer consumer = new Consumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumerTypeCurator.getConsumerType(consumer));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerTypeCurator.getConsumerType(consumer));
     }
 
     @Test
-    public void testGetConsumerTypeExpectsValidConsumerTypeId() {
+    void getConsumerTypeExpectsValidConsumerTypeId() {
         ConsumerType ctype = this.createConsumerType();
         Consumer consumer = new Consumer();
 
         consumer.setTypeId("bad-type-id");
 
-        assertThrows(IllegalStateException.class, () -> consumerTypeCurator.getConsumerType(consumer));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> consumerTypeCurator.getConsumerType(consumer));
     }
 
     @Test
-    public void testgetByLabel() {
+    void testgetByLabel() {
         String label = "test-label";
         ConsumerType ctype = this.createConsumerType(label, false);
 
         ConsumerType test = this.consumerTypeCurator.getByLabel(label);
-        assertSame(ctype, test);
+        assertThat(test).isSameAs(ctype);
     }
 
     @Test
-    public void testgetByLabelForBadLabel() {
+    void testgetByLabelForBadLabel() {
         String label = "test-label";
         ConsumerType ctype = this.createConsumerType(label, false);
 
         ConsumerType test = this.consumerTypeCurator.getByLabel("bad_label");
-        assertNull(test);
+        assertThat(test).isNull();
     }
 
     @Test
-    public void testgetByLabelExistingTypeWithCreation() {
+    void testgetByLabelExistingTypeWithCreation() {
         String label = "test-label";
         ConsumerType ctype = this.createConsumerType(label, false);
 
         ConsumerType test = this.consumerTypeCurator.getByLabel(label, true);
-        assertSame(ctype, test);
+        assertThat(test).isSameAs(ctype);
     }
 
     @Test
-    public void testgetByLabelNewTypeWithCreation() {
+    void testgetByLabelNewTypeWithCreation() {
         String label = "new-ctype";
         ConsumerType ctype = this.createConsumerType("test-type", true);
 
         ConsumerType test = this.consumerTypeCurator.getByLabel(label, true);
-        assertNotNull(test);
-        assertNotSame(ctype, test);
+        assertThat(test).isNotNull();
+        assertThat(test).isNotSameAs(ctype);
 
-        assertEquals(label, test.getLabel());
+        assertThat(test.getLabel()).isEqualTo(label);
     }
 
     @Test
-    public void testgetByLabelNewTypeFromEnumWithCreation() {
+    void testgetByLabelNewTypeFromEnumWithCreation() {
         ConsumerTypeEnum cte = ConsumerTypeEnum.CANDLEPIN;
         ConsumerType ctype = this.createConsumerType("test-type", true);
 
         ConsumerType test = this.consumerTypeCurator.getByLabel(cte.getLabel(), true);
-        assertNotNull(test);
-        assertNotSame(ctype, test);
+        assertThat(test).isNotNull();
+        assertThat(test).isNotSameAs(ctype);
 
-        assertEquals(cte.getLabel(), test.getLabel());
-        assertEquals(cte.isManifest(), test.isManifest());
+        assertThat(test.getLabel()).isEqualTo(cte.getLabel());
+        assertThat(test.isManifest()).isEqualTo(cte.isManifest());
     }
 
     @Test
-    public void testgetByLabelWithNullLabel() {
-        assertThrows(IllegalArgumentException.class, () -> consumerTypeCurator.getByLabel(null));
+    void testgetByLabelWithNullLabel() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerTypeCurator.getByLabel(null));
     }
 
     @Test
-    public void testgetByLabelWithNullLabelAndCreation() {
-        assertThrows(IllegalArgumentException.class, () -> consumerTypeCurator.getByLabel(null, true));
+    void testgetByLabelWithNullLabelAndCreation() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerTypeCurator.getByLabel(null, true));
     }
 
     @Test
-    public void testgetByLabelWithEmptyLabel() {
-        assertThrows(IllegalArgumentException.class, () -> consumerTypeCurator.getByLabel(""));
+    void testgetByLabelWithEmptyLabel() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerTypeCurator.getByLabel(""));
     }
 
     @Test
-    public void testgetByLabelWithEmptyLabelAndCreation() {
-        assertThrows(IllegalArgumentException.class, () -> consumerTypeCurator.getByLabel("", true));
+    void testgetByLabelWithEmptyLabelAndCreation() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumerTypeCurator.getByLabel("", true));
     }
 }

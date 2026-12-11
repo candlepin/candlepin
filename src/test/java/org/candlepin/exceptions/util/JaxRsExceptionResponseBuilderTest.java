@@ -14,9 +14,8 @@
  */
 package org.candlepin.exceptions.util;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.exceptions.ExceptionMessage;
 import org.candlepin.exceptions.mappers.TestExceptionMapperBase.MapperTestModule;
@@ -37,59 +36,59 @@ import jakarta.ws.rs.core.Response;
  * Test of JaxRsExceptionResponseBuilder
  */
 @ExtendWith(MockitoExtension.class)
-public class JaxRsExceptionResponseBuilderTest {
+class JaxRsExceptionResponseBuilderTest {
     private JaxRsExceptionResponseBuilder exceptionBuilder;
 
     @BeforeEach
-    public void injector() {
+    void injector() {
         MapperTestModule mtm = new MapperTestModule(JaxRsExceptionResponseBuilder.class);
         Injector injector = Guice.createInjector(mtm);
         exceptionBuilder = injector.getInstance(JaxRsExceptionResponseBuilder.class);
     }
 
     @Test
-    public void jaxWsRsError() {
+    void jaxWsRsError() {
         String foo = "jakarta.ws.rs.SomeThing(\"paramName\") value is 'strVal' for";
         Response resp = exceptionBuilder.getResponse(new RuntimeException(foo));
         ExceptionMessage e =  (ExceptionMessage) resp.getEntity();
 
-        assertTrue(exceptionBuilder.canHandle(new RuntimeException(foo)));
-        assertTrue(e.getDisplayMessage().contains("paramName"));
-        assertTrue(e.getDisplayMessage().contains("strVal"));
+        assertThat(exceptionBuilder.canHandle(new RuntimeException(foo))).isTrue();
+        assertThat(e.getDisplayMessage()).contains("paramName");
+        assertThat(e.getDisplayMessage()).contains("strVal");
     }
 
     @Test
-    public void failsFastIfNonHandeableGetResponseCalled() {
+    void failsFastIfNonHandeableGetResponseCalled() {
         Exception ex = new RuntimeException();
-        assertFalse(exceptionBuilder.canHandle(ex));
+        assertThat(exceptionBuilder.canHandle(ex)).isFalse();
         //the following should throw IllegalArgumentException
 
-        assertThrows(IllegalArgumentException.class, () -> exceptionBuilder.getResponse(ex));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> exceptionBuilder.getResponse(ex));
     }
 
     @Test
-    public void badExceptionNotHandleable() {
+    void badExceptionNotHandleable() {
         String foo = "jakarta.Xs.rs.SomeThing(\"paramName\") value is 'strVal' for";
-        assertFalse(exceptionBuilder.canHandle(new RuntimeException(foo)));
+        assertThat(exceptionBuilder.canHandle(new RuntimeException(foo))).isFalse();
     }
 
     @Test
-    public void badMessageNotHandleable() {
+    void badMessageNotHandleable() {
         String foo = "jakarta.ws.rs.SomeThing(\"paramName\") value is strVal for";
-        assertFalse(exceptionBuilder.canHandle(new RuntimeException(foo)));
+        assertThat(exceptionBuilder.canHandle(new RuntimeException(foo))).isFalse();
     }
 
     @Test
-    public void canHandleIncorrectDateTimeFormats() {
+    void canHandleIncorrectDateTimeFormats() {
         NotFoundException ex = new NotFoundException("Unable to extract parameter from http request: " +
             "jakarta.ws.rs.QueryParam(\"param\") value is '2019-01-16T01:02:03-0400' for public",
             new RuntimeException("Invalid Date"));
 
-        assertTrue(exceptionBuilder.canHandle(ex));
+        assertThat(exceptionBuilder.canHandle(ex)).isTrue();
 
         Response resp = exceptionBuilder.getResponse(ex);
         ExceptionMessage e =  (ExceptionMessage) resp.getEntity();
 
-        assertTrue(e.getDisplayMessage().contains("is not a valid value for"));
+        assertThat(e.getDisplayMessage()).contains("is not a valid value for");
     }
 }

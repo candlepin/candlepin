@@ -15,7 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -24,10 +23,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-public class AnonymousContentAccessCertificateCuratorTest extends DatabaseTestFixture {
+class AnonymousContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void testListAllExpiredWithExpiredCert() {
+    void listAllExpiredWithExpiredCert() {
         CertificateSerial expiredSerial = new CertificateSerial();
         expiredSerial.setExpiration(TestUtil.createDateOffset(0, 0, -7));
         certSerialCurator.save(expiredSerial);
@@ -60,7 +59,7 @@ public class AnonymousContentAccessCertificateCuratorTest extends DatabaseTestFi
     }
 
     @Test
-    public void testDeleteByIds() {
+    void deleteByIds() {
         CertificateSerial serial1 = new CertificateSerial();
         serial1.setExpiration(TestUtil.createDateOffset(0, 0, 7));
         certSerialCurator.save(serial1);
@@ -85,7 +84,7 @@ public class AnonymousContentAccessCertificateCuratorTest extends DatabaseTestFi
 
         int actual = anonymousContentAccessCertCurator.deleteByIds(List.of(cert1.getId()));
 
-        assertEquals(1, actual);
+        assertThat(actual).isOne();
 
         assertThat(getAnonymousCertsFromDB())
             .singleElement()

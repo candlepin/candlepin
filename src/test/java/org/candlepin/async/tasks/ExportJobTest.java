@@ -14,9 +14,8 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -44,14 +43,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 @ExtendWith(MockitoExtension.class)
-public class ExportJobTest {
+class ExportJobTest {
 
     @Mock
     private ManifestManager manifestManager;
     private ExportJob job;
 
     @BeforeEach
-    public void setupTest() {
+    void setupTest() {
         job = new ExportJob(manifestManager);
     }
 
@@ -66,7 +65,7 @@ public class ExportJobTest {
     }
 
     @Test
-    public void testJobConfigSetConsumer() {
+    void jobConfigSetConsumer() {
         Owner owner = this.createTestOwner("owner_key", "log_level");
         Consumer consumer = TestUtil.createDistributor(owner);
 
@@ -75,22 +74,22 @@ public class ExportJobTest {
 
         JobArguments args = config.getJobArguments();
 
-        assertTrue(args.containsKey(ExportJob.CONSUMER_KEY));
-        assertEquals(consumer.getUuid(), args.getAsString(ExportJob.CONSUMER_KEY));
+        assertThat(args.containsKey(ExportJob.CONSUMER_KEY)).isTrue();
+        assertThat(args.getAsString(ExportJob.CONSUMER_KEY)).isEqualTo(consumer.getUuid());
     }
 
     @Test
-    public void testJobConfigSetOwner() {
+    void jobConfigSetOwner() {
         Owner owner = this.createTestOwner("owner_key", "log_level");
 
         JobConfig config = ExportJob.createJobConfig()
             .setOwner(owner);
 
-        assertEquals(owner, config.getContextOwner());
+        assertThat(config.getContextOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void testJobConfigSetCdnLabel() {
+    void jobConfigSetCdnLabel() {
         String label = "test_label";
 
         JobConfig config = ExportJob.createJobConfig()
@@ -98,12 +97,12 @@ public class ExportJobTest {
 
         JobArguments args = config.getJobArguments();
 
-        assertTrue(args.containsKey(ExportJob.CDN_LABEL));
-        assertEquals(label, args.getAsString(ExportJob.CDN_LABEL));
+        assertThat(args.containsKey(ExportJob.CDN_LABEL)).isTrue();
+        assertThat(args.getAsString(ExportJob.CDN_LABEL)).isEqualTo(label);
     }
 
     @Test
-    public void testJobConfigSetWebAppPrefix() {
+    void jobConfigSetWebAppPrefix() {
         String prefix = "test_prefix";
 
         JobConfig config = ExportJob.createJobConfig()
@@ -111,12 +110,12 @@ public class ExportJobTest {
 
         JobArguments args = config.getJobArguments();
 
-        assertTrue(args.containsKey(ExportJob.WEBAPP_PREFIX));
-        assertEquals(prefix, args.getAsString(ExportJob.WEBAPP_PREFIX));
+        assertThat(args.containsKey(ExportJob.WEBAPP_PREFIX)).isTrue();
+        assertThat(args.getAsString(ExportJob.WEBAPP_PREFIX)).isEqualTo(prefix);
     }
 
     @Test
-    public void testJobConfigSetExtensionData() {
+    void jobConfigSetExtensionData() {
         Map<String, String> data = new HashMap<>();
         data.put("key-1", "val-1");
         data.put("key-2", "val-2");
@@ -127,12 +126,12 @@ public class ExportJobTest {
 
         JobArguments args = config.getJobArguments();
 
-        assertTrue(args.containsKey(ExportJob.EXTENSION_DATA));
-        assertEquals(data, args.getAs(ExportJob.EXTENSION_DATA, Map.class));
+        assertThat(args.containsKey(ExportJob.EXTENSION_DATA)).isTrue();
+        assertThat(args.getAs(ExportJob.EXTENSION_DATA, Map.class)).isEqualTo(data);
     }
 
     @Test
-    public void testValidate() throws JobConfigValidationException {
+    void validate() throws Exception {
         Owner owner = this.createTestOwner("owner_key", "log_level");
         Consumer consumer = TestUtil.createDistributor(owner);
 
@@ -144,7 +143,7 @@ public class ExportJobTest {
     }
 
     @Test
-    public void testValidateCDNLabelNotRequired() throws JobConfigValidationException {
+    void validateCDNLabelNotRequired() throws Exception {
         Owner owner = this.createTestOwner("owner_key", "log_level");
         Consumer consumer = TestUtil.createDistributor(owner);
 
@@ -155,18 +154,18 @@ public class ExportJobTest {
     }
 
     @Test
-    public void testValidateNoConsumer() {
+    void validateNoConsumer() {
         Owner owner = this.createTestOwner("owner_key", "log_level");
         Consumer consumer = TestUtil.createDistributor(owner);
 
         JobConfig config = ExportJob.createJobConfig()
             .setCdnLabel("test_label");
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void ensureJobSuccess() throws Exception {
+    void ensureJobSuccess() throws Exception {
         Owner owner = this.createTestOwner("owner_key", "log_level");
         Consumer distributor = TestUtil.createDistributor(owner);
 
@@ -195,7 +194,7 @@ public class ExportJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object actualResult = captor.getValue();
 
-        assertEquals(result, actualResult);
+        assertThat(actualResult).isEqualTo(result);
     }
 
 }

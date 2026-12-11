@@ -21,8 +21,6 @@ import static org.assertj.core.api.InstanceOfAssertFactories.map;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.AttributeDTO;
@@ -65,20 +63,20 @@ import java.util.Set;
 
 
 @SpecTest
-public class ConsumerResourceEntitlementSpecTest {
+class ConsumerResourceEntitlementSpecTest {
     private static final String LIST_ENTS_PATH = "/consumers/{consumer_uuid}/entitlements";
 
     private ApiClient adminClient;
     private OwnerDTO owner;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
     }
 
     @Test
-    public void shouldReceivePagedDataBackWhenRequested() {
+    void shouldReceivePagedDataBackWhenRequested() {
         String ownerKey = owner.getKey();
         ProductDTO prod1 = adminClient.ownerProducts().createProduct(ownerKey, Products.random());
         ProductDTO prod2 = adminClient.ownerProducts().createProduct(ownerKey, Products.random());
@@ -104,8 +102,8 @@ public class ConsumerResourceEntitlementSpecTest {
             .addQueryParam("sort_by", "id")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         List<EntitlementDTO> ents = response.deserialize(new TypeReference<List<EntitlementDTO>>() {});
         assertThat(ents).hasSize(2);
         assertThat(ents.get(0).getId()).isLessThan(ents.get(1).getId());
@@ -118,8 +116,8 @@ public class ConsumerResourceEntitlementSpecTest {
             .addQueryParam("sort_by", "id")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         ents = response.deserialize(new TypeReference<List<EntitlementDTO>>() {});
         assertThat(ents).hasSize(2);
         assertThat(ents.get(0).getId()).isLessThan(ents.get(1).getId());
@@ -132,14 +130,14 @@ public class ConsumerResourceEntitlementSpecTest {
             .addQueryParam("sort_by", "id")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         ents = response.deserialize(new TypeReference<List<EntitlementDTO>>() {});
         assertThat(ents).isEmpty();
     }
 
     @Test
-    public void shouldNotAllowAConsumerToViewEntitlementsFromADifferentConsumer() {
+    void shouldNotAllowAConsumerToViewEntitlementsFromADifferentConsumer() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer2 = adminClient.consumers().createConsumer(Consumers.random(owner2));
@@ -149,7 +147,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenFetchingConsumerEntitlements() {
+    void shouldPopulateGeneratedFieldsWhenFetchingConsumerEntitlements() {
         ProductDTO prod = adminClient.ownerProducts()
             .createProduct(owner.getKey(), Products.random());
         adminClient.owners().createPool(owner.getKey(), Pools.random(prod));
@@ -159,16 +157,15 @@ public class ConsumerResourceEntitlementSpecTest {
 
         List<EntitlementDTO> ents = consumerClient.consumers().listEntitlements(consumer.getUuid());
         assertThat(ents)
-            .isNotNull()
             .hasSize(1);
 
         EntitlementDTO result = ents.get(0);
-        assertNotNull(result.getCreated());
-        assertNotNull(result.getUpdated());
+        assertThat(result.getCreated()).isNotNull();
+        assertThat(result.getUpdated()).isNotNull();
     }
 
     @Test
-    public void shouldNotRecalculateQuantityAttributesWhenFetchingEntitlements() {
+    void shouldNotRecalculateQuantityAttributesWhenFetchingEntitlements() {
         // TODO: FIXME: What is this test testing?
 
         ProductDTO prod = adminClient.ownerProducts()
@@ -191,7 +188,7 @@ public class ConsumerResourceEntitlementSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldNotRecalculateQuantityAttributesWhenFetchingEntitlementsHosted() {
+    void shouldNotRecalculateQuantityAttributesWhenFetchingEntitlementsHosted() {
         ProductDTO prod =  adminClient.hosted().createProduct(Products.random());
         adminClient.hosted().createSubscription(Subscriptions.random(owner, prod));
         AsyncJobStatusDTO job = adminClient.owners().refreshPools(this.owner.getKey(), false);
@@ -213,7 +210,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldBlockConsumersFromUsingOtherOrgsPools() {
+    void shouldBlockConsumersFromUsingOtherOrgsPools() {
         ProductDTO prod = adminClient.ownerProducts()
             .createProduct(owner.getKey(), Products.random());
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(prod));
@@ -226,7 +223,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldBlockConsumersFromBindingToAPoolInAnotherOrg() {
+    void shouldBlockConsumersFromBindingToAPoolInAnotherOrg() {
         OwnerDTO otherOwner = adminClient.owners().createOwner(Owners.random());
         ProductDTO otherProduct = adminClient.ownerProducts()
             .createProduct(otherOwner.getKey(), Products.random());
@@ -240,7 +237,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldBlockUsersFromBindingTheirConsumerToAPoolInAnotherOrg() {
+    void shouldBlockUsersFromBindingTheirConsumerToAPoolInAnotherOrg() {
         OwnerDTO otherOwner = adminClient.owners().createOwner(Owners.random());
         ProductDTO otherProduct = adminClient.ownerProducts()
             .createProduct(otherOwner.getKey(), Products.random());
@@ -259,7 +256,7 @@ public class ConsumerResourceEntitlementSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldBlockConsumersFromUsingOtherOrgsPoolsHosted() {
+    void shouldBlockConsumersFromUsingOtherOrgsPoolsHosted() {
         ProductDTO prod =  adminClient.hosted().createProduct(Products.random());
         SubscriptionDTO sub = adminClient.hosted().createSubscription(Subscriptions.random(owner, prod));
         AsyncJobStatusDTO job = adminClient.owners().refreshPools(this.owner.getKey(), false);
@@ -275,7 +272,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldSetComplianceStatusAndUpdateComplianceStatus() {
+    void shouldSetComplianceStatusAndUpdateComplianceStatus() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         assertThat(consumer).returns("valid", ConsumerDTO::getEntitlementStatus);
         ProductDTO prod = adminClient.ownerProducts()
@@ -299,7 +296,7 @@ public class ConsumerResourceEntitlementSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldSetComplianceStatusAndUpdateComplianceStatusHosted() {
+    void shouldSetComplianceStatusAndUpdateComplianceStatusHosted() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         assertThat(consumer).returns("valid", ConsumerDTO::getEntitlementStatus);
         ProductDTO prod =  adminClient.hosted().createProduct(Products.random());
@@ -322,7 +319,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToBindToProductsSupportingMultipleArchitectures() {
+    void shouldAllowConsumerToBindToProductsSupportingMultipleArchitectures() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = Consumers.random(owner).facts(Map.of("uname.machine", "x86_64"));
         consumer = userClient.consumers().createConsumer(consumer);
@@ -336,7 +333,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldUpdateConsumerUpdatedTimestampOnBind() throws Exception {
+    void shouldUpdateConsumerUpdatedTimestampOnBind() throws Exception {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = Consumers.random(owner);
         consumer = userClient.consumers().createConsumer(consumer);
@@ -359,7 +356,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldConsumerCanAsyncBindByProductId() throws Exception {
+    void shouldConsumerCanAsyncBindByProductId() throws Exception {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = Consumers.random(owner);
         consumer = userClient.consumers().createConsumer(consumer);
@@ -380,7 +377,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToBindToProudctsBasedOnProductSocketQuantityAcrossPools()
+    void shouldAllowConsumerToBindToProudctsBasedOnProductSocketQuantityAcrossPools()
         throws Exception {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = Consumers.random(owner)
@@ -413,7 +410,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowTheInstalledProductsToBeEnrichedWthProductInformation() {
+    void shouldAllowTheInstalledProductsToBeEnrichedWthProductInformation() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = Consumers.random(owner)
             .facts(Map.of("arch", "test_arch1"));
@@ -450,7 +447,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerWithoutExistingEntitlementsToDryRunAnAutoAttachOnSLAButNotFilterOnIt() {
+    void shouldAllowAConsumerWithoutExistingEntitlementsToDryRunAnAutoAttachOnSLAButNotFilterOnIt() {
         String serviceLevel1 = StringUtil.random("VIP");
         String serviceLevel2 = StringUtil.random("Ultra-VIP");
         ProductDTO product1 = Products.randomEng()
@@ -509,7 +506,7 @@ public class ConsumerResourceEntitlementSpecTest {
             .serviceLevel(serviceLevel1));
 
         // dry run against the override service level should be case-insensitive
-        assertThat(serviceLevel2.equals(serviceLevel2.toLowerCase())).isFalse();
+        assertThat(serviceLevel2).isNotEqualTo(serviceLevel2.toLowerCase());
         pools = adminClient.consumers().dryBind(consumer.getUuid(), serviceLevel2.toLowerCase());
         assertThat(pools)
             .hasSize(2)
@@ -519,7 +516,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerDryRunAnAutoAttachBasedOnSLAButDoNotFilterOnTheirExistingEntSlas() {
+    void shouldAllowAConsumerDryRunAnAutoAttachBasedOnSLAButDoNotFilterOnTheirExistingEntSlas() {
         String serviceLevel1 = StringUtil.random("VIP");
         String serviceLevel2 = StringUtil.random("Ultra-VIP");
         ProductDTO product1 = Products.randomEng()
@@ -568,7 +565,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldRecognizeSupportLevelExemptAttribute() {
+    void shouldRecognizeSupportLevelExemptAttribute() {
         String serviceLevel1 = StringUtil.random("VIP");
         String serviceLevel2 = StringUtil.random("Ultra-VIP");
         ProductDTO product1 = Products.randomEng()
@@ -628,7 +625,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldReturnEmptListForDryRunWhereAllPoolsAreBlockedBecauseOfConsumerType() {
+    void shouldReturnEmptListForDryRunWhereAllPoolsAreBlockedBecauseOfConsumerType() {
         ProductDTO product1 = Products.randomEng()
             .addAttributesItem(ProductAttributes.RequiresConsumer.withValue("person"));
         product1 = adminClient.ownerProducts().createProduct(owner.getKey(), product1);
@@ -647,11 +644,11 @@ public class ConsumerResourceEntitlementSpecTest {
             .installedProducts(installed);
         consumer = userClient.consumers().createConsumer(consumer);
 
-        assertThat(adminClient.consumers().dryBind(consumer.getUuid(), null)).hasSize(0);
+        assertThat(adminClient.consumers().dryBind(consumer.getUuid(), null)).isEmpty();
     }
 
     @Test
-    public void shouldAllowAConsumerToUnregisterAndFreeUpThePool() {
+    void shouldAllowAConsumerToUnregisterAndFreeUpThePool() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -672,7 +669,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToUnregisterAndFreeUpThePoolsConsumedInABatch() {
+    void shouldAllowAConsumerToUnregisterAndFreeUpThePoolsConsumedInABatch() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -699,7 +696,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldBindCorrectQuantityWhenNotSpecified() {
+    void shouldBindCorrectQuantityWhenNotSpecified() {
         // When no quantity is sent to the server, the suggested quantity should be attached
         Map<String, String> facts = Map.of("cpu.cpu_socket(s)", "4");
         ProductDTO product1 = Products.random()
@@ -722,7 +719,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldBindQuantity1WhenSuggestedIs0AndNotSpecified() {
+    void shouldBindQuantity1WhenSuggestedIs0AndNotSpecified() {
         // When no quantity is sent to the server, the suggested quantity should be attached
         Map<String, String> facts = Map.of("cpu.cpu_socket(s)", "4");
         ProductDTO product1 = Products.random()
@@ -747,7 +744,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldBindCorrectFuturQuantityWhenFullySubscribeToday() {
+    void shouldBindCorrectFuturQuantityWhenFullySubscribeToday() {
         Map<String, String> facts = Map.of("cpu.cpu_socket(s)", "4");
         ProductDTO product1 = Products.random()
             .addAttributesItem(ProductAttributes.Sockets.withValue("2"))
@@ -778,7 +775,7 @@ public class ConsumerResourceEntitlementSpecTest {
     }
 
     @Test
-    public void shouldUpdateConsumeEntitlementCountOnBindAndRevoke() {
+    void shouldUpdateConsumeEntitlementCountOnBindAndRevoke() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);

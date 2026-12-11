@@ -14,14 +14,11 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-
 
 
 /**
@@ -37,71 +34,71 @@ public abstract class ContentOverrideTest<T extends ContentOverride> {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_value" })
-    public void testGetSetID(String value) {
+    public void getSetID(String value) {
         T override = this.getTestInstance();
 
-        assertNull(override.getId());
+        assertThat(override.getId()).isNull();
 
         T output = (T) override.setId(value);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(value, output.getId());
+        assertThat(output.getId()).isEqualTo(value);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_value" })
-    public void testGetSetContentLabel(String value) {
+    public void getSetContentLabel(String value) {
         T override = this.getTestInstance();
 
-        assertNull(override.getContentLabel());
+        assertThat(override.getContentLabel()).isNull();
 
         T output = (T) override.setContentLabel(value);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(value, output.getContentLabel());
+        assertThat(output.getContentLabel()).isEqualTo(value);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_value" })
-    public void testGetSetName(String value) {
+    public void getSetName(String value) {
         T override = this.getTestInstance();
 
-        assertNull(override.getName());
+        assertThat(override.getName()).isNull();
 
         T output = (T) override.setName(value);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(value, output.getName());
+        assertThat(output.getName()).isEqualTo(value);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "test_value-1", "TEST-VALUE-2", "TeSt_VaLuE-3" })
-    public void testNameAlwaysStoredAsLowerCase(String value) {
+    public void nameAlwaysStoredAsLowerCase(String value) {
         T override = this.getTestInstance();
 
-        assertNull(override.getName());
+        assertThat(override.getName()).isNull();
 
         T output = (T) override.setName(value);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
         String expected = value.toLowerCase();
-        assertEquals(expected, override.getName());
+        assertThat(override.getName()).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_value", "TeSt_ValUe-2" })
-    public void testGetSetValue(String value) {
+    public void getSetValue(String value) {
         T override = this.getTestInstance();
 
-        assertNull(override.getValue());
+        assertThat(override.getValue()).isNull();
 
         T output = (T) override.setValue(value);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(value, output.getValue());
+        assertThat(output.getValue()).isEqualTo(value);
     }
 
 }

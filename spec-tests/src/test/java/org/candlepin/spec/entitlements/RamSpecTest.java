@@ -41,21 +41,21 @@ import java.util.Set;
 
 
 @SpecTest
-public class RamSpecTest {
+class RamSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldConsumeRamEntitlementIfRequestingV31Certificate() {
+    void shouldConsumeRamEntitlementIfRequestingV31Certificate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO ramPool = createRamProductAndPool(owner);
@@ -68,7 +68,7 @@ public class RamSpecTest {
     }
 
     @Test
-    public void shouldHealWhenRamLimited() {
+    void shouldHealWhenRamLimited() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO ramPool = createRamSocketProductAndPool(owner);
@@ -88,7 +88,7 @@ public class RamSpecTest {
     }
 
     @Test
-    public void shouldNotHealWhenSystemRamNotCoveredByAnyEntitlements() {
+    void shouldNotHealWhenSystemRamNotCoveredByAnyEntitlements() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO ramPool = createRamSocketProductAndPool(owner);
@@ -108,7 +108,7 @@ public class RamSpecTest {
     }
 
     @Test
-    public void shouldHealWhenBothRamAndSocketLimited() {
+    void shouldHealWhenBothRamAndSocketLimited() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         PoolDTO ramPool = createRamSocketProductAndPool(owner);

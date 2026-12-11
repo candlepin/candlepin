@@ -15,9 +15,6 @@
 package org.candlepin.spec.entitlements;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.CdnDTO;
@@ -96,40 +93,40 @@ class CertRevocationSpecTest {
     }
 
     @Test
-    public void shouldContainTheSerialOfEntitlmentsRevoked() {
+    void shouldContainTheSerialOfEntitlmentsRevoked() {
         systemClient.bindProduct(system.getUuid(), monitoring.getId());
         Long serial = filterSerial(monitoring, system);
         systemClient.unbindAll(system.getUuid());
-        assertTrue(certificateRevocationListApi.getCurrentCrl().contains(serial));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).contains(serial);
     }
 
     @Test
-    public void shouldNotContainTheSerialOfValidEntitlment() {
+    void shouldNotContainTheSerialOfValidEntitlment() {
         systemClient.bindProduct(system.getUuid(), monitoring.getId());
         Long serial = filterSerial(monitoring, system);
-        assertFalse(certificateRevocationListApi.getCurrentCrl().contains(serial));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).doesNotContain(serial);
     }
 
     @Test
-    public void shouldContainTheSerialOfRevokedEntitlementsAndNotTheUnrevokedEntitlments() {
+    void shouldContainTheSerialOfRevokedEntitlementsAndNotTheUnrevokedEntitlments() {
         JsonNode virtBind = systemClient.bindProduct(system.getUuid(), virtual.getId());
         systemClient.bindProduct(system.getUuid(), monitoring.getId());
         Long serial = filterSerial(virtual, system);
         systemClient.unbindByEntitlementId(system.getUuid(), virtBind.get(0).get("id").asText());
-        assertTrue(certificateRevocationListApi.getCurrentCrl().contains(serial));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).contains(serial);
     }
 
     @Test
-    public void shouldNotContainTheSerialOfUnRevokedEntitlementsWhenEntitlmentsAreRevoked() {
+    void shouldNotContainTheSerialOfUnRevokedEntitlementsWhenEntitlmentsAreRevoked() {
         JsonNode monitoringBind = systemClient.bindProduct(system.getUuid(), monitoring.getId());
         systemClient.bindProduct(system.getUuid(), virtual.getId());
         Long serial = filterSerial(virtual, system);
         systemClient.unbindByEntitlementId(system.getUuid(), monitoringBind.get(0).get("id").asText());
-        assertFalse(certificateRevocationListApi.getCurrentCrl().contains(serial));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).doesNotContain(serial);
     }
 
     @Test
-    public void shouldPutRevokedCDNCertOnCrl() {
+    void shouldPutRevokedCDNCertOnCrl() {
         String cdnLabel = StringUtil.random("cdn");
         CertificateSerialDTO serial = new CertificateSerialDTO().expiration(
             OffsetDateTime.now().plusYears(1L));
@@ -143,33 +140,31 @@ class CertRevocationSpecTest {
             .name(StringUtil.random("CDN"))
             .url("https://cdn.test.com")
             .certificate(cert));
-        assertNotNull(cdn.getId());
+        assertThat(cdn.getId()).isNotNull();
         client.cdns().deleteCdn(cdnLabel);
-        assertTrue(certificateRevocationListApi.getCurrentCrl().contains(
-            cdn.getCertificate().getSerial().getSerial()));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).contains(cdn.getCertificate().getSerial().getSerial());
     }
 
     @Test
-    public void shouldPutRevokedUberCertOnCrl() {
+    void shouldPutRevokedUberCertOnCrl() {
         long certSerial = ownerClient.createUeberCertificate(owner.getKey(), null)
             .getSerial()
             .getSerial();
 
         ownerClient.deleteOwner(owner.getKey(), false, false);
-        assertTrue(certificateRevocationListApi.getCurrentCrl().contains(certSerial));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).contains(certSerial);
     }
 
     @Test
-    public void shouldPutRevokedIdCertOnCrl() {
+    void shouldPutRevokedIdCertOnCrl() {
         CertificateDTO certificateSerial = system.getIdCert();
         systemClient.deleteConsumer(system.getUuid());
-        assertTrue(certificateRevocationListApi.getCurrentCrl().contains(
-            certificateSerial.getSerial().getSerial()));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).contains(certificateSerial.getSerial().getSerial());
     }
 
     @Test
     @OnlyInHosted
-    public void shouldPutRevokedContentAccessCertOnCrl() {
+    void shouldPutRevokedContentAccessCertOnCrl() {
         owner.setContentAccessModeList("org_environment,entitlement");
         owner.setContentAccessMode("org_environment");
         ownerClient.updateOwner(owner.getKey(), owner);
@@ -182,16 +177,16 @@ class CertRevocationSpecTest {
             newSystem.getUuid());
         assertThat(serials).hasSize(1);
         Long serial = serials.get(0).getSerial();
-        assertFalse(certificateRevocationListApi.getCurrentCrl().contains(serial));
+        assertThat(certificateRevocationListApi.getCurrentCrl()).doesNotContain(serial);
         System.out.println("serial: " + serial);
 
         owner.setContentAccessMode("entitlement");
         ownerClient.updateOwner(owner.getKey(), owner);
         serials = newSystemClient.getEntitlementCertificateSerials(newSystem.getUuid());
-        assertThat(serials).hasSize(0);
+        assertThat(serials).isEmpty();
         List<Long> crl = certificateRevocationListApi.getCurrentCrl();
         System.out.println(crl);
-        assertTrue(crl.contains(serial));
+        assertThat(crl).contains(serial);
     }
 
     private Long filterSerial(ProductDTO product, ConsumerDTO consumer) {

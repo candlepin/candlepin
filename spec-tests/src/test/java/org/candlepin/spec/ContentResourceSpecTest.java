@@ -18,8 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -93,7 +91,7 @@ import java.util.stream.Stream;
 
 
 @SpecTest
-public class ContentResourceSpecTest {
+class ContentResourceSpecTest {
     private static final Logger log = LoggerFactory.getLogger(ContentResourceSpecTest.class);
 
     private static ConsumerClient consumerApi;
@@ -103,7 +101,7 @@ public class ContentResourceSpecTest {
     private static ProductsApi productsApi;
 
     @BeforeAll
-    public static void beforeAll() throws Exception {
+    static void beforeAll() throws Exception {
         ApiClient client = ApiClients.admin();
         consumerApi = client.consumers();
         productsApi = client.products();
@@ -113,7 +111,7 @@ public class ContentResourceSpecTest {
     }
 
     @Test
-    public void shouldShowContentOnProducts() throws Exception {
+    void shouldShowContentOnProducts() throws Exception {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
         ContentDTO expectedContent = createContent(owner1.getKey(), null, null);
         ProductDTO product = createProduct(owner1.getKey(), 4L, null);
@@ -121,13 +119,13 @@ public class ContentResourceSpecTest {
             expectedContent.getId(), true);
 
         ProductDTO actual = productsApi.getProductByUuid(product.getUuid());
-        assertEquals(1, actual.getProductContent().size());
+        assertThat(actual.getProductContent()).hasSize(1);
         ContentDTO actualContent = actual.getProductContent().iterator().next().getContent();
-        assertEquals(expectedContent, actualContent);
+        assertThat(actualContent).isEqualTo(expectedContent);
     }
 
     @Test
-    public void shouldFilterContentWithMismatchedArchitecture() throws Exception {
+    void shouldFilterContentWithMismatchedArchitecture() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String ownerKey = owner.getKey();
 
@@ -160,10 +158,10 @@ public class ContentResourceSpecTest {
 
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(consumer.getUuid(), null);
 
-        assertEquals(1, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(1);
         JsonNode jsonBody = jsonNodes.get(0);
-        assertEquals(1, jsonBody.get("products").size());
-        assertEquals(2, jsonBody.get("products").get(0).get("content").size());
+        assertThat(jsonBody.get("products").size()).isOne();
+        assertThat(jsonBody.get("products").get(0).get("content").size()).isEqualTo(2);
 
         JsonNode contentOutput1;
         JsonNode contentOutput3;
@@ -179,23 +177,23 @@ public class ContentResourceSpecTest {
             contentOutput3 = jsonBody.get("products").get(0).get("content").get(0);
         }
 
-        assertEquals(content1.getType(), contentOutput1.get("type").asText());
-        assertEquals(content1.getName(), contentOutput1.get("name").asText());
-        assertEquals(content1.getLabel(), contentOutput1.get("label").asText());
-        assertEquals(content1.getVendor(), contentOutput1.get("vendor").asText());
-        assertEquals(content1.getContentUrl(), contentOutput1.get("path").asText());
-        assertEquals(content1.getArches(), contentOutput1.get("arches").get(0).asText());
+        assertThat(contentOutput1.get("type").asText()).isEqualTo(content1.getType());
+        assertThat(contentOutput1.get("name").asText()).isEqualTo(content1.getName());
+        assertThat(contentOutput1.get("label").asText()).isEqualTo(content1.getLabel());
+        assertThat(contentOutput1.get("vendor").asText()).isEqualTo(content1.getVendor());
+        assertThat(contentOutput1.get("path").asText()).isEqualTo(content1.getContentUrl());
+        assertThat(contentOutput1.get("arches").get(0).asText()).isEqualTo(content1.getArches());
 
-        assertEquals(content3.getType(), contentOutput3.get("type").asText());
-        assertEquals(content3.getName(), contentOutput3.get("name").asText());
-        assertEquals(content3.getLabel(), contentOutput3.get("label").asText());
-        assertEquals(content3.getVendor(), contentOutput3.get("vendor").asText());
-        assertEquals(content3.getContentUrl(), contentOutput3.get("path").asText());
-        assertEquals(0, contentOutput3.get("arches").size());
+        assertThat(contentOutput3.get("type").asText()).isEqualTo(content3.getType());
+        assertThat(contentOutput3.get("name").asText()).isEqualTo(content3.getName());
+        assertThat(contentOutput3.get("label").asText()).isEqualTo(content3.getLabel());
+        assertThat(contentOutput3.get("vendor").asText()).isEqualTo(content3.getVendor());
+        assertThat(contentOutput3.get("path").asText()).isEqualTo(content3.getContentUrl());
+        assertThat(contentOutput3.get("arches").size()).isZero();
     }
 
     @Test
-    public void shouldFilterContentWithMismatchedArchitectureFromTheProduct() throws Exception {
+    void shouldFilterContentWithMismatchedArchitectureFromTheProduct() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String ownerKey = owner.getKey();
 
@@ -233,11 +231,11 @@ public class ContentResourceSpecTest {
         consumerApi.bindPool(consumer.getUuid(), pool2.getId(), null);
 
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(consumer.getUuid(), null);
-        assertEquals(2, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(2);
         JsonNode jsonBody1 = jsonNodes.get(0);
-        assertEquals(1, jsonBody1.get("products").size());
+        assertThat(jsonBody1.get("products").size()).isOne();
         JsonNode jsonBody2 = jsonNodes.get(1);
-        assertEquals(1, jsonBody2.get("products").size());
+        assertThat(jsonBody2.get("products").size()).isOne();
 
         JsonNode productOutput1;
         JsonNode productOutput2;
@@ -251,18 +249,18 @@ public class ContentResourceSpecTest {
             productOutput2 = jsonBody1.get("products").get(0);
         }
 
-        assertEquals(0, productOutput1.get("content").size());
-        assertEquals(1, productOutput2.get("content").size());
+        assertThat(productOutput1.get("content").size()).isZero();
+        assertThat(productOutput2.get("content").size()).isOne();
 
-        assertEquals(content2.getType(), productOutput2.get("content").get(0).get("type").asText());
-        assertEquals(content2.getName(), productOutput2.get("content").get(0).get("name").asText());
-        assertEquals(content2.getLabel(), productOutput2.get("content").get(0).get("label").asText());
-        assertEquals(content2.getVendor(), productOutput2.get("content").get(0).get("vendor").asText());
-        assertEquals(content2.getContentUrl(), productOutput2.get("content").get(0).get("path").asText());
+        assertThat(productOutput2.get("content").get(0).get("type").asText()).isEqualTo(content2.getType());
+        assertThat(productOutput2.get("content").get(0).get("name").asText()).isEqualTo(content2.getName());
+        assertThat(productOutput2.get("content").get(0).get("label").asText()).isEqualTo(content2.getLabel());
+        assertThat(productOutput2.get("content").get(0).get("vendor").asText()).isEqualTo(content2.getVendor());
+        assertThat(productOutput2.get("content").get(0).get("path").asText()).isEqualTo(content2.getContentUrl());
 
         // Verify that the content's arch was inherited by the product
         String actualArch = productOutput2.get("content").get(0).get("arches").get(0).asText();
-        assertEquals("ppc64", actualArch);
+        assertThat(actualArch).isEqualTo("ppc64");
     }
 
     private ContentDTO createContent(String ownerKey, String contentUrl, String arches) {
@@ -293,7 +291,7 @@ public class ContentResourceSpecTest {
     @Isolated
     @TestInstance(Lifecycle.PER_CLASS)
     @Execution(ExecutionMode.SAME_THREAD)
-    public class ContentQueryTests {
+    class ContentQueryTests {
 
         private static final String QUERY_PATH = "/content";
 
@@ -429,7 +427,7 @@ public class ContentResourceSpecTest {
         }
 
         @BeforeAll
-        public void setup() throws Exception {
+        void setup() throws Exception {
             // Ensure we have our required test extensions or we'll be very broken...
             this.checkRequiredExtensions();
 
@@ -533,7 +531,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowQueryingWithoutAnyFilters() {
+        void shouldAllowQueryingWithoutAnyFilters() {
             List<String> expectedCids = this.productMap.values()
                 .stream()
                 .flatMap(ProductInfo::content)
@@ -550,7 +548,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldDefaultToActiveExclusiveCustomInclusive() {
+        void shouldDefaultToActiveExclusiveCustomInclusive() {
             List<String> expectedCids = this.productMap.values()
                 .stream()
                 .filter(ProductInfo::active)
@@ -569,7 +567,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringOnOwnerKeys() {
+        void shouldAllowFilteringOnOwnerKeys() {
             List<String> ownerKeys = List.of(
                 this.owners.get(0).getKey(),
                 this.owners.get(1).getKey());
@@ -597,14 +595,14 @@ public class ContentResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_owner" })
         @NullAndEmptySource
-        public void shouldFailWithInvalidOwners(String ownerKey) {
+        void shouldFailWithInvalidOwners(String ownerKey) {
             List<String> ownerKeys = Arrays.asList(ownerKey);
 
             assertNotFound(() -> this.adminClient.content().getContents(ownerKeys, null, null, null, null));
         }
 
         @Test
-        public void shouldAllowFilteringOnIDs() {
+        void shouldAllowFilteringOnIDs() {
             // Randomly seeded for consistency; seed itself chosen randomly
             Random rand = new Random(99955);
 
@@ -629,7 +627,7 @@ public class ContentResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_id" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidIds(String cid) {
+        void shouldAllowFilteringOnInvalidIds(String cid) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             ContentDTO content = this.productMap.values()
@@ -652,7 +650,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringOnLabel() {
+        void shouldAllowFilteringOnLabel() {
             Random rand = new Random(86243);
 
             List<ContentDTO> contents = this.productMap.values()
@@ -683,7 +681,7 @@ public class ContentResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_label" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidLabels(String label) {
+        void shouldAllowFilteringOnInvalidLabels(String label) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             ContentDTO content = this.productMap.values()
@@ -706,7 +704,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveIncluded() {
+        void shouldAllowFilteringWithActiveIncluded() {
             // This is effectively the same as no filter -- we expect everything back
             List<String> expectedCids = this.productMap.values()
                 .stream()
@@ -724,7 +722,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExcluded() {
+        void shouldAllowFilteringWithActiveExcluded() {
             List<String> expecteCids = this.productMap.values()
                 .stream()
                 .filter(pinfo -> !pinfo.active())
@@ -743,7 +741,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExclusive() {
+        void shouldAllowFilteringWithActiveExclusive() {
             List<String> expectedCids = this.productMap.values()
                 .stream()
                 .filter(ProductInfo::active)
@@ -762,13 +760,13 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidActiveInclusion() {
+        void shouldErrorWithInvalidActiveInclusion() {
             assertBadRequest(() -> this.adminClient.content()
                 .getContents(null, null, null, "invalid_type", INCLUSION_INCLUDE));
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomIncluded() {
+        void shouldAllowFilteringWithCustomIncluded() {
             // This is effectively the same as no filter -- we expect everything back
             List<String> expectedCids = this.productMap.values()
                 .stream()
@@ -786,7 +784,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExcluded() {
+        void shouldAllowFilteringWithCustomExcluded() {
             List<String> expectedCids = this.productMap.values()
                 .stream()
                 .filter(pinfo -> !pinfo.custom())
@@ -805,7 +803,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExclusive() {
+        void shouldAllowFilteringWithCustomExclusive() {
             List<String> expectedCids = this.productMap.values()
                 .stream()
                 .filter(ProductInfo::custom)
@@ -824,13 +822,13 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidCustomInclusion() {
+        void shouldErrorWithInvalidCustomInclusion() {
             assertBadRequest(() -> this.adminClient.content()
                 .getContents(null, null, null, INCLUSION_INCLUDE, "invalid_type"));
         }
 
         @Test
-        public void shouldAllowQueryingWithMultipleFilters() {
+        void shouldAllowQueryingWithMultipleFilters() {
             Random rand = new Random(24043);
 
             // Hand pick a content to ensure that we have *something* that comes out of the filter, should
@@ -893,7 +891,7 @@ public class ContentResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-        public void shouldAllowQueryingInPages(int pageSize) {
+        void shouldAllowQueryingInPages(int pageSize) {
             List<String> ownerKeys = this.owners.stream()
                 .map(OwnerDTO::getKey)
                 .toList();
@@ -918,10 +916,10 @@ public class ContentResourceSpecTest {
                     .addQueryParam("custom", "exclusive")
                     .execute();
 
-                assertEquals(200, response.getCode());
+                assertThat(response.getCode()).isEqualTo(200);
 
                 List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
-                assertNotNull(output);
+                assertThat(output).isNotNull();
 
                 if (output.isEmpty()) {
                     break;
@@ -940,29 +938,29 @@ public class ContentResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPage(int page) {
+        void shouldFailWithInvalidPage(int page) {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("page", String.valueOf(page))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPageSize(int pageSize) {
+        void shouldFailWithInvalidPageSize(int pageSize) {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("per_page", String.valueOf(pageSize))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
             List<String> ownerKeys = this.owners.stream()
                 .map(OwnerDTO::getKey)
                 .toList();
@@ -989,7 +987,7 @@ public class ContentResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ContentDTO> output = response.deserialize(new TypeReference<List<ContentDTO>>() {});
 
@@ -1001,7 +999,7 @@ public class ContentResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
             List<String> ownerKeys = this.owners.stream()
                 .map(OwnerDTO::getKey)
                 .toList();
@@ -1028,7 +1026,7 @@ public class ContentResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ContentDTO> output = response.deserialize(new TypeReference<List<ContentDTO>>() {});
 
@@ -1039,23 +1037,23 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOrderField() {
+        void shouldFailWithInvalidOrderField() {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("sort_by", "invalid field")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @Test
-        public void shouldFailWithInvalidOrderDirection() {
+        void shouldFailWithInvalidOrderDirection() {
             Response response = Request.from(this.adminClient)
                 .setPath(QUERY_PATH)
                 .addQueryParam("order", "invalid order")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         // These tests verify the definition of "active" is properly implemented, ensuring "active" is
@@ -1066,7 +1064,7 @@ public class ContentResourceSpecTest {
         // that is a descendant of a product attached to a non-future pool that hasn't yet expired.
 
         @Test
-        public void shouldOnlySelectActiveProductsFromActivePools() {
+        void shouldOnlySelectActiveProductsFromActivePools() {
             // "active" only considers pools which have started but have not yet expired -- that is:
             // (start time < now() < end time)
             OwnerDTO owner = this.createOwner("test_org");
@@ -1118,7 +1116,7 @@ public class ContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
+        void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
             // "active" includes descendants of products attached to an active pool
             OwnerDTO owner = this.createOwner("test_org");
 

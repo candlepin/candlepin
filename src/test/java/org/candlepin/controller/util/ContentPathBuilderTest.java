@@ -15,8 +15,8 @@
 
 package org.candlepin.controller.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Environment;
 import org.candlepin.model.Owner;
@@ -49,7 +49,7 @@ class ContentPathBuilderTest {
 
         String fullContentPath = prefix.build(ENV_ID, contentPath);
 
-        assertEquals(expected, fullContentPath);
+        assertThat(fullContentPath).isEqualTo(expected);
     }
 
     public static Stream<Arguments> contentPathParams() {
@@ -79,7 +79,7 @@ class ContentPathBuilderTest {
 
         String fullContentPath = prefix.build(ENV_ID, contentPath);
 
-        assertEquals(expected, fullContentPath);
+        assertThat(fullContentPath).isEqualTo(expected);
     }
 
     public static Stream<Arguments> fullUrlContentPaths() {
@@ -110,7 +110,7 @@ class ContentPathBuilderTest {
 
         String fullContentPath = prefix.build(ENV_ID, contentPath);
 
-        assertEquals(expected, fullContentPath);
+        assertThat(fullContentPath).isEqualTo(expected);
     }
 
     public static Stream<Arguments> fullUrlEnvPrefixes() {
@@ -123,7 +123,7 @@ class ContentPathBuilderTest {
 
     @ParameterizedTest
     @MethodSource("trailingSlashes")
-    public void shouldHandleTrailingSlash(String ownerPrefix, String envPrefix, String contentPath,
+    void shouldHandleTrailingSlash(String ownerPrefix, String envPrefix, String contentPath,
         String expected) {
         Owner owner = new Owner().setContentPrefix(ownerPrefix);
         Environment environment = createEnvironment(envPrefix);
@@ -131,7 +131,7 @@ class ContentPathBuilderTest {
 
         String fullContentPath = prefix.build(ENV_ID, contentPath);
 
-        assertEquals(expected, fullContentPath);
+        assertThat(fullContentPath).isEqualTo(expected);
     }
 
     public static Stream<Arguments> trailingSlashes() {
@@ -146,7 +146,7 @@ class ContentPathBuilderTest {
 
     @ParameterizedTest
     @MethodSource("leadingSlashes")
-    public void shouldHandleLeadingSlash(String ownerPrefix, String envPrefix, String contentPath,
+    void shouldHandleLeadingSlash(String ownerPrefix, String envPrefix, String contentPath,
         String expected) {
         Owner owner = new Owner().setContentPrefix(ownerPrefix);
         Environment environment = createEnvironment(envPrefix);
@@ -154,7 +154,7 @@ class ContentPathBuilderTest {
 
         String fullContentPath = prefix.build(ENV_ID, contentPath);
 
-        assertEquals(expected, fullContentPath);
+        assertThat(fullContentPath).isEqualTo(expected);
     }
 
     public static Stream<Arguments> leadingSlashes() {
@@ -168,28 +168,28 @@ class ContentPathBuilderTest {
     }
 
     @Test
-    public void shouldHandleNulls() {
+    void shouldHandleNulls() {
         Owner owner = new Owner().setContentPrefix(OWNER_1);
         Environment environment = createEnvironment(ENV_1);
         ContentPathBuilder prefix = ContentPathBuilder.from(owner, List.of(environment));
 
-        assertThrows(IllegalArgumentException.class, () -> prefix.build(ENV_ID, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> prefix.build(ENV_ID, null));
     }
 
     @Test
-    public void shouldHandleEnvNamePlaceholder() {
+    void shouldHandleEnvNamePlaceholder() {
         Owner owner = new Owner().setContentPrefix(OWNER_1);
         Environment environment = createEnvironment("/env/$env");
         ContentPathBuilder prefix = ContentPathBuilder.from(owner, List.of(environment));
 
         String fullContentPath = prefix.build(ENV_ID, "/$env/content");
 
-        assertEquals("/org1/orgprefix/env/env_name/env_name/content", fullContentPath);
+        assertThat(fullContentPath).isEqualTo("/org1/orgprefix/env/env_name/env_name/content");
     }
 
     @ParameterizedTest
     @MethodSource("urlEncoding")
-    public void shouldHandleUrlEncoding(String ownerPrefix, String envPrefix, String contentPath,
+    void shouldHandleUrlEncoding(String ownerPrefix, String envPrefix, String contentPath,
         String expected) {
         Owner owner = new Owner().setContentPrefix(ownerPrefix);
         Environment environment = createEnvironment(envPrefix);
@@ -197,7 +197,7 @@ class ContentPathBuilderTest {
 
         String fullContentPath = prefix.build(ENV_ID, contentPath);
 
-        assertEquals(expected, fullContentPath);
+        assertThat(fullContentPath).isEqualTo(expected);
     }
 
     public static Stream<Arguments> urlEncoding() {

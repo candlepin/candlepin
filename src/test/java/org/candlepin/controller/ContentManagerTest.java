@@ -15,13 +15,7 @@
 package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
@@ -52,11 +46,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 
-
 /**
  * ContentManagerTest
  */
-public class ContentManagerTest extends DatabaseTestFixture {
+class ContentManagerTest extends DatabaseTestFixture {
 
     // TODO: Maybe move this to something like org.candlepin.test.CandlepinMatchers?
     private static class CollectionContentMatcher<T> implements ArgumentMatcher<Collection> {
@@ -93,7 +86,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
     private ProductManager productManager;
 
     @BeforeEach
-    public void setup() throws Exception {
+    void setup() throws Exception {
         this.mockContentAccessManager = mock(ContentAccessManager.class);
         this.mockEntCertService = mock(EntitlementCertificateService.class);
 
@@ -130,7 +123,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateContent() {
+    void testCreateContent() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Date initialLastContentUpdate = owner.getLastContentUpdate();
         Content content = TestUtil.createContent("c1", "content-1")
@@ -139,16 +132,16 @@ public class ContentManagerTest extends DatabaseTestFixture {
             .setType("test-test")
             .setVendor("test-vendor");
 
-        assertNull(this.contentCurator.getContentById(owner.getKey(), content.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isNull();
 
         Content output = this.contentManager.createContent(owner, content);
 
-        assertEquals(output, this.contentCurator.getContentById(owner.getKey(), content.getId()));
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isEqualTo(output);
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
     }
 
     @Test
-    public void testCreateContentThatAlreadyExists() {
+    void createContentThatAlreadyExists() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey())
@@ -159,15 +152,15 @@ public class ContentManagerTest extends DatabaseTestFixture {
         Content output = this.contentManager.createContent(owner, content);
 
         // Verify the creation worked
-        assertNotNull(output);
-        assertEquals(output, this.contentCurator.getContentById(owner.getKey(), content.getId()));
+        assertThat(output).isNotNull();
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isEqualTo(output);
 
         // This should fail, since it already exists
-        assertThrows(IllegalStateException.class, () -> this.contentManager.createContent(owner, content));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.contentManager.createContent(owner, content));
     }
 
     @Test
-    public void testCreateContentInOrgUsingLongKey() {
+    void createContentInOrgUsingLongKey() {
         Owner owner = this.createOwner("test-owner".repeat(25));
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey())
@@ -175,15 +168,15 @@ public class ContentManagerTest extends DatabaseTestFixture {
             .setType("test-test")
             .setVendor("test-vendor");
 
-        assertNull(this.contentCurator.getContentById(owner.getKey(), content.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isNull();
 
         Content output = this.contentManager.createContent(owner, content);
 
-        assertEquals(output, this.contentCurator.getContentById(owner.getKey(), content.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isEqualTo(output);
     }
 
     @Test
-    public void testUpdateContentNoChange() {
+    void updateContentNoChange() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey());
@@ -197,15 +190,15 @@ public class ContentManagerTest extends DatabaseTestFixture {
         clone.setUuid(null);
         Content output = this.contentManager.updateContent(owner, content, clone, true);
 
-        assertEquals(output.getUuid(), content.getUuid());
-        assertEquals(output, content);
+        assertThat(content.getUuid()).isEqualTo(output.getUuid());
+        assertThat(content).isEqualTo(output);
 
         verifyNoInteractions(this.mockEntCertService);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"false", "true"})
-    public void testUpdateContent(boolean regenCerts) {
+    @ValueSource(strings = { "false", "true" })
+    void updateContent(boolean regenCerts) {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Date initialLastContentUpdate = owner.getLastContentUpdate();
         Content content = TestUtil.createContent("c1", "content-1")
@@ -219,9 +212,9 @@ public class ContentManagerTest extends DatabaseTestFixture {
         Content update = TestUtil.createContent("c1", "new content name");
         Content output = this.contentManager.updateContent(owner, content, update, regenCerts);
 
-        assertEquals(output.getName(), update.getName());
-        assertNotNull(this.contentCurator.getContentById(owner.getKey(), content.getId()));
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(update.getName()).isEqualTo(output.getName());
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isNotNull();
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
 
         if (regenCerts) {
             verify(this.mockEntCertService, times(1)).regenerateCertificatesOf(
@@ -235,14 +228,13 @@ public class ContentManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateContentThatDoesntExist() {
+    void updateContentThatDoesntExist() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey());
         Content update = TestUtil.createContent("c1", "new_name");
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.contentManager.updateContent(owner, content, update, false));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.contentManager.updateContent(owner, content, update, false)).actual();
 
         assertThat(throwable.getMessage())
             .isNotNull()
@@ -250,29 +242,28 @@ public class ContentManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRemoveContent() {
+    void removeContent() {
         Owner owner = this.createOwner("test-owner-1", "Test Owner 1");
         Date initialLastContentUpdate = owner.getLastContentUpdate();
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey());
         content = this.createContent(content);
 
-        assertNotNull(content.getUuid());
-        assertNotNull(this.contentCurator.get(content.getUuid()));
+        assertThat(content.getUuid()).isNotNull();
+        assertThat(this.contentCurator.get(content.getUuid())).isNotNull();
 
         this.contentManager.removeContent(owner, content);
 
-        assertNull(this.contentCurator.get(content.getUuid()));
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(this.contentCurator.get(content.getUuid())).isNull();
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
     }
 
     @Test
-    public void testRemoveContentThatDoesntExist() {
+    void removeContentThatDoesntExist() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1", "content-1");
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.contentManager.removeContent(owner, content));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.contentManager.removeContent(owner, content)).actual();
 
         assertThat(throwable.getMessage())
             .isNotNull()
@@ -280,7 +271,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRemoveContentWontRemoveContentHavingASingleParentProducts() {
+    void removeContentWontRemoveContentHavingASingleParentProducts() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey());
@@ -289,19 +280,17 @@ public class ContentManagerTest extends DatabaseTestFixture {
         Product parent = this.createProduct().addContent(content, true);
         this.productCurator.merge(parent);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.contentManager.removeContent(owner, content));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.contentManager.removeContent(owner, content)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Content is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.contentCurator.get(content.getUuid()));
+        assertThat(this.contentCurator.get(content.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveContentWontRemoveContentHavingMultipleParentProducts() {
+    void removeContentWontRemoveContentHavingMultipleParentProducts() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1", "content-1")
             .setNamespace(owner.getKey());
@@ -314,15 +303,13 @@ public class ContentManagerTest extends DatabaseTestFixture {
         Product parent3 = this.createProduct().addContent(content, true);
         this.productCurator.merge(parent3);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.contentManager.removeContent(owner, content));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.contentManager.removeContent(owner, content)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Content is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.contentCurator.get(content.getUuid()));
+        assertThat(this.contentCurator.get(content.getUuid())).isNotNull();
     }
 
     protected static Stream<Arguments> equalityTestParameterProvider() {
@@ -372,7 +359,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("equalityTestParameterProvider")
-    public void testIsChangedByDetectsNonNullChanges(String propertyName, Object initialValue,
+    void isChangedByDetectsNonNullChanges(String propertyName, Object initialValue,
         Object updatedValue) throws Exception {
 
         Method[] methods = getAccessorAndMutator(Content.class, propertyName, initialValue.getClass());
@@ -385,12 +372,12 @@ public class ContentManagerTest extends DatabaseTestFixture {
         this.mockAccessor(update, propertyName, updatedValue);
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("equalityTestParameterProvider")
-    public void testIsChangedByIgnoresIdenticalValues(String propertyName, Object initialValue,
+    void isChangedByIgnoresIdenticalValues(String propertyName, Object initialValue,
         Object updatedValue) throws Exception {
 
         Method[] methods = getAccessorAndMutator(Content.class, propertyName, initialValue.getClass());
@@ -403,12 +390,12 @@ public class ContentManagerTest extends DatabaseTestFixture {
         this.mockAccessor(update, propertyName, initialValue);
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("equalityTestParameterProvider")
-    public void testIsChangedByIgnoresNullUpstreamFields(String propertyName, Object initialValue,
+    void isChangedByIgnoresNullUpstreamFields(String propertyName, Object initialValue,
         Object updatedValue) throws Exception {
 
         Method[] methods = getAccessorAndMutator(Content.class, propertyName, initialValue.getClass());
@@ -420,7 +407,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
         mutator.invoke(entity, initialValue);
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     protected static Stream<Arguments> emptyAsNullFieldProvider() {
@@ -434,7 +421,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("emptyAsNullFieldProvider")
-    public void testIsChangedByHandlesSpecialEmptyFields(String propertyName) throws Exception {
+    void isChangedByHandlesSpecialEmptyFields(String propertyName) throws Exception {
         Method[] methods = getAccessorAndMutator(Content.class, propertyName, String.class);
         Method mutator = methods[1];
 
@@ -444,7 +431,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
         ContentInfo update = this.mockAccessor(this.mockContentInfo(), propertyName, "");
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     protected static Stream<Arguments> standardStringFieldProvider() {
@@ -459,7 +446,7 @@ public class ContentManagerTest extends DatabaseTestFixture {
     // fields.
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("standardStringFieldProvider")
-    public void testIsChangedByLimitsApplicationOfEmptyStringBehavior(String propertyName) throws Exception {
+    void isChangedByLimitsApplicationOfEmptyStringBehavior(String propertyName) throws Exception {
         Method[] methods = getAccessorAndMutator(Content.class, propertyName, String.class);
         Method mutator = methods[1];
 
@@ -469,13 +456,13 @@ public class ContentManagerTest extends DatabaseTestFixture {
         ContentInfo update = this.mockAccessor(this.mockContentInfo(), propertyName, "");
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     // The required/modified products tests need special attention due to the default behavior of
     // the content object on that field (never return null).
     @Test
-    public void testIsChangedByDetectsChangesInRequiredProducts() {
+    void isChangedByDetectsChangesInRequiredProducts() {
         Content entity = new Content("test_content");
         ContentInfo update = this.mockContentInfo();
 
@@ -483,11 +470,11 @@ public class ContentManagerTest extends DatabaseTestFixture {
         doReturn(List.of("1", "2", "3")).when(update).getRequiredProductIds();
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testIsChangedByDetectsChangesInRequiredProductsWithEmptyList() {
+    void isChangedByDetectsChangesInRequiredProductsWithEmptyList() {
         Content entity = new Content("test_content");
         ContentInfo update = this.mockContentInfo();
 
@@ -495,11 +482,11 @@ public class ContentManagerTest extends DatabaseTestFixture {
         doReturn(List.of()).when(update).getRequiredProductIds();
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testIsChangedByIgnoresUnchangedRequiredProductsField() {
+    void isChangedByIgnoresUnchangedRequiredProductsField() {
         Content entity = new Content("test_content");
         ContentInfo update = this.mockContentInfo();
 
@@ -507,11 +494,11 @@ public class ContentManagerTest extends DatabaseTestFixture {
         doReturn(List.of("a", "b", "c")).when(update).getRequiredProductIds();
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testIsChangedByIgnoresNullRequiredProductsField() {
+    void isChangedByIgnoresNullRequiredProductsField() {
         Content entity = new Content("test_content");
         ContentInfo update = this.mockContentInfo();
 
@@ -519,6 +506,6 @@ public class ContentManagerTest extends DatabaseTestFixture {
         doReturn(null).when(update).getRequiredProductIds();
 
         boolean result = ContentManager.isChangedBy(entity, update);
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 }

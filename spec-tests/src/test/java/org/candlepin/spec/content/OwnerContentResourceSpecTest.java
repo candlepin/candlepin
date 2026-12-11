@@ -20,9 +20,6 @@ import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThat
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -139,7 +136,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingContents() {
+    void shouldPopulateGeneratedFieldsWhenCreatingContents() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -151,7 +148,6 @@ class OwnerContentResourceSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -167,7 +163,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldUpdateGeneratedFieldsWhenUpdatingOwnerContents() throws Exception {
+    void shouldUpdateGeneratedFieldsWhenUpdatingOwnerContents() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         ContentDTO entity = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -195,7 +191,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowSuperAdminsToCreateContent() throws Exception {
+    void shouldAllowSuperAdminsToCreateContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -218,7 +214,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowCreatingProductsInOrgsWithLongKeys() {
+    void shouldAllowCreatingProductsInOrgsWithLongKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random()
             .key(StringUtil.random("test_org-", 245, StringUtil.CHARSET_NUMERIC_HEX)));
@@ -250,7 +246,7 @@ class OwnerContentResourceSpecTest {
 
     @ParameterizedTest
     @MethodSource("criticalContentStringFieldsAndValues")
-    public void shouldRequireCriticalStringFieldsAreValidWhenCreatingContent(String fieldName, String value)
+    void shouldRequireCriticalStringFieldsAreValidWhenCreatingContent(String fieldName, String value)
         throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -278,13 +274,12 @@ class OwnerContentResourceSpecTest {
             .returns(400, Response::getCode);
 
         assertThat(response.getBodyAsString())
-            .isNotNull()
             .contains(fieldName + " cannot be null or empty");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"label", "name", "type", "vendor"})
-    public void shouldRequireCriticalFieldsArePopulatedWhenCreatingContent(String fieldName)
+    @ValueSource(strings = { "label", "name", "type", "vendor" })
+    void shouldRequireCriticalFieldsArePopulatedWhenCreatingContent(String fieldName)
         throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -312,14 +307,13 @@ class OwnerContentResourceSpecTest {
             .returns(400, Response::getCode);
 
         assertThat(response.getBodyAsString())
-            .isNotNull()
             .contains(fieldName + " cannot be null or empty");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"type", "label", "name", "vendor", "contentUrl", "requiredTags", "releaseVer",
-        "gpgUrl", "arches"})
-    public void shouldValidateMaxLengthOfFieldsOnCreate(String fieldName) throws Exception {
+    @ValueSource(strings = { "type", "label", "name", "vendor", "contentUrl", "requiredTags", "releaseVer",
+        "gpgUrl", "arches" })
+    void shouldValidateMaxLengthOfFieldsOnCreate(String fieldName) throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = OwnerContentResourceSpecTest.this.createOwner(adminClient);
         ContentDTO content = this.getFullyPopulatedContent();
@@ -339,15 +333,14 @@ class OwnerContentResourceSpecTest {
             .returns(400, Response::getCode);
 
         assertThat(response.getBodyAsString())
-            .isNotNull()
             .contains(fieldName)
             .contains("size must be between");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"type", "label", "name", "vendor", "contentUrl", "requiredTags", "releaseVer",
-        "gpgUrl", "arches"})
-    public void shouldValidateMaxLengthOfFieldsOnBatchCreate(String fieldName) throws Exception {
+    @ValueSource(strings = { "type", "label", "name", "vendor", "contentUrl", "requiredTags", "releaseVer",
+        "gpgUrl", "arches" })
+    void shouldValidateMaxLengthOfFieldsOnBatchCreate(String fieldName) throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = OwnerContentResourceSpecTest.this.createOwner(adminClient);
         ContentDTO content = this.getFullyPopulatedContent();
@@ -367,13 +360,12 @@ class OwnerContentResourceSpecTest {
             .returns(400, Response::getCode);
 
         assertThat(response.getBodyAsString())
-            .isNotNull()
             .contains(fieldName)
             .contains("size must be between");
     }
 
     @Test
-    public void shouldNotAllowCreatingContentWithInvalidIDs() {
+    void shouldNotAllowCreatingContentWithInvalidIDs() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -388,7 +380,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowCreatingContentInBatchesWithInvalidIDs() {
+    void shouldNotAllowCreatingContentInBatchesWithInvalidIDs() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -407,7 +399,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowOrgAdminsToCreateContent() throws Exception {
+    void shouldNotAllowOrgAdminsToCreateContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -416,7 +408,7 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumersToCreateContent() throws Exception {
+    void shouldNotAllowConsumersToCreateContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -425,46 +417,46 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowSuperAdminsToFetchContent() throws Exception {
+    void shouldAllowSuperAdminsToFetchContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         ContentDTO fetched = adminClient.ownerContent().getContentById(owner.getKey(), created.getId());
-        assertNotNull(fetched);
-        assertEquals(created, fetched);
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).isEqualTo(created);
     }
 
     @Test
-    public void shouldAllowOrgAdminsToFetchContent() throws Exception {
+    void shouldAllowOrgAdminsToFetchContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         ApiClient orgAdminClient = this.createOrgAdminClient(adminClient, owner);
         ContentDTO fetched = orgAdminClient.ownerContent().getContentById(owner.getKey(), created.getId());
-        assertNotNull(fetched);
-        assertEquals(created, fetched);
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).isEqualTo(created);
     }
 
     @Test
-    public void shouldNotAllowConsumersToFetchContent() throws Exception {
+    void shouldNotAllowConsumersToFetchContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         ApiClient consumerClient = this.createConsumerClient(adminClient, owner);
         assertForbidden(() -> consumerClient.ownerContent().getContentById(owner.getKey(), created.getId()));
     }
 
     @Test
-    public void shouldAllowSuperAdminsToUpdateContent() throws Exception {
+    void shouldAllowSuperAdminsToUpdateContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -490,7 +482,7 @@ class OwnerContentResourceSpecTest {
             .metadataExpire(Long.parseLong(cid));
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), content);
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         Set<String> updatedModifiedProductIds = Set.of(
             "mpi1-" + cid + "-updated",
@@ -514,7 +506,7 @@ class OwnerContentResourceSpecTest {
         ContentDTO updated = adminClient.ownerContent().updateContent(owner.getKey(), contentUpdate.getId(),
             contentUpdate);
 
-        assertNotNull(updated);
+        assertThat(updated).isNotNull();
 
         // Impl note:
         // We can't do a raw equality check since our generated content won't have a value for the
@@ -528,24 +520,24 @@ class OwnerContentResourceSpecTest {
             .created(updated.getCreated())
             .updated(updated.getUpdated());
 
-        assertEquals(content, created);
-        assertEquals(contentUpdate, updated);
-        assertNotEquals(created, updated);
+        assertThat(created).isEqualTo(content);
+        assertThat(updated).isEqualTo(contentUpdate);
+        assertThat(updated).isNotEqualTo(created);
 
         ContentDTO fetched = adminClient.ownerContent().getContentById(owner.getKey(), updated.getId());
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         // Same deal here, but we've already set the fields to what they should be upstream
-        assertEquals(contentUpdate, fetched);
+        assertThat(fetched).isEqualTo(contentUpdate);
     }
 
     @Test
-    public void shouldNotAllowUpdatingIDFields() throws Exception {
+    void shouldNotAllowUpdatingIDFields() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         // Cache the ID since we're about to clobber it
         String id = created.getId();
@@ -556,37 +548,36 @@ class OwnerContentResourceSpecTest {
             .id("updated_id");
 
         ContentDTO updated = adminClient.ownerContent().updateContent(owner.getKey(), id, update);
-        assertNotNull(updated);
+        assertThat(updated).isNotNull();
 
         // Both DTOs should be identical yet, since the fields changed aren't changeable
-        assertEquals(created, updated);
+        assertThat(updated).isEqualTo(created);
 
         ContentDTO fetched = adminClient.ownerContent().getContentById(owner.getKey(), id);
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         // Same here; should still be identical
-        assertEquals(created, fetched);
-        assertEquals(updated, fetched);
+        assertThat(fetched).isEqualTo(created);
+        assertThat(fetched).isEqualTo(updated);
     }
 
     @Test
-    public void shouldUpdateProductsWhenAttachedContentChanges() throws Exception {
+    void shouldUpdateProductsWhenAttachedContentChanges() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO content = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(content);
+        assertThat(content).isNotNull();
 
         ProductDTO product = adminClient.ownerProducts()
             .createProduct(owner.getKey(), Products.random());
-        assertNotNull(product);
+        assertThat(product).isNotNull();
 
         product = adminClient.ownerProducts()
             .addContentToProduct(owner.getKey(), product.getId(), content.getId(), true);
-        assertNotNull(product);
+        assertThat(product).isNotNull();
 
         assertThat(product.getProductContent())
-            .isNotNull()
             .hasSize(1)
             .map(ProductContentDTO::getContent)
             .contains(content);
@@ -597,29 +588,28 @@ class OwnerContentResourceSpecTest {
         ContentDTO updatedContent = adminClient.ownerContent()
             .updateContent(owner.getKey(), content.getId(), update);
 
-        assertNotNull(updatedContent);
-        assertNotEquals(content, updatedContent);
+        assertThat(updatedContent).isNotNull();
+        assertThat(updatedContent).isNotEqualTo(content);
 
         ProductDTO updatedProduct = adminClient.ownerProducts()
             .getProductById(owner.getKey(), product.getId());
 
-        assertNotNull(updatedProduct);
-        assertNotEquals(product, updatedProduct);
+        assertThat(updatedProduct).isNotNull();
+        assertThat(updatedProduct).isNotEqualTo(product);
 
         assertThat(updatedProduct.getProductContent())
-            .isNotNull()
             .hasSize(1)
             .map(ProductContentDTO::getContent)
             .contains(updatedContent);
     }
 
     @Test
-    public void shouldNotAllowOrgAdminsToUpdateContent() throws Exception {
+    void shouldNotAllowOrgAdminsToUpdateContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         created.setName("updated content");
 
@@ -629,12 +619,12 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumersToUpdateContent() throws Exception {
+    void shouldNotAllowConsumersToUpdateContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         created.setName("updated content");
 
@@ -644,16 +634,16 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowSuperAdminsToRemoveContent() throws Exception {
+    void shouldAllowSuperAdminsToRemoveContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         ContentDTO fetched = adminClient.ownerContent().getContentById(owner.getKey(), created.getId());
-        assertNotNull(fetched);
-        assertEquals(created, fetched);
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).isEqualTo(created);
 
         adminClient.ownerContent().removeContent(owner.getKey(), created.getId());
 
@@ -661,31 +651,31 @@ class OwnerContentResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowOrgAdminsToRemoveContent() throws Exception {
+    void shouldNotAllowOrgAdminsToRemoveContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         ApiClient orgAdminClient = this.createOrgAdminClient(adminClient, owner);
         assertForbidden(() -> orgAdminClient.ownerContent().removeContent(owner.getKey(), created.getId()));
     }
 
     @Test
-    public void shouldNotAllowConsumersToRemoveContent() throws Exception {
+    void shouldNotAllowConsumersToRemoveContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         ContentDTO created = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         ApiClient consumerClient = this.createConsumerClient(adminClient, owner);
         assertForbidden(() -> consumerClient.ownerContent().removeContent(owner.getKey(), created.getId()));
     }
 
     @Test
-    public void shouldNotAllowRemovingContentAttachedToAProduct() throws Exception {
+    void shouldNotAllowRemovingContentAttachedToAProduct() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -694,7 +684,6 @@ class OwnerContentResourceSpecTest {
             .addProductContentItem(Contents.toProductContent(content, true)));
 
         assertThat(product.getProductContent())
-            .isNotNull()
             .hasSize(1)
             .map(ProductContentDTO::getContent)
             .contains(content);
@@ -714,31 +703,30 @@ class OwnerContentResourceSpecTest {
             .getProductById(owner.getKey(), product.getId());
 
         assertThat(updatedProduct.getProductContent())
-            .isNotNull()
             .hasSize(1)
             .map(ProductContentDTO::getContent)
             .contains(content);
     }
 
     @Test
-    public void shouldForceRegenerationOfEntitlementsProvidingChangedContent() throws Exception {
+    void shouldForceRegenerationOfEntitlementsProvidingChangedContent() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         // Create a pool to consume
         ContentDTO content = adminClient.ownerContent().createContent(owner.getKey(), Contents.random());
-        assertNotNull(content);
+        assertThat(content).isNotNull();
 
         ProductDTO product = adminClient.ownerProducts()
             .createProduct(owner.getKey(), Products.random());
-        assertNotNull(product);
+        assertThat(product).isNotNull();
 
         product = adminClient.ownerProducts()
             .addContentToProduct(owner.getKey(), product.getId(), content.getId(), true);
-        assertNotNull(product);
+        assertThat(product).isNotNull();
 
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.randomUpstream(product));
-        assertNotNull(pool);
+        assertThat(pool).isNotNull();
 
         // Create a consumer and consume it
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -746,13 +734,13 @@ class OwnerContentResourceSpecTest {
 
         String output = consumerClient.consumers()
             .bind(consumer.getUuid(), pool.getId(), null, 1, null, null, false, null, null);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         List<CertificateSerialDTO> certSerials1 = consumerClient.consumers()
             .getEntitlementCertificateSerials(consumer.getUuid());
 
-        assertNotNull(certSerials1);
-        assertEquals(1, certSerials1.size());
+        assertThat(certSerials1).isNotNull();
+        assertThat(certSerials1).hasSize(1);
 
         // Update the content
         ContentDTO contentUpdate = Contents.copy(content)
@@ -761,32 +749,32 @@ class OwnerContentResourceSpecTest {
         ContentDTO updatedContent = adminClient.ownerContent()
             .updateContent(owner.getKey(), contentUpdate.getId(), contentUpdate);
 
-        assertNotNull(updatedContent);
-        assertNotEquals(content, updatedContent);
+        assertThat(updatedContent).isNotNull();
+        assertThat(updatedContent).isNotEqualTo(content);
 
         // Ensure the consumer's entitlement will be regenerated (whenever)
         List<CertificateSerialDTO> certSerials2 = consumerClient.consumers()
             .getEntitlementCertificateSerials(consumer.getUuid());
 
-        assertNotNull(certSerials2);
-        assertEquals(1, certSerials2.size());
+        assertThat(certSerials2).isNotNull();
+        assertThat(certSerials2).hasSize(1);
 
         CertificateSerialDTO certSerial1 = certSerials1.get(0);
         CertificateSerialDTO certSerial2 = certSerials2.get(0);
 
-        assertNotEquals(certSerial1.getSerial(), certSerial2.getSerial());
+        assertThat(certSerial2.getSerial()).isNotEqualTo(certSerial1.getSerial());
     }
 
     @Nested
     @OnlyInHosted
     @TestInstance(Lifecycle.PER_CLASS)
-    public class LockedEntityTests {
+    class LockedEntityTests {
 
         private OwnerDTO owner;
         private ContentDTO targetEntity;
 
         @BeforeAll
-        public void setup() throws Exception {
+        void setup() throws Exception {
             // Create an upstream product, attach some content, attach it to a subscription, and
             // then refresh to pull it down as a "locked" content.
             ApiClient adminClient = ApiClients.admin();
@@ -811,20 +799,20 @@ class OwnerContentResourceSpecTest {
             adminClient.hosted().createSubscription(subscription, true);
 
             this.owner = adminClient.owners().createOwner(owner);
-            assertNotNull(this.owner);
-            assertEquals(owner.getKey(), this.owner.getKey());
+            assertThat(this.owner).isNotNull();
+            assertThat(this.owner.getKey()).isEqualTo(owner.getKey());
 
             AsyncJobStatusDTO job = adminClient.owners().refreshPools(owner.getKey(), false);
             job = adminClient.jobs().waitForJob(job);
-            assertEquals("FINISHED", job.getState());
+            assertThat(job.getState()).isEqualTo("FINISHED");
 
             this.targetEntity = adminClient.ownerContent().getContentById(owner.getKey(), content.getId());
-            assertNotNull(this.targetEntity);
-            assertEquals(content.getId(), this.targetEntity.getId());
+            assertThat(this.targetEntity).isNotNull();
+            assertThat(this.targetEntity.getId()).isEqualTo(content.getId());
         }
 
         @Test
-        public void shouldNotAllowUpdatingLockedContent() throws Exception {
+        void shouldNotAllowUpdatingLockedContent() throws Exception {
             ApiClient adminClient = ApiClients.admin();
 
             ContentDTO update = Contents.copy(this.targetEntity)
@@ -836,7 +824,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldNotAllowDeletingLockedContent() throws Exception {
+        void shouldNotAllowDeletingLockedContent() throws Exception {
             ApiClient adminClient = ApiClients.admin();
 
             assertForbidden(() -> adminClient.ownerContent()
@@ -854,12 +842,12 @@ class OwnerContentResourceSpecTest {
      */
     @Test
     @SuppressWarnings("MethodLength")
-    public void shouldPermitSafeParallelModification() throws Exception {
+    void shouldPermitSafeParallelModification() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
         EnvironmentDTO env = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
-        assertNotNull(env);
+        assertThat(env).isNotNull();
 
         int products = 10;  // number of products to create
         int content = 3;    // number of content to create per product
@@ -873,7 +861,7 @@ class OwnerContentResourceSpecTest {
                 .id(String.format("prod_%d", pcount));
 
             pdto = adminClient.ownerProducts().createProduct(owner.getKey(), pdto);
-            assertNotNull(pdto);
+            assertThat(pdto).isNotNull();
 
             for (int ccount = 0; ccount < content; ++ccount) {
                 // Create content
@@ -881,7 +869,7 @@ class OwnerContentResourceSpecTest {
                     .id(String.format("%s-cont_%d", pdto.getId(), ccount));
 
                 cdto = adminClient.ownerContent().createContent(owner.getKey(), cdto);
-                assertNotNull(cdto);
+                assertThat(cdto).isNotNull();
 
                 // Promote it in the environment
                 ContentToPromoteDTO promotion = new ContentToPromoteDTO()
@@ -954,10 +942,10 @@ class OwnerContentResourceSpecTest {
                     if (current - prev >= minChanges) {
                         AsyncJobStatusDTO orphanCleanupJob = adminClient.jobs()
                             .scheduleJob("OrphanCleanupJob");
-                        assertNotNull(orphanCleanupJob);
+                        assertThat(orphanCleanupJob).isNotNull();
 
                         orphanCleanupJob = adminClient.jobs().waitForJob(orphanCleanupJob);
-                        assertEquals("FINISHED", orphanCleanupJob.getState());
+                        assertThat(orphanCleanupJob.getState()).isEqualTo("FINISHED");
 
                         prev = current;
                     }
@@ -988,10 +976,9 @@ class OwnerContentResourceSpecTest {
 
         // Verify environment still lists our expected content
         env = adminClient.environments().getEnvironment(env.getId());
-        assertNotNull(env);
+        assertThat(env).isNotNull();
 
         assertThat(env.getEnvironmentContent())
-            .isNotNull()
             .hasSize(contentMap.size())
             .map(EnvironmentContentDTO::getContentId)
             .containsExactlyInAnyOrderElementsOf(contentMap.keySet());
@@ -1002,11 +989,11 @@ class OwnerContentResourceSpecTest {
             Set<String> cids = entry.getValue();
 
             ProductDTO pdto = adminClient.ownerProducts().getProductById(owner.getKey(), pid);
-            assertNotNull(pdto);
+            assertThat(pdto).isNotNull();
 
             assertThat(pdto.getProductContent())
                 .isNotNull()
-                .hasSize(cids.size())
+                .hasSameSizeAs(cids)
                 .map(ProductContentDTO::getContent)
                 .map(ContentDTO::getId)
                 .containsExactlyInAnyOrderElementsOf(cids);
@@ -1017,7 +1004,7 @@ class OwnerContentResourceSpecTest {
     @Isolated
     @TestInstance(Lifecycle.PER_CLASS)
     @Execution(ExecutionMode.SAME_THREAD)
-    public class ContentQueryTests {
+    class ContentQueryTests {
 
         private static final String QUERY_PATH = "/owners/{owner_key}/content";
 
@@ -1153,7 +1140,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @BeforeAll
-        public void setup() throws Exception {
+        void setup() throws Exception {
             // Ensure we have our required test extensions or we'll be very broken...
             this.checkRequiredExtensions();
 
@@ -1261,7 +1248,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowQueryingWithoutAnyFilters() {
+        void shouldAllowQueryingWithoutAnyFilters() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1282,7 +1269,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldDefaultToActiveExclusiveCustomInclusive() {
+        void shouldDefaultToActiveExclusiveCustomInclusive() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1304,13 +1291,13 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOwners() {
+        void shouldFailWithInvalidOwners() {
             assertNotFound(() -> this.adminClient.ownerContent()
                 .getContentsByOwner("invalid_owner", null, null, null, null));
         }
 
         @Test
-        public void shouldAllowFilteringOnIDs() {
+        void shouldAllowFilteringOnIDs() {
             // Randomly seeded for consistency; seed itself chosen randomly
             Random rand = new Random(81451);
 
@@ -1344,7 +1331,7 @@ class OwnerContentResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_id" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidIds(String cid) {
+        void shouldAllowFilteringOnInvalidIds(String cid) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             OwnerDTO owner = this.owners.get(1);
@@ -1371,7 +1358,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringOnLabel() {
+        void shouldAllowFilteringOnLabel() {
             Random rand = new Random(54978);
 
             OwnerDTO owner = this.owners.get(1);
@@ -1405,7 +1392,7 @@ class OwnerContentResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_label" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidLabels(String label) {
+        void shouldAllowFilteringOnInvalidLabels(String label) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
             OwnerDTO owner = this.owners.get(1);
 
@@ -1430,7 +1417,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveIncluded() {
+        void shouldAllowFilteringWithActiveIncluded() {
             // This is effectively the same as no filter -- we expect everything within the org back
             OwnerDTO owner = this.owners.get(1);
 
@@ -1451,7 +1438,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExcluded() {
+        void shouldAllowFilteringWithActiveExcluded() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1473,7 +1460,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExclusive() {
+        void shouldAllowFilteringWithActiveExclusive() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1495,7 +1482,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidActiveInclusion() {
+        void shouldErrorWithInvalidActiveInclusion() {
             OwnerDTO owner = this.owners.get(1);
 
             assertBadRequest(() -> this.adminClient.ownerContent()
@@ -1503,7 +1490,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomIncluded() {
+        void shouldAllowFilteringWithCustomIncluded() {
             // This is effectively the same as no filter -- we expect everything in the org back
             OwnerDTO owner = this.owners.get(1);
 
@@ -1524,7 +1511,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExcluded() {
+        void shouldAllowFilteringWithCustomExcluded() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1546,7 +1533,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExclusive() {
+        void shouldAllowFilteringWithCustomExclusive() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1568,7 +1555,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidCustomInclusion() {
+        void shouldErrorWithInvalidCustomInclusion() {
             OwnerDTO owner = this.owners.get(1);
 
             assertBadRequest(() -> this.adminClient.ownerContent()
@@ -1576,7 +1563,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowQueryingWithMultipleFilters() {
+        void shouldAllowQueryingWithMultipleFilters() {
             Random rand = new Random(58574);
 
             OwnerDTO owner = this.owners.get(1);
@@ -1636,7 +1623,7 @@ class OwnerContentResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-        public void shouldAllowQueryingInPages(int pageSize) {
+        void shouldAllowQueryingInPages(int pageSize) {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedCids = this.productMap.values()
@@ -1660,10 +1647,10 @@ class OwnerContentResourceSpecTest {
                     .addQueryParam("custom", "exclusive")
                     .execute();
 
-                assertEquals(200, response.getCode());
+                assertThat(response.getCode()).isEqualTo(200);
 
                 List<ContentDTO> output = response.deserialize(new TypeReference<List<ContentDTO>>() {});
-                assertNotNull(output);
+                assertThat(output).isNotNull();
 
                 if (output.isEmpty()) {
                     break;
@@ -1682,7 +1669,7 @@ class OwnerContentResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPage(int page) {
+        void shouldFailWithInvalidPage(int page) {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1691,12 +1678,12 @@ class OwnerContentResourceSpecTest {
                 .addQueryParam("page", String.valueOf(page))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPageSize(int pageSize) {
+        void shouldFailWithInvalidPageSize(int pageSize) {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1705,12 +1692,12 @@ class OwnerContentResourceSpecTest {
                 .addQueryParam("per_page", String.valueOf(pageSize))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
             OwnerDTO owner = this.owners.get(1);
 
             Map<String, Comparator<ContentDTO>> comparatorMap = Map.of(
@@ -1735,7 +1722,7 @@ class OwnerContentResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ContentDTO> output = response.deserialize(new TypeReference<List<ContentDTO>>() {});
 
@@ -1747,7 +1734,7 @@ class OwnerContentResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
             OwnerDTO owner = this.owners.get(1);
 
             Map<String, Comparator<ContentDTO>> comparatorMap = Map.of(
@@ -1772,7 +1759,7 @@ class OwnerContentResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ContentDTO> output = response.deserialize(new TypeReference<List<ContentDTO>>() {});
 
@@ -1783,7 +1770,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOrderField() {
+        void shouldFailWithInvalidOrderField() {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1792,11 +1779,11 @@ class OwnerContentResourceSpecTest {
                 .addQueryParam("sort_by", "invalid field")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @Test
-        public void shouldFailWithInvalidOrderDirection() {
+        void shouldFailWithInvalidOrderDirection() {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1805,7 +1792,7 @@ class OwnerContentResourceSpecTest {
                 .addQueryParam("order", "invalid order")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         // These tests verify the definition of "active" is properly implemented, ensuring "active" is
@@ -1816,7 +1803,7 @@ class OwnerContentResourceSpecTest {
         // that is a descendant of a product attached to a non-future pool that hasn't yet expired.
 
         @Test
-        public void shouldOnlySelectActiveContentFromActivePools() {
+        void shouldOnlySelectActiveContentFromActivePools() {
             // "active" only considers pools which have started but have not yet expired -- that is:
             // (start time < now() < end time)
             OwnerDTO owner = this.createOwner("test_org");
@@ -1868,7 +1855,7 @@ class OwnerContentResourceSpecTest {
         }
 
         @Test
-        public void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
+        void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
             // "active" includes descendants of products attached to an active pool
             OwnerDTO owner = this.createOwner("test_org");
 

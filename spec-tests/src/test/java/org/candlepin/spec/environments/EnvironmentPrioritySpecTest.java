@@ -55,7 +55,7 @@ import java.util.stream.Collectors;
 
 @SpecTest
 @SuppressWarnings("indentation")
-public class EnvironmentPrioritySpecTest {
+class EnvironmentPrioritySpecTest {
 
     private static ApiClient admin;
 
@@ -69,7 +69,7 @@ public class EnvironmentPrioritySpecTest {
     private ContentDTO content3;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
@@ -86,7 +86,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenAddingHigherPriorityEnvironmentWithDifferentContent() {
+    void shouldRegenWhenAddingHigherPriorityEnvironmentWithDifferentContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -124,7 +124,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenAddingHigherPriorityEnvironmentWithDifferentContentProduction() {
+    void shouldRegenWhenAddingHigherPriorityEnvironmentWithDifferentContentProduction() {
         ProductDTO providedProduct = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         ProductDTO product = ownerClient.ownerProducts().createProduct(owner.getKey(),
@@ -164,7 +164,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldNotRegenWhenAddingLowerPriorityEnvironmentWithSameContent() {
+    void shouldNotRegenWhenAddingLowerPriorityEnvironmentWithSameContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -201,7 +201,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenAddingLowerPriorityEnvironmentWithDifferentContent() {
+    void shouldRegenWhenAddingLowerPriorityEnvironmentWithDifferentContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -238,7 +238,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldNotRegenWhenAddingEnvironmentWithoutContent() {
+    void shouldNotRegenWhenAddingEnvironmentWithoutContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -274,7 +274,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenReorderingEnvironmentsWithSameContent() {
+    void shouldRegenWhenReorderingEnvironmentsWithSameContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -312,7 +312,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldNotRegenWhenReorderingLowPriorityEnvironments() {
+    void shouldNotRegenWhenReorderingLowPriorityEnvironments() {
         EnvironmentDTO env3 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
@@ -352,7 +352,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenReorderingEnvironmentsWithoutSpecificContent() {
+    void shouldRegenWhenReorderingEnvironmentsWithoutSpecificContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         ContentDTO content4 = createContent();
@@ -394,7 +394,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenRemovingEnvironmentWihContentSameAsLowerEnvironment() {
+    void shouldRegenWhenRemovingEnvironmentWihContentSameAsLowerEnvironment() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -432,7 +432,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldNotRegenWhenRemovingEnvironmentWihContentSameAsHigherEnvironment() {
+    void shouldNotRegenWhenRemovingEnvironmentWihContentSameAsHigherEnvironment() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -470,7 +470,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldRegenWhenRemovingHighPriorityEnvironmentWithUniqueContent() {
+    void shouldRegenWhenRemovingHighPriorityEnvironmentWithUniqueContent() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         addContentToProduct(product, content1);
@@ -508,7 +508,7 @@ public class EnvironmentPrioritySpecTest {
     }
 
     @Test
-    public void shouldNotRegenWhenRemovingEnvironmentWithContentNotProvidedByEntitlement() {
+    void shouldNotRegenWhenRemovingEnvironmentWithContentNotProvidedByEntitlement() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         ContentDTO content4 = createContent();
@@ -555,7 +555,7 @@ public class EnvironmentPrioritySpecTest {
      * only '/OrgA/Env1' should be contained in 'Authorized Content URLs'.
      */
     @Test
-    public void shouldNotContainEnvironmentSubURLIfAnotherEnvironmentHasBaseUrlInSCACert() {
+    void shouldNotContainEnvironmentSubURLIfAnotherEnvironmentHasBaseUrlInSCACert() {
         OwnerDTO owner1 = admin.owners().createOwner(Owners.randomSca());
         ApiClient owner1Client = ApiClients.basic(UserUtil.createAdminUser(admin, owner1));
 

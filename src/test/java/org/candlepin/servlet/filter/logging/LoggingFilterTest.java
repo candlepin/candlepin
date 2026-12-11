@@ -14,7 +14,7 @@
  */
 package org.candlepin.servlet.filter.logging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -52,7 +52,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * LoggingFilterTest
  */
 @ExtendWith(MockitoExtension.class)
-public class LoggingFilterTest {
+class LoggingFilterTest {
 
     @Mock private HttpServletRequest request;
     @Mock private HttpServletResponse response;
@@ -68,7 +68,7 @@ public class LoggingFilterTest {
     private Appender<ILoggingEvent> mockapp;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         filter = new LoggingFilter();
 
         // prepare logger
@@ -82,7 +82,7 @@ public class LoggingFilterTest {
     }
 
     @Test
-    public void testSetHeader() throws Exception {
+    void setHeader() throws Exception {
         FilterConfig config = mock(FilterConfig.class);
         String header = "x-blorp";
         when(config.getInitParameter("header.name")).thenReturn(header);
@@ -92,11 +92,11 @@ public class LoggingFilterTest {
 
         ArgumentCaptor<String> headerName = ArgumentCaptor.forClass(String.class);
         verify(response).setHeader(headerName.capture(), anyString());
-        assertEquals(header, headerName.getValue());
+        assertThat(headerName.getValue()).isEqualTo(header);
     }
 
     @Test
-    public void testDoFilterDebugOff() throws Exception {
+    void doFilterDebugOff() throws Exception {
         filterlogger.setLevel(Level.WARN);
 
         filter.doFilter(request, response, chain);
@@ -105,7 +105,7 @@ public class LoggingFilterTest {
     }
 
     @Test
-    public void testWithHeaders() throws Exception {
+    void withHeaders() throws Exception {
         ArgumentCaptor<LoggingEvent> message = ArgumentCaptor.forClass(LoggingEvent.class);
         when(headernames.hasMoreElements()).thenReturn(Boolean.TRUE)
                                            .thenReturn(Boolean.FALSE);
@@ -118,7 +118,7 @@ public class LoggingFilterTest {
     }
 
     @Test
-    public void testWithQueryString() throws Exception {
+    void withQueryString() throws Exception {
         when(request.getQueryString()).thenReturn("foo=bar");
         ArgumentCaptor<LoggingEvent> message = ArgumentCaptor.forClass(LoggingEvent.class);
 
@@ -128,7 +128,7 @@ public class LoggingFilterTest {
     }
 
     @Test
-    public void testDoFilter() throws Exception {
+    void doFilter() throws Exception {
         filterlogger.setLevel(Level.DEBUG);
 
         final ByteArrayInputStream bais =

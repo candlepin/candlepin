@@ -14,22 +14,22 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 
-public class ValidationWarningTest {
+class ValidationWarningTest {
 
     @Test
-    public void getKey() {
+    void getKey() {
         ValidationWarning vw = new ValidationWarning("foobarbaz");
-        assertEquals("foobarbaz", vw.getResourceKey());
+        assertThat(vw.getResourceKey()).isEqualTo("foobarbaz");
     }
 
     @Test
-    public void testToString() {
+    void testToString() {
         ValidationWarning vw = new ValidationWarning("foobarbaz");
-        assertEquals("foobarbaz", vw.toString());
+        assertThat(vw).hasToString("foobarbaz");
     }
 }

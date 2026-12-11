@@ -15,8 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
@@ -48,14 +47,13 @@ import java.util.LinkedList;
 import java.util.List;
 
 
-
 /**
  * ActivationKeyContentOverrideResourceTest
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 @SuppressWarnings("checkstyle:indentation")
-public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixture {
+class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixture {
 
     @Mock
     private Principal principal;
@@ -63,7 +61,7 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     private ActivationKeyResource resource;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ResteasyContext.pushContext(Principal.class, principal);
 
         when(this.principal.canAccess(any(Object.class), any(SubResource.class), any(Access.class)))
@@ -96,7 +94,7 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     }
 
     @Test
-    public void testGetOverrides() {
+    void getOverrides() {
         ActivationKey key = this.createActivationKey();
 
         List<ActivationKeyContentOverride> overrides = this.createOverrides(key, 1, 3);
@@ -114,18 +112,18 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     }
 
     @Test
-    public void testGetOverridesEmptyList() {
+    void getOverridesEmptyList() {
         ActivationKey key = this.createActivationKey();
 
         List<ContentOverrideDTO> actual = this.resource
             .listActivationKeyContentOverrides(key.getId())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testDeleteOverrideUsingName() {
+    void deleteOverrideUsingName() {
         ActivationKey key = this.createActivationKey();
         List<ActivationKeyContentOverride> overrides = this.createOverrides(key, 1, 3);
 
@@ -148,7 +146,7 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     }
 
     @Test
-    public void testDeleteOverridesUsingContentLabel() {
+    void deleteOverridesUsingContentLabel() {
         ActivationKey key = this.createActivationKey();
         List<ActivationKeyContentOverride> overrides = this.createOverrides(key, 1, 3);
 
@@ -170,7 +168,7 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     }
 
     @Test
-    public void testDeleteAllOverridesUsingEmptyList() {
+    void deleteAllOverridesUsingEmptyList() {
         ActivationKey key = this.createActivationKey();
         this.createOverrides(key, 1, 3);
 
@@ -178,11 +176,11 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .deleteActivationKeyContentOverrides(key.getId(), Collections.emptyList())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testDeleteAllOverridesUsingEmptyContentLabel() {
+    void deleteAllOverridesUsingEmptyContentLabel() {
         ActivationKey key = this.createActivationKey();
         this.createOverrides(key, 1, 3);
 
@@ -190,11 +188,11 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .deleteActivationKeyContentOverrides(key.getId(), Collections.emptyList())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testAddOverride() {
+    void addOverride() {
         ActivationKey activationkey = this.createActivationKey();
 
         ContentOverrideDTO dto1 = new ContentOverrideDTO()
@@ -226,7 +224,7 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     }
 
     @Test
-    public void testAddOverrideOverwritesExistingWhenMatched() {
+    void addOverrideOverwritesExistingWhenMatched() {
         ActivationKey activationkey = this.createActivationKey();
 
         ContentOverrideDTO dto1 = new ContentOverrideDTO()
@@ -259,19 +257,18 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithNoParent() {
+    void addOverrideFailsValidationWithNoParent() {
         ContentOverrideDTO dto = new ContentOverrideDTO()
             .contentLabel("test_label")
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(null, List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(null, List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyLabel(String label) {
+    void addOverrideFailsValidationWithNullOrEmptyLabel(String label) {
         ActivationKey activationkey = this.createActivationKey();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -279,12 +276,11 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongLabel() {
+    void addOverrideFailsValidationWithLongLabel() {
         ActivationKey activationkey = this.createActivationKey();
 
         String longString = "a".repeat(ContentOverride.MAX_NAME_AND_LABEL_LENGTH + 1);
@@ -294,13 +290,12 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyName(String name) {
+    void addOverrideFailsValidationWithNullOrEmptyName(String name) {
         ActivationKey activationkey = this.createActivationKey();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -308,12 +303,11 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .name(name)
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongName() {
+    void addOverrideFailsValidationWithLongName() {
         ActivationKey activationkey = this.createActivationKey();
 
         String longString = "a".repeat(ContentOverride.MAX_NAME_AND_LABEL_LENGTH + 1);
@@ -323,13 +317,12 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .name(longString)
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyValue(String value) {
+    void addOverrideFailsValidationWithNullOrEmptyValue(String value) {
         ActivationKey activationkey = this.createActivationKey();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -337,12 +330,11 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .name("override_name")
             .value(value);
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongValue() {
+    void addOverrideFailsValidationWithLongValue() {
         ActivationKey activationkey = this.createActivationKey();
 
         String longString = "a".repeat(ContentOverride.MAX_VALUE_LENGTH + 1);
@@ -352,7 +344,6 @@ public class ActivationKeyContentOverrideResourceTest extends DatabaseTestFixtur
             .name("override_name")
             .value(longString);
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addActivationKeyContentOverrides(activationkey.getId(), List.of(dto)));
     }
 }

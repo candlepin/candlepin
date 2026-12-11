@@ -15,14 +15,7 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -59,13 +52,12 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 
 
-
 /**
  * AbstractHibernateCuratorTest
  */
 // Allow a non-static MethodSource
 @TestInstance(Lifecycle.PER_CLASS)
-public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
+class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     /**
      * Test implementation that provides access to some protected methods
      */
@@ -101,7 +93,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     AbstractHibernateCurator<Environment> testEnvironmentCurator;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.testOwnerCurator = new TestHibernateCurator<>(Owner.class);
         this.testContentCurator = new TestHibernateCurator<>(Content.class);
         this.testEnvironmentCurator = new TestHibernateCurator<>(Environment.class);
@@ -112,7 +104,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testLockAndLoadWithSingleId() {
+    void lockAndLoadWithSingleId() {
         Owner owner = this.createOwner("owner_key-1", "owner-1");
 
         this.testOwnerCurator.flush();
@@ -120,11 +112,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         // Verify that we're getting an equal entity back out
         Owner output = this.testOwnerCurator.lockAndLoad(owner.getId());
-        assertEquals(owner, output);
+        assertThat(output).isEqualTo(owner);
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdUsesCache() {
+    void lockAndLoadWithSingleIdUsesCache() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -133,11 +125,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         // Verify that we're getting an equal entity back out
         Owner output = this.testOwnerCurator.lockAndLoad(owner.getId());
-        assertSame(owner, output);
+        assertThat(output).isSameAs(owner);
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdDoesNotRevertPropertyChange() {
+    void lockAndLoadWithSingleIdDoesNotRevertPropertyChange() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -146,11 +138,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         owner.setDisplayName("changed_name");
         this.testOwnerCurator.lockAndLoad(owner.getId());
-        assertEquals("changed_name", owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo("changed_name");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdRetainsFlushedChanged() {
+    void lockAndLoadWithSingleIdRetainsFlushedChanged() {
         Owner owner = this.createOwner();
         Content content = this.createContent("c1", "content-1");
 
@@ -159,36 +151,36 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         testContentCurator.merge(content);
         testContentCurator.flush();
         this.testContentCurator.lockAndLoad(content.getId());
-        assertEquals("changed_name", content.getName());
+        assertThat(content.getName()).isEqualTo("changed_name");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdDoesNotRevertUnflushedMerge() {
+    void lockAndLoadWithSingleIdDoesNotRevertUnflushedMerge() {
         Owner owner = this.createOwner("owner_key-1", "owner-1");
 
         // Verify that even a pending merge will be reverted
         owner.setDisplayName("changed_name");
         testOwnerCurator.merge(owner);
         this.testOwnerCurator.lockAndLoad(owner.getId());
-        assertEquals("changed_name", owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo("changed_name");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdIgnoresEvicted() {
+    void lockAndLoadWithSingleIdIgnoresEvicted() {
         Owner owner = this.createOwner("owner_key-1", "owner-1");
 
         // Verify evicted/detached elements aren't affected
         owner.setDisplayName("detached");
         testOwnerCurator.evict(owner);
         Owner output = this.testOwnerCurator.lockAndLoad(owner.getId());
-        assertNotNull(output);
-        assertNotEquals(owner, output);
-        assertEquals("owner-1", output.getName());
-        assertEquals("detached", owner.getDisplayName());
+        assertThat(output).isNotNull();
+        assertThat(output).isNotEqualTo(owner);
+        assertThat(output.getName()).isEqualTo("owner-1");
+        assertThat(owner.getDisplayName()).isEqualTo("detached");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdHandlesDeleted() {
+    void lockAndLoadWithSingleIdHandlesDeleted() {
         Owner owner = this.createOwner("owner_key-1", "owner-1");
 
         // Verify evicted/detached elements aren't affected
@@ -196,20 +188,20 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         testOwnerCurator.delete(owner);
 
         Owner output = this.testOwnerCurator.lockAndLoad(owner.getId());
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdWithClassAndId() {
+    void lockAndLoadWithSingleIdWithClassAndId() {
         Owner owner = this.createOwner("owner_key-1", "owner-1");
 
         // Verify that we're getting an equal entity back out
         Owner output = this.testOwnerCurator.lockAndLoad(Owner.class, owner.getId());
-        assertEquals(owner, output);
+        assertThat(output).isEqualTo(owner);
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdWithClassAndIdDoesNotRevertPropertyChange() {
+    void lockAndLoadWithSingleIdWithClassAndIdDoesNotRevertPropertyChange() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -219,11 +211,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         // Verify that lockAndLoad's refresh reverts our name change
         owner.setDisplayName("changed_name");
         this.testOwnerCurator.lockAndLoad(Owner.class, owner.getId());
-        assertEquals("changed_name", owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo("changed_name");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdWithClassAndIdDoesNotRevertUnflushedMerge() {
+    void lockAndLoadWithSingleIdWithClassAndIdDoesNotRevertUnflushedMerge() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -234,25 +226,25 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         owner.setDisplayName("changed_name");
         testOwnerCurator.merge(owner);
         this.testOwnerCurator.lockAndLoad(Owner.class, owner.getId());
-        assertEquals("changed_name", owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo("changed_name");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdWithClassAndIdIgnoresEvicted() {
+    void lockAndLoadWithSingleIdWithClassAndIdIgnoresEvicted() {
         Owner owner = this.createOwner("owner_key-1", "owner-1");
 
         // Verify evicted/detached elements aren't affected
         owner.setDisplayName("detached");
         testOwnerCurator.evict(owner);
         Owner output = this.testOwnerCurator.lockAndLoad(Owner.class, owner.getId());
-        assertNotNull(output);
-        assertNotEquals(owner, output);
-        assertEquals("owner-1", output.getDisplayName());
-        assertEquals("detached", owner.getDisplayName());
+        assertThat(output).isNotNull();
+        assertThat(output).isNotEqualTo(owner);
+        assertThat(output.getDisplayName()).isEqualTo("owner-1");
+        assertThat(owner.getDisplayName()).isEqualTo("detached");
     }
 
     @Test
-    public void testLockAndLoadWithSingleIdWithClassAndIdRetainsFlushedChanged() {
+    void lockAndLoadWithSingleIdWithClassAndIdRetainsFlushedChanged() {
         Owner owner = this.createOwner();
         Content content = this.createContent("c1", "content-1");
 
@@ -261,11 +253,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         testOwnerCurator.merge(owner);
         testOwnerCurator.flush();
         this.testOwnerCurator.lockAndLoad(Owner.class, owner.getId());
-        assertEquals("changed_name", owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo("changed_name");
     }
 
     @Test
-    public void testLockAndLoadMultiId() {
+    void lockAndLoadMultiId() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -274,7 +266,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner2.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(input);
 
-        assertEquals(3, output.size());
+        assertThat(output).hasSize(3);
 
         // Note: the instances may be different here, but as long as they're equal (including UUID),
         // we're okay.
@@ -283,20 +275,20 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
             for (Owner owner : output) {
                 if (expected.equals(owner)) {
-                    assertFalse(found);
-                    assertEquals(expected.getId(), owner.getId());
+                    assertThat(found).isFalse();
+                    assertThat(owner.getId()).isEqualTo(expected.getId());
                     found = true;
 
                     // We don't break here because we're verifying we didn't receive any duplicates.
                 }
             }
 
-            assertTrue(found, "expected entity was not found in output: " + expected.getId());
+            assertThat(found).as("expected entity was not found in output: " + expected.getId()).isTrue();
         }
     }
 
     @Test
-    public void testLockAndLoadMultiIdDoesNotRevertPropertyChange() {
+    void lockAndLoadMultiIdDoesNotRevertPropertyChange() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -313,17 +305,17 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(input);
 
-        assertEquals(2, output.size());
-        assertTrue(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertTrue(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).contains(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).contains(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
     }
 
     @Test
-    public void testLockAndLoadMultiIdDoesNotRevertUnflushedMerge() {
+    void lockAndLoadMultiIdDoesNotRevertUnflushedMerge() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -343,17 +335,17 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(input);
 
-        assertEquals(2, output.size());
-        assertTrue(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertTrue(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).contains(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).contains(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
     }
 
     @Test
-    public void testLockAndLoadMultiIdRetainsFlushedChanged() {
+    void lockAndLoadMultiIdRetainsFlushedChanged() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -370,17 +362,17 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(input);
 
-        assertEquals(2, output.size());
-        assertTrue(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertTrue(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).contains(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).contains(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
     }
 
     @Test
-    public void testLockAndLoadMultiIdIgnoresEvicted() {
+    void lockAndLoadMultiIdIgnoresEvicted() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -396,21 +388,21 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(input);
 
-        assertEquals(2, output.size());
-        assertFalse(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertFalse(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).doesNotContain(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).doesNotContain(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
 
         for (Owner entity : output) {
-            assertTrue(entity.getDisplayName().matches("owner-\\d"));
+            assertThat(entity.getDisplayName()).matches("owner-\\d");
         }
     }
 
     @Test
-    public void testLockAndLoadMultiIdDoesNotReturnNullValuesForInvalidIds() {
+    void lockAndLoadMultiIdDoesNotReturnNullValuesForInvalidIds() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -420,23 +412,21 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         List<Owner> output = this.testOwnerCurator.lockAndLoad(input);
 
         assertThat(output)
-            .isNotNull()
             .hasSize(2)
             .contains(owner1, owner3);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testLockAndLoadMultiIdDoesNotFailWithNullOrEmptyInput(Collection<String> ids) {
+    void lockAndLoadMultiIdDoesNotFailWithNullOrEmptyInput(Collection<String> ids) {
         List<Owner> output = this.testOwnerCurator.lockAndLoad(ids);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testLockAndLoadMultiIdWithClassAndIds() {
+    void lockAndLoadMultiIdWithClassAndIds() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -445,7 +435,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner2.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, input);
 
-        assertEquals(3, output.size());
+        assertThat(output).hasSize(3);
 
         // Note: the instances may be different here, but as long as they're equal (including UUID),
         // we're okay.
@@ -454,20 +444,20 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
             for (Owner owner : output) {
                 if (expected.equals(owner)) {
-                    assertFalse(found);
-                    assertEquals(expected.getId(), owner.getId());
+                    assertThat(found).isFalse();
+                    assertThat(owner.getId()).isEqualTo(expected.getId());
                     found = true;
 
                     // We don't break here because we're verifying we didn't receive any duplicates.
                 }
             }
 
-            assertTrue(found, "expected entity was not found in output: " + expected.getId());
+            assertThat(found).as("expected entity was not found in output: " + expected.getId()).isTrue();
         }
     }
 
     @Test
-    public void testLockAndLoadMultiIdWithClassAndIdsDoesNotRevertPropertyChange() {
+    void lockAndLoadMultiIdWithClassAndIdsDoesNotRevertPropertyChange() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -484,17 +474,17 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, input);
 
-        assertEquals(2, output.size());
-        assertTrue(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertTrue(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).contains(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).contains(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
     }
 
     @Test
-    public void testLockAndLoadMultiIdWithClassAndIdsDoesNotRevertUnflushedMerge() {
+    void lockAndLoadMultiIdWithClassAndIdsDoesNotRevertUnflushedMerge() {
         // Note: this test is based on expected caching configurations and behaviors
         // within Hibernate. If these change, this test may need to be updated/dropped
         // accordingly.
@@ -514,17 +504,17 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, input);
 
-        assertEquals(2, output.size());
-        assertTrue(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertTrue(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).contains(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).contains(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
     }
 
     @Test
-    public void testLockAndLoadMultiIdWithClassAndIdsRetainsFlushedChanged() {
+    void lockAndLoadMultiIdWithClassAndIdsRetainsFlushedChanged() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -541,17 +531,17 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, input);
 
-        assertEquals(2, output.size());
-        assertTrue(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertTrue(output.contains(owner3));
-        assertEquals("name change 1", owner1.getDisplayName());
-        assertEquals("name change 2", owner2.getDisplayName());
-        assertEquals("name change 3", owner3.getDisplayName());
+        assertThat(output).hasSize(2);
+        assertThat(output).contains(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).contains(owner3);
+        assertThat(owner1.getDisplayName()).isEqualTo("name change 1");
+        assertThat(owner2.getDisplayName()).isEqualTo("name change 2");
+        assertThat(owner3.getDisplayName()).isEqualTo("name change 3");
     }
 
     @Test
-    public void testLockAndLoadMultiIdWithClassAndIdsIgnoresEvicted() {
+    void lockAndLoadMultiIdWithClassAndIdsIgnoresEvicted() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -567,21 +557,21 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         Collection<String> input = Arrays.asList(owner1.getId(), owner3.getId());
         Collection<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, input);
 
-        assertEquals(2, output.size());
-        assertFalse(output.contains(owner1));
-        assertFalse(output.contains(owner2));
-        assertFalse(output.contains(owner3));
-        assertEquals("name change 1", owner1.getName());
-        assertEquals("name change 2", owner2.getName());
-        assertEquals("name change 3", owner3.getName());
+        assertThat(output).hasSize(2);
+        assertThat(output).doesNotContain(owner1);
+        assertThat(output).doesNotContain(owner2);
+        assertThat(output).doesNotContain(owner3);
+        assertThat(owner1.getName()).isEqualTo("name change 1");
+        assertThat(owner2.getName()).isEqualTo("name change 2");
+        assertThat(owner3.getName()).isEqualTo("name change 3");
 
         for (Owner entity : output) {
-            assertTrue(entity.getName().matches("owner-\\d"));
+            assertThat(entity.getName()).matches("owner-\\d");
         }
     }
 
     @Test
-    public void testLockAndLoadMultiIdWithClassDoesNotReturnNullValuesForInvalidIds() {
+    void lockAndLoadMultiIdWithClassDoesNotReturnNullValuesForInvalidIds() {
         Owner owner1 = this.createOwner("owner_key-1", "owner-1");
         Owner owner2 = this.createOwner("owner_key-2", "owner-2");
         Owner owner3 = this.createOwner("owner_key-3", "owner-3");
@@ -591,44 +581,42 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         List<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, input);
 
         assertThat(output)
-            .isNotNull()
             .hasSize(2)
             .contains(owner1, owner3);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testLockAndLoadMultiIdWithClassDoesNotFailWithNullOrEmptyInput(Collection<String> ids) {
+    void lockAndLoadMultiIdWithClassDoesNotFailWithNullOrEmptyInput(Collection<String> ids) {
         List<Owner> output = this.testOwnerCurator.lockAndLoad(Owner.class, ids);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetPrimaryKeyName() {
+    void getPrimaryKeyName() {
         String environmentPrimaryKeyName = this.testEnvironmentCurator.getPrimaryKeyName();
         String ownerPrimaryKeyName = this.testOwnerCurator.getPrimaryKeyName();
 
-        assertEquals("id", environmentPrimaryKeyName);
-        assertEquals("id", ownerPrimaryKeyName);
+        assertThat(environmentPrimaryKeyName).isEqualTo("id");
+        assertThat(ownerPrimaryKeyName).isEqualTo("id");
     }
 
     @Test
-    public void testExists() {
+    void exists() {
         Owner owner = this.createOwner("ownerPrimaryKey", "owner-1");
         Environment environment = this.createEnvironment(owner,
             "SomeId", "fooBar", null, null, null);
 
-        assertTrue(this.testOwnerCurator.exists(owner.getId()));
-        assertFalse(this.testOwnerCurator.exists("randomOwnerId"));
-        assertTrue(this.environmentCurator.exists(environment.getId()));
-        assertFalse(this.environmentCurator.exists("randomEnvId"));
+        assertThat(this.testOwnerCurator.exists(owner.getId())).isTrue();
+        assertThat(this.testOwnerCurator.exists("randomOwnerId")).isFalse();
+        assertThat(this.environmentCurator.exists(environment.getId())).isTrue();
+        assertThat(this.environmentCurator.exists("randomEnvId")).isFalse();
     }
 
     @Test
-    public void testCheckQueryArgumentCollection() {
+    void checkQueryArgumentCollection() {
         List<Double> collection = Stream.generate(Math::random)
             .limit(5)
             .collect(Collectors.toList());
@@ -636,39 +624,39 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         TestHibernateCurator<?> curator = new TestHibernateCurator<>(Owner.class);
         boolean result = curator.checkQueryArgumentCollection(collection);
 
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void testCheckQueryArgumentCollectionWithNull() {
+    void checkQueryArgumentCollectionWithNull() {
         TestHibernateCurator<?> curator = new TestHibernateCurator<>(Owner.class);
         boolean result = curator.checkQueryArgumentCollection(null);
 
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testCheckQueryArgumentCollectionWithEmpty() {
+    void checkQueryArgumentCollectionWithEmpty() {
         List<?> collection = Collections.emptyList();
 
         TestHibernateCurator<?> curator = new TestHibernateCurator<>(Owner.class);
         boolean result = curator.checkQueryArgumentCollection(collection);
 
-        assertFalse(result);
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void testCheckQueryArgumentCollectionFailsWithTooManyElements() {
+    void checkQueryArgumentCollectionFailsWithTooManyElements() {
         List<Double> collection = Stream.generate(Math::random)
             .limit(QueryArguments.COLLECTION_SIZE_LIMIT + 1)
             .collect(Collectors.toList());
 
         TestHibernateCurator<?> curator = new TestHibernateCurator<>(Owner.class);
-        assertThrows(IllegalArgumentException.class, () -> curator.checkQueryArgumentCollection(collection));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> curator.checkQueryArgumentCollection(collection));
     }
 
     @Test
-    public void testGetSecurityPredicateWithNoPrincipal() {
+    void getSecurityPredicateWithNoPrincipal() {
         TestHibernateCurator<?> curator = spy(new TestHibernateCurator<>(Owner.class));
         doReturn(null).when(curator).getPrincipal();
 
@@ -678,7 +666,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         Predicate result = curator.getSecurityPredicate(Owner.class, criteriaBuilder, root);
 
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     private Principal mockPrincipal(boolean superAdmin, Permission... permissions) {
@@ -695,7 +683,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSecurityPredicateWithSuperAdminPrincipal() {
+    void getSecurityPredicateWithSuperAdminPrincipal() {
         Principal mockPrincipal = this.mockPrincipal(true);
 
         TestHibernateCurator<?> curator = spy(new TestHibernateCurator<>(Owner.class));
@@ -708,11 +696,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         Predicate result = curator.getSecurityPredicate(Owner.class, criteriaBuilder, root);
 
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void testGetSecurityPredicateWithNoRestrictivePermissions() {
+    void getSecurityPredicateWithNoRestrictivePermissions() {
         Permission mockPermission1 = mock(Permission.class);
         Permission mockPermission2 = mock(Permission.class);
         // impl note: we don't need to do anything more with these permission mocks, as the
@@ -729,11 +717,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         Predicate result = curator.getSecurityPredicate(Owner.class, criteriaBuilder, root);
 
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void testGetSecurityPredicateWithSingleRestrictivePermission() {
+    void getSecurityPredicateWithSingleRestrictivePermission() {
         Permission mockPermission1 = mock(Permission.class);
         Permission mockPermission2 = mock(Permission.class);
         Principal mockPrincipal = this.mockPrincipal(false, mockPermission1, mockPermission2);
@@ -753,13 +741,13 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         Predicate result = curator.getSecurityPredicate(Owner.class, criteriaBuilder, root);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         if (result != permissionPredicate) {
             // If the predicate wasn't passed through, it needs to be wrapped in an OR like
             // the multi-predicate case.
-            assertEquals(Predicate.BooleanOperator.OR, result.getOperator());
-            assertEquals(1, result.getExpressions().size());
+            assertThat(result.getOperator()).isEqualTo(Predicate.BooleanOperator.OR);
+            assertThat(result.getExpressions()).hasSize(1);
             assertThat(result.getExpressions()).contains(permissionPredicate);
         }
         else {
@@ -768,7 +756,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSecurityPredicateWithMultipleRestrictivePermissions() {
+    void getSecurityPredicateWithMultipleRestrictivePermissions() {
         Permission mockPermission1 = mock(Permission.class);
         Permission mockPermission2 = mock(Permission.class);
         Principal mockPrincipal = this.mockPrincipal(false, mockPermission1, mockPermission2);
@@ -791,16 +779,16 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         Predicate result = curator.getSecurityPredicate(Owner.class, criteriaBuilder, root);
 
-        assertNotNull(result);
-        assertEquals(Predicate.BooleanOperator.OR, result.getOperator());
-        assertEquals(2, result.getExpressions().size());
+        assertThat(result).isNotNull();
+        assertThat(result.getOperator()).isEqualTo(Predicate.BooleanOperator.OR);
+        assertThat(result.getExpressions()).hasSize(2);
         assertThat(result.getExpressions()).contains(permissionPredicate1);
         assertThat(result.getExpressions()).contains(permissionPredicate2);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @EnumSource(value = LockModeType.class, names = { "PESSIMISTIC_READ", "PESSIMISTIC_WRITE" })
-    public void testGetSystemLock(LockModeType lockMode) {
+    void getSystemLock(LockModeType lockMode) {
         String lockId = "test_lock";
 
         this.ownerCurator.getSystemLock(lockId, lockMode);
@@ -808,13 +796,13 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         SystemLock lock = this.getEntityManager()
             .find(SystemLock.class, lockId);
 
-        assertNotNull(lock);
-        assertEquals(lockMode, this.getEntityManager().getLockMode(lock));
+        assertThat(lock).isNotNull();
+        assertThat(this.getEntityManager().getLockMode(lock)).isEqualTo(lockMode);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @EnumSource(value = LockModeType.class, names = { "PESSIMISTIC_READ", "PESSIMISTIC_WRITE" })
-    public void testGetSystemLockIsReentrant(LockModeType lockMode) {
+    void getSystemLockIsReentrant(LockModeType lockMode) {
         this.ownerCurator.getSystemLock("test_lock", lockMode);
         this.ownerCurator.getSystemLock("test_lock", lockMode);
     }
@@ -822,26 +810,26 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @EnumSource(value = LockModeType.class, names = { "PESSIMISTIC_READ", "PESSIMISTIC_WRITE" },
         mode = EnumSource.Mode.EXCLUDE)
-    public void testGetSystemLockRequiresPessimisticLock(LockModeType lockMode) {
-        assertThrows(IllegalArgumentException.class, () -> this.ownerCurator
+    void getSystemLockRequiresPessimisticLock(LockModeType lockMode) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.ownerCurator
             .getSystemLock("test_lock", lockMode));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetSystemLockRequiresLockName(String lockName) {
-        assertThrows(IllegalArgumentException.class, () -> this.ownerCurator
+    void getSystemLockRequiresLockName(String lockName) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.ownerCurator
             .getSystemLock(lockName, LockModeType.PESSIMISTIC_READ));
     }
 
     @Test
-    public void testGetSystemLockRequiresLockMode() {
-        assertThrows(IllegalArgumentException.class, () -> this.ownerCurator
+    void getSystemLockRequiresLockMode() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.ownerCurator
             .getSystemLock("test_lock", null));
     }
 
     @Test
-    public void testTakeSubListWithQueryArgumentAndNullOffset() {
+    void takeSubListWithQueryArgumentAndNullOffset() {
         QueryArguments argument = new QueryArguments<>();
         argument.setLimit(1);
 
@@ -849,11 +837,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         List<Owner> actual = this.ownerCurator.takeSubList(argument, expected);
 
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
     @Test
-    public void testTakeSubListWithQueryArgumentAndNullLimit() {
+    void takeSubListWithQueryArgumentAndNullLimit() {
         QueryArguments argument = new QueryArguments<>();
         argument.setOffset(1);
 
@@ -861,33 +849,33 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         List<Owner> actual = this.ownerCurator.takeSubList(argument, expected);
 
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
     @Test
-    public void testTakeSubListWithQueryArgumentAndEmptyResults() {
+    void takeSubListWithQueryArgumentAndEmptyResults() {
         QueryArguments argument = new QueryArguments<>()
             .setOffset(1)
             .setLimit(10);
 
         List<Owner> actual = this.ownerCurator.takeSubList(argument, new ArrayList<>());
 
-        assertEquals(0, actual.size());
+        assertThat(actual).hasSize(0);
     }
 
     @Test
-    public void testTakeSubListWithQueryArgumentAndNullResults() {
+    void takeSubListWithQueryArgumentAndNullResults() {
         QueryArguments argument = new QueryArguments<>()
             .setOffset(1)
             .setLimit(10);
 
         List<Owner> actual = this.ownerCurator.takeSubList(argument, null);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testTakeSubListWithQueryArgument() {
+    void takeSubListWithQueryArgument() {
         QueryArguments argument = new QueryArguments<>()
             .setOffset(1)
             .setLimit(3);
@@ -910,12 +898,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
         List<Owner> actual = this.ownerCurator.takeSubList(argument, owners);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(owner1, owner2, owner3);
     }
 
     @Test
-    public void testBuildQueryArgumentInPredicateWithNullPath() {
+    void buildQueryArgumentInPredicateWithNullPath() {
         Optional<Predicate> actual = ownerCurator
             .buildQueryArgumentInPredicate(null, List.of(TestUtil.randomString()));
 
@@ -924,7 +911,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testBuildQueryArgumentInPredicateWithNullCollection() {
+    void buildQueryArgumentInPredicateWithNullCollection() {
         CriteriaBuilder builder = this.getEntityManager().getCriteriaBuilder();
         CriteriaQuery<Owner> query = builder.createQuery(Owner.class);
         Root<Owner> root = query.from(Owner.class);
@@ -936,7 +923,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testBuildQueryArgumentInPredicateWithEmptyCollection() {
+    void buildQueryArgumentInPredicateWithEmptyCollection() {
         CriteriaBuilder builder = this.getEntityManager().getCriteriaBuilder();
         CriteriaQuery<Owner> query = builder.createQuery(Owner.class);
         Root<Owner> root = query.from(Owner.class);
@@ -948,7 +935,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testBuildQueryArgumentInPredicate() {
+    void buildQueryArgumentInPredicate() {
         CriteriaBuilder builder = this.getEntityManager().getCriteriaBuilder();
         CriteriaQuery<Owner> query = builder.createQuery(Owner.class);
         Root<Owner> root = query.from(Owner.class);
@@ -960,12 +947,11 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
 
         Optional<Predicate> actual = ownerCurator.buildQueryArgumentInPredicate(root.get("id"), ids);
         assertThat(actual)
-            .isNotEmpty()
             .containsInstanceOf(Predicate.class);
     }
 
     @Test
-    public void testBuildQueryArgumentInPredicateWithCollectionExceedingMaxSize() {
+    void buildQueryArgumentInPredicateWithCollectionExceedingMaxSize() {
         CriteriaBuilder builder = this.getEntityManager().getCriteriaBuilder();
         CriteriaQuery<Owner> query = builder.createQuery(Owner.class);
         Root<Owner> root = query.from(Owner.class);
@@ -975,7 +961,7 @@ public class AbstractHibernateCuratorTest extends DatabaseTestFixture {
             ids.add(TestUtil.randomString());
         }
 
-        assertThrows(IllegalArgumentException.class, () -> ownerCurator
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ownerCurator
             .buildQueryArgumentInPredicate(root, ids));
     }
 

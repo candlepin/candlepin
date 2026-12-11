@@ -14,13 +14,8 @@
  */
 package org.candlepin.controller.refresher.builders;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItems;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
@@ -50,16 +45,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ProductNodeBuilderTest {
+class ProductNodeBuilderTest {
 
     private NodeFactory mockNodeFactory;
     private ProductMapper productMapper;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.mockNodeFactory = mock(NodeFactory.class);
         this.productMapper = new ProductMapper();
     }
@@ -86,17 +80,18 @@ public class ProductNodeBuilderTest {
     }
 
     @Test
-    public void testGetEntityClass() {
+    void getEntityClass() {
         ProductNodeBuilder builder = this.buildNodeBuilder();
 
         Class output = builder.getEntityClass();
 
-        assertNotNull(output);
-        assertEquals(Product.class, output);
+        assertThat(output)
+                .isNotNull()
+                .isEqualTo(Product.class);
     }
 
     @Test
-    public void testBuildNodeForCreation() {
+    void buildNodeForCreation() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -109,36 +104,36 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // A node for creation should have a null existing entity, and a non-null imported entity,
         // and no updated entity should be created yet
-        assertNull(output.getExistingEntity());
-        assertEquals(imported, output.getImportedEntity());
+        assertThat(output.getExistingEntity()).isNull();
+        assertThat(output.getImportedEntity()).isEqualTo(imported);
 
         // The node should not have any flags set
-        assertNull(output.getNodeState());
+        assertThat(output.getNodeState()).isNull();
 
         // Product does not have any children, and we do not have parents in this context
-        assertNotNull(output.getParentNodes());
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes()).isNotNull();
+        assertThat(output.getParentNodes().count()).isZero();
 
-        assertNotNull(output.getChildrenNodes());
-        assertEquals(0, output.getChildrenNodes().count());
+        assertThat(output.getChildrenNodes()).isNotNull();
+        assertThat(output.getChildrenNodes().count()).isZero();
 
         // Its pseudo-state getters should match our expectations
-        assertTrue(output.isRootNode());
-        assertTrue(output.isLeafNode());
+        assertThat(output.isRootNode()).isTrue();
+        assertThat(output.isLeafNode()).isTrue();
     }
 
     @Test
-    public void testBuildNodeForUpdate() {
+    void buildNodeForUpdate() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -152,36 +147,36 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // A node for creation should have a null existing entity, and a non-null imported entity,
         // and no updated entity should be created yet
-        assertEquals(existing, output.getExistingEntity());
-        assertEquals(imported, output.getImportedEntity());
+        assertThat(output.getExistingEntity()).isEqualTo(existing);
+        assertThat(output.getImportedEntity()).isEqualTo(imported);
 
         // The node should not have any flags set
-        assertNull(output.getNodeState());
+        assertThat(output.getNodeState()).isNull();
 
         // Product does not have any children, and we do not have parents in this context
-        assertNotNull(output.getParentNodes());
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes()).isNotNull();
+        assertThat(output.getParentNodes().count()).isZero();
 
-        assertNotNull(output.getChildrenNodes());
-        assertEquals(0, output.getChildrenNodes().count());
+        assertThat(output.getChildrenNodes()).isNotNull();
+        assertThat(output.getChildrenNodes().count()).isZero();
 
         // Its pseudo-state getters should match our expectations
-        assertTrue(output.isRootNode());
-        assertTrue(output.isLeafNode());
+        assertThat(output.isRootNode()).isTrue();
+        assertThat(output.isLeafNode()).isTrue();
     }
 
     @Test
-    public void testBuildNodeWithNoImport() {
+    void buildNodeWithNoImport() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -194,36 +189,36 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // A node for creation should have a null existing entity, and a non-null imported entity,
         // and no updated entity should be created yet
-        assertEquals(existing, output.getExistingEntity());
-        assertNull(output.getImportedEntity());
+        assertThat(output.getExistingEntity()).isEqualTo(existing);
+        assertThat(output.getImportedEntity()).isNull();
 
         // The node should not have any flags set
-        assertNull(output.getNodeState());
+        assertThat(output.getNodeState()).isNull();
 
         // Product does not have any children, and we do not have parents in this context
-        assertNotNull(output.getParentNodes());
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes()).isNotNull();
+        assertThat(output.getParentNodes().count()).isZero();
 
-        assertNotNull(output.getChildrenNodes());
-        assertEquals(0, output.getChildrenNodes().count());
+        assertThat(output.getChildrenNodes()).isNotNull();
+        assertThat(output.getChildrenNodes().count()).isZero();
 
         // Its pseudo-state getters should match our expectations
-        assertTrue(output.isRootNode());
-        assertTrue(output.isLeafNode());
+        assertThat(output.isRootNode()).isTrue();
+        assertThat(output.isLeafNode()).isTrue();
     }
 
     @Test
-    public void testBuildNodeForExistingEntityWithContent() {
+    void buildNodeForExistingEntityWithContent() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -247,28 +242,28 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
-        assertEquals(3, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(cnode1, cnode2, cnode3));
+        assertThat(output.getParentNodes().count()).isZero();
+        assertThat(childrenNodes).hasSize(3);
+        assertThat(childrenNodes).contains(cnode1, cnode2, cnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(3)).buildNode(eq(owner), eq(Content.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForExistingEntityWithProvidedProducts() {
+    void buildNodeForExistingEntityWithProvidedProducts() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -292,28 +287,28 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
-        assertEquals(3, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode1, pnode2, pnode3));
+        assertThat(output.getParentNodes().count()).isZero();
+        assertThat(childrenNodes).hasSize(3);
+        assertThat(childrenNodes).contains(pnode1, pnode2, pnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(3)).buildNode(eq(owner), eq(Product.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForExistingEntityWithProvidedProductsAndContent() {
+    void buildNodeForExistingEntityWithProvidedProductsAndContent() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -346,21 +341,21 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
-        assertEquals(6, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode1, pnode2, pnode3, cnode1, cnode2, cnode3));
+        assertThat(output.getParentNodes().count()).isZero();
+        assertThat(childrenNodes).hasSize(6);
+        assertThat(childrenNodes).contains(pnode1, pnode2, pnode3, cnode1, cnode2, cnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(3)).buildNode(eq(owner), eq(Product.class), anyString());
@@ -368,7 +363,7 @@ public class ProductNodeBuilderTest {
     }
 
     @Test
-    public void testBuildNodeForImportedEntityWithContent() {
+    void buildNodeForImportedEntityWithContent() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -392,28 +387,28 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
-        assertEquals(3, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(cnode1, cnode2, cnode3));
+        assertThat(output.getParentNodes().count()).isZero();
+        assertThat(childrenNodes).hasSize(3);
+        assertThat(childrenNodes).contains(cnode1, cnode2, cnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(3)).buildNode(eq(owner), eq(Content.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForImportedEntityWithProvidedProducts() {
+    void buildNodeForImportedEntityWithProvidedProducts() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -437,28 +432,28 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
-        assertEquals(3, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode1, pnode2, pnode3));
+        assertThat(output.getParentNodes().count()).isZero();
+        assertThat(childrenNodes).hasSize(3);
+        assertThat(childrenNodes).contains(pnode1, pnode2, pnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(3)).buildNode(eq(owner), eq(Product.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForImportedEntityWithProvidedProductsAndContent() {
+    void buildNodeForImportedEntityWithProvidedProductsAndContent() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -491,21 +486,21 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
-        assertEquals(6, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode1, pnode2, pnode3, cnode1, cnode2, cnode3));
+        assertThat(output.getParentNodes().count()).isZero();
+        assertThat(childrenNodes).hasSize(6);
+        assertThat(childrenNodes).contains(pnode1, pnode2, pnode3, cnode1, cnode2, cnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(3)).buildNode(eq(owner), eq(Product.class), anyString());
@@ -513,7 +508,7 @@ public class ProductNodeBuilderTest {
     }
 
     @Test
-    public void testBuildNodeForUpdatedEntityWithContent() {
+    void buildNodeForUpdatedEntityWithContent() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -539,31 +534,31 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes().count()).isZero();
 
         // With both an existing and imported entity, we expect the children on the imported entity
         // to take priority over those on the existing entity
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(2, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(cnode2, cnode3));
+        assertThat(childrenNodes).hasSize(2);
+        assertThat(childrenNodes).contains(cnode2, cnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(2)).buildNode(eq(owner), eq(Content.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForUpdatedEntityWithNullContent() {
+    void buildNodeForUpdatedEntityWithNullContent() {
         // A null value for the provided products collection indicates "no change", which means
         // we should fall back to the existing entity for building children nodes
         String id = "test_id";
@@ -592,16 +587,16 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes().count()).isZero();
 
         // With both an existing and imported entity, the imported entity typically has priority,
         // but in the case of a "no change" collection, we should fall back to the existing entity's
@@ -609,15 +604,15 @@ public class ProductNodeBuilderTest {
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(2, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(cnode1, cnode2));
+        assertThat(childrenNodes).hasSize(2);
+        assertThat(childrenNodes).contains(cnode1, cnode2);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(2)).buildNode(eq(owner), eq(Content.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForUpdatedEntityWithProvidedProducts() {
+    void buildNodeForUpdatedEntityWithProvidedProducts() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -643,31 +638,31 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children product nodes were created
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes().count()).isZero();
 
         // With both an existing and imported entity, we expect the children on the imported entity
         // to take priority over those on the existing entity
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(2, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode2, pnode3));
+        assertThat(childrenNodes).hasSize(2);
+        assertThat(childrenNodes).contains(pnode2, pnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(2)).buildNode(eq(owner), eq(Product.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForUpdatedEntityWithNullProvidedProducts() {
+    void buildNodeForUpdatedEntityWithNullProvidedProducts() {
         // A null value for the provided products collection indicates "no change", which means
         // we should fall back to the existing entity for building children nodes
 
@@ -697,16 +692,16 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children product nodes were created
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes().count()).isZero();
 
         // With both an existing and imported entity, the imported entity typically has priority,
         // but in the case of a "no change" collection, we should fall back to the existing entity's
@@ -714,15 +709,15 @@ public class ProductNodeBuilderTest {
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(2, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode1, pnode2));
+        assertThat(childrenNodes).hasSize(2);
+        assertThat(childrenNodes).contains(pnode1, pnode2);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(2)).buildNode(eq(owner), eq(Product.class), anyString());
     }
 
     @Test
-    public void testBuildNodeForUpdatedEntityWithProvidedProductsAndContent() {
+    void buildNodeForUpdatedEntityWithProvidedProductsAndContent() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -757,24 +752,24 @@ public class ProductNodeBuilderTest {
         EntityNode<Product, ProductInfo> output = builder.buildNode(this.mockNodeFactory, this.productMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // Check that our children content nodes were created
         List<EntityNode<?, ?>> childrenNodes = output.getChildrenNodes()
             .collect(Collectors.toList());
 
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes().count()).isZero();
 
         // With both an existing and imported entity, we expect the children on the imported entity
         // to take priority over those on the existing entity
-        assertEquals(4, childrenNodes.size());
-        assertThat(childrenNodes, hasItems(pnode2, pnode3, cnode2, cnode3));
+        assertThat(childrenNodes).hasSize(4);
+        assertThat(childrenNodes).contains(pnode2, pnode3, cnode2, cnode3);
 
         // Ensure that the children were created using the node factory and not an internal method
         verify(this.mockNodeFactory, times(2)).buildNode(eq(owner), eq(Product.class), anyString());
@@ -782,7 +777,7 @@ public class ProductNodeBuilderTest {
     }
 
     @Test
-    public void testCannotBuildNodeForUnknownId() {
+    void cannotBuildNodeForUnknownId() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -794,12 +789,12 @@ public class ProductNodeBuilderTest {
 
         ProductNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.productMapper, owner, "invalid_id"));
     }
 
     @Test
-    public void testCannotBuildNodeWithEmptyId() {
+    void cannotBuildNodeWithEmptyId() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -811,12 +806,12 @@ public class ProductNodeBuilderTest {
 
         ProductNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.productMapper, owner, ""));
     }
 
     @Test
-    public void testCannotBuildNodeWithNullId() {
+    void cannotBuildNodeWithNullId() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -828,12 +823,12 @@ public class ProductNodeBuilderTest {
 
         ProductNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.productMapper, owner, null));
     }
 
     @Test
-    public void testCannotBuildNodeWithNullOwner() {
+    void cannotBuildNodeWithNullOwner() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -845,7 +840,7 @@ public class ProductNodeBuilderTest {
 
         ProductNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.productMapper, null, id));
     }
 

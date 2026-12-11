@@ -16,12 +16,9 @@ package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
 import static org.assertj.core.api.InstanceOfAssertFactories.map;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -106,7 +103,6 @@ import java.util.Locale;
 import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Stream;
-
 
 
 @ExtendWith({MockitoExtension.class, GuiceExtension.class})
@@ -208,7 +204,7 @@ class EnvironmentResourceTest {
 
     @Test
     void environmentNotFound() {
-        assertThrows(NotFoundException.class, () -> this.environmentResource.getEnvironment(BAD_ID));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.environmentResource.getEnvironment(BAD_ID));
     }
 
     @Test
@@ -217,7 +213,7 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO environment = this.environmentResource.getEnvironment(ENV_ID_1);
 
-        assertNotNull(environment);
+        assertThat(environment).isNotNull();
     }
 
     private Environment createMockedEnvironment() {
@@ -234,7 +230,7 @@ class EnvironmentResourceTest {
     }
 
     @Test
-    public void testUpdateEnvironmentCanUpdateName() {
+    void updateEnvironmentCanUpdateName() {
         Environment environment = this.createMockedEnvironment()
             .setName("initial name");
 
@@ -243,12 +239,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getName(), result.getName());
-        assertEquals(update.getName(), environment.getName());
+        assertThat(result.getName()).isEqualTo(update.getName());
+        assertThat(environment.getName()).isEqualTo(update.getName());
     }
 
     @Test
-    public void testUpdateEnvironmentRejectsEmptyName() {
+    void updateEnvironmentRejectsEmptyName() {
         String initialValue = "initial name";
 
         Environment environment = this.createMockedEnvironment()
@@ -257,14 +253,14 @@ class EnvironmentResourceTest {
         EnvironmentDTO update = new EnvironmentDTO()
             .name("");
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             this.environmentResource.updateEnvironment(environment.getId(), update));
 
-        assertEquals(initialValue, environment.getName());
+        assertThat(environment.getName()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentRejectsLongName() {
+    void updateEnvironmentRejectsLongName() {
         String initialValue = "initial name";
 
         Environment environment = this.createMockedEnvironment()
@@ -273,14 +269,14 @@ class EnvironmentResourceTest {
         EnvironmentDTO update = new EnvironmentDTO()
             .name("o".repeat(Environment.NAME_MAX_LENGTH + 1));
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             this.environmentResource.updateEnvironment(environment.getId(), update));
 
-        assertEquals(initialValue, environment.getName());
+        assertThat(environment.getName()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentCanUpdateType() {
+    void updateEnvironmentCanUpdateType() {
         Environment environment = this.createMockedEnvironment()
             .setType("initial type");
 
@@ -289,12 +285,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getType(), result.getType());
-        assertEquals(update.getType(), environment.getType());
+        assertThat(result.getType()).isEqualTo(update.getType());
+        assertThat(environment.getType()).isEqualTo(update.getType());
     }
 
     @Test
-    public void testUpdateEnvironmentCanClearType() {
+    void updateEnvironmentCanClearType() {
         Environment environment = this.createMockedEnvironment()
             .setType("initial type");
 
@@ -303,12 +299,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertNull(result.getType());
-        assertNull(environment.getType());
+        assertThat(result.getType()).isNull();
+        assertThat(environment.getType()).isNull();
     }
 
     @Test
-    public void testUpdateEnvironmentRejectsLongType() {
+    void updateEnvironmentRejectsLongType() {
         String initialValue = "initial type";
 
         Environment environment = this.createMockedEnvironment()
@@ -317,14 +313,14 @@ class EnvironmentResourceTest {
         EnvironmentDTO update = new EnvironmentDTO()
             .type("o".repeat(Environment.TYPE_MAX_LENGTH + 1));
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             this.environmentResource.updateEnvironment(environment.getId(), update));
 
-        assertEquals(initialValue, environment.getType());
+        assertThat(environment.getType()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentCanUpdateDescription() {
+    void updateEnvironmentCanUpdateDescription() {
         Environment environment = this.createMockedEnvironment()
             .setDescription("initial description");
 
@@ -333,12 +329,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getDescription(), result.getDescription());
-        assertEquals(update.getDescription(), environment.getDescription());
+        assertThat(result.getDescription()).isEqualTo(update.getDescription());
+        assertThat(environment.getDescription()).isEqualTo(update.getDescription());
     }
 
     @Test
-    public void testUpdateEnvironmentCanClearDescription() {
+    void updateEnvironmentCanClearDescription() {
         Environment environment = this.createMockedEnvironment()
             .setDescription("initial description");
 
@@ -347,12 +343,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertNull(result.getDescription());
-        assertNull(environment.getDescription());
+        assertThat(result.getDescription()).isNull();
+        assertThat(environment.getDescription()).isNull();
     }
 
     @Test
-    public void testUpdateEnvironmentRejectsLongDescription() {
+    void updateEnvironmentRejectsLongDescription() {
         String initialValue = "initial description";
 
         Environment environment = this.createMockedEnvironment()
@@ -361,14 +357,14 @@ class EnvironmentResourceTest {
         EnvironmentDTO update = new EnvironmentDTO()
             .description("o".repeat(Environment.DESCRIPTION_MAX_LENGTH + 1));
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             this.environmentResource.updateEnvironment(environment.getId(), update));
 
-        assertEquals(initialValue, environment.getDescription());
+        assertThat(environment.getDescription()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentCanUpdateContentPrefix() {
+    void updateEnvironmentCanUpdateContentPrefix() {
         Environment environment = this.createMockedEnvironment()
             .setContentPrefix("initial contentprefix");
 
@@ -377,12 +373,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getContentPrefix(), result.getContentPrefix());
-        assertEquals(update.getContentPrefix(), environment.getContentPrefix());
+        assertThat(result.getContentPrefix()).isEqualTo(update.getContentPrefix());
+        assertThat(environment.getContentPrefix()).isEqualTo(update.getContentPrefix());
     }
 
     @Test
-    public void testUpdateEnvironmentCanClearContentPrefix() {
+    void updateEnvironmentCanClearContentPrefix() {
         Environment environment = this.createMockedEnvironment()
             .setContentPrefix("initial contentprefix");
 
@@ -391,12 +387,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertNull(result.getContentPrefix());
-        assertNull(environment.getContentPrefix());
+        assertThat(result.getContentPrefix()).isNull();
+        assertThat(environment.getContentPrefix()).isNull();
     }
 
     @Test
-    public void testUpdateEnvironmentRejectsLongContentPrefix() {
+    void updateEnvironmentRejectsLongContentPrefix() {
         String initialValue = "initial contentprefix";
 
         Environment environment = this.createMockedEnvironment()
@@ -405,10 +401,10 @@ class EnvironmentResourceTest {
         EnvironmentDTO update = new EnvironmentDTO()
             .contentPrefix("o".repeat(Environment.CONTENT_PREFIX_MAX_LENGTH + 1));
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             this.environmentResource.updateEnvironment(environment.getId(), update));
 
-        assertEquals(initialValue, environment.getContentPrefix());
+        assertThat(environment.getContentPrefix()).isEqualTo(initialValue);
     }
 
     /**
@@ -416,7 +412,7 @@ class EnvironmentResourceTest {
      * need special juggling for cert and content access (env content)
      */
     @Test
-    public void testUpdateEnvironmentIgnoresId() {
+    void updateEnvironmentIgnoresId() {
         Environment environment = this.createMockedEnvironment();
 
         String initialValue = environment.getId();
@@ -426,11 +422,11 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(initialValue, environment.getId());
+        assertThat(environment.getId()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentIgnoresCreatedTimestamp() {
+    void updateEnvironmentIgnoresCreatedTimestamp() {
         Environment environment = this.createMockedEnvironment();
 
         Date initialValue = environment.getCreated();
@@ -440,11 +436,11 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(initialValue, environment.getCreated());
+        assertThat(environment.getCreated()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentIgnoresUpdatedTimestamp() {
+    void updateEnvironmentIgnoresUpdatedTimestamp() {
         Environment environment = this.createMockedEnvironment();
 
         Date initialValue = environment.getUpdated();
@@ -454,11 +450,11 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(initialValue, environment.getUpdated());
+        assertThat(environment.getUpdated()).isEqualTo(initialValue);
     }
 
     @Test
-    public void testUpdateEnvironmentIgnoresOwner() {
+    void updateEnvironmentIgnoresOwner() {
         Owner owner = new Owner()
             .setId("owner id")
             .setKey("owner key");
@@ -477,12 +473,12 @@ class EnvironmentResourceTest {
 
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
-        assertEquals(owner.getId(), environment.getOwnerId());
-        assertEquals(owner.getKey(), environment.getOwnerKey());
+        assertThat(environment.getOwnerId()).isEqualTo(owner.getId());
+        assertThat(environment.getOwnerKey()).isEqualTo(owner.getKey());
     }
 
     @Test
-    public void testUpdateEnvironmentIgnoresEnvironmentContent() {
+    void updateEnvironmentIgnoresEnvironmentContent() {
         EnvironmentContent ec1 = new EnvironmentContent()
             .setContentId("content1")
             .setEnabled(true);
@@ -505,13 +501,13 @@ class EnvironmentResourceTest {
         EnvironmentDTO result = this.environmentResource.updateEnvironment(environment.getId(), update);
 
         Set<EnvironmentContent> environmentContent = environment.getEnvironmentContent();
-        assertNotNull(environmentContent);
-        assertEquals(1, environmentContent.size());
+        assertThat(environmentContent).isNotNull();
+        assertThat(environmentContent).hasSize(1);
 
         EnvironmentContent elem1 = environmentContent.iterator().next();
-        assertNotNull(elem1);
-        assertEquals(ec1.getContentId(), elem1.getContentId());
-        assertEquals(ec1.getEnabled(), elem1.getEnabled());
+        assertThat(elem1).isNotNull();
+        assertThat(elem1.getContentId()).isEqualTo(ec1.getContentId());
+        assertThat(elem1.getEnabled()).isEqualTo(ec1.getEnabled());
     }
 
     /**
@@ -520,7 +516,7 @@ class EnvironmentResourceTest {
      */
     @ParameterizedTest
     @ValueSource(strings = { "name", "type", "description", "contentPrefix" })
-    public void testUpdateEnvironmentIsAtomic(String invalidFieldName) {
+    void updateEnvironmentIsAtomic(String invalidFieldName) {
         String initialName = "initial name";
         String initialType = "initial type";
         String initialDescription = "initial description";
@@ -550,18 +546,18 @@ class EnvironmentResourceTest {
             throw new RuntimeException(e);
         }
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             this.environmentResource.updateEnvironment(environment.getId(), update));
 
-        assertEquals(initialName, environment.getName());
-        assertEquals(initialType, environment.getType());
-        assertEquals(initialDescription, environment.getDescription());
-        assertEquals(initialContentPrefix, environment.getContentPrefix());
+        assertThat(environment.getName()).isEqualTo(initialName);
+        assertThat(environment.getType()).isEqualTo(initialType);
+        assertThat(environment.getDescription()).isEqualTo(initialDescription);
+        assertThat(environment.getContentPrefix()).isEqualTo(initialContentPrefix);
     }
 
     @Test
     void nothingToDelete() {
-        assertThrows(NotFoundException.class, () -> this.environmentResource.deleteEnvironment(BAD_ID, true));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.environmentResource.deleteEnvironment(BAD_ID, true));
     }
 
     @Test
@@ -601,7 +597,7 @@ class EnvironmentResourceTest {
 
         // Verify an event was queued that contains all of the UUIDs of the deleted consumers
         Queue<Event> queuedEvents = this.eventSink.getQueuedEvents();
-        assertEquals(1, queuedEvents.size());
+        assertThat(queuedEvents).hasSize(1);
 
         assertThat(queuedEvents.poll())
             .isNotNull()
@@ -632,7 +628,7 @@ class EnvironmentResourceTest {
 
         // Verify an event was queued that contains all of the UUIDs of the deleted consumers
         Queue<Event> queuedEvents = this.eventSink.getQueuedEvents();
-        assertEquals(1, queuedEvents.size());
+        assertThat(queuedEvents).hasSize(1);
 
         assertThat(queuedEvents.poll())
             .isNotNull()
@@ -663,14 +659,14 @@ class EnvironmentResourceTest {
         verify(this.envCurator).delete(this.environment1);
 
         Queue<Event> queuedEvents = this.eventSink.getQueuedEvents();
-        assertEquals(0, queuedEvents.size());
+        assertThat(queuedEvents).hasSize(0);
     }
 
     @Test
     void shouldThrowExceptionForNonExistentEnvIDs() {
         ConsumerDTO dto = new ConsumerDTO();
 
-        assertThrows(NotFoundException.class, () -> this.environmentResource
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.environmentResource
             .createConsumerInEnvironment("randomEnvId1, randomEnvId2",
                 dto, "userName", null));
     }
@@ -688,7 +684,7 @@ class EnvironmentResourceTest {
         Environment env3 = createEnvironment(owner1, "env3");
         when(this.envCurator.get(anyString())).thenReturn(env2, env1, env3);
 
-        assertThrows(BadRequestException.class, () -> this.environmentResource
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.environmentResource
             .createConsumerInEnvironment(envIds, dto, "userName", null));
     }
 
@@ -705,15 +701,15 @@ class EnvironmentResourceTest {
 
         dto = this.environmentResource.createConsumerInEnvironment(envIds, dto, "userName", null);
 
-        assertNotNull(dto.getEnvironments());
-        assertEquals(3, dto.getEnvironments().size());
-        assertEquals("env1", dto.getEnvironments().get(0).getId());
-        assertEquals("env3", dto.getEnvironments().get(1).getId());
-        assertEquals("env2", dto.getEnvironments().get(2).getId());
+        assertThat(dto.getEnvironments()).isNotNull();
+        assertThat(dto.getEnvironments()).hasSize(3);
+        assertThat(dto.getEnvironments().get(0).getId()).isEqualTo("env1");
+        assertThat(dto.getEnvironments().get(1).getId()).isEqualTo("env3");
+        assertThat(dto.getEnvironments().get(2).getId()).isEqualTo("env2");
     }
 
     @Test
-    public void shouldUpdateLastContentFieldOnContentPromote() {
+    void shouldUpdateLastContentFieldOnContentPromote() {
         Date beforePromote = minusTwoSeconds();
         Environment env = this.createMockedEnvironment()
             .setOwner(this.owner)
@@ -732,7 +728,7 @@ class EnvironmentResourceTest {
     }
 
     @Test
-    public void shouldUpdateLastContentFieldOnContentDemote() {
+    void shouldUpdateLastContentFieldOnContentDemote() {
         Content content = new Content("con-1");
         EnvironmentContent enContent = new EnvironmentContent()
             .setContent(content);
@@ -752,7 +748,7 @@ class EnvironmentResourceTest {
     }
 
     @Test
-    public void shouldUpdateLastContentFieldOnContentPrefixChange() {
+    void shouldUpdateLastContentFieldOnContentPrefixChange() {
         Date beforeUpdate = minusTwoSeconds();
         Environment env = this.createMockedEnvironment()
             .setOwner(this.owner)
@@ -803,13 +799,13 @@ class EnvironmentResourceTest {
 
     @Nested
     @DisplayName("Environment Content Overrides Tests")
-    public class EnvironmentContentOverridesTests extends DatabaseTestFixture {
+    class EnvironmentContentOverridesTests extends DatabaseTestFixture {
         private EnvironmentResource buildResource() {
             return this.injector.getInstance(EnvironmentResource.class);
         }
 
         @Test
-        public void testPutEnvironmentContentOverrides() {
+        void putEnvironmentContentOverrides() {
             Owner owner = this.createOwner(TestUtil.randomString());
             Environment e1 = this.createEnvironment(owner);
             Environment e2 = this.createEnvironment(owner);
@@ -865,7 +861,7 @@ class EnvironmentResourceTest {
         }
 
         @Test
-        public void testPutEnvironmentContentOverridesWithSameNameAndDifferentValues() {
+        void putEnvironmentContentOverridesWithSameNameAndDifferentValues() {
             Owner owner = this.createOwner(TestUtil.randomString());
             Environment environment = this.createEnvironment(owner);
 

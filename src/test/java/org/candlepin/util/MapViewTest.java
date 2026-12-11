@@ -14,12 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,326 +24,337 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-public class MapViewTest {
+class MapViewTest {
 
     protected Map source;
     protected MapView testobj;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.source = new HashMap();
         this.testobj = new MapView(this.source);
     }
 
     @Test
-    public void testClear() {
+    void clear() {
         this.source.put("k1", "v1");
         this.source.put("k2", "v2");
         this.source.put("k3", "v3");
 
-        assertEquals(3, this.testobj.size());
+        assertThat(this.testobj.size()).isEqualTo(3);
 
         this.testobj.clear();
-        assertEquals(0, this.testobj.size());
+        assertThat(this.testobj.size()).isZero();
     }
 
     @Test
-    public void testContainsKey() {
-        assertFalse(this.testobj.containsKey("k1"));
-        assertFalse(this.testobj.containsKey("k2"));
-        assertFalse(this.testobj.containsKey("k3"));
-        assertFalse(this.testobj.containsKey("v1"));
-        assertFalse(this.testobj.containsKey("v2"));
-        assertFalse(this.testobj.containsKey("v3"));
+    void containsKey() {
+        assertThat(this.testobj)
+                .doesNotContainKey("k1")
+                .doesNotContainKey("k2")
+                .doesNotContainKey("k3")
+                .doesNotContainKey("v1")
+                .doesNotContainKey("v2")
+                .doesNotContainKey("v3");
 
         this.source.put("k1", "v1");
-        assertTrue(this.testobj.containsKey("k1"));
-        assertFalse(this.testobj.containsKey("k2"));
-        assertFalse(this.testobj.containsKey("k3"));
-        assertFalse(this.testobj.containsKey("v1"));
-        assertFalse(this.testobj.containsKey("v2"));
-        assertFalse(this.testobj.containsKey("v3"));
+        assertThat(this.testobj)
+                .containsKey("k1")
+                .doesNotContainKey("k2")
+                .doesNotContainKey("k3")
+                .doesNotContainKey("v1")
+                .doesNotContainKey("v2")
+                .doesNotContainKey("v3");
 
         this.source.put("k2", "v2");
-        assertTrue(this.testobj.containsKey("k1"));
-        assertTrue(this.testobj.containsKey("k2"));
-        assertFalse(this.testobj.containsKey("k3"));
-        assertFalse(this.testobj.containsKey("v1"));
-        assertFalse(this.testobj.containsKey("v2"));
-        assertFalse(this.testobj.containsKey("v3"));
+        assertThat(this.testobj)
+                .containsKey("k1")
+                .containsKey("k2")
+                .doesNotContainKey("k3")
+                .doesNotContainKey("v1")
+                .doesNotContainKey("v2")
+                .doesNotContainKey("v3");
 
         this.source.put("k3", "v3");
-        assertTrue(this.testobj.containsKey("k1"));
-        assertTrue(this.testobj.containsKey("k2"));
-        assertTrue(this.testobj.containsKey("k3"));
-        assertFalse(this.testobj.containsKey("v1"));
-        assertFalse(this.testobj.containsKey("v2"));
-        assertFalse(this.testobj.containsKey("v3"));
+        assertThat(this.testobj)
+                .containsKey("k1")
+                .containsKey("k2")
+                .containsKey("k3")
+                .doesNotContainKey("v1")
+                .doesNotContainKey("v2")
+                .doesNotContainKey("v3");
     }
 
     @Test
-    public void testContainsValue() {
-        assertFalse(this.testobj.containsValue("k1"));
-        assertFalse(this.testobj.containsValue("k2"));
-        assertFalse(this.testobj.containsValue("k3"));
-        assertFalse(this.testobj.containsValue("v1"));
-        assertFalse(this.testobj.containsValue("v2"));
-        assertFalse(this.testobj.containsValue("v3"));
+    void containsValue() {
+        assertThat(this.testobj)
+                .doesNotContainValue("k1")
+                .doesNotContainValue("k2")
+                .doesNotContainValue("k3")
+                .doesNotContainValue("v1")
+                .doesNotContainValue("v2")
+                .doesNotContainValue("v3");
 
         this.source.put("k1", "v1");
-        assertFalse(this.testobj.containsValue("k1"));
-        assertFalse(this.testobj.containsValue("k2"));
-        assertFalse(this.testobj.containsValue("k3"));
-        assertTrue(this.testobj.containsValue("v1"));
-        assertFalse(this.testobj.containsValue("v2"));
-        assertFalse(this.testobj.containsValue("v3"));
+        assertThat(this.testobj)
+                .doesNotContainValue("k1")
+                .doesNotContainValue("k2")
+                .doesNotContainValue("k3")
+                .containsValue("v1")
+                .doesNotContainValue("v2")
+                .doesNotContainValue("v3");
 
         this.source.put("k2", "v2");
-        assertFalse(this.testobj.containsValue("k1"));
-        assertFalse(this.testobj.containsValue("k2"));
-        assertFalse(this.testobj.containsValue("k3"));
-        assertTrue(this.testobj.containsValue("v1"));
-        assertTrue(this.testobj.containsValue("v2"));
-        assertFalse(this.testobj.containsValue("v3"));
+        assertThat(this.testobj)
+                .doesNotContainValue("k1")
+                .doesNotContainValue("k2")
+                .doesNotContainValue("k3")
+                .containsValue("v1")
+                .containsValue("v2")
+                .doesNotContainValue("v3");
 
         this.source.put("k3", "v3");
-        assertFalse(this.testobj.containsValue("k1"));
-        assertFalse(this.testobj.containsValue("k2"));
-        assertFalse(this.testobj.containsValue("k3"));
-        assertTrue(this.testobj.containsValue("v1"));
-        assertTrue(this.testobj.containsValue("v2"));
-        assertTrue(this.testobj.containsValue("v3"));
+        assertThat(this.testobj)
+                .doesNotContainValue("k1")
+                .doesNotContainValue("k2")
+                .doesNotContainValue("k3")
+                .containsValue("v1")
+                .containsValue("v2")
+                .containsValue("v3");
     }
 
     @Test
-    public void testEntrySet() {
-        assertEquals(this.source.entrySet(), this.testobj.entrySet());
+    void entrySet() {
+        assertThat(this.testobj.entrySet()).isEqualTo(this.source.entrySet());
 
         this.source.put("k1", "v1");
-        assertEquals(this.source.entrySet(), this.testobj.entrySet());
+        assertThat(this.testobj.entrySet()).isEqualTo(this.source.entrySet());
 
         this.source.put("k2", "v2");
-        assertEquals(this.source.entrySet(), this.testobj.entrySet());
+        assertThat(this.testobj.entrySet()).isEqualTo(this.source.entrySet());
 
         this.source.put("k3", "v3");
-        assertEquals(this.source.entrySet(), this.testobj.entrySet());
+        assertThat(this.testobj.entrySet()).isEqualTo(this.source.entrySet());
 
         this.source.clear();
-        assertEquals(this.source.entrySet(), this.testobj.entrySet());
+        assertThat(this.testobj.entrySet()).isEqualTo(this.source.entrySet());
     }
 
     @Test
-    public void testEquals() {
+    void equals() {
         Map comp = new HashMap();
 
-        assertEquals(this.testobj, comp);
+        assertThat(comp).isEqualTo(this.testobj);
 
         for (int i = 0; i < 5; ++i) {
             this.source.put("k" + i, "v" + i);
-            assertNotEquals(this.testobj, comp);
+            assertThat(comp).isNotEqualTo(this.testobj);
 
             comp.put("k" + i, "value");
-            assertNotEquals(this.testobj, comp);
+            assertThat(comp).isNotEqualTo(this.testobj);
 
             comp.put("k" + i, "v" + i);
-            assertEquals(this.testobj, comp);
+            assertThat(comp).isEqualTo(this.testobj);
         }
 
         this.source.clear();
-        assertNotEquals(this.testobj, comp);
+        assertThat(comp).isNotEqualTo(this.testobj);
 
         comp.clear();
-        assertEquals(this.testobj, comp);
+        assertThat(comp).isEqualTo(this.testobj);
     }
 
     @Test
-    public void testGet() {
-        assertNull(this.testobj.get("k1"));
-        assertNull(this.testobj.get("k2"));
-        assertNull(this.testobj.get("k3"));
+    void get() {
+        assertThat(this.testobj.get("k1")).isNull();
+        assertThat(this.testobj.get("k2")).isNull();
+        assertThat(this.testobj.get("k3")).isNull();
 
         this.source.put("k1", "v1");
-        assertEquals("v1", this.testobj.get("k1"));
-        assertNull(this.testobj.get("k2"));
-        assertNull(this.testobj.get("k3"));
+        assertThat(this.testobj).containsEntry("k1", "v1");
+        assertThat(this.testobj.get("k2")).isNull();
+        assertThat(this.testobj.get("k3")).isNull();
 
         this.source.put("k2", "v2");
-        assertEquals("v1", this.testobj.get("k1"));
-        assertEquals("v2", this.testobj.get("k2"));
-        assertNull(this.testobj.get("k3"));
+        assertThat(this.testobj)
+                .containsEntry("k1", "v1")
+                .containsEntry("k2", "v2");
+        assertThat(this.testobj.get("k3")).isNull();
 
         this.source.put("k3", "v3");
-        assertEquals("v1", this.testobj.get("k1"));
-        assertEquals("v2", this.testobj.get("k2"));
-        assertEquals("v3", this.testobj.get("k3"));
+        assertThat(this.testobj)
+                .containsEntry("k1", "v1")
+                .containsEntry("k2", "v2")
+                .containsEntry("k3", "v3");
 
         this.source.put("k2", "v2-b");
-        assertEquals("v1", this.testobj.get("k1"));
-        assertEquals("v2-b", this.testobj.get("k2"));
-        assertEquals("v3", this.testobj.get("k3"));
+        assertThat(this.testobj)
+                .containsEntry("k1", "v1")
+                .containsEntry("k2", "v2-b")
+                .containsEntry("k3", "v3");
     }
 
     @Test
-    public void testHashCode() {
+    void testHashCode() {
         Map comp = new HashMap();
 
-        assertEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj).hasSameHashCodeAs(comp);
 
         for (int i = 0; i < 5; ++i) {
             this.source.put("k" + i, "v" + i);
-            assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
             comp.put("k" + i, "value");
-            assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
             comp.put("k" + i, "v" + i);
-            assertEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj).hasSameHashCodeAs(comp);
         }
 
         this.source.clear();
-        assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
         comp.clear();
-        assertEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj).hasSameHashCodeAs(comp);
     }
 
     @Test
-    public void testIsEmpty() {
-        assertTrue(this.testobj.isEmpty());
+    void isEmpty() {
+        assertThat(this.testobj).isEmpty();
 
         this.source.put("k1", "v1");
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj.isEmpty()).isFalse();
 
         this.source.put("k2", "v2");
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj.isEmpty()).isFalse();
 
         this.source.put("k3", "v3");
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj.isEmpty()).isFalse();
 
         this.source.remove("k1");
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj.isEmpty()).isFalse();
 
         this.source.clear();
-        assertTrue(this.testobj.isEmpty());
+        assertThat(this.testobj).isEmpty();
     }
 
     @Test
-    public void testKeySet() {
-        assertEquals(this.source.keySet(), this.testobj.keySet());
+    void keySet() {
+        assertThat(this.testobj.keySet()).isEqualTo(this.source.keySet());
 
         this.source.put("k1", "v1");
-        assertEquals(this.source.keySet(), this.testobj.keySet());
+        assertThat(this.testobj.keySet()).isEqualTo(this.source.keySet());
 
         this.source.put("k2", "v2");
-        assertEquals(this.source.keySet(), this.testobj.keySet());
+        assertThat(this.testobj.keySet()).isEqualTo(this.source.keySet());
 
         this.source.put("k3", "v3");
-        assertEquals(this.source.keySet(), this.testobj.keySet());
+        assertThat(this.testobj.keySet()).isEqualTo(this.source.keySet());
 
         this.source.clear();
-        assertEquals(this.source.keySet(), this.testobj.keySet());
+        assertThat(this.testobj.keySet()).isEqualTo(this.source.keySet());
     }
 
     @Test
-    public void testPut() {
-        assertThrows(UnsupportedOperationException.class, () -> this.testobj.put("k1", "v1"));
+    void put() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> this.testobj.put("k1", "v1"));
     }
 
     @Test
-    public void testPutAll() {
+    void putAll() {
         Map map = new HashMap();
         map.put("k1", "v1");
         map.put("k2", "v2");
         map.put("k3", "v3");
 
-        assertThrows(UnsupportedOperationException.class, () -> this.testobj.putAll(map));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> this.testobj.putAll(map));
     }
 
     @Test
-    public void testRemove() {
-        assertNull(this.testobj.remove("k1"));
-        assertNull(this.testobj.remove("k2"));
-        assertNull(this.testobj.remove("k3"));
+    void remove() {
+        assertThat(this.testobj.remove("k1")).isNull();
+        assertThat(this.testobj.remove("k2")).isNull();
+        assertThat(this.testobj.remove("k3")).isNull();
 
         this.source.put("k1", "v1");
-        assertEquals(1, this.testobj.size());
-        assertEquals("v1", this.testobj.remove("k1"));
-        assertEquals(0, this.testobj.size());
-        assertNull(this.testobj.remove("k2"));
-        assertEquals(0, this.testobj.size());
-        assertNull(this.testobj.remove("k3"));
-        assertEquals(0, this.testobj.size());
-
-        this.source.put("k1", "v1");
-        this.source.put("k2", "v2");
-        assertEquals(2, this.testobj.size());
-        assertEquals("v1", this.testobj.remove("k1"));
-        assertEquals(1, this.testobj.size());
-        assertEquals("v2", this.testobj.remove("k2"));
-        assertEquals(0, this.testobj.size());
-        assertNull(this.testobj.remove("k3"));
-        assertEquals(0, this.testobj.size());
-
-        this.source.put("k1", "v1");
-        this.source.put("k3", "v3");
-        assertEquals(2, this.testobj.size());
-        assertEquals("v1", this.testobj.remove("k1"));
-        assertEquals(1, this.testobj.size());
-        assertNull(this.testobj.remove("k2"));
-        assertEquals(1, this.testobj.size());
-        assertEquals("v3", this.testobj.remove("k3"));
-        assertEquals(0, this.testobj.size());
+        assertThat(this.testobj.size()).isOne();
+        assertThat(this.testobj.remove("k1")).isEqualTo("v1");
+        assertThat(this.testobj.size()).isZero();
+        assertThat(this.testobj.remove("k2")).isNull();
+        assertThat(this.testobj.size()).isZero();
+        assertThat(this.testobj.remove("k3")).isNull();
+        assertThat(this.testobj.size()).isZero();
 
         this.source.put("k1", "v1");
         this.source.put("k2", "v2");
+        assertThat(this.testobj.size()).isEqualTo(2);
+        assertThat(this.testobj.remove("k1")).isEqualTo("v1");
+        assertThat(this.testobj.size()).isOne();
+        assertThat(this.testobj.remove("k2")).isEqualTo("v2");
+        assertThat(this.testobj.size()).isZero();
+        assertThat(this.testobj.remove("k3")).isNull();
+        assertThat(this.testobj.size()).isZero();
+
+        this.source.put("k1", "v1");
         this.source.put("k3", "v3");
-        assertEquals(3, this.testobj.size());
-        assertEquals("v1", this.testobj.remove("k1"));
-        assertEquals(2, this.testobj.size());
-        assertEquals("v2", this.testobj.remove("k2"));
-        assertEquals(1, this.testobj.size());
-        assertEquals("v3", this.testobj.remove("k3"));
-        assertEquals(0, this.testobj.size());
+        assertThat(this.testobj.size()).isEqualTo(2);
+        assertThat(this.testobj.remove("k1")).isEqualTo("v1");
+        assertThat(this.testobj.size()).isOne();
+        assertThat(this.testobj.remove("k2")).isNull();
+        assertThat(this.testobj.size()).isOne();
+        assertThat(this.testobj.remove("k3")).isEqualTo("v3");
+        assertThat(this.testobj.size()).isZero();
+
+        this.source.put("k1", "v1");
+        this.source.put("k2", "v2");
+        this.source.put("k3", "v3");
+        assertThat(this.testobj.size()).isEqualTo(3);
+        assertThat(this.testobj.remove("k1")).isEqualTo("v1");
+        assertThat(this.testobj.size()).isEqualTo(2);
+        assertThat(this.testobj.remove("k2")).isEqualTo("v2");
+        assertThat(this.testobj.size()).isOne();
+        assertThat(this.testobj.remove("k3")).isEqualTo("v3");
+        assertThat(this.testobj.size()).isZero();
     }
 
     @Test
-    public void testSize() {
-        assertEquals(0, this.testobj.size());
+    void size() {
+        assertThat(this.testobj.size()).isZero();
 
         this.source.put("k1", "v1");
-        assertEquals(1, this.testobj.size());
+        assertThat(this.testobj.size()).isOne();
 
         this.source.put("k2", "v2");
-        assertEquals(2, this.testobj.size());
+        assertThat(this.testobj.size()).isEqualTo(2);
 
         this.source.put("k2", "v2-b");
-        assertEquals(2, this.testobj.size());
+        assertThat(this.testobj.size()).isEqualTo(2);
 
         this.source.put("k3", "v3");
-        assertEquals(3, this.testobj.size());
+        assertThat(this.testobj.size()).isEqualTo(3);
 
         this.source.remove("k1");
-        assertEquals(2, this.testobj.size());
+        assertThat(this.testobj.size()).isEqualTo(2);
 
         this.source.clear();
-        assertEquals(0, this.testobj.size());
+        assertThat(this.testobj.size()).isZero();
     }
 
     @Test
-    public void testValues() {
-        assertEquals(this.source.values(), this.testobj.values());
+    void values() {
+        assertThat(this.testobj.values()).isEqualTo(this.source.values());
 
         this.source.put("k1", "v1");
-        assertEquals(this.source.values(), this.testobj.values());
+        assertThat(this.testobj.values()).isEqualTo(this.source.values());
 
         this.source.put("k2", "v2");
-        assertEquals(this.source.values(), this.testobj.values());
+        assertThat(this.testobj.values()).isEqualTo(this.source.values());
 
         this.source.put("k3", "v3");
-        assertEquals(this.source.values(), this.testobj.values());
+        assertThat(this.testobj.values()).isEqualTo(this.source.values());
 
         this.source.clear();
-        assertEquals(this.source.values(), this.testobj.values());
+        assertThat(this.testobj.values()).isEqualTo(this.source.values());
     }
 
 }

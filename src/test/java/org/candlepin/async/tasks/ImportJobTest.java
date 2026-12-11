@@ -14,12 +14,9 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
@@ -58,7 +55,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ImportJobTest {
+class ImportJobTest {
     @Mock private ManifestManager manifestManager;
     @Mock private OwnerCurator ownerCurator;
     @Mock private ConsumerTypeCurator mockConsumerTypeCurator;
@@ -67,7 +64,7 @@ public class ImportJobTest {
     private ModelTranslator translator;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.translator = new StandardTranslator(this.mockConsumerTypeCurator,
             this.mockEnvironmentCurator, this.ownerCurator);
     }
@@ -87,7 +84,7 @@ public class ImportJobTest {
     }
 
     @Test
-    public void testJobConfigSetOwner() {
+    void jobConfigSetOwner() {
         Owner owner = this.createTestOwner("owner_key", "log_level");
 
         JobConfig config = ImportJob.createJobConfig()
@@ -96,16 +93,16 @@ public class ImportJobTest {
         JobArguments args = config.getJobArguments();
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(owner.getKey(), args.getAsString(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsString(argKey)).isEqualTo(owner.getKey());
 
         // The context owner should also be set by this method
-        assertEquals(owner, config.getContextOwner());
+        assertThat(config.getContextOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void testJobConfigSetUploadFileName() {
+    void jobConfigSetUploadFileName() {
         String fileName = "file_name_1";
 
         JobConfig config = ImportJob.createJobConfig()
@@ -114,13 +111,13 @@ public class ImportJobTest {
         JobArguments args = config.getJobArguments();
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(fileName, args.getAsString(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsString(argKey)).isEqualTo(fileName);
     }
 
     @Test
-    public void testJobConfigSetStoredFileId() {
+    void jobConfigSetStoredFileId() {
         String storedFileId = "stored_file_id_1";
 
         JobConfig config = ImportJob.createJobConfig()
@@ -129,13 +126,13 @@ public class ImportJobTest {
         JobArguments args = config.getJobArguments();
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(storedFileId, args.getAsString(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsString(argKey)).isEqualTo(storedFileId);
     }
 
     @Test
-    public void testJobConfigSetConflictOverrides() {
+    void jobConfigSetConflictOverrides() {
         ConflictOverrides conflictOverrides = new ConflictOverrides(
             Importer.Conflict.DISTRIBUTOR_CONFLICT, Importer.Conflict.MANIFEST_SAME);
 
@@ -144,20 +141,20 @@ public class ImportJobTest {
 
         JobArguments args = config.getJobArguments();
 
-        assertNotNull(args);
-        assertEquals(1, args.size());
+        assertThat(args).isNotNull();
+        assertThat(args.size()).isOne();
 
         // We aren't concerned with the key it's stored under, just that it's stored. As such, we
         // need to get the key from the key set so we can reference it for use with getAsString.
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertArrayEquals(conflictOverrides.asStringArray(), args.getAs(argKey, String[].class));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAs(argKey, String[].class)).containsExactly(conflictOverrides.asStringArray());
     }
 
     @Test
-    public void testValidate() throws JobConfigValidationException {
+    void validate() throws Exception {
         Owner owner = this.createTestOwner("owner_key", "log_level");
 
         JobConfig config = ImportJob.createJobConfig()
@@ -170,44 +167,38 @@ public class ImportJobTest {
 
     // TODO: Update this test to use the JUnit5 exception handling once this branch catches up with main
     @Test
-    public void testValidateNoOwner() {
+    void validateNoOwner() {
         JobConfig config = ImportJob.createJobConfig()
             .setStoredFileId("stored_field_id_1")
             .setUploadedFileName("upload_file_name_1");
 
-        try {
-            config.validate();
-            fail("an expected exception was not thrown");
-        }
-        catch (JobConfigValidationException e) {
-            // Pass!
-        }
+        assertThatThrownBy(() -> config.validate()).isInstanceOf(JobConfigValidationException.class);
     }
 
     @Test
-    public void testValidateNoStoredFileId() {
+    void validateNoStoredFileId() {
         Owner owner = this.createTestOwner("owner_key_1", "log_level_1");
 
         JobConfig config = ImportJob.createJobConfig()
             .setOwner(owner)
             .setUploadedFileName("upload_file_name_1");
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void testValidateNoUploadedFileName() {
+    void validateNoUploadedFileName() {
         Owner owner = this.createTestOwner("owner_key_1", "log_level_1");
 
         JobConfig config = ImportJob.createJobConfig()
             .setOwner(owner)
             .setStoredFileId("stored_field_id_1");
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void ensureJobSuccess() throws Exception {
+    void ensureJobSuccess() throws Exception {
         Owner owner = this.createTestOwner("my-test-owner", "info");
         doReturn(owner).when(ownerCurator).getByKey(eq("my-test-owner"));
 
@@ -243,11 +234,11 @@ public class ImportJobTest {
 
         ImportRecordDTO importRecordDTO = this.translator.translate(importRecord, ImportRecordDTO.class);
 
-        assertEquals(importRecordDTO, actualResult);
+        assertThat(actualResult).isEqualTo(importRecordDTO);
     }
 
     @Test
-    public void ensureJobFailure() throws Exception {
+    void ensureJobFailure() throws Exception {
         Owner owner = this.createTestOwner("my-test-owner", "info");
         doReturn(owner).when(ownerCurator).getByKey(eq("my-test-owner"));
 
@@ -272,14 +263,14 @@ public class ImportJobTest {
             any(ConflictOverrides.class), eq(uploadedFileName)))
             .thenThrow(new ImporterException(expectedMessage));
 
-        Exception e = assertThrows(JobExecutionException.class, () -> job.execute(context));
-        assertEquals(expectedMessage, e.getMessage());
+        Exception e = assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context)).actual();
+        assertThat(e.getMessage()).isEqualTo(expectedMessage);
         verify(manifestManager).recordImportFailure(eq(owner), eq(e.getCause()), eq(uploadedFileName));
     }
 
 
     @Test
-    public void ensureJobExceptionThrownIfOwnerNotFound() {
+    void ensureJobExceptionThrownIfOwnerNotFound() {
         Owner owner = this.createTestOwner("my-test-owner", "info");
         doReturn(null).when(ownerCurator).getByKey(eq("my-test-owner"));
 
@@ -300,8 +291,8 @@ public class ImportJobTest {
         JobExecutionContext context = spy(new JobExecutionContext(status));
         doReturn(jobConfig.getJobArguments()).when(status).getJobArguments();
 
-        Exception e = assertThrows(JobExecutionException.class, () -> job.execute(context));
-        assertEquals(expectedMessage, e.getMessage());
+        Exception e = assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context)).actual();
+        assertThat(e.getMessage()).isEqualTo(expectedMessage);
         verify(manifestManager).recordImportFailure(eq(null), eq(e.getCause()), eq(uploadedFileName));
     }
 }

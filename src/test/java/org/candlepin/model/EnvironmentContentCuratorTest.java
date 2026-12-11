@@ -14,9 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -27,8 +26,7 @@ import org.junit.jupiter.api.Test;
 import jakarta.persistence.PersistenceException;
 
 
-
-public class EnvironmentContentCuratorTest extends DatabaseTestFixture {
+class EnvironmentContentCuratorTest extends DatabaseTestFixture {
     private Owner owner;
     private Environment e;
     private Product p;
@@ -36,7 +34,7 @@ public class EnvironmentContentCuratorTest extends DatabaseTestFixture {
     private EnvironmentContent envContent;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         owner = this.createOwner("test-owner", "Test Owner");
 
         e = this.createEnvironment(owner, "env1", "Env 1");
@@ -57,39 +55,39 @@ public class EnvironmentContentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void create() {
+    void create() {
         envContent = environmentContentCurator.getByEnvironmentAndContent(e, c.getId());
-        assertNotNull(envContent);
+        assertThat(envContent).isNotNull();
 
         e = environmentCurator.get(e.getId());
-        assertEquals(1, e.getEnvironmentContent().size());
+        assertThat(e.getEnvironmentContent()).hasSize(1);
 
-        assertEquals(1, environmentContentCurator.getByContent(owner, c.getId()).size());
+        assertThat(environmentContentCurator.getByContent(owner, c.getId())).hasSize(1);
     }
 
     @Test
-    public void deleteEnvCleansUpPromotedContent() {
-        assertEquals(1, environmentContentCurator.listAll().size());
+    void deleteEnvCleansUpPromotedContent() {
+        assertThat(environmentContentCurator.listAll()).hasSize(1);
         environmentCurator.delete(e);
-        assertEquals(0, environmentContentCurator.listAll().size());
+        assertThat(environmentContentCurator.listAll()).hasSize(0);
     }
 
     @Test
-    public void createDuplicate() {
+    void createDuplicate() {
         envContent = new EnvironmentContent()
             .setEnvironment(e)
             .setContent(c)
             .setEnabled(true);
 
-        assertThrows(PersistenceException.class, () -> environmentContentCurator.create(envContent));
+        assertThatExceptionOfType(PersistenceException.class).isThrownBy(() -> environmentContentCurator.create(envContent));
     }
 
     @Test
-    public void delete() {
-        assertEquals(1, environmentContentCurator.listAll().size());
+    void delete() {
+        assertThat(environmentContentCurator.listAll()).hasSize(1);
         e.getEnvironmentContent().remove(envContent); // TODO
         environmentContentCurator.delete(envContent);
-        assertEquals(0, environmentContentCurator.listAll().size());
+        assertThat(environmentContentCurator.listAll()).hasSize(0);
     }
 
 }

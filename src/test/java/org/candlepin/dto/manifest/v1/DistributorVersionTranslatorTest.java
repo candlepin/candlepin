@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -30,7 +27,7 @@ import java.util.Set;
 /**
  * Test suite for the DistributorVersionTranslator (manifest import/export) class
  */
-public class DistributorVersionTranslatorTest
+class DistributorVersionTranslatorTest
     extends AbstractTranslatorTest<DistributorVersion, DistributorVersionDTO, DistributorVersionTranslator> {
 
     protected DistributorVersionTranslator translator = new DistributorVersionTranslator();
@@ -75,9 +72,9 @@ public class DistributorVersionTranslatorTest
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getDisplayName(), dest.getDisplayName());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getDisplayName()).isEqualTo(source.getDisplayName());
 
             if (childrenGenerated) {
                 for (DistributorVersionCapability dvcEntity : source.getCapabilities()) {
@@ -85,24 +82,24 @@ public class DistributorVersionTranslatorTest
                     for (DistributorVersionDTO.DistributorVersionCapabilityDTO dvcDTO :
                         dest.getCapabilities()) {
 
-                        assertNotNull(dvcDTO);
-                        assertNotNull(dvcDTO.getId());
+                        assertThat(dvcDTO).isNotNull();
+                        assertThat(dvcDTO.getId()).isNotNull();
 
                         if (dvcDTO.getId().equals(dvcEntity.getId())) {
-                            assertEquals(dvcDTO.getName(), dvcEntity.getName());
+                            assertThat(dvcEntity.getName()).isEqualTo(dvcDTO.getName());
                             verified = true;
                         }
                     }
-                    assertTrue(verified);
+                    assertThat(verified).isTrue();
                 }
 
             }
             else {
-                assertNull(dest.getCapabilities());
+                assertThat(dest.getCapabilities()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

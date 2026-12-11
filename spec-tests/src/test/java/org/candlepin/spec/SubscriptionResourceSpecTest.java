@@ -47,14 +47,14 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class SubscriptionResourceSpecTest {
+class SubscriptionResourceSpecTest {
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
     private static HostedTestApi hostedTestApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -62,7 +62,7 @@ public class SubscriptionResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnersToCreateSubscriptionsAndRetrieveAll() {
+    void shouldAllowOwnersToCreateSubscriptionsAndRetrieveAll() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         int size = 3;
         for (int i = 0; i < size; i++) {
@@ -74,16 +74,16 @@ public class SubscriptionResourceSpecTest {
     // TODO: Rewrite this test to have the appropriate pool/sub creation flow depending on the
     // context of the test (standalone vs hosted)
     @Test
-    public void shouldAllowAdminsToDeleteSubscriptions() {
+    void shouldAllowAdminsToDeleteSubscriptions() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         PoolDTO pool = createSubscriptionOrPool(owner);
         assertThat(ownerApi.getOwnerSubscriptions(owner.getKey())).hasSize(1);
         deleteSubscriptionOrPool(owner, pool);
-        assertThat(ownerApi.getOwnerSubscriptions(owner.getKey())).hasSize(0);
+        assertThat(ownerApi.getOwnerSubscriptions(owner.getKey())).isEmpty();
     }
 
     @Test
-    public void shouldActivateSubscription() {
+    void shouldActivateSubscription() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         createSubscriptionOrPool(owner);
         assertThat(ownerApi.getOwnerSubscriptions(owner.getKey())).hasSize(1);
@@ -92,7 +92,7 @@ public class SubscriptionResourceSpecTest {
     }
 
     @Test
-    public void shouldSubscriptionsDerivedProvidedProductsReturnEmptyArrayWhenNull() {
+    void shouldSubscriptionsDerivedProvidedProductsReturnEmptyArrayWhenNull() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         // Product does not have derived/provided products
         ProductDTO prod = ownerProductApi.createProduct(owner.getKey(), Products.random());

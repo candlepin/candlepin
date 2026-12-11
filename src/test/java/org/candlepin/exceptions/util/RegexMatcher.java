@@ -14,9 +14,9 @@
  */
 package org.candlepin.exceptions.util;
 
-import org.hamcrest.Description;
-import org.hamcrest.TypeSafeMatcher;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,19 +26,13 @@ import java.util.regex.Pattern;
  * {@link java.util.regex.Matcher#lookingAt()} method is used so that true will
  * be returned if the input begins with a sequence matching the regex.
  */
-public class RegexMatcher extends TypeSafeMatcher<String> {
+public class RegexMatcher implements Consumer<String> {
     private final String regex;
 
     public RegexMatcher(final String regex) {
         this.regex = regex;
     }
 
-    @Override
-    public void describeTo(Description description) {
-        description.appendText("matches regex='" + regex + "'");
-    }
-
-    @Override
     protected boolean matchesSafely(String item) {
         Pattern p = Pattern.compile(regex);
         Matcher m = p.matcher(item);
@@ -47,5 +41,10 @@ public class RegexMatcher extends TypeSafeMatcher<String> {
 
     public static RegexMatcher matchesRegex(final String regex) {
         return new RegexMatcher(regex);
+    }
+
+    @Override
+    public void accept(String actual) {
+        assertThat(matchesSafely(actual)).as("matches regex='" + regex + "'").isTrue();
     }
 }

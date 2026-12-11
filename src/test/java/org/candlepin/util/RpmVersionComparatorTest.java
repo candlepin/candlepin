@@ -14,7 +14,7 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.version.RpmVersionComparator;
 
@@ -23,27 +23,27 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class RpmVersionComparatorTest {
+class RpmVersionComparatorTest {
 
     private RpmVersionComparator cmp;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         cmp = new RpmVersionComparator();
     }
 
     @AfterEach
-    public void down() throws Exception {
+    void down() throws Exception {
         cmp = null;
     }
 
     @Test
-    public void versionTest() {
+    void versionTest() {
         assertCompareSymm(-1, "0.5.5-1", "0.5.5.2-1");
     }
 
     @Test
-    public void testBasicComparisons() {
+    void basicComparisons() {
         // Some equality
         assertCompareSymm(0, "0", "0");
         assertCompareSymm(0, "1-a.1", "1-a.1");
@@ -61,7 +61,7 @@ public class RpmVersionComparatorTest {
     }
 
     @Test
-    public void testBugzilla50977() {
+    void bugzilla50977() {
         // From comment #2
         assertCompareSymm(1, "10mdk", "10");
         assertCompareSymm(-1, "10mdk", "10.1mdk");
@@ -76,7 +76,7 @@ public class RpmVersionComparatorTest {
     }
 
     @Test
-    public void testBugzilla82639() {
+    void bugzilla82639() {
         // Some test cases from that bz. Note that the
         // results being tested for are not necessarily the ones from
         // bz, but whatever rpmvercmp in RHEL3 returns
@@ -88,17 +88,17 @@ public class RpmVersionComparatorTest {
     }
 
     @Test
-    public void nullStringFirstArg() {
+    void nullStringFirstArg() {
         assertCompare(1, null, "str2");
     }
 
     @Test
-    public void nullStringSecondArg() {
+    void nullStringSecondArg() {
         assertCompare(1, "str1", null);
     }
 
     @Test
-    public void bothNull() {
+    void bothNull() {
         assertCompare(0, null, null);
     }
 
@@ -113,8 +113,8 @@ public class RpmVersionComparatorTest {
     }
 
     private void assertCompare(int exp, String v1, String v2) {
-        assertEquals(exp, cmp.compare(v1, v2));
-        assertEquals(0, cmp.compare(v1, v1));
-        assertEquals(0, cmp.compare(v2, v2));
+        assertThat(cmp.compare(v1, v2)).isEqualTo(exp);
+        assertThat(cmp.compare(v1, v1)).isZero();
+        assertThat(cmp.compare(v2, v2)).isZero();
     }
 }

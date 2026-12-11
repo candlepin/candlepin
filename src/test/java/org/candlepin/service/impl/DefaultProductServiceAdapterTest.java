@@ -15,7 +15,6 @@
 package org.candlepin.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
@@ -44,7 +43,7 @@ import java.util.Map;
 // wasting dev time tracking down non-issues when a mock silently fails because the implementation changes.
 // :(
 
-public class DefaultProductServiceAdapterTest {
+class DefaultProductServiceAdapterTest {
     private static final String SOME_ID = "deadbeef";
 
     private ProductCurator productCurator;
@@ -52,7 +51,7 @@ public class DefaultProductServiceAdapterTest {
     private DefaultProductServiceAdapter adapter;
 
     @BeforeEach
-    public void init() {
+    void init() {
         Configuration config = mock(Configuration.class);
         when(config.getBoolean(ConfigProperties.ENV_CONTENT_FILTERING)).thenReturn(false);
 
@@ -62,7 +61,7 @@ public class DefaultProductServiceAdapterTest {
     }
 
     @Test
-    public void productsByIds() {
+    void productsByIds() {
         Owner owner = TestUtil.createOwner("test_owner");
 
         Map<String, Product> result = Map.of();
@@ -76,7 +75,7 @@ public class DefaultProductServiceAdapterTest {
     }
 
     @Test
-    public void shouldRetrieveProductCertificate() {
+    void shouldRetrieveProductCertificate() {
         Owner owner = TestUtil.createOwner("test_owner");
         Product product = TestUtil.createProduct("test_product");
         ProductCertificate cert = mock(ProductCertificate.class);
@@ -85,15 +84,14 @@ public class DefaultProductServiceAdapterTest {
 
         CertificateInfo result = this.adapter.getProductCertificate(owner.getKey(), product.getId());
 
-        assertEquals(cert, result);
+        assertThat(result).isEqualTo(cert);
     }
 
     @Test
-    public void testGetChildrenByProductIdsSkuIds() {
+    void getChildrenByProductIdsSkuIds() {
         List<ProductInfo> actual = adapter.getChildrenByProductIds(List.of("sku-id"));
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 

@@ -14,10 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.activationkeys.ActivationKey;
 import org.candlepin.model.activationkeys.ActivationKeyContentOverride;
@@ -25,11 +22,10 @@ import org.candlepin.model.activationkeys.ActivationKeyContentOverride;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * Test suite for the ActivationKeyContentOverride class
  */
-public class ActivationKeyContentOverrideTest extends ContentOverrideTest<ActivationKeyContentOverride> {
+class ActivationKeyContentOverrideTest extends ContentOverrideTest<ActivationKeyContentOverride> {
 
     /**
      * {@inheritDoc}
@@ -40,69 +36,69 @@ public class ActivationKeyContentOverrideTest extends ContentOverrideTest<Activa
     }
 
     @Test
-    public void testGetSetKey() {
+    void getSetKey() {
         ActivationKey key = new ActivationKey();
         ActivationKeyContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the key for AKContentOverrides
-        assertNull(override.getKey());
-        assertNull(override.getParent());
+        assertThat(override.getKey()).isNull();
+        assertThat(override.getParent()).isNull();
 
         ActivationKeyContentOverride output = override.setKey(key);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(key, output.getKey());
-        assertEquals(key, output.getParent());
+        assertThat(output.getKey()).isEqualTo(key);
+        assertThat(output.getParent()).isEqualTo(key);
     }
 
     @Test
-    public void testGetSetNullKey() {
+    void getSetNullKey() {
         ActivationKeyContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the key for AKContentOverrides
-        assertNull(override.getKey());
-        assertNull(override.getParent());
+        assertThat(override.getKey()).isNull();
+        assertThat(override.getParent()).isNull();
 
         ActivationKeyContentOverride output = override.setKey(null);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertNull(output.getKey());
-        assertNull(output.getParent());
+        assertThat(output.getKey()).isNull();
+        assertThat(output.getParent()).isNull();
     }
 
     @Test
-    public void testGetSetParent() {
+    void getSetParent() {
         ActivationKey key = new ActivationKey();
         ActivationKeyContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the key for AKContentOverrides
-        assertNull(override.getParent());
-        assertNull(override.getKey());
+        assertThat(override.getParent()).isNull();
+        assertThat(override.getKey()).isNull();
 
         ActivationKeyContentOverride output = override.setParent(key);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(key, output.getParent());
-        assertEquals(key, output.getKey());
+        assertThat(output.getParent()).isEqualTo(key);
+        assertThat(output.getKey()).isEqualTo(key);
     }
 
     @Test
-    public void testGetSetNullParent() {
+    void getSetNullParent() {
         ActivationKeyContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the key for AKContentOverrides
-        assertNull(override.getParent());
-        assertNull(override.getKey());
+        assertThat(override.getParent()).isNull();
+        assertThat(override.getKey()).isNull();
 
         ActivationKeyContentOverride output = override.setParent(null);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertNull(output.getParent());
-        assertNull(output.getKey());
+        assertThat(output.getParent()).isNull();
+        assertThat(output.getKey()).isNull();
     }
 
     @Test
-    public void testBuildConsumerContentOverride() {
+    void buildConsumerContentOverride() {
         String name = "test_name";
         String label = "test_label";
         String value = "test_value";
@@ -117,13 +113,13 @@ public class ActivationKeyContentOverrideTest extends ContentOverrideTest<Activa
 
         ConsumerContentOverride cco = akco.buildConsumerContentOverride(consumer);
 
-        assertNotNull(cco);
-        assertEquals(consumer, cco.getConsumer());
-        assertEquals(consumer, cco.getParent());
-        assertNull(cco.getId());
-        assertEquals(name, cco.getName());
-        assertEquals(label, cco.getContentLabel());
-        assertEquals(value, cco.getValue());
+        assertThat(cco).isNotNull();
+        assertThat(cco.getConsumer()).isEqualTo(consumer);
+        assertThat(cco.getParent()).isEqualTo(consumer);
+        assertThat(cco.getId()).isNull();
+        assertThat(cco.getName()).isEqualTo(name);
+        assertThat(cco.getContentLabel()).isEqualTo(label);
+        assertThat(cco.getValue()).isEqualTo(value);
 
         // Munge the data in the original AKCO to verify the generated CCO is not affected
         akco.setId("updated_id")
@@ -131,9 +127,9 @@ public class ActivationKeyContentOverrideTest extends ContentOverrideTest<Activa
             .setContentLabel("updated_label")
             .setValue("updated_value");
 
-        assertNull(cco.getId());
-        assertEquals(name, cco.getName());
-        assertEquals(label, cco.getContentLabel());
-        assertEquals(value, cco.getValue());
+        assertThat(cco.getId()).isNull();
+        assertThat(cco.getName()).isEqualTo(name);
+        assertThat(cco.getContentLabel()).isEqualTo(label);
+        assertThat(cco.getValue()).isEqualTo(value);
     }
 }

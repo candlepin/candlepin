@@ -24,12 +24,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class ExpiredPoolsCleanupJobTest {
+class ExpiredPoolsCleanupJobTest {
 
     private PoolManager poolManager;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.poolManager = mock(PoolManager.class);
     }
 
@@ -38,7 +38,7 @@ public class ExpiredPoolsCleanupJobTest {
     }
 
     @Test
-    public void execute() throws Exception {
+    void execute() throws Exception {
         JobExecutionContext context = mock(JobExecutionContext.class);
         ExpiredPoolsCleanupJob job = this.createJobInstance();
         job.execute(context);

@@ -14,15 +14,12 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.Util;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,7 +29,7 @@ import java.util.stream.Collectors;
 class IdentityCertificateCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void shouldListOnlyExpiredIdCerts() {
+    void shouldListOnlyExpiredIdCerts() {
         String idCert = createIdCert().getId();
         String include1 = createExpiredIdCertWithConsumer().getId();
         String include2 = createExpiredIdCertWithConsumer().getId();
@@ -42,25 +39,26 @@ class IdentityCertificateCuratorTest extends DatabaseTestFixture {
 
         List<CertSerial> expiredCertificates = this.identityCertificateCurator.listAllExpired();
 
-        assertEquals(2, expiredCertificates.size());
+        assertThat(expiredCertificates).hasSize(2);
         Set<String> expiredCertIds = expiredCertificates.stream()
             .map(CertSerial::certId)
             .collect(Collectors.toSet());
-        assertFalse(expiredCertIds.contains(idCert));
-        assertFalse(expiredCertIds.contains(exclude1));
-        assertFalse(expiredCertIds.contains(exclude2));
-        assertFalse(expiredCertIds.contains(exclude3));
-        assertTrue(expiredCertIds.contains(include1));
-        assertTrue(expiredCertIds.contains(include2));
+        assertThat(expiredCertIds)
+                .doesNotContain(idCert)
+                .doesNotContain(exclude1)
+                .doesNotContain(exclude2)
+                .doesNotContain(exclude3)
+                .contains(include1)
+                .contains(include2);
     }
 
     @Test
-    public void noExpiredCertsToList() {
-        assertEquals(0, this.identityCertificateCurator.listAllExpired().size());
+    void noExpiredCertsToList() {
+        assertThat(this.identityCertificateCurator.listAllExpired()).hasSize(0);
     }
 
     @Test
-    public void deleteById() {
+    void deleteById() {
         Set<String> certIds = Set.of(
             createExpiredIdCert().getId(),
             createExpiredIdCert().getId(),
@@ -69,18 +67,18 @@ class IdentityCertificateCuratorTest extends DatabaseTestFixture {
 
         int deletedCerts = this.identityCertificateCurator.deleteByIds(certIds);
 
-        assertEquals(3, deletedCerts);
+        assertThat(deletedCerts).isEqualTo(3);
     }
 
     @Test
-    public void nothingToDelete() {
-        assertEquals(0, this.identityCertificateCurator.deleteByIds(null));
-        assertEquals(0, this.identityCertificateCurator.deleteByIds(List.of()));
-        assertEquals(0, this.identityCertificateCurator.deleteByIds(List.of("UnknownId")));
+    void nothingToDelete() {
+        assertThat(this.identityCertificateCurator.deleteByIds(null)).isZero();
+        assertThat(this.identityCertificateCurator.deleteByIds(List.of())).isZero();
+        assertThat(this.identityCertificateCurator.deleteByIds(List.of("UnknownId"))).isZero();
     }
 
     @Test
-    public void shouldFetchIdCertSerials() {
+    void shouldFetchIdCertSerials() {
         Owner owner = createOwner();
         Consumer consumer1 = createConsumerWithIdCert(owner);
         Consumer consumer2 = createConsumerWithIdCert(owner);
@@ -95,8 +93,7 @@ class IdentityCertificateCuratorTest extends DatabaseTestFixture {
             consumer1.getUuid(), consumer2.getUuid(), consumer3.getUuid()
         ));
 
-        Assertions.assertThat(serials)
-            .hasSize(3)
+        assertThat(serials)
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 

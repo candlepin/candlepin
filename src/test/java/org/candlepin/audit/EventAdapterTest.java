@@ -14,10 +14,7 @@
  */
 package org.candlepin.audit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.UserPrincipal;
 import org.candlepin.config.TestConfig;
@@ -36,34 +33,33 @@ import java.util.List;
 import java.util.Locale;
 
 
-
-public class EventAdapterTest {
+class EventAdapterTest {
     private I18n i18n;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
     }
 
     @Test
-    public void toFeed() {
+    void toFeed() {
         EventAdapter ea = new EventAdapterImpl(TestConfig.defaults(), i18n);
         List<Event> events = new LinkedList<>();
         events.add(mockEvent(Event.Target.CONSUMER, Event.Type.CREATED));
         events.add(mockEvent(Event.Target.ENTITLEMENT, Event.Type.DELETED));
         Feed f = ea.toFeed(events, "/test/path");
-        assertNotNull(f);
-        assertNotNull(f.getEntries());
-        assertFalse(f.getEntries().isEmpty());
-        assertEquals(2, f.getEntries().size());
+        assertThat(f).isNotNull();
+        assertThat(f.getEntries()).isNotNull();
+        assertThat(f.getEntries()).isNotEmpty();
+        assertThat(f.getEntries()).hasSize(2);
         Entry e = f.getEntries().get(0);
-        assertNotNull(e);
-        assertNotNull(e.getTitle());
-        assertTrue(e.getTitle().contains("CONSUMER"));
-        assertTrue(e.getTitle().contains("CREATED"));
-        assertTrue(e.getSummaryElement().getText().contains("unit"));
-        assertTrue(e.getSummaryElement().getText().contains("created"));
-        assertEquals(events.get(0).getTimestamp(), f.getUpdated());
+        assertThat(e).isNotNull();
+        assertThat(e.getTitle()).isNotNull();
+        assertThat(e.getTitle()).contains("CONSUMER");
+        assertThat(e.getTitle()).contains("CREATED");
+        assertThat(e.getSummaryElement().getText()).contains("unit");
+        assertThat(e.getSummaryElement().getText()).contains("created");
+        assertThat(f.getUpdated()).isEqualTo(events.get(0).getTimestamp());
     }
 
     private Event mockEvent(Event.Target target, Event.Type type) {
@@ -73,21 +69,21 @@ public class EventAdapterTest {
     }
 
     @Test
-    public void nullList() {
+    void nullList() {
         EventAdapter ea = new EventAdapterImpl(TestConfig.defaults(), i18n);
         Feed f = ea.toFeed(null, null);
-        assertNotNull(f);
-        assertNotNull(f.getEntries());
-        assertTrue(f.getEntries().isEmpty());
+        assertThat(f).isNotNull();
+        assertThat(f.getEntries()).isNotNull();
+        assertThat(f.getEntries()).isEmpty();
     }
 
     @Test
-    public void emptyList() {
+    void emptyList() {
         EventAdapter ea = new EventAdapterImpl(TestConfig.defaults(), i18n);
         Feed f = ea.toFeed(new LinkedList<>(), "/some/path");
-        assertNotNull(f);
-        assertNotNull(f.getEntries());
-        assertTrue(f.getEntries().isEmpty());
+        assertThat(f).isNotNull();
+        assertThat(f.getEntries()).isNotNull();
+        assertThat(f.getEntries()).isEmpty();
     }
 
 }

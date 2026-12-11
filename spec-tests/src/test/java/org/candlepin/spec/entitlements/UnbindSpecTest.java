@@ -42,21 +42,21 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @SpecTest
-public class UnbindSpecTest {
+class UnbindSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldRemoveASingleEntitlement() throws Exception {
+    void shouldRemoveASingleEntitlement() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -73,7 +73,7 @@ public class UnbindSpecTest {
     }
 
     @Test
-    public void shouldRemoveEntitlementsByPoolIdWithoutTouchingOtherEntitlements() throws Exception {
+    void shouldRemoveEntitlementsByPoolIdWithoutTouchingOtherEntitlements() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -100,7 +100,7 @@ public class UnbindSpecTest {
     }
 
     @Test
-    public void shouldAddUnboundEntitlementsBackToThePool() {
+    void shouldAddUnboundEntitlementsBackToThePool() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -118,7 +118,7 @@ public class UnbindSpecTest {
 
 
     @Test
-    public void shouldRevokeAnEntitlementsCertificate() {
+    void shouldRevokeAnEntitlementsCertificate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -139,7 +139,7 @@ public class UnbindSpecTest {
     }
 
     @Test
-    public void shouldLeaveOtherEntitlementsIntact() {
+    void shouldLeaveOtherEntitlementsIntact() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -168,7 +168,7 @@ public class UnbindSpecTest {
     }
 
     @Test
-    public void shouldNotAllowUnbindingEntitlementOfAnotherConsumerInAnotherOrg() {
+    void shouldNotAllowUnbindingEntitlementOfAnotherConsumerInAnotherOrg() {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner1));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner1));
@@ -190,7 +190,7 @@ public class UnbindSpecTest {
     }
 
     @Test
-    public void shouldNotAllowUnbindingEntitlementOfAnotherConsumerInTheSameOrg() {
+    void shouldNotAllowUnbindingEntitlementOfAnotherConsumerInTheSameOrg() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ConsumerDTO consumerA = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -210,7 +210,7 @@ public class UnbindSpecTest {
     }
 
     @Test
-    public void shouldNotAllowUnbindingAnotherConsumersEntitlementInAnotherOrgBySerial() {
+    void shouldNotAllowUnbindingAnotherConsumersEntitlementInAnotherOrgBySerial() {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
         ApiClient userClient1 = ApiClients.basic(UserUtil.createUser(client, owner1));
         ConsumerDTO consumer1 = userClient1.consumers().createConsumer(Consumers.random(owner1));

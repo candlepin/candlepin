@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -24,11 +23,10 @@ import org.candlepin.model.Owner;
 import java.util.Date;
 
 
-
 /**
  * Test suite for the OwnerTranslator (import/export manifest) class
  */
-public class OwnerTranslatorTest extends
+class OwnerTranslatorTest extends
     AbstractTranslatorTest<Owner, OwnerDTO, OwnerTranslator> {
 
     protected OwnerTranslator translator = new OwnerTranslator();
@@ -82,16 +80,16 @@ public class OwnerTranslatorTest extends
     @Override
     protected void verifyOutput(Owner source, OwnerDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getDisplayName(), dest.getDisplayName());
-            assertEquals(source.getContentPrefix(), dest.getContentPrefix());
-            assertEquals(source.getDefaultServiceLevel(), dest.getDefaultServiceLevel());
-            assertEquals(source.getLogLevel(), dest.getLogLevel());
-            assertEquals(source.isAutobindDisabled(), dest.isAutobindDisabled());
-            assertEquals(source.getContentAccessMode(), dest.getContentAccessMode());
-            assertEquals(source.getContentAccessModeList(), dest.getContentAccessModeList());
-            assertEquals(source.getLastRefreshed(), dest.getLastRefreshed());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getDisplayName()).isEqualTo(source.getDisplayName());
+            assertThat(dest.getContentPrefix()).isEqualTo(source.getContentPrefix());
+            assertThat(dest.getDefaultServiceLevel()).isEqualTo(source.getDefaultServiceLevel());
+            assertThat(dest.getLogLevel()).isEqualTo(source.getLogLevel());
+            assertThat(dest.isAutobindDisabled()).isEqualTo(source.isAutobindDisabled());
+            assertThat(dest.getContentAccessMode()).isEqualTo(source.getContentAccessMode());
+            assertThat(dest.getContentAccessModeList()).isEqualTo(source.getContentAccessModeList());
+            assertThat(dest.getLastRefreshed()).isEqualTo(source.getLastRefreshed());
 
             // Parent owner is a special case, since it's recursion-based rather than relying on a
             // factory to handle it. As such, it should always be present.
@@ -102,11 +100,11 @@ public class OwnerTranslatorTest extends
                     .verifyOutput(source.getUpstreamConsumer(), dest.getUpstreamConsumer(), true);
             }
             else {
-                assertNull(dest.getUpstreamConsumer());
+                assertThat(dest.getUpstreamConsumer()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

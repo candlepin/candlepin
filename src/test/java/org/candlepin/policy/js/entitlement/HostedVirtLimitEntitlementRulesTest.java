@@ -14,10 +14,7 @@
  */
 package org.candlepin.policy.js.entitlement;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItems;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
@@ -101,7 +98,7 @@ import java.util.Set;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class HostedVirtLimitEntitlementRulesTest {
+class HostedVirtLimitEntitlementRulesTest {
 
     @Mock
     private RulesCurator rulesCurator;
@@ -149,7 +146,7 @@ public class HostedVirtLimitEntitlementRulesTest {
     private Consumer consumer;
 
     @BeforeEach
-    public void createEnforcer() {
+    void createEnforcer() {
         this.config = TestConfig.defaults();
         this.config.setProperty(ConfigProperties.PRODUCT_CACHE_MAX, "100");
         InputStream is = this.getClass().getResourceAsStream(
@@ -189,7 +186,7 @@ public class HostedVirtLimitEntitlementRulesTest {
     }
 
     @Test
-    public void hostedParentConsumerPostCreatesNoPool() {
+    void hostedParentConsumerPostCreatesNoPool() {
         Pool pool = setupVirtLimitPool();
 
         Map<String, Entitlement> entitlements = new HashMap<>();
@@ -203,12 +200,12 @@ public class HostedVirtLimitEntitlementRulesTest {
         PoolOperations poolOperations = enforcer.postEntitlement(
             consumer, entitlements, null, false, poolQuantityMap);
 
-        assertTrue(poolOperations.creations().isEmpty());
+        assertThat(poolOperations.creations()).isEmpty();
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void hostedVirtLimitAltersBonusPoolQuantity() {
+    void hostedVirtLimitAltersBonusPoolQuantity() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         PoolRules poolRules = createRules(config);
         Subscription s = createVirtLimitSub("virtLimitProduct", 10, "10");
@@ -216,20 +213,20 @@ public class HostedVirtLimitEntitlementRulesTest {
         consumer.setType(ctype);
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be virt limit * sub quantity:
-        assertEquals(100L, virtBonusPool.getQuantity());
-        assertEquals("true", virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("10", virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(100L);
+        assertThat(virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("10");
 
         Entitlement entitlement = new Entitlement(physicalPool, consumer, owner, 1);
         List<Pool> poolList = new ArrayList<>();
@@ -249,20 +246,20 @@ public class HostedVirtLimitEntitlementRulesTest {
         PoolOperations poolOperations = enforcer.postEntitlement(
             consumer, entitlements, null, false, poolQuantityMap);
         Set<String> subscriptionIds = captor.getValue();
-        assertEquals(1, subscriptionIds.size());
-        assertEquals("subId", subscriptionIds.iterator().next());
+        assertThat(subscriptionIds).hasSize(1);
+        assertThat(subscriptionIds.iterator().next()).isEqualTo("subId");
 
-        assertEquals(1, poolOperations.updates().size());
+        assertThat(poolOperations.updates()).hasSize(1);
         Map.Entry<Pool, Long> poolUpdate = poolOperations.updates().entrySet().iterator().next();
-        assertEquals(virtBonusPool, poolUpdate.getKey());
-        assertEquals(90L, poolUpdate.getValue().longValue());
+        assertThat(poolUpdate.getKey()).isEqualTo(virtBonusPool);
+        assertThat(poolUpdate.getValue().longValue()).isEqualTo(90L);
 
         poolService.postUnbind(entitlement);
         verify(poolService).setPoolQuantity(virtBonusPool, 110L);
     }
 
     @Test
-    public void batchHostedVirtLimitAltersBonusPoolQuantity() {
+    void batchHostedVirtLimitAltersBonusPoolQuantity() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         PoolRules poolRules = createRules(config);
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.CANDLEPIN));
@@ -270,40 +267,40 @@ public class HostedVirtLimitEntitlementRulesTest {
         Subscription s = createVirtLimitSub("virtLimitProduct", 10, "10");
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be virt limit * sub quantity:
-        assertEquals(100L, virtBonusPool.getQuantity());
-        assertEquals("true", virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("10", virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(100L);
+        assertThat(virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("10");
         Entitlement e = new Entitlement(physicalPool, consumer, owner, 1);
 
         Subscription s2 = createVirtLimitSub("virtLimitProduct2", 10, "10");
         s2.setId("subId2");
         Pool p2 = TestUtil.copyFromSub(s2);
         List<Pool> pools2 = poolRules.createAndEnrichPools(p2, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool2 = pools2.get(0);
         physicalPool2.setId("physical2");
         Pool virtBonusPool2 = pools2.get(1);
         virtBonusPool2.setId("virt2");
 
-        assertEquals(10L, physicalPool2.getQuantity());
-        assertEquals(0, physicalPool2.getAttributes().size());
+        assertThat(physicalPool2.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool2.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be virt limit * sub quantity:
-        assertEquals(100L, virtBonusPool2.getQuantity());
-        assertEquals("true", virtBonusPool2.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("10", virtBonusPool2.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool2.getQuantity()).isEqualTo(100L);
+        assertThat(virtBonusPool2.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool2.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("10");
         Entitlement e2 = new Entitlement(physicalPool2, consumer, owner, 1);
 
         List<Pool> poolList = new ArrayList<>();
@@ -333,13 +330,14 @@ public class HostedVirtLimitEntitlementRulesTest {
             consumer, entitlements, null, false, poolQuantityMap);
         @SuppressWarnings("unchecked")
         Set<String> subscriptionIds = captor.getValue();
-        assertEquals(2, subscriptionIds.size());
-        assertThat(subscriptionIds, hasItems("subId", "subId2"));
-        assertEquals(2, poolOperations.updates().size());
+        assertThat(subscriptionIds)
+                .hasSize(2)
+                .contains("subId", "subId2");
+        assertThat(poolOperations.updates()).hasSize(2);
 
         Map<Pool, Long> poolUpdate = poolOperations.updates();
-        assertEquals((Long) 90L, poolUpdate.get(virtBonusPool));
-        assertEquals((Long) 90L, poolUpdate.get(virtBonusPool2));
+        assertThat(poolUpdate).containsEntry(virtBonusPool, (Long) 90L);
+        assertThat(poolUpdate).containsEntry(virtBonusPool2, (Long) 90L);
 
         poolService.postUnbind(e);
         verify(poolService).setPoolQuantity(virtBonusPool, 110L);
@@ -352,20 +350,20 @@ public class HostedVirtLimitEntitlementRulesTest {
      * binding.
      */
     @Test
-    public void hostedVirtLimitWithHostLimitedCreatesBonusPoolsOnBind() {
+    void hostedVirtLimitWithHostLimitedCreatesBonusPoolsOnBind() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         PoolRules poolRules = createRules(config);
         Subscription s = createVirtLimitSub("virtLimitProduct", 10, "unlimited");
         s.getProduct().setAttribute(Product.Attributes.HOST_LIMITED, "true");
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         Entitlement e = new Entitlement(physicalPool, consumer, owner, 1);
         Map<String, Entitlement> entitlements = new HashMap<>();
@@ -374,31 +372,30 @@ public class HostedVirtLimitEntitlementRulesTest {
         poolQuantityMap.put(physicalPool.getId(), new PoolQuantity(physicalPool, 1));
         PoolOperations poolOperations = enforcer.postEntitlement(
             consumer, entitlements, null, false, poolQuantityMap);
-        assertEquals(1, poolOperations.creations().size());
+        assertThat(poolOperations.creations()).hasSize(1);
     }
 
     @Test
-    public void hostedVirtLimitUnlimitedBonusPoolQuantity() {
+    void hostedVirtLimitUnlimitedBonusPoolQuantity() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         PoolRules poolRules = createRules(config);
         Subscription s = createVirtLimitSub("virtLimitProduct", 10, "unlimited");
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be -1:
-        assertEquals(-1L, virtBonusPool.getQuantity());
-        assertEquals("true", virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("unlimited",
-            virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(-1L);
+        assertThat(virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("unlimited");
 
         Entitlement e = new Entitlement(physicalPool, consumer, owner, 1);
         List<Pool> poolList = new ArrayList<>();
@@ -423,27 +420,26 @@ public class HostedVirtLimitEntitlementRulesTest {
      * Bonus pools should not be created when we are in a hosted scenario without distributor binds.
      */
     @Test
-    public void noBonusPoolsForHostedNonDistributorBinds() {
+    void noBonusPoolsForHostedNonDistributorBinds() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         PoolRules poolRules = createRules(config);
         Subscription s = createVirtLimitSub("virtLimitProduct", 10, "unlimited");
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be -1:
-        assertEquals(-1L, virtBonusPool.getQuantity());
-        assertEquals("true", virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("unlimited",
-            virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(-1L);
+        assertThat(virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("unlimited");
 
         Entitlement e = new Entitlement(physicalPool, consumer, owner, 1);
 
@@ -462,7 +458,7 @@ public class HostedVirtLimitEntitlementRulesTest {
     }
 
     @Test
-    public void exportAllPhysicalZeroBonusPoolQuantity() {
+    void exportAllPhysicalZeroBonusPoolQuantity() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         PoolRules poolRules = createRules(config);
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.CANDLEPIN));
@@ -470,21 +466,20 @@ public class HostedVirtLimitEntitlementRulesTest {
         Subscription s = createVirtLimitSub("virtLimitProduct", 10, "unlimited");
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         Pool physicalPool = pools.get(0);
         physicalPool.setId("physical");
         Pool virtBonusPool = pools.get(1);
         virtBonusPool.setId("virt");
 
-        assertEquals(10L, physicalPool.getQuantity());
-        assertEquals(0, physicalPool.getAttributes().size());
+        assertThat(physicalPool.getQuantity()).isEqualTo(10L);
+        assertThat(physicalPool.getAttributes()).isEmpty();
 
         // Quantity on bonus pool should be -1:
-        assertEquals(-1L, virtBonusPool.getQuantity());
-        assertEquals("true", virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY));
-        assertEquals("unlimited",
-            virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT));
+        assertThat(virtBonusPool.getQuantity()).isEqualTo(-1L);
+        assertThat(virtBonusPool.getAttributeValue(Product.Attributes.VIRT_ONLY)).isEqualTo("true");
+        assertThat(virtBonusPool.getProduct().getAttributeValue(Product.Attributes.VIRT_LIMIT)).isEqualTo("unlimited");
 
         Entitlement e = new Entitlement(physicalPool, consumer, owner, 10);
         physicalPool.setConsumed(10L);
@@ -505,13 +500,13 @@ public class HostedVirtLimitEntitlementRulesTest {
 
         @SuppressWarnings("unchecked")
         Set<String> subscriptionIds = captor.getValue();
-        assertEquals(1, subscriptionIds.size());
-        assertEquals("subId", subscriptionIds.iterator().next());
+        assertThat(subscriptionIds).hasSize(1);
+        assertThat(subscriptionIds.iterator().next()).isEqualTo("subId");
 
-        assertEquals(1, poolOperations.updates().size());
+        assertThat(poolOperations.updates()).hasSize(1);
         Map.Entry<Pool, Long> poolUpdate = poolOperations.updates().entrySet().iterator().next();
-        assertEquals(virtBonusPool, poolUpdate.getKey());
-        assertEquals((Long) 0L, poolUpdate.getValue());
+        assertThat(poolUpdate.getKey()).isEqualTo(virtBonusPool);
+        assertThat(poolUpdate.getValue()).isEqualTo((Long) 0L);
 
         virtBonusPool.setQuantity(0L);
 
@@ -520,11 +515,11 @@ public class HostedVirtLimitEntitlementRulesTest {
         ArgumentCaptor<Pool> quantityCaptor = ArgumentCaptor.forClass(Pool.class);
         verify(poolCurator).merge(quantityCaptor.capture());
 
-        assertEquals(-1, quantityCaptor.getValue().getQuantity());
+        assertThat(quantityCaptor.getValue().getQuantity()).isEqualTo(-1);
     }
 
     @Test
-    public void hostedVirtLimitDoesNotAlterQuantitiesForHostLimited() {
+    void hostedVirtLimitDoesNotAlterQuantitiesForHostLimited() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.CANDLEPIN));
         consumer.setType(ctype);

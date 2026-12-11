@@ -14,9 +14,8 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
@@ -34,6 +33,7 @@ import org.candlepin.model.OwnerCurator;
 import org.candlepin.test.TestUtil;
 
 import org.jboss.resteasy.spi.HttpRequest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -46,7 +46,8 @@ import java.util.Locale;
 
 import javax.security.auth.x500.X500Principal;
 
-public class SSLAuthTest {
+class SSLAuthTest {
+    private AutoCloseable mocks;
 
     @Mock private HttpRequest httpRequest;
     @Mock private ConsumerCurator consumerCurator;
@@ -57,8 +58,8 @@ public class SSLAuthTest {
     private SSLAuth auth;
 
     @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    void setUp() {
+        mocks = MockitoAnnotations.openMocks(this);
         this.auth = new SSLAuth(this.consumerCurator,
             this.ownerCurator,
             this.deletedConsumerCurator,
@@ -69,15 +70,15 @@ public class SSLAuthTest {
      * No cert
      */
     @Test
-    public void noCert() {
-        assertNull(this.auth.getPrincipal(httpRequest));
+    void noCert() {
+        assertThat(this.auth.getPrincipal(httpRequest)).isNull();
     }
 
     /**
      * Happy path - parses the username from the cert's DN correctly.
      */
     @Test
-    public void correctUserName() {
+    void correctUserName() {
         ConsumerType ctype = new ConsumerType(ConsumerTypeEnum.SYSTEM);
         ctype.setId("test-ctype");
 
@@ -98,33 +99,33 @@ public class SSLAuthTest {
         mockCert(dn);
         when(this.consumerCurator.getConsumer("453-44423-235")).thenReturn(consumer);
         when(this.ownerCurator.findOwnerById(owner.getOwnerId())).thenReturn(owner);
-        assertEquals(expected, this.auth.getPrincipal(httpRequest));
+        assertThat(this.auth.getPrincipal(httpRequest)).isEqualTo(expected);
     }
 
     /**
      * DN is set but does not contain UID
      */
     @Test
-    public void noUuidOnCert() {
+    void noUuidOnCert() {
         mockCert("OU=something");
         when(this.consumerCurator.findByUuid(anyString())).thenReturn(new Consumer()
             .setName("machine_name")
             .setUsername("test user"));
-        assertNull(this.auth.getPrincipal(httpRequest));
+        assertThat(this.auth.getPrincipal(httpRequest)).isNull();
     }
 
     /**
      * Uuid in the cert is not found by the curator.
      */
     @Test
-    public void noValidConsumerEntity() {
+    void noValidConsumerEntity() {
         mockCert("CN=235-8");
         when(this.consumerCurator.findByUuid("235-8")).thenReturn(null);
-        assertNull(this.auth.getPrincipal(httpRequest));
+        assertThat(this.auth.getPrincipal(httpRequest)).isNull();
     }
 
     @Test
-    public void invalidCertTypeThrowsException() {
+    void invalidCertTypeThrowsException() {
         X509Certificate idCert =  mock(X509Certificate.class);
         when(this.httpRequest.getAttribute("jakarta.servlet.request.X509Certificate"))
             .thenReturn(new X509Certificate[]{idCert});
@@ -132,7 +133,7 @@ public class SSLAuthTest {
         I18n i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
         when(this.i18nProvider.get()).thenReturn(i18n);
 
-        assertThrows(NotAuthorizedException.class, () -> this.auth.getPrincipal(httpRequest));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> this.auth.getPrincipal(httpRequest));
     }
 
     private void mockCert(String dn) {
@@ -142,6 +143,11 @@ public class SSLAuthTest {
         when(idCert.getSubjectX500Principal()).thenReturn(principal);
         when(this.httpRequest.getAttribute("jakarta.servlet.request.X509Certificate"))
             .thenReturn(new X509Certificate[]{idCert});
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        mocks.close();
     }
 
 }

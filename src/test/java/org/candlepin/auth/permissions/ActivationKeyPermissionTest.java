@@ -14,11 +14,8 @@
  */
 package org.candlepin.auth.permissions;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.auth.Access;
@@ -39,7 +36,6 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.From;
 
 
-
 public class ActivationKeyPermissionTest {
 
     private Owner createOwner(String key) {
@@ -54,58 +50,55 @@ public class ActivationKeyPermissionTest {
     }
 
     @Test
-    public void testRequiresOwnerInstance() {
-        assertThrows(IllegalArgumentException.class,
-            () -> new OwnerActivationKeyPermission(null, Access.ALL));
+    void requiresOwnerInstance() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new OwnerActivationKeyPermission(null, Access.ALL));
     }
 
     @Test
-    public void testRequiresOwnerWithID() {
+    void requiresOwnerWithID() {
         Owner owner = new Owner()
             .setKey("test_org");
 
-        assertThrows(IllegalArgumentException.class,
-            () -> new OwnerActivationKeyPermission(owner, Access.ALL));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new OwnerActivationKeyPermission(owner, Access.ALL));
     }
 
     @Test
-    public void testRequiresAccess() {
+    void requiresAccess() {
         Owner owner = this.createOwner("test_org");
 
-        assertThrows(IllegalArgumentException.class,
-            () -> new OwnerActivationKeyPermission(owner, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new OwnerActivationKeyPermission(owner, null));
     }
 
     @Test
-    public void testTargetType() {
+    void targetType() {
         Owner owner = this.createOwner("test_org");
         ActivationKeyPermission perm = new ActivationKeyPermission(owner, Access.ALL);
 
         // This should always be an ActivationKey class instance
-        assertEquals(ActivationKey.class, perm.getTargetType());
+        assertThat(perm.getTargetType()).isEqualTo(ActivationKey.class);
     }
 
     @Test
-    public void testGetOwner() {
+    void getOwner() {
         Owner owner = this.createOwner("test_org");
         ActivationKeyPermission perm = new ActivationKeyPermission(owner, Access.ALL);
 
         // This should always be an Owner class instance
-        assertEquals(owner, perm.getOwner());
+        assertThat(perm.getOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void testCriteriaRestrictionsAreDisabled() {
+    void criteriaRestrictionsAreDisabled() {
         Owner owner = this.createOwner("test_org");
         ActivationKeyPermission perm = new ActivationKeyPermission(owner, Access.ALL);
 
         // These should always return null
-        assertNull(perm.getQueryRestriction(ActivationKey.class, mock(CriteriaBuilder.class),
-            mock(From.class)));
+        assertThat(perm.getQueryRestriction(ActivationKey.class, mock(CriteriaBuilder.class),
+            mock(From.class))).isNull();
     }
 
     @Test
-    public void testRequiresMatchingOwner() {
+    void requiresMatchingOwner() {
         Owner owner1 = this.createOwner("test_org-1");
         Owner owner2 = this.createOwner("test_org-2");
         ActivationKey key1 = this.createActivationKey(owner1);
@@ -114,23 +107,23 @@ public class ActivationKeyPermissionTest {
         ActivationKeyPermission perm = new ActivationKeyPermission(owner1, Access.ALL);
 
         boolean result1 = perm.canAccessTarget(key2, null, Access.NONE);
-        assertFalse(result1);
+        assertThat(result1).isFalse();
 
         boolean result2 = perm.canAccessTarget(key1, null, Access.NONE);
-        assertTrue(result2);
+        assertThat(result2).isTrue();
     }
 
     @ParameterizedTest
     @NullSource
     @EnumSource(SubResource.class)
-    public void testIgnoresSubResource(SubResource subresource) {
+    void ignoresSubResource(SubResource subresource) {
         Owner owner = this.createOwner("test_org");
         ActivationKey key = this.createActivationKey(owner);
 
         ActivationKeyPermission perm = new ActivationKeyPermission(owner, Access.ALL);
 
         boolean result = perm.canAccessTarget(key, subresource, Access.NONE);
-        assertTrue(result);
+        assertThat(result).isTrue();
     }
 
     public static Stream<Arguments> accessVerificationDataSource() {
@@ -155,14 +148,14 @@ public class ActivationKeyPermissionTest {
 
     @ParameterizedTest
     @MethodSource("accessVerificationDataSource")
-    public void testVerifiesRequiredAccess(Access provided, Access required, boolean granted) {
+    void verifiesRequiredAccess(Access provided, Access required, boolean granted) {
         Owner owner = this.createOwner("test_org");
         ActivationKey key = this.createActivationKey(owner);
 
         ActivationKeyPermission perm = new ActivationKeyPermission(owner, provided);
 
         boolean result = perm.canAccessTarget(key, null, required);
-        assertEquals(granted, result);
+        assertThat(result).isEqualTo(granted);
     }
 
 }

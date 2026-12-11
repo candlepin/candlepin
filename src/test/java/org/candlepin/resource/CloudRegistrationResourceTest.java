@@ -14,9 +14,9 @@
  */
 package org.candlepin.resource;
 
+import static java.util.List.of;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -76,7 +76,6 @@ import org.candlepin.util.ObjectMapperFactory;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.ThrowableProxy;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -132,7 +131,7 @@ public class CloudRegistrationResourceTest {
     private int anonymousTokenTTL = 1000;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.mockConfig = mock(Configuration.class);
         this.i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
         this.mockCloudRegistrationAdapter = mock(CloudRegistrationAdapter.class);
@@ -161,12 +160,12 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithNullCloudRegistrationDTO() {
-        assertThrows(BadRequestException.class, () -> cloudRegResource.cloudAuthorize(null, 1));
+    void cloudAuthorizeWithNullCloudRegistrationDTO() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(null, 1));
     }
 
     @Test
-    public void testCloudAuthorizeWithCloudAuthenticationDisabled() {
+    void cloudAuthorizeWithCloudAuthenticationDisabled() {
         doReturn(false).when(mockConfig).getBoolean(ConfigProperties.CLOUD_AUTHENTICATION);
 
         cloudRegResource = new CloudRegistrationResource(this.mockConfig, this.i18n,
@@ -174,12 +173,11 @@ public class CloudRegistrationResourceTest {
             this.mockJobManager, this.mockTokenGenerator, this.mockAnonCloudCertCurator,
             this.principalProvider, this.mockJobStatusCurator);
 
-        assertThrows(NotImplementedException.class,
-            () -> cloudRegResource.cloudAuthorize(new CloudRegistrationDTO().type("test_type"), 1));
+        assertThatExceptionOfType(NotImplementedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(new CloudRegistrationDTO().type("test_type"), 1));
     }
 
     @Test
-    public void testCloudAuthorizeUsingV1Auth() {
+    void cloudAuthorizeUsingV1Auth() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -203,19 +201,19 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithUnableToResolveOwnerKeyUsingV1Auth() {
+    void cloudAuthorizeWithUnableToResolveOwnerKeyUsingV1Auth() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
             .signature("test-signature");
 
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 1));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 1));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testCloudAuthorizeWithInvalidCloudAccountIdUsingV2Auth(String cloudAccountId) {
+    void cloudAuthorizeWithInvalidCloudAccountIdUsingV2Auth(String cloudAccountId) {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -227,13 +225,13 @@ public class CloudRegistrationResourceTest {
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testCloudAuthorizeWithInvalidCloudInstanceIdUsingV2Auth(String instanceId) {
+    void cloudAuthorizeWithInvalidCloudInstanceIdUsingV2Auth(String instanceId) {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -245,11 +243,11 @@ public class CloudRegistrationResourceTest {
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    public void testCloudAuthorizeWithNullCloudProviderUsingV2Auth() {
+    void cloudAuthorizeWithNullCloudProviderUsingV2Auth() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -260,13 +258,13 @@ public class CloudRegistrationResourceTest {
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testCloudAuthorizeWithInvalidOfferIdUsingV2Auth(String offerId) {
+    void cloudAuthorizeWithInvalidOfferIdUsingV2Auth(String offerId) {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -278,11 +276,11 @@ public class CloudRegistrationResourceTest {
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    public void testCloudAuthorizeWithNullProductIdsUsingV2Auth() {
+    void cloudAuthorizeWithNullProductIdsUsingV2Auth() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -292,11 +290,11 @@ public class CloudRegistrationResourceTest {
             TestUtil.randomString(), "ownerKey", "offerId", null, true, false);
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    public void testCloudAuthorizeWithEmptyProductIdsUsingV2Auth() {
+    void cloudAuthorizeWithEmptyProductIdsUsingV2Auth() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -307,11 +305,11 @@ public class CloudRegistrationResourceTest {
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotAuthorizedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    public void testCloudAuthorizeWithEntitledOwnerThatsSyncedInCandlepinUsingV2Auth() throws Exception {
+    void cloudAuthorizeWithEntitledOwnerThatsSyncedInCandlepinUsingV2Auth() throws Exception {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -339,7 +337,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -352,7 +349,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithNoExistingOwnerFromAdapterUsingV2Auth() throws Exception {
+    void cloudAuthorizeWithNoExistingOwnerFromAdapterUsingV2Auth() throws Exception {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -385,7 +382,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -398,7 +394,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithUnEntitledOwnerFromAdapterUsingV2Auth() throws Exception {
+    void cloudAuthorizeWithUnEntitledOwnerFromAdapterUsingV2Auth() throws Exception {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -434,7 +430,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -447,7 +442,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithNoExistingOwnerInCandlepinUsingV2Auth() throws Exception {
+    void cloudAuthorizeWithNoExistingOwnerInCandlepinUsingV2Auth() throws Exception {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -480,7 +475,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -493,7 +487,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithNoExistingPoolUsingV2Auth() throws Exception {
+    void cloudAuthorizeWithNoExistingPoolUsingV2Auth() throws Exception {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -529,7 +523,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -542,7 +535,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithNoExistingPoolAndExistingAnonConsumerUsingV2Auth() throws Exception {
+    void cloudAuthorizeWithNoExistingPoolAndExistingAnonConsumerUsingV2Auth() throws Exception {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -579,7 +572,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -592,7 +584,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    public void testCloudAuthorizeWithNoExistingOwnerFromAdapterAndExistingAnonConsumerUsingV2Auth() {
+    void cloudAuthorizeWithNoExistingOwnerFromAdapterAndExistingAnonConsumerUsingV2Auth() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -628,7 +620,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -685,7 +676,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         CloudAuthenticationResultDTO resultDto = (CloudAuthenticationResultDTO) response.getEntity();
@@ -703,15 +693,13 @@ public class CloudRegistrationResourceTest {
 
         AnonymousCloudConsumer anonConsumer = captor.getValue();
 
-        assertThat(anonConsumer)
+        return assertThat(anonConsumer)
             .isNotNull()
-            .returns(resultDto.getAnonymousConsumerUuid(), AnonymousCloudConsumer::getUuid);
-
-        return anonConsumer;
+            .returns(resultDto.getAnonymousConsumerUuid(), AnonymousCloudConsumer::getUuid).actual();
     }
 
     @Test
-    public void testCloudRegV2CreatesAnonConsumerWithCryptoCapabilities() throws Exception {
+    void cloudRegV2CreatesAnonConsumerWithCryptoCapabilities() throws Exception {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(List.of("1.2", "2.3", "3.4"))
             .signatureAlgorithms(List.of("5.6", "6.7", "7.8"));
@@ -719,17 +707,13 @@ public class CloudRegistrationResourceTest {
         AnonymousCloudConsumer anonConsumer = this.performCloudRegV2AnonRegistrationCryptoCapabilitiesTest(
             cryptoCapabilities);
 
-        assertThat(anonConsumer.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getKeyAlgorithms());
+        assertThat(anonConsumer.getSupportedKeyAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getKeyAlgorithms());
 
-        assertThat(anonConsumer.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getSignatureAlgorithms());
+        assertThat(anonConsumer.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getSignatureAlgorithms());
     }
 
     @Test
-    public void testCloudRegV2CreatesAnonConsumerWithPartialCryptoCapabilitiesHavingKeyAlgorithms()
+    void cloudRegV2CreatesAnonConsumerWithPartialCryptoCapabilitiesHavingKeyAlgorithms()
         throws Exception {
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -739,16 +723,14 @@ public class CloudRegistrationResourceTest {
         AnonymousCloudConsumer anonConsumer = this.performCloudRegV2AnonRegistrationCryptoCapabilitiesTest(
             cryptoCapabilities);
 
-        assertThat(anonConsumer.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getKeyAlgorithms());
+        assertThat(anonConsumer.getSupportedKeyAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getKeyAlgorithms());
 
         assertThat(anonConsumer.getSupportedSignatureAlgorithmOids())
             .isNull();
     }
 
     @Test
-    public void testCloudRegV2CreatesAnonConsumerWithPartialCryptoCapabilitiesHavingSignatureAlgorithms()
+    void cloudRegV2CreatesAnonConsumerWithPartialCryptoCapabilitiesHavingSignatureAlgorithms()
         throws Exception {
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -762,14 +744,12 @@ public class CloudRegistrationResourceTest {
         assertThat(anonConsumer.getSupportedKeyAlgorithmOids())
             .isNull();
 
-        assertThat(anonConsumer.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getSignatureAlgorithms());
+        assertThat(anonConsumer.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getSignatureAlgorithms());
     }
 
     @ParameterizedTest(name = "{displayName} {index}")
     @MethodSource("largeAlgorithmOidsSource")
-    public void testCloudRegV2WithExcessivelyLargeKeyAlgorithmsThrowsException(List<String> oids) {
+    void cloudRegV2WithExcessivelyLargeKeyAlgorithmsThrowsException(List<String> oids) {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(oids)
             .signatureAlgorithms(null);
@@ -780,12 +760,12 @@ public class CloudRegistrationResourceTest {
             .signature("test-signature")
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(BadRequestException.class, () -> this.cloudRegResource.cloudAuthorize(input, 2));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.cloudRegResource.cloudAuthorize(input, 2));
     }
 
     @ParameterizedTest(name = "{displayName} {index}")
     @MethodSource("largeAlgorithmOidsSource")
-    public void testCloudRegV2WithExcessivelyLargeSignatureAlgorithmsThrowsException(List<String> oids) {
+    void cloudRegV2WithExcessivelyLargeSignatureAlgorithmsThrowsException(List<String> oids) {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(null)
             .signatureAlgorithms(oids);
@@ -796,18 +776,17 @@ public class CloudRegistrationResourceTest {
             .signature("test-signature")
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(BadRequestException.class, () -> this.cloudRegResource.cloudAuthorize(input, 2));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.cloudRegResource.cloudAuthorize(input, 2));
     }
 
     @Test
-    public void testAuthorizeWithUnknownVersion() {
-        assertThrows(BadRequestException.class,
-            () -> cloudRegResource.cloudAuthorize(new CloudRegistrationDTO().type("test_type"), 100));
+    void authorizeWithUnknownVersion() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(new CloudRegistrationDTO().type("test_type"), 100));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testCloudAuthorizeV2WithRegistrationOnlyAndMissingOwnerKey(String ownerKey) {
+    void cloudAuthorizeV2WithRegistrationOnlyAndMissingOwnerKey(String ownerKey) {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -819,11 +798,11 @@ public class CloudRegistrationResourceTest {
         doReturn(result).when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotImplementedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotImplementedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    public void testCloudAuthorizeV2ForUnsupportedCloudOffering() {
+    void cloudAuthorizeV2ForUnsupportedCloudOffering() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -833,11 +812,11 @@ public class CloudRegistrationResourceTest {
             .when(mockCloudRegistrationAdapter)
             .resolveCloudRegistrationDataV2(getCloudRegistrationData(dto));
 
-        assertThrows(NotImplementedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotImplementedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    public void testCloudAuthorizeV2WithRegistrationOnly() {
+    void cloudAuthorizeV2WithRegistrationOnly() {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -862,7 +841,6 @@ public class CloudRegistrationResourceTest {
             .isNotNull()
             .returns(200, Response::getStatus)
             .extracting(Response::getEntity)
-            .isNotNull()
             .isInstanceOf(CloudAuthenticationResultDTO.class);
 
         assertThat((CloudAuthenticationResultDTO) response.getEntity())
@@ -874,7 +852,7 @@ public class CloudRegistrationResourceTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testCloudAuthorizeV2WithRegistrationOnlyAndInvalidOwnerKey(String ownerKey) {
+    void cloudAuthorizeV2WithRegistrationOnlyAndInvalidOwnerKey(String ownerKey) {
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
             .type("test-type")
             .metadata("test-metadata")
@@ -892,11 +870,11 @@ public class CloudRegistrationResourceTest {
             .when(mockTokenGenerator)
             .generateAuthToken(principal, expectedOwnerKey, tokenType, this.standardTokenTTL);
 
-        assertThrows(NotImplementedException.class, () -> cloudRegResource.cloudAuthorize(dto, 2));
+        assertThatExceptionOfType(NotImplementedException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, 2));
     }
 
     @Test
-    void testCancelCloudAccountJobsValidAccountId() {
+    void cancelCloudAccountJobsValidAccountId() {
         String cloudAccountId = TestUtil.randomString("validCloudAccountId-");
         String jobId1 = TestUtil.randomString("jobId-");
         String jobId2 = TestUtil.randomString("jobId-");
@@ -908,11 +886,11 @@ public class CloudRegistrationResourceTest {
 
         List<String> canceledJobIds = cloudRegResource.cancelCloudAccountJobs(cloudAccountId);
 
-        assertEquals(List.of(jobId1, jobId2), canceledJobIds);
+        assertThat(canceledJobIds).containsExactlyElementsOf(of(jobId1, jobId2));
     }
 
     @Test
-    void testCancelCloudAccountJobsNoJobsToCancel() {
+    void cancelCloudAccountJobsNoJobsToCancel() {
         String cloudAccountId = "validAccountId";
         when(mockJobManager.findJobs(any())).thenReturn(Collections.emptyList());
 
@@ -922,17 +900,17 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    void testCancelJobsShouldThrowBadRequestWithNullId() {
-        assertThrows(BadRequestException.class, () -> cloudRegResource.cancelCloudAccountJobs(null));
+    void cancelJobsShouldThrowBadRequestWithNullId() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> cloudRegResource.cancelCloudAccountJobs(null));
     }
 
     @Test
-    void testCancelJobsShouldThrowBadRequestWithEmptyId() {
-        assertThrows(BadRequestException.class, () -> cloudRegResource.cancelCloudAccountJobs(""));
+    void cancelJobsShouldThrowBadRequestWithEmptyId() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> cloudRegResource.cancelCloudAccountJobs(""));
     }
 
     @Test
-    void testValidOptionsForJobStatuses() {
+    void validOptionsForJobStatuses() {
         String cloudAccountId = TestUtil.randomString("validCloudAccountId-");
         List<AsyncJobStatus> jobs = Collections.emptyList();
         when(mockJobManager.findJobs(any())).thenReturn(jobs);
@@ -952,7 +930,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    void testCancelingJobInTerminalState() {
+    void cancelingJobInTerminalState() {
         String cloudAccountId = TestUtil.randomString("validCloudAccountId-");
         String jobId = TestUtil.randomString("jobId-");
         List<AsyncJobStatus> jobs = List.of(createMockJob(jobId, cloudAccountId));
@@ -967,7 +945,7 @@ public class CloudRegistrationResourceTest {
     }
 
     @Test
-    void testDeleteAnonymousConsumers() {
+    void deleteAnonymousConsumers() {
         String accountId = "test-account-id";
         AnonymousCloudConsumer consumer = mock(AnonymousCloudConsumer.class);
         doReturn(List.of(consumer)).when(mockAnonCloudConsumerCurator).getByCloudAccountId(accountId);
@@ -982,7 +960,7 @@ public class CloudRegistrationResourceTest {
 
     @ParameterizedTest
     @MethodSource("cloudServiceFailures")
-    public void testTranslatesAndLogsCloudServiceFailure(int version, CloudRegistrationServiceException failure,
+    void translatesAndLogsCloudServiceFailure(int version, CloudRegistrationServiceException failure,
         int status, String responseMessage, String logMessage, Level level) {
 
         CloudRegistrationDTO dto = new CloudRegistrationDTO()
@@ -1000,16 +978,15 @@ public class CloudRegistrationResourceTest {
             TestLogCapture mapperLogs = new TestLogCapture(CandlepinExceptionMapper.class);
             TestLogCapture runtimeMapperLogs = new TestLogCapture(RuntimeExceptionMapper.class)) {
 
-            CandlepinException result = assertThrows(CandlepinException.class,
-                () -> cloudRegResource.cloudAuthorize(dto, version));
+            CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> cloudRegResource.cloudAuthorize(dto, version)).actual();
 
-            assertEquals(status, result.httpReturnCode().getStatusCode());
-            assertEquals(responseMessage, result.getMessage());
+            assertThat(result.httpReturnCode().getStatusCode()).isEqualTo(status);
+            assertThat(result.getMessage()).isEqualTo(responseMessage);
             RuntimeExceptionMapper mapper = spy(new RuntimeExceptionMapper());
             doReturn(MediaType.APPLICATION_JSON_TYPE).when(mapper).determineBestMediaType();
             try (Response response = mapper.toResponse(result)) {
-                assertEquals(status, response.getStatus());
-                assertEquals(responseMessage, ((ExceptionMessage) response.getEntity()).getDisplayMessage());
+                assertThat(response.getStatus()).isEqualTo(status);
+                assertThat(((ExceptionMessage) response.getEntity()).getDisplayMessage()).isEqualTo(responseMessage);
                 assertThat(ObjectMapperFactory.getObjectMapper().writeValueAsString(response.getEntity()))
                     .doesNotContain("backend-secret", "nested-secret");
             }

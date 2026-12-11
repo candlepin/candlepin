@@ -14,9 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.UserPrincipal;
 import org.candlepin.auth.permissions.Permission;
@@ -40,12 +38,11 @@ import java.util.LinkedList;
 import java.util.List;
 
 
-
 /**
  * Test suite for the HypervisorResource and GuestIdResource update methods. This validates the
  * Subscription profile time-stamp updates
  */
-public class HypervisorCloudProfileTest extends DatabaseTestFixture {
+class HypervisorCloudProfileTest extends DatabaseTestFixture {
 
     private static final String USER_NAME = "testing user";
 
@@ -59,7 +56,7 @@ public class HypervisorCloudProfileTest extends DatabaseTestFixture {
     private User someuser;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.guestIdResource = injector.getInstance(GuestIdResource.class);
         injector.getInstance(HypervisorResource.class);
 
@@ -85,7 +82,7 @@ public class HypervisorCloudProfileTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCloudProfileUpdatedOnGuestUpdate() throws Exception {
+    void cloudProfileUpdatedOnGuestUpdate() throws Exception {
         Consumer testConsumer = new Consumer()
             .setName("test_consumer")
             .setUsername(someuser.getUsername())
@@ -106,12 +103,13 @@ public class HypervisorCloudProfileTest extends DatabaseTestFixture {
         Date afterUpdateTimestamp = consumerCurator.findByUuid(testConsumer.getUuid())
             .getRHCloudProfileModified();
 
-        assertNotNull(afterUpdateTimestamp);
-        assertNotEquals(beforeUpdateTimestamp, afterUpdateTimestamp);
+        assertThat(afterUpdateTimestamp)
+                .isNotNull()
+                .isNotEqualTo(beforeUpdateTimestamp);
     }
 
     @Test
-    public void testCloudProfileUpdatedOnMultipleGuestUpdate() {
+    void cloudProfileUpdatedOnMultipleGuestUpdate() {
         List<GuestIdDTO> guestIds = new LinkedList<>();
         guestIds.add(TestUtil.createGuestIdDTO("1"));
 
@@ -122,12 +120,13 @@ public class HypervisorCloudProfileTest extends DatabaseTestFixture {
         Date afterUpdateTimestamp = consumerCurator.findByUuid(consumer.getUuid())
             .getRHCloudProfileModified();
 
-        assertNotNull(afterUpdateTimestamp);
-        assertNotEquals(beforeUpdateTimestamp, afterUpdateTimestamp);
+        assertThat(afterUpdateTimestamp)
+                .isNotNull()
+                .isNotEqualTo(beforeUpdateTimestamp);
     }
 
     @Test
-    public void testCloudProfileNotUpdatedOnSameGuestUpdate() {
+    void cloudProfileNotUpdatedOnSameGuestUpdate() {
         List<GuestIdDTO> guestIds = new LinkedList<>();
         guestIds.add(TestUtil.createGuestIdDTO("1"));
 
@@ -138,7 +137,7 @@ public class HypervisorCloudProfileTest extends DatabaseTestFixture {
         Date afterUpdateTimestamp = consumerCurator.findByUuid(consumer.getUuid())
             .getRHCloudProfileModified();
 
-        assertNotEquals(beforeUpdateTimestamp, afterUpdateTimestamp);
+        assertThat(afterUpdateTimestamp).isNotEqualTo(beforeUpdateTimestamp);
 
         // Updating the same Guests
         beforeUpdateTimestamp = consumerCurator.findByUuid(consumer.getUuid())
@@ -148,6 +147,6 @@ public class HypervisorCloudProfileTest extends DatabaseTestFixture {
         afterUpdateTimestamp = consumerCurator.findByUuid(consumer.getUuid())
             .getRHCloudProfileModified();
 
-        assertEquals(beforeUpdateTimestamp, afterUpdateTimestamp);
+        assertThat(afterUpdateTimestamp).isEqualTo(beforeUpdateTimestamp);
     }
 }

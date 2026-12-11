@@ -16,8 +16,6 @@ package org.candlepin.spec.entitlements;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -52,21 +50,21 @@ import java.util.stream.Collectors;
 // This spec tests virt limited products in a standalone Candlepin deployment.
 @OnlyInStandalone
 @SpecTest
-public class UnmappedGuestSpecTest {
+class UnmappedGuestSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldAllowANewGuestWithNoHostToAttachToAnUnmappedGuestPool() throws Exception {
+    void shouldAllowANewGuestWithNoHostToAttachToAnUnmappedGuestPool() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -91,7 +89,7 @@ public class UnmappedGuestSpecTest {
     }
 
     @Test
-    public void shouldNotAllowANewGuestWithAHostToAttachToAnUnmappedGuestPool() throws Exception {
+    void shouldNotAllowANewGuestWithAHostToAttachToAnUnmappedGuestPool() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -113,7 +111,7 @@ public class UnmappedGuestSpecTest {
     }
 
     @Test
-    public void shouldEnsureUnmappedGuestWillAttachToUnmappedGuestPoolOnAutoAttach() throws Exception {
+    void shouldEnsureUnmappedGuestWillAttachToUnmappedGuestPoolOnAutoAttach() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -144,11 +142,11 @@ public class UnmappedGuestSpecTest {
         PoolDTO boundPool = ents.get(0).getPool();
 
         assertThat(getAttributeValue(boundPool, "unmapped_guests_only")).isNotNull();
-        assertEquals("UNMAPPED_GUEST", boundPool.getType());
+        assertThat(boundPool.getType()).isEqualTo("UNMAPPED_GUEST");
     }
 
     @Test
-    public void shouldEnsureUnmappedGuestWillAttachToUnmappedGuestPoolOnlyOnceOnAutoAttach()
+    void shouldEnsureUnmappedGuestWillAttachToUnmappedGuestPoolOnlyOnceOnAutoAttach()
         throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -184,7 +182,7 @@ public class UnmappedGuestSpecTest {
     }
 
     @Test
-    public void shouldNotHavePoolEndDateOnGuestEntitlement() throws Exception {
+    void shouldNotHavePoolEndDateOnGuestEntitlement() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -202,11 +200,11 @@ public class UnmappedGuestSpecTest {
 
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        assertNotEquals(ents.get(0).getEndDate(), unmapped.getEndDate());
+        assertThat(unmapped.getEndDate()).isNotEqualTo(ents.get(0).getEndDate());
     }
 
     @Test
-    public void shouldRevokeTheUnmappedGuestPoolOnceTheGuestIsMapped() throws Exception {
+    void shouldRevokeTheUnmappedGuestPoolOnceTheGuestIsMapped() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -239,7 +237,7 @@ public class UnmappedGuestSpecTest {
     }
 
     @Test
-    public void shouldHideUnmappedGuestPoolsFromPoolListsIfInstructedTo() throws Exception {
+    void shouldHideUnmappedGuestPoolsFromPoolListsIfInstructedTo() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -247,7 +245,7 @@ public class UnmappedGuestSpecTest {
         List<PoolDTO> allPools = userClient.owners().listOwnerPoolsByProduct(
             owner.getKey(), virtLimitProduct.getId());
         assertThat(allPools.stream()
-            .filter(x -> virtLimitProduct.getId().equals(x.getProductId()))).hasSize(allPools.size());
+            .filter(x -> virtLimitProduct.getId().equals(x.getProductId()))).hasSameSizeAs(allPools);
         List<PoolDTO> filteredPools = userClient.owners().listOwnerPoolsByProductWithAttributes(
             owner.getKey(), virtLimitProduct.getId(), List.of("unmapped_guests_only:!true"));
         assertThat(filteredPools).hasSize(allPools.size() - 1);
@@ -256,11 +254,11 @@ public class UnmappedGuestSpecTest {
             .filter(x -> x.getAttributes().stream()
                 .filter(y -> y.getName().equals("unmapped_guests_only") && y.getValue().equals("true"))
                 .collect(Collectors.toList()).size() != 0)
-            .collect(Collectors.toList())).hasSize(0);
+            .collect(Collectors.toList())).isEmpty();
     }
 
     @Test
-    public void shouldRevokeEntitlementFromAnotherHostDuringAnAutoAttach() throws Exception {
+    void shouldRevokeEntitlementFromAnotherHostDuringAnAutoAttach() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -296,7 +294,7 @@ public class UnmappedGuestSpecTest {
 
         PoolDTO boundPool = ents.get(0).getPool();
         String requiresHost = getAttributeValue(boundPool, "requires_host");
-        assertEquals(requiresHost, host1.getUuid());
+        assertThat(host1.getUuid()).isEqualTo(requiresHost);
 
         // should not remove until attached to new host
         client.guestIds().updateGuests(host1.getUuid(), List.of());
@@ -314,11 +312,11 @@ public class UnmappedGuestSpecTest {
 
         boundPool = ents.get(0).getPool();
         requiresHost = getAttributeValue(boundPool, "requires_host");
-        assertEquals(requiresHost, host2.getUuid());
+        assertThat(host2.getUuid()).isEqualTo(requiresHost);
     }
 
     @Test
-    public void shouldReplaceEntitlementFromAnotherHostWithUnmappedDuringAnAutoAttach() throws Exception {
+    void shouldReplaceEntitlementFromAnotherHostWithUnmappedDuringAnAutoAttach() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO virtLimitProduct = createVirtLimitPool(owner);
@@ -361,7 +359,7 @@ public class UnmappedGuestSpecTest {
             guest.getUuid(), null, true, List.of(), null, null, null, null);
         assertThat(ents).hasSize(1);
 
-        assertEquals("UNMAPPED_GUEST", ents.get(0).getPool().getType());
+        assertThat(ents.get(0).getPool().getType()).isEqualTo("UNMAPPED_GUEST");
     }
 
     private ProductDTO createVirtLimitPool(OwnerDTO owner) throws InterruptedException {

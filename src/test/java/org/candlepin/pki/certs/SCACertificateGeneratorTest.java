@@ -15,12 +15,7 @@
 package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -92,7 +87,7 @@ import java.util.zip.Inflater;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class SCACertificateGeneratorTest extends DatabaseTestFixture {
+class SCACertificateGeneratorTest extends DatabaseTestFixture {
     @Mock
     private V3CapabilityCheck v3CapabilityCheck;
     private Configuration config;
@@ -150,8 +145,8 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         IOException {
 
         ASN1Primitive extValuePrimitive = this.extractExtensionValue(cert, OID.EntitlementData.namespace());
-        assertNotNull(extValuePrimitive);
-        assertInstanceOf(DEROctetString.class, extValuePrimitive);
+        assertThat(extValuePrimitive).isNotNull();
+        assertThat(extValuePrimitive).isInstanceOf(DEROctetString.class);
 
         // Yes, this two-stage extraction is necessary (and weird)
         byte[] octets = ((DEROctetString) extValuePrimitive).getOctets();
@@ -163,34 +158,33 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAContentPayloadWithNullConsumer() {
-        assertThrows(IllegalArgumentException.class, () ->  {
-            generator.getContentPayload(null);
-        });
+    void getSCAContentPayloadWithNullConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            generator.getContentPayload(null));
     }
 
     @Test
-    public void testGetSCAContentPayloadWithNullOwner() throws Exception {
+    void getSCAContentPayloadWithNullOwner() throws Exception {
         Consumer consumer = new Consumer()
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
 
         ContentAccessPayload actual = generator.getContentPayload(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCAContentPayloadWithNonSCAOwner() throws Exception {
+    void getSCAContentPayloadWithNonSCAOwner() throws Exception {
         Owner owner = this.createNonSCAOwner(TestUtil.randomString("owner-"));
         Consumer consumer = this.createConsumer(owner);
 
         ContentAccessPayload actual = generator.getContentPayload(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCAContentPayloadWithNonV3CertCapableConsumer() throws Exception {
+    void getSCAContentPayloadWithNonV3CertCapableConsumer() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
         Consumer consumer = this.createConsumer(owner)
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
@@ -200,7 +194,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
 
         ContentAccessPayload actual = generator.getContentPayload(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     private static Stream<Arguments> arches() {
@@ -217,7 +211,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @MethodSource("arches")
-    public void testGetSCAContentPayloadWithArchesAndSupportedArches(List<String> arches,
+    void getSCAContentPayloadWithArchesAndSupportedArches(List<String> arches,
         String supportedArches) throws Exception {
 
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
@@ -280,7 +274,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAContentPayload() throws Exception {
+    void getSCAContentPayload() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         ConsumerType consumerType = this.createConsumerType();
@@ -321,7 +315,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAContentPayloadWithMultipleProducts() throws Exception {
+    void getSCAContentPayloadWithMultipleProducts() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         ConsumerType consumerType = this.createConsumerType();
@@ -377,7 +371,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAContentPayloadWithExistingNonExpiredPayload() throws Exception {
+    void getSCAContentPayloadWithExistingNonExpiredPayload() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Consumer consumer = this.createConsumer(owner);
@@ -398,7 +392,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAContentPayloadWithExpiredPayloadFromOwnerLastContentUpdate() throws Exception {
+    void getSCAContentPayloadWithExpiredPayloadFromOwnerLastContentUpdate() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
         Consumer consumer = this.createConsumer(owner);
 
@@ -431,7 +425,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAContentPayloadWithExpiredPayloadFromEnvironmentContentUpdate() throws Exception {
+    void getSCAContentPayloadWithExpiredPayloadFromEnvironmentContentUpdate() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
         Consumer consumer = this.createConsumer(owner);
 
@@ -477,34 +471,33 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAX509CertificateWithNullConsumer() {
-        assertThrows(IllegalArgumentException.class, () ->  {
-            generator.getX509Certificate(null);
-        });
+    void getSCAX509CertificateWithNullConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            generator.getX509Certificate(null));
     }
 
     @Test
-    public void testGetSCAX509CertificateWithNullOwner() throws Exception {
+    void getSCAX509CertificateWithNullOwner() throws Exception {
         Consumer consumer = new Consumer()
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
 
         SCACertificate actual = generator.getX509Certificate(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCAX509CertificateWithNonSCAOwner() throws Exception {
+    void getSCAX509CertificateWithNonSCAOwner() throws Exception {
         Owner owner = this.createNonSCAOwner(TestUtil.randomString());
         Consumer consumer = this.createConsumer(owner);
 
         SCACertificate actual = generator.getX509Certificate(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCAX509CertificateWithNonV3CertCapableConsumer() throws Exception {
+    void getSCAX509CertificateWithNonV3CertCapableConsumer() throws Exception {
         Owner owner = this.createOwner("owner-");
         Consumer consumer = this.createConsumer(owner)
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
@@ -515,11 +508,11 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
 
         SCACertificate actual = generator.getX509Certificate(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCAX509Certificate() throws Exception {
+    void getSCAX509Certificate() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Environment env = this.createEnvironment(owner);
@@ -553,22 +546,21 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         SCACertificate actual = generator.getX509Certificate(consumer);
 
         X509Certificate cert = getX509Certificate(actual);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> expected = List.of("/" + owner.getKey() + "/" + env.getName());
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetSCAX509CertificateWithExistingCertAndPayload() throws Exception {
+    void getSCAX509CertificateWithExistingCertAndPayload() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Consumer consumer = this.createConsumer(owner);
@@ -589,7 +581,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAX509CertificateWithExpiredCert() throws Exception {
+    void getSCAX509CertificateWithExpiredCert() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Consumer consumer = this.createConsumer(owner);
@@ -624,7 +616,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCAX509CertificateWithExistingCertInExpirationThreshold() throws Exception {
+    void getSCAX509CertificateWithExistingCertInExpirationThreshold() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Consumer consumer = this.createConsumer(owner);
@@ -655,44 +647,43 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSCACertificateComponentsWithNullConsumer() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            this.getNewGenerator().getSCACertificateComponents(null);
-        });
+    void getSCACertificateComponentsWithNullConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.getNewGenerator().getSCACertificateComponents(null));
     }
 
     @Test
-    public void testGetSCACertificateComponentsWithNullOwner() throws Exception {
+    void getSCACertificateComponentsWithNullOwner() throws Exception {
         Consumer consumer = new Consumer();
 
         SCACertificateComponents actual = this.getNewGenerator().getSCACertificateComponents(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCACertificateComponentsWithNonSCAOwner() throws Exception {
+    void getSCACertificateComponentsWithNonSCAOwner() throws Exception {
         Owner owner = this.createNonSCAOwner(TestUtil.randomString("key-"));
         Consumer consumer = this.createConsumer(owner);
 
         SCACertificateComponents actual = this.getNewGenerator().getSCACertificateComponents(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCACertificateComponentsWithConsumerIncompatibleWithV3Certs() throws Exception {
+    void getSCACertificateComponentsWithConsumerIncompatibleWithV3Certs() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         consumer.setFact(Consumer.Facts.SYSTEM_CERTIFICATE_VERSION, "2.1");
 
         SCACertificateComponents actual = this.getNewGenerator().getSCACertificateComponents(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetSCACertificateComponents() throws Exception {
+    void getSCACertificateComponents() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
 
@@ -709,32 +700,32 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGenerateWithNullConsumer() {
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(null));
+    void generateWithNullConsumer() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> generator.generate(null));
     }
 
     @Test
-    public void testGenerateWithNullOwner() throws Exception {
+    void generateWithNullOwner() throws Exception {
         Consumer consumer = new Consumer()
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
 
         SCACertificate actual = generator.generate(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGenerateWithNonSCAOwner() throws Exception {
+    void generateWithNonSCAOwner() throws Exception {
         Owner owner = this.createNonSCAOwner(TestUtil.randomString());
         Consumer consumer = this.createConsumer(owner);
 
         SCACertificate actual = generator.generate(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGenerateWithNonV3CertCapableConsumer() throws Exception {
+    void generateWithNonV3CertCapableConsumer() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner)
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
@@ -744,11 +735,11 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
 
         SCACertificate actual = generator.generate(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGenerateWithNoExistingCertOrPayload() throws Exception {
+    void generateWithNoExistingCertOrPayload() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Product engProduct = createProduct();
@@ -771,14 +762,13 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
         SCACertificate actual = generator.generate(consumer);
 
         X509Certificate cert = getX509Certificate(actual);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(List.of("/" + owner.getKey()));
 
@@ -786,7 +776,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGenerateWithExistingCertAndPayload() throws Exception {
+    void generateWithExistingCertAndPayload() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         ConsumerType consumerType = this.createConsumerType();
@@ -816,7 +806,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGenerateWithExpiredCert() throws Exception {
+    void generateWithExpiredCert() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         ConsumerType consumerType = this.createConsumerType();
@@ -845,14 +835,14 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
             .generate(consumer);
 
         // Verify the SCACertificate was recreated with a new serial
-        assertNotEquals(initialCert.getCert(), actual.getCert());
-        assertNotEquals(initialCert.getSerial().getId(), actual.getSerial().getId());
-        assertNotEquals(initialCert.getSerial().getExpiration(), actual.getSerial().getExpiration());
-        assertNotEquals(initialCert.getUpdated(), actual.getUpdated());
+        assertThat(actual.getCert()).isNotEqualTo(initialCert.getCert());
+        assertThat(actual.getSerial().getId()).isNotEqualTo(initialCert.getSerial().getId());
+        assertThat(actual.getSerial().getExpiration()).isNotEqualTo(initialCert.getSerial().getExpiration());
+        assertThat(actual.getUpdated()).isNotEqualTo(initialCert.getUpdated());
     }
 
     @Test
-    public void testGenerateWithExistingCertInExpirationThreshold() throws Exception {
+    void generateWithExistingCertInExpirationThreshold() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Consumer consumer = this.createConsumer(owner);
@@ -882,7 +872,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGeneratedCertificateIncludesOwnerKeyInContainerContentPath() throws Exception {
+    void generatedCertificateIncludesOwnerKeyInContainerContentPath() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
         Consumer consumer = this.createConsumer(owner);
 
@@ -892,23 +882,22 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
             .thenReturn(true);
 
         SCACertificate result = this.generator.generate(consumer);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         X509Certificate cert = this.getX509Certificate(result);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = this.extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testCertificateIncludesEnvironmentNameInContainerContentPath() throws Exception {
+    void certificateIncludesEnvironmentNameInContainerContentPath() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString("owner-"));
 
         Environment env = this.createEnvironment(owner);
@@ -922,23 +911,22 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
             .thenReturn(true);
 
         SCACertificate result = this.generator.generate(consumer);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         X509Certificate cert = this.getX509Certificate(result);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = this.extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testCertificateURLEncodesContainerContentPaths() throws Exception {
+    void certificateURLEncodesContainerContentPaths() throws Exception {
         Owner owner = this.createOwner("org-#$%&'()*+,123:;=?@[] \".<>\\^_`{|}~£円ßЯ∑");
 
         Consumer consumer = this.createConsumer(owner);
@@ -954,17 +942,16 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
             .thenReturn(true);
 
         SCACertificate result = this.generator.generate(consumer);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         X509Certificate cert = this.getX509Certificate(result);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = this.extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
@@ -974,7 +961,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
      * or environment name do not get encoded.
      */
     @Test
-    public void testCertificateDoesNotEncodeForwardSlashesInContainerPathComponents() throws Exception {
+    void certificateDoesNotEncodeForwardSlashesInContainerPathComponents() throws Exception {
         Owner owner = this.createOwner("segmented/owner/key");
 
         Consumer consumer = this.createConsumer(owner);
@@ -999,17 +986,16 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
             .thenReturn(true);
 
         SCACertificate result = this.generator.generate(consumer);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         X509Certificate cert = this.getX509Certificate(result);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = this.extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
@@ -1019,7 +1005,7 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
      * or environment name do not get encoded.
      */
     @Test
-    public void testCertificateContainerContentPathDiscardsEmptyPathSegments() throws Exception {
+    void certificateContainerContentPathDiscardsEmptyPathSegments() throws Exception {
         Owner owner = this.createOwner("segmented//owner//key");
 
         Consumer consumer = this.createConsumer(owner);
@@ -1045,17 +1031,16 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
             .thenReturn(true);
 
         SCACertificate result = this.generator.generate(consumer);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         X509Certificate cert = this.getX509Certificate(result);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         byte[] payload = this.extractEntitlementDataPayload(cert);
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         List<String> contentPaths = new X509HuffmanDecodeUtil().extractContentPaths(payload);
         assertThat(contentPaths)
-            .isNotNull()
             .isNotEmpty()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
@@ -1063,16 +1048,16 @@ public class SCACertificateGeneratorTest extends DatabaseTestFixture {
     private void assertPayload(String payload, String consumerUuid, Collection<Content> expectedContent)
         throws IOException {
 
-        assertNotNull(payload);
+        assertThat(payload).isNotNull();
 
         String entJsonData = extractEntitlementDataJson(payload);
-        assertNotNull(entJsonData);
+        assertThat(entJsonData).isNotNull();
 
         JsonNode node = mapper.readTree(entJsonData);
         String payloadConsumerUuid = node.get("consumer").asText();
 
         if (consumerUuid != null) {
-            assertEquals(consumerUuid, payloadConsumerUuid);
+            assertThat(payloadConsumerUuid).isEqualTo(consumerUuid);
         }
 
         if (expectedContent == null || expectedContent.isEmpty()) {

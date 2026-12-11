@@ -14,13 +14,9 @@
  */
 package org.candlepin.resource;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doReturn;
@@ -32,7 +28,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import org.candlepin.async.JobConfig;
-import org.candlepin.async.JobException;
 import org.candlepin.async.JobManager;
 import org.candlepin.async.JobManager.ManagerState;
 import org.candlepin.async.StateManagementException;
@@ -90,7 +85,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class JobResourceTest extends DatabaseTestFixture {
@@ -137,63 +131,63 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @EnumSource(ManagerState.class)
-    public void testGetSchedulerStatus(ManagerState state) {
+    void getSchedulerStatus(ManagerState state) {
         doReturn(state).when(this.jobManager).getManagerState();
         boolean expected = (state == ManagerState.RUNNING);
 
         JobResource resource = this.buildJobResource();
         SchedulerStatusDTO output = resource.getSchedulerStatus();
 
-        assertNotNull(output);
-        assertEquals(expected, output.getIsRunning());
+        assertThat(output).isNotNull();
+        assertThat(output.getIsRunning()).isEqualTo(expected);
     }
 
     @Test
-    public void testSetSchedulerStatusToRunning() {
+    void setSchedulerStatusToRunning() {
         doReturn(ManagerState.RUNNING).when(this.jobManager).getManagerState();
 
         JobResource resource = this.buildJobResource();
         SchedulerStatusDTO output = resource.setSchedulerStatus(true);
 
-        assertNotNull(output);
-        assertTrue(output.getIsRunning());
+        assertThat(output).isNotNull();
+        assertThat(output.getIsRunning()).isTrue();
 
         verify(this.jobManager, times(1)).resume();
     }
 
     @Test
-    public void testSetSchedulerStatusToPaused() {
+    void setSchedulerStatusToPaused() {
         doReturn(ManagerState.SUSPENDED).when(this.jobManager).getManagerState();
 
         JobResource resource = this.buildJobResource();
         SchedulerStatusDTO output = resource.setSchedulerStatus(false);
 
-        assertNotNull(output);
-        assertFalse(output.getIsRunning());
+        assertThat(output).isNotNull();
+        assertThat(output.getIsRunning()).isFalse();
 
         verify(this.jobManager, times(1)).suspend();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testSetSchedulerIllegalStateExceptionsAreMaskedWithIseExceptions(boolean running) {
+    void setSchedulerIllegalStateExceptionsAreMaskedWithIseExceptions(boolean running) {
         doThrow(new IllegalStateException("testing start op failure")).when(this.jobManager).resume();
         doThrow(new IllegalStateException("testing suspend op failure")).when(this.jobManager).suspend();
 
         JobResource resource = this.buildJobResource();
-        assertThrows(IseException.class, () -> resource.setSchedulerStatus(running));
+        assertThatExceptionOfType(IseException.class).isThrownBy(() -> resource.setSchedulerStatus(running));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testSetSchedulerStateManagementExceptionsAreMaskedWithIseExceptions(boolean running) {
+    void setSchedulerStateManagementExceptionsAreMaskedWithIseExceptions(boolean running) {
         doThrow(new StateManagementException(ManagerState.SUSPENDED, ManagerState.RUNNING,
             "testing start op failure")).when(this.jobManager).resume();
         doThrow(new StateManagementException(ManagerState.RUNNING, ManagerState.SUSPENDED,
             "testing suspend op failure")).when(this.jobManager).suspend();
 
         JobResource resource = this.buildJobResource();
-        assertThrows(IseException.class, () -> resource.setSchedulerStatus(running));
+        assertThatExceptionOfType(IseException.class).isThrownBy(() -> resource.setSchedulerStatus(running));
     }
 
     public static Stream<Arguments> targetJobStatusesSimpleCollectionProvider() {
@@ -291,7 +285,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testListJobStatusesByJobId(Set<String> ids) {
+    void listJobStatusesByJobId(Set<String> ids) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -310,23 +304,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertEquals(ids, builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isEqualTo(ids);
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -334,7 +328,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testListJobStatusesByJobKey(Set<String> values) {
+    void listJobStatusesByJobKey(Set<String> values) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -353,23 +347,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertEquals(values, builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isEqualTo(values);
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -377,7 +371,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesWithJobStatesProvider")
-    public void testListJobStatusesWithJobStates(Set<String> stateNames, Set<JobState> expected) {
+    void listJobStatusesWithJobStates(Set<String> stateNames, Set<JobState> expected) {
         ArgumentCaptor<AsyncJobStatusQueryArguments> captor = ArgumentCaptor
             .forClass(AsyncJobStatusQueryArguments.class);
 
@@ -388,36 +382,35 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         Collection<JobState> states = builder.getJobStates();
-        assertNotNull(states);
-        assertEquals(expected, states);
+        assertThat(states).isNotNull();
+        assertThat(states).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesWithInvalidJobStatesProvider")
-    public void testListJobStatusesWithInvalidJobStates(String badStateName) {
+    void listJobStatusesWithInvalidJobStates(String badStateName) {
         Set<String> stateNames = Util.asSet(badStateName);
 
         JobResource resource = this.buildJobResource();
-        assertThrows(NotFoundException.class,
-            () -> resource.listJobStatuses(null, null, stateNames, null, null, null, null, null, null));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.listJobStatuses(null, null, stateNames, null, null, null, null, null, null));
     }
 
     @Test
-    public void testListJobStatusesWithValidOwnerKeys() {
+    void listJobStatusesWithValidOwnerKeys() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -434,29 +427,29 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         Collection<String> ownerIds = builder.getOwnerIds();
-        assertNotNull(ownerIds);
-        assertEquals(3, ownerIds.size());
-        assertTrue(ownerIds.contains(owner1.getId()));
-        assertTrue(ownerIds.contains(owner2.getId()));
-        assertTrue(ownerIds.contains(owner3.getId()));
+        assertThat(ownerIds)
+                .hasSize(3)
+                .contains(owner1.getId())
+                .contains(owner2.getId())
+                .contains(owner3.getId());
     }
 
     @Test
-    public void testListJobStatusesWithInvalidOwnerKeys() {
+    void listJobStatusesWithInvalidOwnerKeys() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -473,30 +466,30 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         Collection<String> ownerIds = builder.getOwnerIds();
-        assertNotNull(ownerIds);
-
-        assertEquals(expected.size(), ownerIds.size());
+        assertThat(ownerIds)
+                .isNotNull()
+                .hasSameSizeAs(expected);
         for (String id : expected) {
-            assertTrue(ownerIds.contains(id));
+            assertThat(ownerIds).contains(id);
         }
     }
 
     @Test
-    public void testListJobStatusesConvertsNullOwnerKeyStringToNullRef() {
+    void listJobStatusesConvertsNullOwnerKeyStringToNullRef() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -513,31 +506,31 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         Collection<String> ownerIds = builder.getOwnerIds();
-        assertNotNull(ownerIds);
-
-        assertEquals(expected.size(), ownerIds.size());
+        assertThat(ownerIds)
+                .isNotNull()
+                .hasSameSizeAs(expected);
         for (String id : expected) {
-            assertTrue(ownerIds.contains(id));
+            assertThat(ownerIds).contains(id);
         }
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testListJobStatusesByJobPrincipal(Set<String> values) {
+    void listJobStatusesByJobPrincipal(Set<String> values) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -556,23 +549,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertEquals(values, builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isEqualTo(values);
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -580,7 +573,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testListJobStatusesByJobOrigin(Set<String> values) {
+    void listJobStatusesByJobOrigin(Set<String> values) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -599,23 +592,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertEquals(values, builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isEqualTo(values);
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -623,7 +616,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testListJobStatusesByJobExecutor(Set<String> values) {
+    void listJobStatusesByJobExecutor(Set<String> values) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -642,23 +635,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertEquals(values, builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isEqualTo(values);
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -666,7 +659,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesByDatesProvider")
-    public void testListJobStatusesByJobStartDate(Date value) {
+    void listJobStatusesByJobStartDate(Date value) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -685,23 +678,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertEquals(value, builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isEqualTo(value);
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -709,7 +702,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesByDatesProvider")
-    public void testListJobStatusesByJobEndDate(Date value) {
+    void listJobStatusesByJobEndDate(Date value) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -728,23 +721,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertEquals(value, builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isEqualTo(value);
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -777,23 +770,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertEquals(expectedOffset, builder.getOffset());
-        assertEquals(pageRequest.getPerPage(), builder.getLimit());
-        assertNull(builder.getOrder());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isEqualTo(expectedOffset);
+        assertThat(builder.getLimit()).isEqualTo(pageRequest.getPerPage());
+        assertThat(builder.getOrder()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -802,7 +795,7 @@ public class JobResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = { "true", "false" })
-    public void testListJobStatusesCanOrderResults(Boolean reverseOrder) {
+    void listJobStatusesCanOrderResults(Boolean reverseOrder) {
         AsyncJobStatus status1 = mock(AsyncJobStatus.class);
         AsyncJobStatus status2 = mock(AsyncJobStatus.class);
         AsyncJobStatus status3 = mock(AsyncJobStatus.class);
@@ -830,47 +823,46 @@ public class JobResourceTest extends DatabaseTestFixture {
         verify(this.jobManager, times(1)).findJobs(captor.capture());
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
-        assertNull(builder.getOffset());
-        assertNull(builder.getLimit());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
+        assertThat(builder.getOffset()).isNull();
+        assertThat(builder.getLimit()).isNull();
 
-        assertNotNull(builder.getOrder());
-        assertEquals(1, builder.getOrder().size());
+        assertThat(builder.getOrder()).isNotNull();
+        assertThat(builder.getOrder()).hasSize(1);
 
         AsyncJobStatusQueryArguments.Order queryOrder = builder.getOrder().iterator().next();
-        assertNotNull(queryOrder);
-        assertEquals(pageRequest.getSortBy(), queryOrder.column());
-        assertEquals(pageRequest.getOrder() == PageRequest.Order.DESCENDING, queryOrder.reverse());
+        assertThat(queryOrder).isNotNull();
+        assertThat(queryOrder.column()).isEqualTo(pageRequest.getSortBy());
+        assertThat(queryOrder.reverse()).isEqualTo(pageRequest.getOrder() == PageRequest.Order.DESCENDING);
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testListJobStatusesFailsOnInvalidDateRange() {
+    void listJobStatusesFailsOnInvalidDateRange() {
         OffsetDateTime start = Util.addDaysToDt(-2).toInstant().atOffset(ZoneOffset.UTC);
         OffsetDateTime end = Util.addDaysToDt(2).toInstant().atOffset(ZoneOffset.UTC);
 
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class,
-            () -> resource.listJobStatuses(null, null, null, null, null, null, null, end, start));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.listJobStatuses(null, null, null, null, null, null, null, end, start));
     }
 
     @Test
-    public void testListJobStatusesFailsOnInvalidOrderKey() {
+    void listJobStatusesFailsOnInvalidOrderKey() {
         // This doesn't actually matter since we're mocking the exception, but we'll do it anyway
         // for completeness
         PageRequest pageRequest = new PageRequest();
@@ -881,21 +873,19 @@ public class JobResourceTest extends DatabaseTestFixture {
         doThrow(new InvalidOrderKeyException("bad key", null)).when(this.jobManager).findJobs(any());
 
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class,
-            () -> resource.listJobStatuses(null, null, null, null, null, null, null, null, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.listJobStatuses(null, null, null, null, null, null, null, null, null));
     }
 
     @Test
-    public void testListJobStatusesFailsWhenResultMaxLimitExceeded() {
+    void listJobStatusesFailsWhenResultMaxLimitExceeded() {
         doReturn(10001L).when(this.jobCurator).getJobCount(any(AsyncJobStatusQueryArguments.class));
 
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class,
-            () -> resource.listJobStatuses(null, null, null, null, null, null, null, null, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.listJobStatuses(null, null, null, null, null, null, null, null, null));
     }
 
     @Test
-    public void testListJobStatusesDoesNotFailWhenResultMaxLimitNotExceeded() {
+    void listJobStatusesDoesNotFailWhenResultMaxLimitNotExceeded() {
         doReturn(10000L).when(this.jobCurator).getJobCount(any(AsyncJobStatusQueryArguments.class));
 
         JobResource resource = this.buildJobResource();
@@ -904,7 +894,7 @@ public class JobResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetJobStatus() {
+    void getJobStatus() {
         String jobId = "test_job_id";
 
         AsyncJobStatus status = mock(AsyncJobStatus.class);
@@ -914,27 +904,27 @@ public class JobResourceTest extends DatabaseTestFixture {
         JobResource resource = this.buildJobResource();
         AsyncJobStatusDTO output = resource.getJobStatus(jobId);
 
-        assertNotNull(output);
-        assertEquals(jobId, output.getId());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(jobId);
     }
 
     @Test
-    public void testGetJobStatusWithBadId() {
+    void getJobStatusWithBadId() {
         String jobId = "bad_job_id";
 
         JobResource resource = this.buildJobResource();
-        assertThrows(NotFoundException.class, () -> resource.getJobStatus(jobId));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getJobStatus(jobId));
     }
 
     @ParameterizedTest
     @MethodSource("emptyInputProvider")
-    public void testGetJobStatusWithBadId(String jobId) {
+    void getJobStatusWithBadId(String jobId) {
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class, () -> resource.getJobStatus(jobId));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getJobStatus(jobId));
     }
 
     @Test
-    public void testCancelJob() {
+    void cancelJob() {
         String jobId = "test_job_id";
 
         AsyncJobStatus status = mock(AsyncJobStatus.class);
@@ -944,40 +934,40 @@ public class JobResourceTest extends DatabaseTestFixture {
         JobResource resource = this.buildJobResource();
         AsyncJobStatusDTO output = resource.cancelJob(jobId);
 
-        assertNotNull(output);
-        assertEquals(jobId, output.getId());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(jobId);
 
         // This is implied due to the output matching, but it doesn't hurt, either.
         verify(this.jobManager, times(1)).cancelJob(eq(jobId));
     }
 
     @Test
-    public void testCancelJobWithBadId() {
+    void cancelJobWithBadId() {
         String jobId = "bad_job_id";
 
         JobResource resource = this.buildJobResource();
-        assertThrows(NotFoundException.class, () -> resource.cancelJob(jobId));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.cancelJob(jobId));
     }
 
     @ParameterizedTest
     @MethodSource("emptyInputProvider")
-    public void testCancelJobWithBadId(String jobId) {
+    void cancelJobWithBadId(String jobId) {
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class, () -> resource.cancelJob(jobId));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.cancelJob(jobId));
     }
 
     @Test
-    public void testCancelJobInTerminalState() {
+    void cancelJobInTerminalState() {
         String jobId = "test_job_id";
         doThrow(new IllegalStateException()).when(this.jobManager).cancelJob(eq(jobId));
 
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class, () -> resource.cancelJob(jobId));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.cancelJob(jobId));
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testCleanupTerminalJobsByIds(Set<String> values) {
+    void cleanupTerminalJobsByIds(Set<String> values) {
         this.testCleanupTerminalJobsByIds(values, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByIds(values, true);
@@ -1006,23 +996,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertEquals(values, builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isEqualTo(values);
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testCleanupTerminalJobsByKeys(Set<String> values) {
+    void cleanupTerminalJobsByKeys(Set<String> values) {
         this.testCleanupTerminalJobsByKeys(values, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByKeys(values, true);
@@ -1051,23 +1041,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertEquals(values, builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isEqualTo(values);
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesWithJobStatesProvider")
-    public void testCleanupTerminalJobsByJobStates(Set<String> stateNames, Set<JobState> expected) {
+    void cleanupTerminalJobsByJobStates(Set<String> stateNames, Set<JobState> expected) {
         this.testCleanupTerminalJobsWithJobStates(stateNames, expected, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsWithJobStates(stateNames, expected, true);
@@ -1093,46 +1083,46 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         Collection<JobState> states = builder.getJobStates();
-        assertNotNull(states);
-        assertEquals(expected, states);
+        assertThat(states).isNotNull();
+        assertThat(states).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesWithInvalidJobStatesProvider")
-    public void testCleanupTerminalJobsWithInvalidJobStates(String badStateName) {
+    void cleanupTerminalJobsWithInvalidJobStates(String badStateName) {
         Set<String> stateNames = new HashSet<>();
         stateNames.add(badStateName);
 
         JobResource resource = this.buildJobResource();
-        assertThrows(NotFoundException.class, () -> resource.cleanupTerminalJobs(null, null, stateNames, null,
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.cleanupTerminalJobs(null, null, stateNames, null,
             null, null, null, null, null, false));
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesWithInvalidJobStatesProvider")
-    public void testCleanupTerminalJobsWithInvalidJobStatesWhenForced(String badStateName) {
+    void cleanupTerminalJobsWithInvalidJobStatesWhenForced(String badStateName) {
         Set<String> stateNames = new HashSet<>();
         stateNames.add(badStateName);
 
         JobResource resource = this.buildJobResource();
-        assertThrows(NotFoundException.class, () -> resource.cleanupTerminalJobs(null, null, stateNames, null,
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.cleanupTerminalJobs(null, null, stateNames, null,
             null, null, null, null, null, true));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testCleanupTerminalJobsWithValidOwnerKeys(boolean force) {
+    void cleanupTerminalJobsWithValidOwnerKeys(boolean force) {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1156,27 +1146,27 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         Collection<String> ownerIds = builder.getOwnerIds();
-        assertNotNull(ownerIds);
-        assertEquals(3, ownerIds.size());
-        assertTrue(ownerIds.contains(owner1.getId()));
-        assertTrue(ownerIds.contains(owner2.getId()));
-        assertTrue(ownerIds.contains(owner3.getId()));
+        assertThat(ownerIds)
+                .hasSize(3)
+                .contains(owner1.getId())
+                .contains(owner2.getId())
+                .contains(owner3.getId());
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testCleanupTerminalJobsWithInvalidOwnerKeys(boolean force) {
+    void cleanupTerminalJobsWithInvalidOwnerKeys(boolean force) {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1200,28 +1190,28 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         Collection<String> ownerIds = builder.getOwnerIds();
-        assertNotNull(ownerIds);
-
-        assertEquals(expected.size(), ownerIds.size());
+        assertThat(ownerIds)
+                .isNotNull()
+                .hasSameSizeAs(expected);
         for (String id : expected) {
-            assertTrue(ownerIds.contains(id));
+            assertThat(ownerIds).contains(id);
         }
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testCleanupTerminalJobsConvertsNullOwnerKeyStringToNullRef(boolean force) {
+    void cleanupTerminalJobsConvertsNullOwnerKeyStringToNullRef(boolean force) {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1246,28 +1236,28 @@ public class JobResourceTest extends DatabaseTestFixture {
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getJobStates());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getJobStates()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         Collection<String> ownerIds = builder.getOwnerIds();
-        assertNotNull(ownerIds);
-
-        assertEquals(expected.size(), ownerIds.size());
+        assertThat(ownerIds)
+                .isNotNull()
+                .hasSameSizeAs(expected);
         for (String id : expected) {
-            assertTrue(ownerIds.contains(id));
+            assertThat(ownerIds).contains(id);
         }
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testCleanupTerminalJobsByPrincipals(Set<String> values) {
+    void cleanupTerminalJobsByPrincipals(Set<String> values) {
         this.testCleanupTerminalJobsByPrincipals(values, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByPrincipals(values, true);
@@ -1296,23 +1286,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertEquals(values, builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isEqualTo(values);
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testCleanupTerminalJobsByOrigins(Set<String> values) {
+    void cleanupTerminalJobsByOrigins(Set<String> values) {
         this.testCleanupTerminalJobsByOrigins(values, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByOrigins(values, true);
@@ -1341,23 +1331,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertEquals(values, builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isEqualTo(values);
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesSimpleCollectionProvider")
-    public void testCleanupTerminalJobsByExecutors(Set<String> values) {
+    void cleanupTerminalJobsByExecutors(Set<String> values) {
         this.testCleanupTerminalJobsByExecutors(values, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByExecutors(values, true);
@@ -1386,23 +1376,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertEquals(values, builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isEqualTo(values);
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isNull();
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesByDatesProvider")
-    public void testCleanupTerminalJobsByStartDate(Date value) {
+    void cleanupTerminalJobsByStartDate(Date value) {
         this.testCleanupTerminalJobsByStartDate(value, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByStartDate(value, true);
@@ -1431,23 +1421,23 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertEquals(value, builder.getStartDate());
-        assertNull(builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isEqualTo(value);
+        assertThat(builder.getEndDate()).isNull();
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @MethodSource("targetJobStatusesByDatesProvider")
-    public void testCleanupTerminalJobsByEndDate(Date value) {
+    void cleanupTerminalJobsByEndDate(Date value) {
         this.testCleanupTerminalJobsByEndDate(value, false);
         clearInvocations(this.jobManager, this.jobCurator);
         this.testCleanupTerminalJobsByEndDate(value, true);
@@ -1476,29 +1466,28 @@ public class JobResourceTest extends DatabaseTestFixture {
         }
 
         AsyncJobStatusQueryArguments builder = captor.getValue();
-        assertNotNull(builder);
-        assertNull(builder.getJobIds());
-        assertNull(builder.getJobKeys());
-        assertNull(builder.getOwnerIds());
-        assertNull(builder.getPrincipalNames());
-        assertNull(builder.getOrigins());
-        assertNull(builder.getExecutors());
-        assertNull(builder.getStartDate());
-        assertEquals(value, builder.getEndDate());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getJobIds()).isNull();
+        assertThat(builder.getJobKeys()).isNull();
+        assertThat(builder.getOwnerIds()).isNull();
+        assertThat(builder.getPrincipalNames()).isNull();
+        assertThat(builder.getOrigins()).isNull();
+        assertThat(builder.getExecutors()).isNull();
+        assertThat(builder.getStartDate()).isNull();
+        assertThat(builder.getEndDate()).isEqualTo(value);
 
         // Verify the output passthrough is working properly
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testCleanupTerminalJobsFailsOnInvalidDateRange(boolean force) {
+    void cleanupTerminalJobsFailsOnInvalidDateRange(boolean force) {
         OffsetDateTime start = Util.addDaysToDt(-2).toInstant().atOffset(ZoneOffset.UTC);
         OffsetDateTime end = Util.addDaysToDt(2).toInstant().atOffset(ZoneOffset.UTC);
 
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class,
-            () -> resource.cleanupTerminalJobs(null, null, null, null, null, null, null, end, start, force));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.cleanupTerminalJobs(null, null, null, null, null, null, null, end, start, force));
     }
 
     private void setTriggerableJobs(String... jobs) {
@@ -1508,7 +1497,7 @@ public class JobResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(strings = { "job1", "job2", "job3" })
-    public void testScheduleJob(String jobKey) throws JobException {
+    void scheduleJob(String jobKey) throws Exception {
         this.setTriggerableJobs("job1", "job2", "job3");
 
         ArgumentCaptor<JobConfig> captor = ArgumentCaptor.forClass(JobConfig.class);
@@ -1521,30 +1510,30 @@ public class JobResourceTest extends DatabaseTestFixture {
         JobResource resource = this.buildJobResource();
         AsyncJobStatusDTO result = resource.scheduleJob(jobKey);
 
-        assertNotNull(result);
-        assertEquals(jobKey, result.getKey());
+        assertThat(result).isNotNull();
+        assertThat(result.getKey()).isEqualTo(jobKey);
 
         verify(this.jobManager, times(1)).queueJob(captor.capture());
 
         JobConfig config = captor.getValue();
-        assertNotNull(config);
-        assertEquals(jobKey, config.getJobKey());
+        assertThat(config).isNotNull();
+        assertThat(config.getJobKey()).isEqualTo(jobKey);
     }
 
     @Test
-    public void testScheduleJobFailsIfNotOnTriggerableConfig() {
+    void scheduleJobFailsIfNotOnTriggerableConfig() {
         this.setTriggerableJobs("job1", "job2", "job3");
 
         JobResource resource = this.buildJobResource();
-        assertThrows(ForbiddenException.class, () -> resource.scheduleJob("bad_job_key"));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> resource.scheduleJob("bad_job_key"));
     }
 
     @ParameterizedTest
     @MethodSource("emptyInputProvider")
-    public void testScheduleJobFailsOnEmptyInput(String jobKey) {
+    void scheduleJobFailsOnEmptyInput(String jobKey) {
         this.setTriggerableJobs("job1", "job2", "job3");
 
         JobResource resource = this.buildJobResource();
-        assertThrows(BadRequestException.class, () -> resource.scheduleJob(jobKey));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.scheduleJob(jobKey));
     }
 }

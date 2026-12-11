@@ -43,22 +43,22 @@ import java.util.Map;
 // anything. They should be pruned or updated as time permits.
 
 @SpecTest
-public class OauthSpecTest {
+class OauthSpecTest {
 
     @Test
-    public void shouldReturnsAUnauthorizedIfOauthUserIsNotConfigured() {
+    void shouldReturnsAUnauthorizedIfOauthUserIsNotConfigured() {
         ApiClient client = ApiClients.oauth("baduser", "badsecret");
         assertUnauthorized(() -> client.users().listUsers());
     }
 
     @Test
-    public void shouldReturnsAUnauthorizedIfOauthSecretDoesNotMatch() {
+    void shouldReturnsAUnauthorizedIfOauthSecretDoesNotMatch() {
         ApiClient client = ApiClients.oauth(OAuthUtil.CONSUMER_KEY, "badsecret");
         assertUnauthorized(() -> client.users().listUsers());
     }
 
     @Test
-    public void shouldLetACallerActAsAUser() {
+    void shouldLetACallerActAsAUser() {
         ApiClient adminClient = ApiClients.admin();
         UserDTO user = adminClient.users().createUser(Users.random());
         ApiClient oauthClient = ApiClients.oauthUser(
@@ -69,7 +69,7 @@ public class OauthSpecTest {
     }
 
     @Test
-    public void shouldLetACallerActAsAConsumer() {
+    void shouldLetACallerActAsAConsumer() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -82,7 +82,7 @@ public class OauthSpecTest {
     }
 
     @Test
-    public void shouldReturnsUnauthorizedIfAnUnknownConsumerIsRequested() {
+    void shouldReturnsUnauthorizedIfAnUnknownConsumerIsRequested() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -92,7 +92,7 @@ public class OauthSpecTest {
     }
 
     @Test
-    public void shouldFallsBackToTrustedSystemAuthIfNoHeadersAreSet() {
+    void shouldFallsBackToTrustedSystemAuthIfNoHeadersAreSet() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ApiClient oauthClient = ApiClients.oauth(OAuthUtil.CONSUMER_KEY, OAuthUtil.CONSUMER_SECRET);
@@ -108,14 +108,14 @@ public class OauthSpecTest {
     // success, we know the oauth interceptor properly signed and cleared the request.
     @Nested
     @TestInstance(Lifecycle.PER_CLASS)
-    public class OAuthRequestTests {
+    class OAuthRequestTests {
 
         private ApiClient adminClient;
         private ApiClient oauthClient;
         private UserDTO clientUserDto;
 
         @BeforeAll
-        public void setup() throws Exception {
+        void setup() throws Exception {
             this.adminClient = ApiClients.admin();
             this.clientUserDto = adminClient.users().createUser(new UserDTO()
                 .username(StringUtil.random("oauth_superadmin_user"))
@@ -127,7 +127,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowSimpleDeleteRequests() {
+        void shouldAllowSimpleDeleteRequests() {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -143,7 +143,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowDeleteRequestsWithQueryParams() {
+        void shouldAllowDeleteRequestsWithQueryParams() {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -161,7 +161,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowSimpleGetRequests() throws Exception {
+        void shouldAllowSimpleGetRequests() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -177,7 +177,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowGetRequestsWithQueryParams() throws Exception {
+        void shouldAllowGetRequestsWithQueryParams() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -195,7 +195,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowSimpleHeadRequests() throws Exception {
+        void shouldAllowSimpleHeadRequests() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -214,7 +214,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowHeadRequestsWithQueryParams() throws Exception {
+        void shouldAllowHeadRequestsWithQueryParams() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -235,7 +235,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowSimplePostRequests() throws Exception {
+        void shouldAllowSimplePostRequests() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -254,7 +254,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowPostRequestsWithQueryParams() throws Exception {
+        void shouldAllowPostRequestsWithQueryParams() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -275,7 +275,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowPostRequestsWithRequestBody() throws Exception {
+        void shouldAllowPostRequestsWithRequestBody() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -295,7 +295,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowPostRequestsWithRequestBodyAndQueryParams() throws Exception {
+        void shouldAllowPostRequestsWithRequestBodyAndQueryParams() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -317,7 +317,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowSimplePutRequests() throws Exception {
+        void shouldAllowSimplePutRequests() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -336,7 +336,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowPutRequestsWithQueryParams() throws Exception {
+        void shouldAllowPutRequestsWithQueryParams() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -357,7 +357,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowPutRequestsWithRequestBody() throws Exception {
+        void shouldAllowPutRequestsWithRequestBody() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 
@@ -377,7 +377,7 @@ public class OauthSpecTest {
         }
 
         @Test
-        public void shouldAllowPutRequestsWithRequestBodyAndQueryParams() throws Exception {
+        void shouldAllowPutRequestsWithRequestBodyAndQueryParams() throws Exception {
             OwnerDTO owner = this.adminClient.owners()
                 .createOwner(Owners.random());
 

@@ -15,9 +15,9 @@
 
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static java.util.List.of;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -32,7 +32,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.xnap.commons.i18n.I18n;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -48,7 +47,7 @@ class ConsumerCloudDataBuilderTest {
     private CloudProviderFactParser unsupportedParser;
 
     @Test
-    void testBuildNoSupportedParser() {
+    void buildNoSupportedParser() {
         Map<String, String> facts = Map.of("key", "value");
         Consumer consumer = new Consumer()
             .setFacts(facts);
@@ -59,11 +58,11 @@ class ConsumerCloudDataBuilderTest {
         ConsumerCloudDataBuilder builder = new ConsumerCloudDataBuilder(i18n, parsers);
 
         Optional<ConsumerCloudData> result = builder.build(consumer);
-        assertTrue(result.isEmpty());
+        assertThat(result).isEmpty();
     }
 
     @Test
-    void testBuildSingleSupportedParser() {
+    void buildSingleSupportedParser() {
         Map<String, String> facts = Map.of("key", "value");
         Consumer consumer = new Consumer()
             .setFacts(facts);
@@ -71,7 +70,7 @@ class ConsumerCloudDataBuilderTest {
         when(supportedParser.isSupported(facts)).thenReturn(true);
         when(supportedParser.getAccountId(facts)).thenReturn(Optional.of("account123"));
         when(supportedParser.getOfferingIds(facts))
-            .thenReturn(Optional.of(List.of("offering1", "offering2")));
+            .thenReturn(Optional.of(of("offering1", "offering2")));
         when(supportedParser.getInstanceId(facts)).thenReturn(Optional.of("instance456"));
         when(supportedParser.getShortName()).thenReturn("aws");
         when(unsupportedParser.isSupported(facts)).thenReturn(false);
@@ -80,17 +79,17 @@ class ConsumerCloudDataBuilderTest {
         ConsumerCloudDataBuilder builder = new ConsumerCloudDataBuilder(i18n, parsers);
 
         Optional<ConsumerCloudData> result = builder.build(consumer);
-        assertTrue(result.isPresent());
+        assertThat(result).isPresent();
 
         ConsumerCloudData data = result.get();
-        assertEquals("account123", data.getCloudAccountId());
-        assertEquals("instance456", data.getCloudInstanceId());
-        assertEquals(List.of("offering1", "offering2"), data.getCloudOfferingIds());
-        assertEquals("aws", data.getCloudProviderShortName());
+        assertThat(data.getCloudAccountId()).isEqualTo("account123");
+        assertThat(data.getCloudInstanceId()).isEqualTo("instance456");
+        assertThat(data.getCloudOfferingIds()).containsExactlyElementsOf(of("offering1", "offering2"));
+        assertThat(data.getCloudProviderShortName()).isEqualTo("aws");
     }
 
     @Test
-    void testBuildMultipleSupportedParsers() {
+    void buildMultipleSupportedParsers() {
         Map<String, String> facts = Map.of("key", "value");
         Consumer consumer = new Consumer()
             .setFacts(facts);
@@ -102,11 +101,11 @@ class ConsumerCloudDataBuilderTest {
         Set<CloudProviderFactParser> parsers = Set.of(supportedParser, anotherSupportedParser);
         ConsumerCloudDataBuilder builder = new ConsumerCloudDataBuilder(i18n, parsers);
 
-        assertThrows(BadRequestException.class, () -> builder.build(consumer));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> builder.build(consumer));
     }
 
     @Test
-    void testBuildConsumerDtoNoSupportedParser() {
+    void buildConsumerDtoNoSupportedParser() {
         Map<String, String> facts = Map.of("key", "value");
         ConsumerDTO consumerDTO = new ConsumerDTO();
         consumerDTO.setFacts(facts);
@@ -117,18 +116,18 @@ class ConsumerCloudDataBuilderTest {
         ConsumerCloudDataBuilder builder = new ConsumerCloudDataBuilder(i18n, parsers);
 
         Optional<ConsumerCloudData> result = builder.build(consumerDTO);
-        assertTrue(result.isEmpty());
+        assertThat(result).isEmpty();
     }
 
     @Test
-    void testBuildConsumerDtoSingleSupportedParser() {
+    void buildConsumerDtoSingleSupportedParser() {
         ConsumerDTO consumerDTO = new ConsumerDTO();
         Map<String, String> facts = Map.of("key", "value");
         consumerDTO.setFacts(facts);
 
         when(supportedParser.isSupported(facts)).thenReturn(true);
         when(supportedParser.getAccountId(facts)).thenReturn(Optional.of("accountXYZ"));
-        when(supportedParser.getOfferingIds(facts)).thenReturn(Optional.of(List.of("offerA")));
+        when(supportedParser.getOfferingIds(facts)).thenReturn(Optional.of(of("offerA")));
         when(supportedParser.getInstanceId(facts)).thenReturn(Optional.of("instanceABC"));
         when(supportedParser.getShortName()).thenReturn("gcp");
 
@@ -136,13 +135,13 @@ class ConsumerCloudDataBuilderTest {
         ConsumerCloudDataBuilder builder = new ConsumerCloudDataBuilder(i18n, parsers);
 
         Optional<ConsumerCloudData> result = builder.build(consumerDTO);
-        assertTrue(result.isPresent());
+        assertThat(result).isPresent();
 
         ConsumerCloudData data = result.get();
-        assertEquals("accountXYZ", data.getCloudAccountId());
-        assertEquals("instanceABC", data.getCloudInstanceId());
-        assertEquals(List.of("offerA"), data.getCloudOfferingIds());
-        assertEquals("gcp", data.getCloudProviderShortName());
+        assertThat(data.getCloudAccountId()).isEqualTo("accountXYZ");
+        assertThat(data.getCloudInstanceId()).isEqualTo("instanceABC");
+        assertThat(data.getCloudOfferingIds()).containsExactlyElementsOf(of("offerA"));
+        assertThat(data.getCloudProviderShortName()).isEqualTo("gcp");
     }
 }
 

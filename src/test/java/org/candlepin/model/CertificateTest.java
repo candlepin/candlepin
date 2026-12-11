@@ -14,8 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 
@@ -25,8 +24,7 @@ import java.util.Date;
 import java.util.List;
 
 
-
-public class CertificateTest extends DatabaseTestFixture {
+class CertificateTest extends DatabaseTestFixture {
 
     protected SubscriptionsCertificate createSubCert(String key, String cert) {
         return createSubCert(key, cert, new Date());
@@ -43,7 +41,7 @@ public class CertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testList() throws Exception {
+    void list() throws Exception {
         List<SubscriptionsCertificate> certificates = subscriptionsCertificateCurator.listAll();
         int beforeCount = certificates.size();
 
@@ -53,25 +51,25 @@ public class CertificateTest extends DatabaseTestFixture {
 
         certificates = subscriptionsCertificateCurator.listAll();
         int afterCount = certificates.size();
-        assertEquals(10, afterCount - beforeCount);
+        assertThat(afterCount - beforeCount).isEqualTo(10);
     }
 
     @Test
-    public void testLookup() throws Exception {
+    void lookup() throws Exception {
 
         SubscriptionsCertificate certificate = createSubCert("key", "cert");
         subscriptionsCertificateCurator.create(certificate);
         SubscriptionsCertificate lookedUp = subscriptionsCertificateCurator.get(certificate.getId());
 
-        assertNotNull(lookedUp);
-        assertEquals(certificate.getId(), lookedUp.getId());
-        assertEquals(certificate.getKey(), lookedUp.getKey());
-        assertEquals(certificate.getCert(), lookedUp.getCert());
-        assertEquals(certificate.getSerial(), lookedUp.getSerial());
+        assertThat(lookedUp).isNotNull();
+        assertThat(lookedUp.getId()).isEqualTo(certificate.getId());
+        assertThat(lookedUp.getKey()).isEqualTo(certificate.getKey());
+        assertThat(lookedUp.getCert()).isEqualTo(certificate.getCert());
+        assertThat(lookedUp.getSerial()).isEqualTo(certificate.getSerial());
     }
 
     @Test
-    public void createDuplicateCertSameOwnerThrowsException() throws Exception {
+    void createDuplicateCertSameOwnerThrowsException() throws Exception {
         Date now = new Date();
         SubscriptionsCertificate certificate1 = createSubCert("not a cert", "booya", now);
         SubscriptionsCertificate certificate2 = createSubCert("not a cert", "booya", now);

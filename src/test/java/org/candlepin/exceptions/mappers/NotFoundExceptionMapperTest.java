@@ -14,11 +14,11 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotFoundException;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 
@@ -28,11 +28,11 @@ import jakarta.ws.rs.core.Response.Status;
 public class NotFoundExceptionMapperTest extends TestExceptionMapperBase {
 
     @Test
-    public void handleNotFoundException() {
+    void handleNotFoundException() {
         NotFoundException nfe = new NotFoundException("unacceptable");
         NotFoundExceptionMapper nfem = injector.getInstance(NotFoundExceptionMapper.class);
         Response r = nfem.toResponse(nfe);
-        assertEquals(404, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(404);
         verifyMessage(r, "Requested resource was not found.");
     }
 
@@ -46,13 +46,13 @@ public class NotFoundExceptionMapperTest extends TestExceptionMapperBase {
      * of JAX-RS resources
      */
     @Test
-    public void handleNotFoundQueryParameterException() {
+    void handleNotFoundQueryParameterException() {
         NotFoundExceptionMapper nfem = injector.getInstance(NotFoundExceptionMapper.class);
         String foo = "jakarta.ws.rs.SomeThing(\"paramName\") value is 'strVal' for";
         NotFoundException bre = new NotFoundException(foo);
         Response r = nfem.toResponse(bre);
 
-        assertEquals(Status.BAD_REQUEST.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Status.BAD_REQUEST.getStatusCode());
         verifyMessage(r, "strVal is not a valid value for paramName");
     }
 }

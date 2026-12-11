@@ -14,9 +14,7 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.model.Consumer;
@@ -26,71 +24,71 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class TrustedUserPrincipalTest {
+class TrustedUserPrincipalTest {
     private TrustedUserPrincipal principal;
 
     @BeforeEach
-    public void init() {
+    void init() {
         principal = new TrustedUserPrincipal("admin");
     }
 
     @Test
-    public void name() {
-        assertEquals("admin", principal.getPrincipalName());
-        assertEquals(principal.getUsername(), principal.getPrincipalName());
+    void name() {
+        assertThat(principal.getPrincipalName()).isEqualTo("admin");
+        assertThat(principal.getPrincipalName()).isEqualTo(principal.getUsername());
     }
 
     @Test
-    public void username() {
-        assertEquals("admin", principal.getUsername());
-        assertEquals(principal.getPrincipalName(), principal.getUsername());
+    void username() {
+        assertThat(principal.getUsername()).isEqualTo("admin");
+        assertThat(principal.getUsername()).isEqualTo(principal.getPrincipalName());
     }
 
     @Test
-    public void type() {
-        assertEquals("trusteduser", principal.getType());
+    void type() {
+        assertThat(principal.getType()).isEqualTo("trusteduser");
     }
 
     @Test
-    public void hasFullAccess() {
-        assertTrue(principal.hasFullAccess());
+    void hasFullAccess() {
+        assertThat(principal.hasFullAccess()).isTrue();
     }
 
     @Test
-    public void authMethod() {
-        assertEquals(AuthenticationMethod.TRUSTED_USER, principal.getAuthenticationMethod());
+    void authMethod() {
+        assertThat(principal.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.TRUSTED_USER);
     }
 
     @Test
-    public void access() {
+    void access() {
         Consumer c = mock(Consumer.class);
         Pool p = mock(Pool.class);
-        assertTrue(principal.canAccess(c, SubResource.NONE, Access.ALL));
-        assertTrue(principal.canAccess(null, SubResource.NONE, Access.NONE));
-        assertTrue(principal.canAccessAll(null, SubResource.NONE, Access.NONE));
-        assertTrue(principal.canAccess(p, SubResource.NONE, Access.ALL));
-        assertTrue(principal.canAccess("always true", SubResource.NONE, Access.READ_ONLY));
+        assertThat(principal.canAccess(c, SubResource.NONE, Access.ALL)).isTrue();
+        assertThat(principal.canAccess(null, SubResource.NONE, Access.NONE)).isTrue();
+        assertThat(principal.canAccessAll(null, SubResource.NONE, Access.NONE)).isTrue();
+        assertThat(principal.canAccess(p, SubResource.NONE, Access.ALL)).isTrue();
+        assertThat(principal.canAccess("always true", SubResource.NONE, Access.READ_ONLY)).isTrue();
     }
 
     @Test
-    public void equalsNull() {
-        assertNotEquals(null, principal);
+    void equalsNull() {
+        assertThat(principal).isNotEqualTo(null);
     }
 
     @Test
-    public void equalsOtherObject() {
-        assertNotEquals(principal, new Object());
+    void equalsOtherObject() {
+        assertThat(new Object()).isNotEqualTo(principal);
     }
 
     @Test
-    public void equalsAnotherConsumerPrincipal() {
+    void equalsAnotherConsumerPrincipal() {
         TrustedUserPrincipal tup = new TrustedUserPrincipal("admin");
-        assertEquals(principal, tup);
+        assertThat(tup).isEqualTo(principal);
     }
 
     @Test
-    public void equalsDifferentConsumer() {
+    void equalsDifferentConsumer() {
         TrustedUserPrincipal tup = new TrustedUserPrincipal("donald");
-        assertNotEquals(principal, tup);
+        assertThat(tup).isNotEqualTo(principal);
     }
 }

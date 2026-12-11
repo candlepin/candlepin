@@ -14,10 +14,8 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.ConsumerTypeDTO;
 import org.candlepin.exceptions.BadRequestException;
@@ -29,17 +27,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * ConsumerTypeResourceTest
  */
-public class ConsumerTypeResourceTest extends DatabaseTestFixture {
+class ConsumerTypeResourceTest extends DatabaseTestFixture {
     private ConsumerTypeResource consumerTypeResource;
 
     private ConsumerType testType;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         consumerTypeResource = injector.getInstance(ConsumerTypeResource.class);
         this.testType = new ConsumerType();
         this.testType.setLabel("test_type-" + System.currentTimeMillis());
@@ -52,31 +49,31 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRetrieveType() {
+    void retrieveType() {
         ConsumerTypeDTO output = this.consumerTypeResource.getConsumerType(this.testType.getId());
 
-        assertNotNull(output);
-        assertEquals(this.testType.getLabel(), output.getLabel());
-        assertEquals(this.testType.isManifest(), output.getManifest());
+        assertThat(output).isNotNull();
+        assertThat(output.getLabel()).isEqualTo(this.testType.getLabel());
+        assertThat(output.getManifest()).isEqualTo(this.testType.isManifest());
     }
 
     @Test
-    public void testRetrieveTypeWithBadId() {
-        assertThrows(NotFoundException.class, () -> this.consumerTypeResource.getConsumerType("some bad id"));
+    void retrieveTypeWithBadId() {
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerTypeResource.getConsumerType("some bad id"));
     }
 
     @Test
-    public void testRetrieveTypeWithNullId() {
-        assertThrows(NotFoundException.class, () -> this.consumerTypeResource.getConsumerType(null));
+    void retrieveTypeWithNullId() {
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerTypeResource.getConsumerType(null));
     }
 
     @Test
-    public void testCreateType() {
+    void createType() {
         String label = "test_label";
         ConsumerType existing = this.consumerTypeCurator.getByLabel(label);
 
         // Verify it doesn't exist already
-        assertNull(existing);
+        assertThat(existing).isNull();
 
         ConsumerTypeDTO dto = new ConsumerTypeDTO();
         dto.setLabel(label);
@@ -84,9 +81,9 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Create the type with our DTO
         ConsumerTypeDTO output = this.consumerTypeResource.createConsumerType(dto);
-        assertNotNull(output);
-        assertEquals(dto.getLabel(), output.getLabel());
-        assertEquals(dto.getManifest(), output.getManifest());
+        assertThat(output).isNotNull();
+        assertThat(output.getLabel()).isEqualTo(dto.getLabel());
+        assertThat(output.getManifest()).isEqualTo(dto.getManifest());
 
         // Flush & clear DB state
         this.consumerTypeCurator.flush();
@@ -94,19 +91,18 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Ensure the type actually hit the DB
         existing = this.consumerTypeCurator.getByLabel(label);
-        assertNotNull(existing);
-        assertEquals(dto.getLabel(), existing.getLabel());
-        assertEquals(dto.getManifest(), existing.isManifest());
+        assertThat(existing).isNotNull();
+        assertThat(existing.getLabel()).isEqualTo(dto.getLabel());
+        assertThat(existing.isManifest()).isEqualTo(dto.getManifest());
     }
 
     @Test
-    public void testCreateTypeWithBadData() {
-        assertThrows(BadRequestException.class,
-            () -> this.consumerTypeResource.createConsumerType(new ConsumerTypeDTO()));
+    void createTypeWithBadData() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerTypeResource.createConsumerType(new ConsumerTypeDTO()));
     }
 
     @Test
-    public void testUpdateTypeUpdatesLabelButNotManifest() {
+    void updateTypeUpdatesLabelButNotManifest() {
         String label = "updated_label";
         boolean manifest = this.testType.isManifest();
 
@@ -116,9 +112,9 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Update the type with our DTO
         ConsumerTypeDTO output = this.consumerTypeResource.updateConsumerType(dto.getId(), dto);
-        assertNotNull(output);
-        assertEquals(dto.getLabel(), output.getLabel());
-        assertEquals(manifest, output.getManifest());
+        assertThat(output).isNotNull();
+        assertThat(output.getLabel()).isEqualTo(dto.getLabel());
+        assertThat(output.getManifest()).isEqualTo(manifest);
 
         // Flush & clear DB state
         this.consumerTypeCurator.flush();
@@ -126,13 +122,13 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Ensure the update actually hit the DB
         ConsumerType existing = this.consumerTypeCurator.getByLabel(label);
-        assertNotNull(existing);
-        assertEquals(dto.getLabel(), existing.getLabel());
-        assertEquals(manifest, existing.isManifest());
+        assertThat(existing).isNotNull();
+        assertThat(existing.getLabel()).isEqualTo(dto.getLabel());
+        assertThat(existing.isManifest()).isEqualTo(manifest);
     }
 
     @Test
-    public void testUpdateTypeUpdatesManifestButNotLabel() {
+    void updateTypeUpdatesManifestButNotLabel() {
         String label = this.testType.getLabel();
         boolean manifest = !this.testType.isManifest();
 
@@ -142,9 +138,9 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Update the type with our DTO
         ConsumerTypeDTO output = this.consumerTypeResource.updateConsumerType(dto.getId(), dto);
-        assertNotNull(output);
-        assertEquals(label, output.getLabel());
-        assertEquals(dto.getManifest(), output.getManifest());
+        assertThat(output).isNotNull();
+        assertThat(output.getLabel()).isEqualTo(label);
+        assertThat(output.getManifest()).isEqualTo(dto.getManifest());
 
         // Flush & clear DB state
         this.consumerTypeCurator.flush();
@@ -152,13 +148,13 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Ensure the update actually hit the DB
         ConsumerType existing = this.consumerTypeCurator.get(this.testType.getId());
-        assertNotNull(existing);
-        assertEquals(label, existing.getLabel());
-        assertEquals(dto.getManifest(), existing.isManifest());
+        assertThat(existing).isNotNull();
+        assertThat(existing.getLabel()).isEqualTo(label);
+        assertThat(existing.isManifest()).isEqualTo(dto.getManifest());
     }
 
     @Test
-    public void testUpdateTypeUpdatesNothing() {
+    void updateTypeUpdatesNothing() {
         String label = this.testType.getLabel();
         boolean manifest = this.testType.isManifest();
 
@@ -167,9 +163,9 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Update the type with our DTO
         ConsumerTypeDTO output = this.consumerTypeResource.updateConsumerType(dto.getId(), dto);
-        assertNotNull(output);
-        assertEquals(label, output.getLabel());
-        assertEquals(manifest, output.getManifest());
+        assertThat(output).isNotNull();
+        assertThat(output.getLabel()).isEqualTo(label);
+        assertThat(output.getManifest()).isEqualTo(manifest);
 
         // Flush & clear DB state
         this.consumerTypeCurator.flush();
@@ -177,31 +173,30 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
 
         // Ensure the update changed nothing in the DB
         ConsumerType existing = this.consumerTypeCurator.get(this.testType.getId());
-        assertNotNull(existing);
-        assertEquals(label, existing.getLabel());
-        assertEquals(manifest, existing.isManifest());
+        assertThat(existing).isNotNull();
+        assertThat(existing.getLabel()).isEqualTo(label);
+        assertThat(existing.isManifest()).isEqualTo(manifest);
     }
 
     @Test
-    public void testUpdateTypeWithBadId() {
+    void updateTypeWithBadId() {
         ConsumerTypeDTO dto = new ConsumerTypeDTO();
         dto.setId("some bad id");
 
-        assertThrows(NotFoundException.class,
-            () -> this.consumerTypeResource.updateConsumerType(dto.getId(), dto));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerTypeResource.updateConsumerType(dto.getId(), dto));
     }
 
     @Test
-    public void testUpdateTypeWithNullId() {
+    void updateTypeWithNullId() {
         ConsumerTypeDTO dto = new ConsumerTypeDTO();
 
-        assertThrows(NotFoundException.class, () -> this.consumerTypeResource.updateConsumerType(null, dto));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerTypeResource.updateConsumerType(null, dto));
     }
 
     @Test
-    public void testDeleteType() {
+    void deleteType() {
         String id = this.testType.getId();
-        assertNotNull(this.consumerTypeCurator.get(id));
+        assertThat(this.consumerTypeCurator.get(id)).isNotNull();
 
         this.consumerTypeResource.deleteConsumerType(id);
 
@@ -210,18 +205,17 @@ public class ConsumerTypeResourceTest extends DatabaseTestFixture {
         this.consumerTypeCurator.clear();
 
         // Verify the type no longer exists
-        assertNull(this.consumerTypeCurator.get(id));
+        assertThat(this.consumerTypeCurator.get(id)).isNull();
     }
 
     @Test
-    public void testDeleteTypeWithBadId() {
-        assertThrows(NotFoundException.class,
-            () -> this.consumerTypeResource.deleteConsumerType("some bad id"));
+    void deleteTypeWithBadId() {
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerTypeResource.deleteConsumerType("some bad id"));
     }
 
     @Test
-    public void testDeleteTypeWithNullId() {
-        assertThrows(NotFoundException.class, () -> this.consumerTypeResource.deleteConsumerType(null));
+    void deleteTypeWithNullId() {
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerTypeResource.deleteConsumerType(null));
     }
 
 }

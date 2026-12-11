@@ -14,9 +14,7 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.config.ConfigProperties;
@@ -49,13 +47,12 @@ import java.util.LinkedList;
 import java.util.List;
 
 
-
 /**
  * JsPoolRulesInstanceTest: Tests for refresh pools code on instance based subscriptions.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PoolRulesInstanceTest {
+class PoolRulesInstanceTest {
 
     private PoolRules poolRules;
 
@@ -71,7 +68,7 @@ public class PoolRulesInstanceTest {
     private PoolConverter poolConverter;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
         Rules rules = new Rules(Util.readFile(is));
 
@@ -84,39 +81,39 @@ public class PoolRulesInstanceTest {
     }
 
     @Test
-    public void hostedCreateInstanceBasedPool() {
+    void hostedCreateInstanceBasedPool() {
         Subscription s = createInstanceBasedSub("INSTANCEPROD", 100, 2, false);
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool pool = pools.get(0);
 
         // Quantity should be doubled:
-        assertEquals(200L, pool.getQuantity());
+        assertThat(pool.getQuantity()).isEqualTo(200L);
     }
 
     @Test
-    public void standaloneCreateInstanceBasedPool() {
+    void standaloneCreateInstanceBasedPool() {
         Subscription s = createInstanceBasedSub("INSTANCEPROD", 100, 2, true);
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         Pool pool = pools.get(0);
 
         // In this case the exported entitlement becomes a subscription, the quantity
         // was already doubled in hosted, so from then on whenever it is exported we
         // respect it's quantity.
-        assertEquals(100L, pool.getQuantity());
+        assertThat(pool.getQuantity()).isEqualTo(100L);
     }
 
     @Test
-    public void hostedInstanceBasedUpdatePool() {
+    void hostedInstanceBasedUpdatePool() {
         Subscription s = createInstanceBasedSub("INSTANCEPROD", 100, 2, false);
         Pool p = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(p, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         Pool pool = pools.get(0);
 
         p = TestUtil.copyFromSub(s);
@@ -130,18 +127,18 @@ public class PoolRulesInstanceTest {
         List<PoolUpdate> updates = poolRules.updatePools(p, existingPools, p.getQuantity(),
             TestUtil.stubChangedProducts(p.getProduct()));
 
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getQuantityChanged());
-        assertEquals(800L, update.getPool().getQuantity());
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(update.getPool().getQuantity()).isEqualTo(800L);
     }
 
     @Test
-    public void hostedInstanceBasedRemoved() {
+    void hostedInstanceBasedRemoved() {
         Subscription s = createInstanceBasedSub("INSTANCEPROD", 100, 2, false);
         Pool primaryPool = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(primaryPool, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         Pool pool = pools.get(0);
 
         // Remove the instance multiplier attribute entirely, pool quantity should
@@ -155,19 +152,19 @@ public class PoolRulesInstanceTest {
         List<PoolUpdate> updates = poolRules.updatePools(primaryPool, existingPools, s.getQuantity(),
             TestUtil.stubChangedProducts(primaryPool.getProduct()));
 
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getQuantityChanged());
-        assertEquals(100L, update.getPool().getQuantity());
-        assertFalse(update.getPool().getProduct().hasAttribute(Product.Attributes.INSTANCE_MULTIPLIER));
+        assertThat(update.getQuantityChanged()).isTrue();
+        assertThat(update.getPool().getQuantity()).isEqualTo(100L);
+        assertThat(update.getPool().getProduct().hasAttribute(Product.Attributes.INSTANCE_MULTIPLIER)).isFalse();
     }
 
     @Test
-    public void standaloneInstanceBasedUpdatePool() {
+    void standaloneInstanceBasedUpdatePool() {
         Subscription s = createInstanceBasedSub("INSTANCEPROD", 100, 2, true);
         Pool primaryPool = TestUtil.copyFromSub(s);
         List<Pool> pools = poolRules.createAndEnrichPools(primaryPool, new LinkedList<>());
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         Pool pool = pools.get(0);
 
         primaryPool = TestUtil.copyFromSub(s);
@@ -181,13 +178,13 @@ public class PoolRulesInstanceTest {
         List<PoolUpdate> updates = poolRules.updatePools(primaryPool, existingPools,
             primaryPool.getQuantity(), TestUtil.stubChangedProducts(primaryPool.getProduct()));
 
-        assertEquals(1, updates.size());
+        assertThat(updates).hasSize(1);
         PoolUpdate update = updates.get(0);
-        assertTrue(update.getQuantityChanged());
+        assertThat(update.getQuantityChanged()).isTrue();
 
         // Change in instance multiplier would have no impact on a standalone update, we
         // only need to worry about an actual change on the subscription quantity.
-        assertEquals(200L, update.getPool().getQuantity());
+        assertThat(update.getPool().getQuantity()).isEqualTo(200L);
     }
 
     private Subscription createInstanceBasedSub(String productId, long quantity, int instanceMultiplier,

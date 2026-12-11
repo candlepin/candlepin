@@ -15,10 +15,7 @@
 package org.candlepin.pki.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -56,8 +53,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 
-
-public class ConsumerKeyPairGeneratorTest {
+class ConsumerKeyPairGeneratorTest {
 
     // Some supported algorithm names are actually mapped to whatever the crypto backend decides is the
     // "best" sub-algorithm for it. E.g. "ML-DSA" without a security level will result in the backend
@@ -157,7 +153,7 @@ public class ConsumerKeyPairGeneratorTest {
 
         // Ensure the algorithm is what we expect
         String algorithm = key.getAlgorithm();
-        assertNotNull(algorithm);
+        assertThat(algorithm).isNotNull();
 
         // If the algorithm string matches our scheme's algorithm exactly (case-insensitive), we're good.
         if (algorithm.equalsIgnoreCase(scheme.keyAlgorithm())) {
@@ -166,50 +162,46 @@ public class ConsumerKeyPairGeneratorTest {
 
         // Otherwise, we need it to map to one of our known mappable algorithm values.
         assertThat(ALGORITHM_MAP.get(scheme.keyAlgorithm().toUpperCase()))
-            .isNotNull()
             .contains(algorithm.toUpperCase());
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNullScheme() throws Exception {
+    void hasKeyPairChangedSinceWithNullScheme() throws Exception {
         DevConfig config = this.buildConfiguration();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         Consumer consumer = new Consumer();
         Date since = new Date();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            generator.hasKeyPairChangedSince(null, consumer, since);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            generator.hasKeyPairChangedSince(null, consumer, since));
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNullConsumer() throws Exception {
+    void hasKeyPairChangedSinceWithNullConsumer() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         Date since = new Date();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            generator.hasKeyPairChangedSince(scheme, null, since);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            generator.hasKeyPairChangedSince(scheme, null, since));
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNullSinceDate() throws Exception {
+    void hasKeyPairChangedSinceWithNullSinceDate() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         Consumer consumer = new Consumer();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            generator.hasKeyPairChangedSince(scheme, consumer, null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            generator.hasKeyPairChangedSince(scheme, consumer, null));
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNoKeyPair() throws Exception {
+    void hasKeyPairChangedSinceWithNoKeyPair() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
@@ -219,11 +211,11 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, yesterday);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithAlgorithmMismatch() throws Exception {
+    void hasKeyPairChangedSinceWithAlgorithmMismatch() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
@@ -244,11 +236,11 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(otherScheme, consumer, tomorrow);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNullKeyPairDataCreatedDate() throws Exception {
+    void hasKeyPairChangedSinceWithNullKeyPairDataCreatedDate() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
@@ -262,15 +254,15 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, beforeKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
 
         actual = generator.hasKeyPairChangedSince(scheme, consumer, afterKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNullKeyPairDataUpdatedDate() throws Exception {
+    void hasKeyPairChangedSinceWithNullKeyPairDataUpdatedDate() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
@@ -284,15 +276,15 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, beforeKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
 
         actual = generator.hasKeyPairChangedSince(scheme, consumer, afterKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithNullKeyPairDataUpdatedAndCreatedDate() throws Exception {
+    void hasKeyPairChangedSinceWithNullKeyPairDataUpdatedAndCreatedDate() throws Exception {
         DevConfig config = this.buildConfiguration();
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager(config);
         Scheme scheme = cryptoManager.getDefaultCryptoScheme();
@@ -307,15 +299,15 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, beforeKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
 
         actual = generator.hasKeyPairChangedSince(scheme, consumer, afterKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasKeyPairChangedSinceWithSinceDateEquallingKeyPairUpdatedAndCreatedDate()
+    void hasKeyPairChangedSinceWithSinceDateEquallingKeyPairUpdatedAndCreatedDate()
         throws Exception {
 
         DevConfig config = this.buildConfiguration();
@@ -331,12 +323,12 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, since);
 
-        assertFalse(actual);
+        assertThat(actual).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testHasKeyPairChangedSince(Scheme scheme) throws Exception {
+    void hasKeyPairChangedSince(Scheme scheme) throws Exception {
         DevConfig config = this.buildConfiguration();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         Date now = new Date();
@@ -349,16 +341,16 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, beforeKeyPairCreation);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
 
         actual = generator.hasKeyPairChangedSince(scheme, consumer, afterKeyPairCreation);
 
-        assertFalse(actual);
+        assertThat(actual).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testHasKeyPairChangedSinceWithUpdatedKeyPair(Scheme scheme) throws Exception {
+    void hasKeyPairChangedSinceWithUpdatedKeyPair(Scheme scheme) throws Exception {
         DevConfig config = this.buildConfiguration();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         Date created = TestUtil.createDateOffset(0, 0, -1);
@@ -369,31 +361,31 @@ public class ConsumerKeyPairGeneratorTest {
 
         boolean actual = generator.hasKeyPairChangedSince(scheme, consumer, created);
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testConsumerKeyPairGeneratorRequiresScheme() throws Exception {
+    void consumerKeyPairGeneratorRequiresScheme() throws Exception {
         Consumer consumer = new Consumer();
 
         DevConfig config = this.buildConfiguration();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
 
-        assertThrows(IllegalArgumentException.class, () -> generator.getConsumerKeyPair(null, consumer));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> generator.getConsumerKeyPair(null, consumer));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testConsumerKeyPairGeneratorRequiresConsumer(Scheme scheme) throws Exception {
+    void consumerKeyPairGeneratorRequiresConsumer(Scheme scheme) throws Exception {
         DevConfig config = this.buildConfiguration();
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
 
-        assertThrows(IllegalArgumentException.class, () -> generator.getConsumerKeyPair(scheme, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> generator.getConsumerKeyPair(scheme, null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerKeyPairGeneratesWhenConsumerCacheIsNull(Scheme scheme) throws Exception {
+    void getConsumerKeyPairGeneratesWhenConsumerCacheIsNull(Scheme scheme) throws Exception {
         DevConfig config = this.buildConfiguration();
 
         Consumer consumer = CryptoUtil.configureConsumerForSchemes(new Consumer(), scheme)
@@ -402,7 +394,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .satisfies(key -> this.validateKey(scheme, key));
         assertThat(output.getPrivate())
@@ -416,7 +408,7 @@ public class ConsumerKeyPairGeneratorTest {
     }
 
     @Test
-    public void testGetConsumerKeyPairGeneratesWhenConsumerCacheIsNullUsingDefaultScheme()
+    void getConsumerKeyPairGeneratesWhenConsumerCacheIsNullUsingDefaultScheme()
         throws Exception {
 
         DevConfig config = this.buildConfiguration();
@@ -429,7 +421,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(cryptoManager);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .satisfies(key -> this.validateKey(scheme, key));
         assertThat(output.getPrivate())
@@ -444,7 +436,7 @@ public class ConsumerKeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerKeyPairReturnsExistingWhenConsumerCacheIsValid(Scheme scheme)
+    void getConsumerKeyPairReturnsExistingWhenConsumerCacheIsValid(Scheme scheme)
         throws Exception {
         // Cache must be non-null *and* of the same keypair as the given scheme.
 
@@ -458,7 +450,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .returns(kpdata.getPublicKeyData(), Key::getEncoded)
             .satisfies(key -> this.validateKey(scheme, key));
@@ -473,7 +465,7 @@ public class ConsumerKeyPairGeneratorTest {
     }
 
     @Test
-    public void testGetConsumerKeyPairReturnsExistingWhenConsumerCacheIsValidUsingDefaultScheme()
+    void getConsumerKeyPairReturnsExistingWhenConsumerCacheIsValidUsingDefaultScheme()
         throws Exception {
         // Cache must be non-null *and* of the same keypair as the given scheme.
 
@@ -489,7 +481,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(cryptoManager);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .returns(kpdata.getPublicKeyData(), Key::getEncoded)
             .satisfies(key -> this.validateKey(scheme, key));
@@ -505,7 +497,7 @@ public class ConsumerKeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerKeyPairGeneratesNewWhenConsumerCacheIsWrongScheme(Scheme scheme)
+    void getConsumerKeyPairGeneratesNewWhenConsumerCacheIsWrongScheme(Scheme scheme)
         throws Exception {
         // Cache must be non-null and generated with a different scheme than current
 
@@ -525,7 +517,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .doesNotReturn(previousPubKey, Key::getEncoded)
             .satisfies(key -> this.validateKey(scheme, key));
@@ -541,7 +533,7 @@ public class ConsumerKeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerKeyPairGeneratesNewWhenConsumerCacheIsMalformed(Scheme scheme)
+    void getConsumerKeyPairGeneratesNewWhenConsumerCacheIsMalformed(Scheme scheme)
         throws Exception {
         // Cache must be non-null and generated with a different scheme than current
 
@@ -562,7 +554,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .doesNotReturn(previousPubKey, Key::getEncoded)
             .satisfies(key -> this.validateKey(scheme, key));
@@ -579,7 +571,7 @@ public class ConsumerKeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetConsumerKeyPairGeneratesNewWhenConsumerCacheHasNullKeyData(Scheme scheme)
+    void getConsumerKeyPairGeneratesNewWhenConsumerCacheHasNullKeyData(Scheme scheme)
         throws Exception {
         // Cache must be non-null and generated with a different scheme than current
 
@@ -597,7 +589,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(scheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .doesNotReturn(null, Key::getEncoded)
             .satisfies(key -> this.validateKey(scheme, key));
@@ -613,7 +605,7 @@ public class ConsumerKeyPairGeneratorTest {
     }
 
     @Test
-    public void testGetConsumerKeyPairHandlesLegacyCacheEntriesWhenMatchingCurrentScheme() throws Exception {
+    void getConsumerKeyPairHandlesLegacyCacheEntriesWhenMatchingCurrentScheme() throws Exception {
         // At the time of writing, the legacy scheme was RSA
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
         String keyAlgorithmString = this.getKeyAlgorithmString(legacyScheme);
@@ -634,7 +626,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(legacyScheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .isNotNull()
             .satisfies(key -> this.validateKey(legacyScheme, key));
@@ -650,7 +642,7 @@ public class ConsumerKeyPairGeneratorTest {
     }
 
     @Test
-    public void testGetConsumerKeyPairHandlesLegacyCacheEntriesWhenNotMatchingCurrentScheme()
+    void getConsumerKeyPairHandlesLegacyCacheEntriesWhenNotMatchingCurrentScheme()
         throws Exception {
 
         // At the time of writing, the legacy scheme was RSA
@@ -677,7 +669,7 @@ public class ConsumerKeyPairGeneratorTest {
         ConsumerKeyPairGenerator generator = this.buildKeyPairGenerator(config);
         KeyPair output = generator.getConsumerKeyPair(modernScheme, consumer);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
         assertThat(output.getPublic())
             .isNotNull()
             .satisfies(key -> this.validateKey(modernScheme, key));

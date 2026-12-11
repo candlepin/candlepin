@@ -14,10 +14,8 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.ConsumerTypeDTO;
 import org.candlepin.exceptions.CandlepinJsonProcessingException;
@@ -29,8 +27,6 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
-import java.io.IOException;
-
 
 class ConsumerTypeDeserializerTest {
 
@@ -40,7 +36,7 @@ class ConsumerTypeDeserializerTest {
     private ConsumerTypeDeserializer deserializer;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.deserializer = new ConsumerTypeDeserializer();
 
         SimpleModule module = new SimpleModule();
@@ -52,39 +48,35 @@ class ConsumerTypeDeserializerTest {
     }
 
     @Test
-    public void shouldDeserializeSimpleStringValue() throws IOException {
+    void shouldDeserializeSimpleStringValue() throws Exception {
         String json = "\"" + TYPE_LABEL + "\"";
         ConsumerTypeDTO consumerType = deserialize(json);
 
-        assertNotNull(consumerType);
-        assertEquals(TYPE_LABEL, consumerType.getLabel());
+        assertThat(consumerType).isNotNull();
+        assertThat(consumerType.getLabel()).isEqualTo(TYPE_LABEL);
     }
 
     @Test
-    public void shouldDeserializeObjectWithLabelField() throws IOException {
+    void shouldDeserializeObjectWithLabelField() throws Exception {
         String json = "{\"label\":\"" + TYPE_LABEL + "\"}";
         ConsumerTypeDTO consumerType = deserialize(json);
 
-        assertNotNull(consumerType);
-        assertEquals(TYPE_LABEL, consumerType.getLabel());
+        assertThat(consumerType).isNotNull();
+        assertThat(consumerType.getLabel()).isEqualTo(TYPE_LABEL);
     }
 
     @Test
-    public void shouldThrowExceptionWhenObjectMissingLabelField() {
+    void shouldThrowExceptionWhenObjectMissingLabelField() {
         String json = "{\"id\":\"test-id\"}";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected consumer type format:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected consumer type format:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenValueIsArray() {
+    void shouldThrowExceptionWhenValueIsArray() {
         String json = "[\"value1\",\"value2\"]";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected consumer type format:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected consumer type format:");
     }
 
     private ConsumerTypeDTO deserialize(String json) {

@@ -30,10 +30,10 @@ import org.candlepin.spec.bootstrap.data.util.StringUtil;
 import org.junit.jupiter.api.Test;
 
 @SpecTest
-public class NotFoundExceptionMapperSpecTest {
+class NotFoundExceptionMapperSpecTest {
 
     @Test
-    public void shouldHideUnknownResourceUrl() {
+    void shouldHideUnknownResourceUrl() {
         String path = "/" + StringUtil.random("missing-resource-");
         String queryValue = StringUtil.random("private-value-");
         Response response = Request.from(ApiClients.admin())
@@ -50,7 +50,7 @@ public class NotFoundExceptionMapperSpecTest {
     }
 
     @Test
-    public void shouldExplainInvalidPathParameter() {
+    void shouldExplainInvalidPathParameter() {
         ApiClient client = ApiClients.admin();
         OwnerDTO owner = client.owners().createOwner(Owners.random());
         ConsumerDTO consumer = client.consumers().createConsumer(Consumers.random(owner));
@@ -67,7 +67,7 @@ public class NotFoundExceptionMapperSpecTest {
     }
 
     @Test
-    public void shouldPreserveCustomNotFoundMessage() {
+    void shouldPreserveCustomNotFoundMessage() {
         String roleName = StringUtil.random("missing-role-");
         Response response = Request.from(ApiClients.admin())
             .setPath("/roles/{role_name}")

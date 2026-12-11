@@ -14,11 +14,7 @@
  */
 package org.candlepin.model.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.AbstractHibernateObject;
 import org.candlepin.test.TestUtil;
@@ -37,7 +33,7 @@ import java.util.stream.Stream;
 /**
  * Test suite for the CandlepinDTO class
  */
-public class CandlepinDTOTest {
+class CandlepinDTOTest {
 
     public static class CandlepinDTOImpl extends CandlepinDTO {
         // Intentionally left empty
@@ -50,33 +46,33 @@ public class CandlepinDTOTest {
     }
 
     @Test
-    public void testGetSetCreated() {
+    void getSetCreated() {
         CandlepinDTO dto = new CandlepinDTOImpl();
         Date input = TestUtil.createDate(1, 1, 2015);
 
         Date output = dto.getCreated();
-        assertNull(output);
+        assertThat(output).isNull();
 
         CandlepinDTO output2 = dto.setCreated(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getCreated();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetUpdated() {
+    void getSetUpdated() {
         CandlepinDTO dto = new CandlepinDTOImpl();
         Date input = TestUtil.createDate(1, 1, 2015);
 
         Date output = dto.getUpdated();
-        assertNull(output);
+        assertThat(output).isNull();
 
         CandlepinDTO output2 = dto.setUpdated(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getUpdated();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     protected static Stream<Object[]> getValuesForEqualityAndReplication() {
@@ -114,20 +110,20 @@ public class CandlepinDTOTest {
     }
 
     @Test
-    public void testBaseEquality() {
+    void baseEquality() {
         CandlepinDTO lhs = new CandlepinDTOImpl();
         CandlepinDTO rhs = new CandlepinDTOImpl();
 
-        assertNotEquals(null, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
-        assertEquals(lhs, rhs);
-        assertEquals(rhs, lhs);
+        assertThat(lhs).isNotEqualTo(null);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testEquality(String valueName, Object value1, Object value2) throws Exception {
+    void equality(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -138,25 +134,25 @@ public class CandlepinDTOTest {
         mutator.invoke(lhs, value1);
         mutator.invoke(rhs, value1);
 
-        assertEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertEquals(lhs, rhs);
-        assertEquals(rhs, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(accessor.invoke(rhs)).isEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
 
         mutator.invoke(rhs, value2);
 
-        assertNotEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertNotEquals(lhs, rhs);
-        assertNotEquals(rhs, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
+        assertThat(accessor.invoke(rhs)).isNotEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isNotEqualTo(lhs);
+        assertThat(lhs).isNotEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testClone(String valueName, Object value1, Object value2) throws Exception {
+    void testClone(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -167,14 +163,14 @@ public class CandlepinDTOTest {
 
         CandlepinDTO clone = (CandlepinDTO) base.clone();
 
-        assertEquals(accessor.invoke(base), accessor.invoke(clone));
-        assertEquals(base, clone);
-        assertEquals(base.hashCode(), clone.hashCode());
+        assertThat(accessor.invoke(clone)).isEqualTo(accessor.invoke(base));
+        assertThat(clone).isEqualTo(base);
+        assertThat(clone).hasSameHashCodeAs(base);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testPopulateWithDTO(String valueName, Object value1, Object value2) throws Exception {
+    void populateWithDTO(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -192,15 +188,15 @@ public class CandlepinDTOTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (value1 instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) value1, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(value1, output);
+                        assertThat(output).isEqualTo(value1);
                     }
                 }
                 else {
-                    assertNull(output);
+                    assertThat(output).isNull();
                 }
             }
         }
@@ -215,7 +211,7 @@ public class CandlepinDTOTest {
 
     @ParameterizedTest
     @MethodSource("getValuesPopulationByEntity")
-    public void testPopulateWithEntity(String valueName, Object input, Object defaultValue) throws Exception {
+    void populateWithEntity(String valueName, Object input, Object defaultValue) throws Exception {
         Method accessor = null;
         Method mutator = null;
 
@@ -255,11 +251,11 @@ public class CandlepinDTOTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (input instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) input, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) input, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(input, output);
+                        assertThat(output).isEqualTo(input);
                     }
                 }
                 else {
@@ -268,12 +264,12 @@ public class CandlepinDTOTest {
                         Object[] values = i.next();
                         if (method.getName().endsWith((String) values[0])) {
                             if (values[2] instanceof Collection) {
-                                assertTrue(output instanceof Collection);
-                                assertTrue(Util.collectionsAreEqual((Collection) values[2],
-                                    (Collection) output));
+                                assertThat(output).isInstanceOf(Collection.class);
+                                assertThat(Util.collectionsAreEqual((Collection) values[2],
+                                    (Collection) output)).isTrue();
                             }
                             else {
-                                assertEquals(values[2], output);
+                                assertThat(output).isEqualTo(values[2]);
                             }
                         }
                     }

@@ -15,8 +15,8 @@
 package org.candlepin.async.tasks;
 
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -43,8 +43,7 @@ import java.util.List;
 import java.util.Set;
 
 
-
-public class EntitleByProductsJobTest {
+class EntitleByProductsJobTest {
 
     private Consumer consumer;
     private Owner owner;
@@ -52,7 +51,7 @@ public class EntitleByProductsJobTest {
     private Entitler entitler;
 
     @BeforeEach
-    public void init() {
+    void init() {
         consumerUuid = "49bd6a8f-e9f8-40cc-b8d7-86cafd687a0e";
 
         final ConsumerType ctype = new ConsumerType("system");
@@ -96,7 +95,7 @@ public class EntitleByProductsJobTest {
             .setEntitleDate(new Date())
             .setPools(fromPools);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
@@ -111,7 +110,7 @@ public class EntitleByProductsJobTest {
             .setEntitleDate(new Date())
             .setPools(fromPools);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
@@ -162,7 +161,7 @@ public class EntitleByProductsJobTest {
             .setProductIds(pids)
             .setEntitleDate(new Date());
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test

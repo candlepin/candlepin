@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -31,7 +30,7 @@ import java.util.Map;
 /**
  * Test suite for the GuestIdArrayElementTranslator class
  */
-public class GuestIdArrayElementTranslatorTest extends AbstractTranslatorTest<GuestId,
+class GuestIdArrayElementTranslatorTest extends AbstractTranslatorTest<GuestId,
     GuestIdDTOArrayElement, GuestIdArrayElementTranslator> {
 
     protected GuestIdArrayElementTranslator guestIdTranslator = new GuestIdArrayElementTranslator();
@@ -74,16 +73,16 @@ public class GuestIdArrayElementTranslatorTest extends AbstractTranslatorTest<Gu
     @Override
     protected void verifyOutput(GuestId source, GuestIdDTOArrayElement dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getGuestId(), dto.getGuestId());
-            assertEquals(source.getCreated(), Util.toDate(dto.getCreated()));
-            assertEquals(source.getUpdated(), Util.toDate(dto.getUpdated()));
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getGuestId()).isEqualTo(source.getGuestId());
+            assertThat(Util.toDate(dto.getCreated())).isEqualTo(source.getCreated());
+            assertThat(Util.toDate(dto.getUpdated())).isEqualTo(source.getUpdated());
 
             // No need to assert for translation of attributes field, as that is not present on this
             // version of the DTO.
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

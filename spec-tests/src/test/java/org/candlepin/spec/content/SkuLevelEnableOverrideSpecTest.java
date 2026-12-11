@@ -54,7 +54,7 @@ import java.util.Set;
 
 
 @SpecTest
-public class SkuLevelEnableOverrideSpecTest {
+class SkuLevelEnableOverrideSpecTest {
 
     static ApiClient client;
     static OwnerClient ownerClient;
@@ -72,7 +72,7 @@ public class SkuLevelEnableOverrideSpecTest {
     }
 
     @Test
-    public void shouldSkuOverrideForEnableShowsOnProvidedProductInEntitlement() {
+    void shouldSkuOverrideForEnableShowsOnProvidedProductInEntitlement() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ConsumerDTO consumer = consumerClient.createConsumer(Consumers.random(owner)
             .facts(Map.of("system.certificate_version", "3.2")));
@@ -105,7 +105,7 @@ public class SkuLevelEnableOverrideSpecTest {
     }
 
     @Test
-    public void shouldSkuOverrideForDisableShowsOnProvidedProductInEntitlement() {
+    void shouldSkuOverrideForDisableShowsOnProvidedProductInEntitlement() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ConsumerDTO consumer = consumerClient.createConsumer(Consumers.random(owner)
             .facts(Map.of("system.certificate_version", "3.2")));
@@ -138,7 +138,7 @@ public class SkuLevelEnableOverrideSpecTest {
     }
 
     @Test
-    public void shouldSkuOverrideForEnabledSupercededByEnvironmentPromotion() {
+    void shouldSkuOverrideForEnabledSupercededByEnvironmentPromotion() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         EnvironmentDTO env = ownerClient.createEnvironment(owner.getKey(), Environments.random());
         ConsumerDTO consumer = Consumers.random(owner)
@@ -185,7 +185,7 @@ public class SkuLevelEnableOverrideSpecTest {
     }
 
     @Test
-    public void shouldSkuOverrideForEnabledShowsOnProvidedProductInV1Entitlement() {
+    void shouldSkuOverrideForEnabledShowsOnProvidedProductInV1Entitlement() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ConsumerDTO consumer = Consumers.random(owner)
             .facts(Map.of("system.certificate_version", "1.0"));
@@ -210,7 +210,7 @@ public class SkuLevelEnableOverrideSpecTest {
     }
 
     @Test
-    public void shouldSkuOverrideForDisabledShowsOnProvidedProductInV1Entitlement() {
+    void shouldSkuOverrideForDisabledShowsOnProvidedProductInV1Entitlement() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ConsumerDTO consumer = Consumers.random(owner)
             .facts(Map.of("system.certificate_version", "1.0"));
@@ -235,7 +235,7 @@ public class SkuLevelEnableOverrideSpecTest {
     }
 
     @Test
-    public void shouldSkuOverrideForEnabledSupercededByEnvironmentPromotionV1() {
+    void shouldSkuOverrideForEnabledSupercededByEnvironmentPromotionV1() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         EnvironmentDTO env = ownerClient.createEnvironment(owner.getKey(), Environments.random());
         ConsumerDTO consumer = Consumers.random(owner)

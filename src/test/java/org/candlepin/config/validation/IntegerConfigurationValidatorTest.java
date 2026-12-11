@@ -15,7 +15,7 @@
 package org.candlepin.config.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 
 import org.candlepin.config.Configuration;
@@ -29,19 +29,19 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class IntegerConfigurationValidatorTest {
+class IntegerConfigurationValidatorTest {
 
     @Mock
     protected Configuration mockConfig;
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testConstuctorWithInvalidKey(String key) {
-        assertThrows(IllegalArgumentException.class, () -> new IntegerConfigurationValidator(key));
+    void constuctorWithInvalidKey(String key) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new IntegerConfigurationValidator(key));
     }
 
     @Test
-    public void testValidateWithNonIntegerConfigurationValue() {
+    void validateWithNonIntegerConfigurationValue() {
         String key = TestUtil.randomString();
         doReturn(TestUtil.randomString()).when(mockConfig).getString(key);
 
@@ -53,7 +53,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateWithNullConfigurationValue() {
+    void validateWithNullConfigurationValue() {
         String key = TestUtil.randomString();
 
         IntegerConfigurationValidator validator = new IntegerConfigurationValidator(key);
@@ -64,7 +64,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateWithValueGreaterThanMinCriteria() {
+    void validateWithValueGreaterThanMinCriteria() {
         String key = TestUtil.randomString();
         doReturn("100").when(mockConfig).getString(key);
 
@@ -72,12 +72,11 @@ public class IntegerConfigurationValidatorTest {
             .min(1);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateWithValueLessThanMinCriteria() {
+    void validateWithValueLessThanMinCriteria() {
         String key = TestUtil.randomString();
         doReturn("1").when(mockConfig).getString(key);
 
@@ -90,7 +89,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateWithValueEqualToMinCriteria() {
+    void validateWithValueEqualToMinCriteria() {
         String key = TestUtil.randomString();
         doReturn("100").when(mockConfig).getString(key);
 
@@ -98,12 +97,11 @@ public class IntegerConfigurationValidatorTest {
             .min(100);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateWithValueGreaterThanMaxCriteria() {
+    void validateWithValueGreaterThanMaxCriteria() {
         String key = TestUtil.randomString();
         doReturn("100").when(mockConfig).getString(key);
 
@@ -116,7 +114,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateWithValueLessThanMaxCriteria() {
+    void validateWithValueLessThanMaxCriteria() {
         String key = TestUtil.randomString();
         doReturn("1").when(mockConfig).getString(key);
 
@@ -124,12 +122,11 @@ public class IntegerConfigurationValidatorTest {
             .max(100);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateWithValueEqualToMaxCriteria() {
+    void validateWithValueEqualToMaxCriteria() {
         String key = TestUtil.randomString();
         doReturn("100").when(mockConfig).getString(key);
 
@@ -137,12 +134,11 @@ public class IntegerConfigurationValidatorTest {
             .max(100);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateRangeWithValueGreaterThanRange() {
+    void validateRangeWithValueGreaterThanRange() {
         String key = TestUtil.randomString();
         doReturn("100").when(mockConfig).getString(key);
 
@@ -155,7 +151,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateRangeWithValueLessThanRange() {
+    void validateRangeWithValueLessThanRange() {
         String key = TestUtil.randomString();
         doReturn("0").when(mockConfig).getString(key);
 
@@ -168,7 +164,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateRangeWithValueInsideRange() {
+    void validateRangeWithValueInsideRange() {
         String key = TestUtil.randomString();
         doReturn("5").when(mockConfig).getString(key);
 
@@ -176,22 +172,21 @@ public class IntegerConfigurationValidatorTest {
             .range(1, 10);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testValidateGreaterThanCriteriaWithInvalidKey(String otherKey) {
+    void validateGreaterThanCriteriaWithInvalidKey(String otherKey) {
         String key = TestUtil.randomString();
 
         IntegerConfigurationValidator validator = new IntegerConfigurationValidator(key);
 
-        assertThrows(IllegalArgumentException.class, () -> validator.greaterThan(otherKey));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.greaterThan(otherKey));
     }
 
     @Test
-    public void testValidateGreaterThanCriteriaWithMissingOtherValue() {
+    void validateGreaterThanCriteriaWithMissingOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -206,7 +201,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateGreaterThanCriteriaWithLargerOtherValue() {
+    void validateGreaterThanCriteriaWithLargerOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -222,7 +217,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateGreaterThanCriteriaWithSmallerOtherValue() {
+    void validateGreaterThanCriteriaWithSmallerOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -233,12 +228,11 @@ public class IntegerConfigurationValidatorTest {
             .greaterThan(otherKey);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateGreaterThanCriteriaWithEqualOtherValue() {
+    void validateGreaterThanCriteriaWithEqualOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -249,12 +243,11 @@ public class IntegerConfigurationValidatorTest {
             .greaterThan(otherKey);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateMultipleGreaterThanCriteria() {
+    void validateMultipleGreaterThanCriteria() {
         String key = TestUtil.randomString();
         String otherKey1 = TestUtil.randomString();
         String otherKey2 = TestUtil.randomString();
@@ -274,22 +267,21 @@ public class IntegerConfigurationValidatorTest {
             .greaterThan(otherKey4);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .hasSize(2);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testValidateLessThanCriteriaWithInvalidKey(String otherKey) {
+    void validateLessThanCriteriaWithInvalidKey(String otherKey) {
         String key = TestUtil.randomString();
 
         IntegerConfigurationValidator validator = new IntegerConfigurationValidator(key);
 
-        assertThrows(IllegalArgumentException.class, () -> validator.lessThan(otherKey));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.lessThan(otherKey));
     }
 
     @Test
-    public void testValidateLessThanCriteriaWithMissingOtherValue() {
+    void validateLessThanCriteriaWithMissingOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -304,7 +296,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateLessThanCriteriaWithLargerOtherValue() {
+    void validateLessThanCriteriaWithLargerOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -315,12 +307,11 @@ public class IntegerConfigurationValidatorTest {
             .lessThan(otherKey);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateLessThanCriteriaWithSmallerOtherValue() {
+    void validateLessThanCriteriaWithSmallerOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -336,7 +327,7 @@ public class IntegerConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateLessThanCriteriaWithEqualOtherValue() {
+    void validateLessThanCriteriaWithEqualOtherValue() {
         String key = TestUtil.randomString();
         String otherKey = TestUtil.randomString();
 
@@ -347,12 +338,11 @@ public class IntegerConfigurationValidatorTest {
             .lessThan(otherKey);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateMultipleLessThanCriteria() {
+    void validateMultipleLessThanCriteria() {
         String key = TestUtil.randomString();
         String otherKey1 = TestUtil.randomString();
         String otherKey2 = TestUtil.randomString();
@@ -372,12 +362,11 @@ public class IntegerConfigurationValidatorTest {
             .lessThan(otherKey4);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .hasSize(2);
     }
 
     @Test
-    public void testValidateWithMultipleFailures() {
+    void validateWithMultipleFailures() {
         String key = TestUtil.randomString();
         String greaterThanKey = TestUtil.randomString();
         String lessThanKey = TestUtil.randomString();
@@ -392,7 +381,6 @@ public class IntegerConfigurationValidatorTest {
             .lessThan(lessThanKey);
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .hasSize(3);
     }
 }

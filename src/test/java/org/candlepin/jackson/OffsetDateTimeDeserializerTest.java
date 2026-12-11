@@ -14,8 +14,8 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -24,83 +24,82 @@ import org.junit.jupiter.api.Test;
 
 import tools.jackson.core.JsonParser;
 
-import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 
 
-public class OffsetDateTimeDeserializerTest {
+class OffsetDateTimeDeserializerTest {
 
     private OffsetDateTimeDeserializer deserializer;
 
     private JsonParser parser;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         deserializer = new OffsetDateTimeDeserializer();
         parser = mock(JsonParser.class);
     }
 
     @Test
-    public void testDateTimeWithOffsetWithColon() throws IOException {
+    void dateTimeWithOffsetWithColon() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30:30.382+01:00");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30:30.382+01:00", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30.382+01:00");
     }
 
     @Test
-    public void testDateTimeWithOffsetWithoutColon() throws IOException {
+    void dateTimeWithOffsetWithoutColon() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30:30.382+0100");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30:30.382+01:00", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30.382+01:00");
     }
 
     @Test
-    public void testDateTimeWithOffsetZeroZ() throws IOException {
+    void dateTimeWithOffsetZeroZ() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30:30.382Z");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30:30.382Z", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30.382Z");
     }
 
     @Test
-    public void testDateTimeWithoutOffset() throws IOException {
+    void dateTimeWithoutOffset() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30:30.382");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30:30.382Z", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30.382Z");
     }
 
     @Test
-    public void testDateTimeWithoutOffsetAndMillis() throws IOException {
+    void dateTimeWithoutOffsetAndMillis() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30:30");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30:30Z", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30Z");
     }
 
     @Test
-    public void testDateTimeWithoutSeconds() throws IOException {
+    void dateTimeWithoutSeconds() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30Z", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30Z");
     }
 
     @Test
-    public void testDateTimeWithSpaceSeparatorForTime() throws IOException {
+    void dateTimeWithSpaceSeparatorForTime() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24 13:30:30");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T13:30:30Z", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30Z");
     }
 
     @Test
-    public void testDateTimeWithoutTime() throws IOException {
+    void dateTimeWithoutTime() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24");
         OffsetDateTime dateTime = deserializer.deserialize(parser, null);
-        assertEquals("2021-01-24T00:00Z", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T00:00Z");
     }
 
     @Test
-    public void testDateTimeWithMalformedOffset() throws IOException {
+    void dateTimeWithMalformedOffset() throws Exception {
         when(parser.getText()).thenReturn("2021-01-24T13:30:30.382Junk");
-        assertThrows(DateTimeParseException.class, () -> deserializer.deserialize(parser, null));
+        assertThatExceptionOfType(DateTimeParseException.class).isThrownBy(() -> deserializer.deserialize(parser, null));
     }
 
 }

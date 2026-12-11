@@ -39,26 +39,26 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 @SpecTest
-public class DomainConsumerSpecTest {
+class DomainConsumerSpecTest {
 
     private static ApiClient admin;
     private OwnerDTO owner;
     private ApiClient userClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.owner = admin.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, this.owner);
         this.userClient = ApiClients.basic(user);
     }
 
     @Test
-    public void domainConsumerShouldNotBeAbleToConsumeNonDomainSpecificProducts() {
+    void domainConsumerShouldNotBeAbleToConsumeNonDomainSpecificProducts() {
         ProductDTO product = createProduct();
         admin.owners().createPool(this.owner.getKey(), Pools.random(product));
         ConsumerDTO consumer = this.userClient.consumers()
@@ -73,7 +73,7 @@ public class DomainConsumerSpecTest {
     }
 
     @Test
-    public void domainConsumerShouldBeAbleToConsumeNonDomainSpecificProducts() {
+    void domainConsumerShouldBeAbleToConsumeNonDomainSpecificProducts() {
         ConsumerDTO consumer = this.userClient.consumers()
             .createConsumer(Consumers.random(this.owner, ConsumerTypes.Domain));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -88,7 +88,7 @@ public class DomainConsumerSpecTest {
     }
 
     @Test
-    public void nonDomainConsumerShouldNotBeAbleToConsumeDomainSpecificProducts() {
+    void nonDomainConsumerShouldNotBeAbleToConsumeDomainSpecificProducts() {
         ConsumerDTO consumer = this.userClient.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ProductDTO domainProduct = createDomainProduct();

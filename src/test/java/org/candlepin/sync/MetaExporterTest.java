@@ -14,7 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -26,16 +26,15 @@ import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Date;
 import java.util.Map;
 
 
-public class MetaExporterTest {
+class MetaExporterTest {
 
     @Test
-    public void testMetaExporter() throws IOException {
+    void metaExporter() throws Exception {
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "false"));
 
@@ -58,7 +57,7 @@ public class MetaExporterTest {
             "\",\"principalName\":\"myUsername\"," +
             "\"webAppPrefix\":\"webapp_prefix\"," +
             "\"cdnLabel\":\"test-cdn\"}";
-        assertTrue(TestUtil.isJsonEqual(json, writer.toString()));
+        assertThat(TestUtil.isJsonEqual(json, writer.toString())).isTrue();
     }
 
 }

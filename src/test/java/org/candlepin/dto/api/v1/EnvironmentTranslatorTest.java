@@ -14,9 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -33,11 +31,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 
-
 /**
  * Test suite for the ProductTranslator class
  */
-public class EnvironmentTranslatorTest extends
+class EnvironmentTranslatorTest extends
     AbstractTranslatorTest<Environment, EnvironmentDTO, EnvironmentTranslator> {
 
     protected ContentTranslator contentTranslator = new ContentTranslator();
@@ -90,22 +87,22 @@ public class EnvironmentTranslatorTest extends
     @Override
     protected void verifyOutput(Environment source, EnvironmentDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getName(), dto.getName());
-            assertEquals(source.getType(), dto.getType());
-            assertEquals(source.getDescription(), dto.getDescription());
-            assertEquals(source.getContentPrefix(), dto.getContentPrefix());
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getName()).isEqualTo(source.getName());
+            assertThat(dto.getType()).isEqualTo(source.getType());
+            assertThat(dto.getDescription()).isEqualTo(source.getDescription());
+            assertThat(dto.getContentPrefix()).isEqualTo(source.getContentPrefix());
 
             if (childrenGenerated) {
                 this.nestedOwnerTranslatorTest.verifyOutput(source.getOwner(), dto.getOwner(), true);
 
-                assertNotNull(dto.getEnvironmentContent());
+                assertThat(dto.getEnvironmentContent()).isNotNull();
 
                 Collection<EnvironmentContent> envcontent = source.getEnvironmentContent();
                 Collection<EnvironmentContentDTO> envcontentDtos = dto.getEnvironmentContent();
 
-                assertNotNull(envcontentDtos);
-                assertEquals(envcontent.size(), envcontentDtos.size());
+                assertThat(envcontentDtos).isNotNull();
+                assertThat(envcontentDtos).hasSize(envcontent.size());
 
                 Map<String, Boolean> ecMap = envcontent.stream().collect(
                     Collectors.toMap(EnvironmentContent::getContentId, EnvironmentContent::getEnabled));
@@ -113,15 +110,15 @@ public class EnvironmentTranslatorTest extends
                 Map<String, Boolean> ecDtoMap = envcontentDtos.stream().collect(
                     Collectors.toMap(EnvironmentContentDTO::getContentId, EnvironmentContentDTO::getEnabled));
 
-                assertEquals(ecMap, ecDtoMap);
+                assertThat(ecDtoMap).containsExactlyInAnyOrderEntriesOf(ecMap);
             }
             else {
-                assertNull(dto.getEnvironmentContent());
-                assertNull(dto.getOwner());
+                assertThat(dto.getEnvironmentContent()).isNull();
+                assertThat(dto.getOwner()).isNull();
             }
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

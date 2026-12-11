@@ -14,7 +14,7 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -29,22 +29,22 @@ import jakarta.ws.rs.core.Response;
 public class WriterExceptionMapperTest extends TestExceptionMapperBase {
 
     @Test
-    public void handleExceptionWithoutResponse() {
+    void handleExceptionWithoutResponse() {
         WriterException nfe = new WriterException("unacceptable");
         WriterExceptionMapper nfem = injector.getInstance(WriterExceptionMapper.class);
         Response r = nfem.toResponse(nfe);
-        assertEquals(500, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(500);
         verifyMessage(r, rtmsg("unacceptable"));
     }
 
     @Test
-    public void handleExceptionWithResponse() {
+    void handleExceptionWithResponse() {
         Response mockr = mock(Response.class);
         when(mockr.getStatus()).thenReturn(400);
         WriterException nfe = new WriterException("unacceptable", mockr);
         WriterExceptionMapper nfem = injector.getInstance(WriterExceptionMapper.class);
         Response r = nfem.toResponse(nfe);
-        assertEquals(400, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(400);
         verifyMessage(r, rtmsg("unacceptable"));
     }
 

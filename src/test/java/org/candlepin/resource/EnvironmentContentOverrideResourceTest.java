@@ -15,8 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.async.JobManager;
 import org.candlepin.audit.EventFactory;
@@ -49,10 +48,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture {
+class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture {
 
     // TODO: Stop mocking these if we actually start hitting operations that utilize them in this
     // suite.
@@ -131,7 +129,7 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
     }
 
     @Test
-    public void testGetOverrides() {
+    void getOverrides() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
         List<EnvironmentContentOverride> overrides = this.createOverrides(environment, 1, 3);
@@ -149,18 +147,18 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
     }
 
     @Test
-    public void testGetOverridesEmptyList() {
+    void getOverridesEmptyList() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
         List<ContentOverrideDTO> actual = resource.getEnvironmentContentOverrides(environment.getId())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testDeleteOverrideUsingName() {
+    void deleteOverrideUsingName() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
         List<EnvironmentContentOverride> overrides = this.createOverrides(environment, 1, 3);
@@ -184,7 +182,7 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
     }
 
     @Test
-    public void testDeleteOverridesUsingContentLabel() {
+    void deleteOverridesUsingContentLabel() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
         List<EnvironmentContentOverride> overrides = this.createOverrides(environment, 1, 3);
@@ -207,7 +205,7 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
     }
 
     @Test
-    public void testDeleteAllOverridesUsingEmptyList() {
+    void deleteAllOverridesUsingEmptyList() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
         List<EnvironmentContentOverride> overrides = this.createOverrides(environment, 1, 3);
@@ -216,11 +214,11 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .deleteEnvironmentContentOverrides(environment.getId(), List.of())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testDeleteAllOverridesUsingEmptyContentLabel() {
+    void deleteAllOverridesUsingEmptyContentLabel() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
         List<EnvironmentContentOverride> overrides = this.createOverrides(environment, 1, 3);
@@ -229,11 +227,11 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .deleteEnvironmentContentOverrides(environment.getId(), List.of())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testAddOverride() {
+    void addOverride() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -267,7 +265,7 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
     }
 
     @Test
-    public void testAddOverrideOverwritesExistingWhenMatched() {
+    void addOverrideOverwritesExistingWhenMatched() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -301,7 +299,7 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithNoParent() {
+    void addOverrideFailsValidationWithNoParent() {
         EnvironmentResource resource = this.buildResource();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -309,13 +307,12 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(null, List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(null, List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyLabel(String label) {
+    void addOverrideFailsValidationWithNullOrEmptyLabel(String label) {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -324,12 +321,11 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongLabel() {
+    void addOverrideFailsValidationWithLongLabel() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -340,13 +336,12 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyName(String name) {
+    void addOverrideFailsValidationWithNullOrEmptyName(String name) {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -355,12 +350,11 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name(name)
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongName() {
+    void addOverrideFailsValidationWithLongName() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -371,13 +365,12 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name(longString)
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyValue(String value) {
+    void addOverrideFailsValidationWithNullOrEmptyValue(String value) {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -386,12 +379,11 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name("override_name")
             .value(value);
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongValue() {
+    void addOverrideFailsValidationWithLongValue() {
         EnvironmentResource resource = this.buildResource();
         Environment environment = this.createEnvironment();
 
@@ -402,7 +394,6 @@ public class EnvironmentContentOverrideResourceTest extends DatabaseTestFixture 
             .name("override_name")
             .value(longString);
 
-        assertThrows(BadRequestException.class,
-            () -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.putEnvironmentContentOverrides(environment.getId(), List.of(dto)));
     }
 }

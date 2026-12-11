@@ -30,25 +30,24 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.IOException;
 import java.io.StringReader;
 
 
 
 @ExtendWith(MockitoExtension.class)
-public class RulesImporterTest {
+class RulesImporterTest {
     @Mock private EventSink sink;
     @Mock private RulesCurator curator;
     @Mock private JsRunnerProvider jsProvider;
     private RulesImporter importer;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.importer = new RulesImporter(curator, sink, jsProvider);
     }
 
     @Test
-    public void importNewerRulesSameApi() throws IOException {
+    void importNewerRulesSameApi() throws Exception {
         Rules currentRules = new Rules("//Version: 2.0");
         when(curator.getRules()).thenReturn(currentRules);
 
@@ -57,7 +56,7 @@ public class RulesImporterTest {
     }
 
     @Test
-    public void importSkipsOlderRulesSameApi() throws IOException {
+    void importSkipsOlderRulesSameApi() throws Exception {
         Rules currentRules = new Rules("// Version: 2.1");
         when(curator.getRules()).thenReturn(currentRules);
 
@@ -66,7 +65,7 @@ public class RulesImporterTest {
     }
 
     @Test
-    public void importSkipsOlderRulesDifferentApi() throws IOException {
+    void importSkipsOlderRulesDifferentApi() throws Exception {
         Rules currentRules = new Rules("// Version: 2.1");
         when(curator.getRules()).thenReturn(currentRules);
 
@@ -75,7 +74,7 @@ public class RulesImporterTest {
     }
 
     @Test
-    public void importSkipsNewerRulesDifferentApi() throws IOException {
+    void importSkipsNewerRulesDifferentApi() throws Exception {
         Rules currentRules = new Rules("// Version: 2.1");
         when(curator.getRules()).thenReturn(currentRules);
 

@@ -15,10 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.model.ConsumerType.ConsumerTypeEnum;
 import org.candlepin.model.activationkeys.ActivationKey;
@@ -39,14 +35,14 @@ import java.util.Map;
  *
  * Slightly modified from ConsumerContentOverrideCuratorTest
  */
-public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture {
+class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
     private ConsumerType ct;
     private ActivationKey key;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.owner = new Owner()
             .setKey("test-owner")
             .setDisplayName("Test Owner");
@@ -70,7 +66,7 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
     }
 
     @Test
-    public void normalCreateAndRetrieve() {
+    void normalCreateAndRetrieve() {
         ActivationKeyContentOverride cco = this.buildActivationKeyContentOverride(
             key, "test-content", "name", "value");
         activationKeyContentOverrideCurator.create(cco);
@@ -78,11 +74,11 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
         ActivationKeyContentOverride cco2 = activationKeyContentOverrideCurator.retrieve(
             key, "test-content", "name");
         assert (cco2 != null);
-        assertEquals("value", cco2.getValue());
+        assertThat(cco2.getValue()).isEqualTo("value");
     }
 
     @Test
-    public void normalCreateAndUpdate() {
+    void normalCreateAndUpdate() {
         ActivationKeyContentOverride cco = this.buildActivationKeyContentOverride(
             key, "test-content", "name", "value");
         activationKeyContentOverrideCurator.create(cco);
@@ -93,11 +89,11 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
         ActivationKeyContentOverride cco2 = activationKeyContentOverrideCurator.retrieve(key, "test-content",
             "name");
         assert (cco2 != null);
-        assertEquals("value-update", cco2.getValue());
+        assertThat(cco2.getValue()).isEqualTo("value-update");
     }
 
     @Test
-    public void deleteByName() {
+    void deleteByName() {
         ActivationKeyContentOverride cco = this.buildActivationKeyContentOverride(
             key, "test-content", "name", "value");
         activationKeyContentOverrideCurator.create(cco);
@@ -109,7 +105,7 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
     }
 
     @Test
-    public void deleteByLabel() {
+    void deleteByLabel() {
         ActivationKeyContentOverride cco1 = this.buildActivationKeyContentOverride(
             key, "test-content", "name1", "value");
         activationKeyContentOverrideCurator.create(cco1);
@@ -119,11 +115,11 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
 
         activationKeyContentOverrideCurator.removeByContentLabel(key, "test-content");
         List<ActivationKeyContentOverride> ccoList = activationKeyContentOverrideCurator.listAll();
-        assertEquals(ccoList.size(), 0);
+        assertThat(ccoList).hasSize(0);
     }
 
     @Test
-    public void deleteByConsumer() {
+    void deleteByConsumer() {
         ActivationKeyContentOverride cco1 = this.buildActivationKeyContentOverride(
             key, "test-content1", "name1", "value");
         activationKeyContentOverrideCurator.create(cco1);
@@ -133,104 +129,104 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
 
         activationKeyContentOverrideCurator.removeByParent(key);
         List<ActivationKeyContentOverride> ccoList = activationKeyContentOverrideCurator.listAll();
-        assertEquals(ccoList.size(), 0);
+        assertThat(ccoList).hasSize(0);
     }
 
     @Test
-    public void testCreateOverride() {
+    void createOverride() {
         ActivationKeyContentOverride override = this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "1");
-        assertEquals(override, this.activationKeyContentOverrideCurator.create(override));
+        assertThat(this.activationKeyContentOverrideCurator.create(override)).isEqualTo(override);
     }
 
     @Test
-    public void testCreateOverrideForcesLowercaseName() {
+    void createOverrideForcesLowercaseName() {
         ActivationKeyContentOverride override = this.buildActivationKeyContentOverride(key,
             "test-repo", "GpGCheck", "1");
         ActivationKeyContentOverride created = this.activationKeyContentOverrideCurator.create(override);
-        assertEquals("gpgcheck", created.getName());
+        assertThat(created.getName()).isEqualTo("gpgcheck");
     }
 
     @Test
-    public void testModifyOverride() {
+    void modifyOverride() {
         ActivationKeyContentOverride override = this.buildActivationKeyContentOverride(key,
             "test-repo", "GpGCheck", "1");
         ActivationKeyContentOverride created = this.activationKeyContentOverrideCurator.create(override);
         created.setValue("0");
         ActivationKeyContentOverride merged = this.activationKeyContentOverrideCurator.merge(created);
-        assertEquals("0", merged.getValue());
+        assertThat(merged.getValue()).isEqualTo("0");
     }
 
     @Test
-    public void testModifyOverrideForcesNameToLowercase() {
+    void modifyOverrideForcesNameToLowercase() {
         ActivationKeyContentOverride override = this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "0");
         ActivationKeyContentOverride created = this.activationKeyContentOverrideCurator.create(override);
         created.setName("GPGCHECK");
         ActivationKeyContentOverride merged = this.activationKeyContentOverrideCurator.merge(created);
-        assertEquals("gpgcheck", merged.getName());
+        assertThat(merged.getName()).isEqualTo("gpgcheck");
     }
 
     @Test
-    public void testRetrieveByName() {
+    void retrieveByName() {
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "1"));
         ActivationKeyContentOverride found = activationKeyContentOverrideCurator
             .retrieve(key, "test-repo", "gpgcheck");
 
-        assertNotNull(found);
-        assertEquals(key, found.getKey());
-        assertEquals("test-repo", found.getContentLabel());
-        assertEquals("gpgcheck", found.getName());
-        assertEquals("1", found.getValue());
+        assertThat(found).isNotNull();
+        assertThat(found.getKey()).isEqualTo(key);
+        assertThat(found.getContentLabel()).isEqualTo("test-repo");
+        assertThat(found.getName()).isEqualTo("gpgcheck");
+        assertThat(found.getValue()).isEqualTo("1");
     }
 
     @Test
-    public void testRetrieveByNameIsCaseInsensitive() {
+    void retrieveByNameIsCaseInsensitive() {
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "1"));
         ActivationKeyContentOverride found = activationKeyContentOverrideCurator.retrieve(key, "test-repo",
             "GPGCheck");
-        assertNotNull(found);
-        assertEquals(key, found.getKey());
-        assertEquals("test-repo", found.getContentLabel());
-        assertEquals("gpgcheck", found.getName());
-        assertEquals("1", found.getValue());
+        assertThat(found).isNotNull();
+        assertThat(found.getKey()).isEqualTo(key);
+        assertThat(found.getContentLabel()).isEqualTo("test-repo");
+        assertThat(found.getName()).isEqualTo("gpgcheck");
+        assertThat(found.getValue()).isEqualTo("1");
     }
 
     @Test
-    public void testRetrieveByNameDoesntExist() {
+    void retrieveByNameDoesntExist() {
         ActivationKeyContentOverride found = activationKeyContentOverrideCurator.retrieve(key, "not-a-repo",
             "gpgcheck");
-        assertNull(found);
+        assertThat(found).isNull();
     }
 
     @Test
-    public void testRemoveByName() {
+    void removeByName() {
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "1"));
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "remaining-override", "remaining"));
         activationKeyContentOverrideCurator.removeByName(key, "test-repo", "gpgcheck");
         List<ActivationKeyContentOverride> remaining = activationKeyContentOverrideCurator.getList(key);
-        assertEquals(1, remaining.size());
-        assertEquals("remaining-override", remaining.get(0).getName());
+        assertThat(remaining).hasSize(1);
+        assertThat(remaining.get(0).getName()).isEqualTo("remaining-override");
     }
 
     @Test
-    public void testRemoveByNameCaseInsensitive() {
+    void removeByNameCaseInsensitive() {
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "1"));
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "remaining-override", "remaining"));
         activationKeyContentOverrideCurator.removeByName(key, "test-repo", "GpGChecK");
         List<ActivationKeyContentOverride> remaining = activationKeyContentOverrideCurator.getList(key);
-        assertEquals(1, remaining.size());
-        assertEquals("remaining-override", remaining.get(0).getName());
+        assertThat(remaining).hasSize(1);
+        assertThat(remaining.get(0).getName()).isEqualTo("remaining-override");
     }
 
     @Test
-    public void testRemoveByContentLabel() {
+    void removeByContentLabel() {
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
             "test-repo", "gpgcheck", "1"));
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key,
@@ -239,13 +235,13 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
             "should-remain", "remaining", "true"));
         activationKeyContentOverrideCurator.removeByContentLabel(key, "test-repo");
         List<ActivationKeyContentOverride> remaining = activationKeyContentOverrideCurator.getList(key);
-        assertEquals(1, remaining.size());
-        assertEquals("should-remain", remaining.get(0).getContentLabel());
-        assertEquals("remaining", remaining.get(0).getName());
+        assertThat(remaining).hasSize(1);
+        assertThat(remaining.get(0).getContentLabel()).isEqualTo("should-remain");
+        assertThat(remaining.get(0).getName()).isEqualTo("remaining");
     }
 
     @Test
-    public void testRemoveByConsumer() {
+    void removeByConsumer() {
         ActivationKey key2 = new ActivationKey("other key", owner);
         key2 = activationKeyCurator.create(key2);
         activationKeyContentOverrideCurator.create(this.buildActivationKeyContentOverride(key2,
@@ -257,12 +253,12 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
             "another-test-repo", "gpgcheck", "0"));
         activationKeyContentOverrideCurator.removeByParent(key);
 
-        assertTrue(activationKeyContentOverrideCurator.getList(key).isEmpty());
-        assertEquals(1, activationKeyContentOverrideCurator.getList(key2).size());
+        assertThat(activationKeyContentOverrideCurator.getList(key)).isEmpty();
+        assertThat(activationKeyContentOverrideCurator.getList(key2)).hasSize(1);
     }
 
     @Test
-    public void testRetrieveAllWithNullConsumer() {
+    void retrieveAllWithNullConsumer() {
         ActivationKeyContentOverride override = new ActivationKeyContentOverride()
             .setContentLabel(TestUtil.randomString())
             .setName(TestUtil.randomString())
@@ -272,12 +268,11 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
             .retrieveAll(null, List.of(override));
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testRetrieveAll() {
+    void retrieveAll() {
         Owner owner = this.createOwner();
         ActivationKey key1 = this.createActivationKey(owner);
         ActivationKey key2 = this.createActivationKey(owner);
@@ -318,7 +313,6 @@ public class ActivationKeyContentOverrideCuratorTest extends DatabaseTestFixture
         Map<String, ActivationKeyContentOverride> expected2 = Map.of(key2Override2.getName(), key2Override2);
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(2)
             .containsOnlyKeys(List.of(key2Override1.getContentLabel(), key2Override2.getContentLabel()))
             .extractingByKeys(key2Override1.getContentLabel(), key2Override2.getContentLabel())

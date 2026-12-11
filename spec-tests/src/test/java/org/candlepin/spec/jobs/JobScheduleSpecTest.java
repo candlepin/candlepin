@@ -14,10 +14,9 @@
  */
 package org.candlepin.spec.jobs;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.OwnerDTO;
@@ -41,38 +40,38 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
 @SpecTest
-public class JobScheduleSpecTest {
+class JobScheduleSpecTest {
 
     private static ApiClient client;
     private static JobsClient jobsClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         jobsClient = client.jobs();
     }
 
     @Test
-    public void shouldNotScheduleArbitraryTasks() throws Exception {
+    void shouldNotScheduleArbitraryTasks() throws Exception {
         assertForbidden(() -> jobsClient.scheduleJob("totally-made-up"));
     }
 
     @Test
-    public void shouldNotScheduleNonCronTasks() throws Exception {
+    void shouldNotScheduleNonCronTasks() throws Exception {
         assertForbidden(() -> jobsClient.scheduleJob("UndoImportsJob"));
     }
 
     @Test
-    public void shouldScheduleCronTasksCaseIndependant() throws Exception {
+    void shouldScheduleCronTasksCaseIndependant() throws Exception {
         AsyncJobStatusDTO jobStatus = client.jobs().scheduleJob("ExpiredPoolsCleanupJob");
-        assertEquals("CREATED", jobStatus.getState());
+        assertThat(jobStatus.getState()).isEqualTo("CREATED");
 
         jobStatus = jobsClient.waitForJob(jobStatus);
-        assertEquals("FINISHED", jobStatus.getState());
+        assertThat(jobStatus.getState()).isEqualTo("FINISHED");
     }
 
     @Test
-    public void shouldPurgeExpiredPools() throws Exception {
+    void shouldPurgeExpiredPools() throws Exception {
         OwnerApi ownerApi = client.owners();
         PoolsApi poolsApi = client.pools();
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
@@ -87,11 +86,11 @@ public class JobScheduleSpecTest {
         pool = ownerApi.createPool(owner.getKey(), pool);
 
         // verify pool exists before
-        assertNotNull(poolsApi.getPool(pool.getId(), null, null));
+        assertThat(poolsApi.getPool(pool.getId(), null, null)).isNotNull();
 
         AsyncJobStatusDTO jobStatus = client.jobs().scheduleJob("ExpiredPoolsCleanupJob");
         jobStatus = jobsClient.waitForJob(jobStatus.getId());
-        assertEquals("FINISHED", jobStatus.getState());
+        assertThat(jobStatus.getState()).isEqualTo("FINISHED");
 
         final String poolId = pool.getId();
         assertNotFound(() -> poolsApi.getPool(poolId, null, null));

@@ -14,8 +14,7 @@
  */
 package org.candlepin.async.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.async.JobConstraint;
 import org.candlepin.async.tasks.EntitlerJob;
@@ -44,7 +43,7 @@ class ThrottledByJobKeyConstraintTest extends DatabaseTestFixture {
 
         Collection<String> conflicting = constraint.test(this.asyncJobCurator, inboundJob);
 
-        assertEquals(3, conflicting.size());
+        assertThat(conflicting).hasSize(3);
     }
 
     @Test
@@ -57,7 +56,7 @@ class ThrottledByJobKeyConstraintTest extends DatabaseTestFixture {
 
         Collection<String> conflicting = constraint.test(this.asyncJobCurator, inboundJob);
 
-        assertTrue(conflicting.isEmpty());
+        assertThat(conflicting).isEmpty();
     }
 
     private List<AsyncJobStatus> conflictingJobs(int n) {

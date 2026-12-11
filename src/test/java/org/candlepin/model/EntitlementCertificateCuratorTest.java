@@ -15,10 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -37,7 +33,7 @@ import java.util.stream.Collectors;
 /**
  * Test suite for the EntitlementCertificateCurator class
  */
-public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
+class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
     private Consumer consumer;
@@ -45,7 +41,7 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
     private Pool pool;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.owner = this.createOwner();
         this.consumer = this.createConsumer(this.owner);
         this.product = this.createProduct();
@@ -53,14 +49,13 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListForEntitlementWithNullEntitlement() {
+    void listForEntitlementWithNullEntitlement() {
         assertThat(this.entitlementCertificateCurator.listForEntitlement(null))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListForEntitlementWithNoEntitlement() {
+    void listForEntitlementWithNoEntitlement() {
         Entitlement ent1 = this.createEntitlement(this.owner, this.consumer, this.pool);
         Entitlement ent2 = this.createEntitlement(this.owner, this.consumer, this.pool);
         this.createEntitlementCertificate(ent1, "key1", "cert1");
@@ -68,12 +63,11 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         List<EntitlementCertificate> actual = this.entitlementCertificateCurator.listForEntitlement(ent2);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListForEntitlement() {
+    void listForEntitlement() {
         Entitlement ent1 = this.createEntitlement(this.owner, this.consumer, this.pool);
         Entitlement ent2 = this.createEntitlement(this.owner, this.consumer, this.pool);
 
@@ -84,19 +78,17 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         List<EntitlementCertificate> actual = this.entitlementCertificateCurator.listForEntitlement(ent1);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(cert1, cert2);
     }
 
     @Test
-    public void testListForConsumerWithNullConsumer() {
+    void listForConsumerWithNullConsumer() {
         assertThat(this.entitlementCertificateCurator.listForConsumer(null))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListForConsumerWithNoEntitlementCertificates() {
+    void listForConsumerWithNoEntitlementCertificates() {
         Entitlement ent = this.createEntitlement(this.owner, this.consumer, this.pool);
         this.createEntitlementCertificate(ent, "key1", "cert1");
 
@@ -105,12 +97,11 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         List<EntitlementCertificate> actual = this.entitlementCertificateCurator.listForConsumer(consumer2);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListForConsumer() {
+    void listForConsumer() {
         Date startDate = TestUtil.createDateOffset(0, 0, -7);
         Date endDate = TestUtil.createDateOffset(0, 0, -4);
         Pool expiredPool = this.createPool(this.owner, this.product, 100L, startDate, endDate);
@@ -135,12 +126,11 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         List<EntitlementCertificate> actual = this.entitlementCertificateCurator.listForConsumer(consumer);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(cert1, cert2);
     }
 
     @Test
-    public void testDeleteSingleCertBySingleEntitlementId() {
+    void deleteSingleCertBySingleEntitlementId() {
         Entitlement ent1 = this.createEntitlement(this.owner, this.consumer, this.pool);
         Entitlement ent2 = this.createEntitlement(this.owner, this.consumer, this.pool);
 
@@ -149,52 +139,53 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         EntitlementCertificate cert2b = this.createEntitlementCertificate(ent2, "key2b", "cert2b");
 
         // Verify initial state
-        assertNotNull(ent1.getId());
-        assertNotNull(ent2.getId());
-        assertNotEquals(ent1.getId(), ent2.getId());
+        assertThat(ent1.getId()).isNotNull();
+        assertThat(ent2.getId()).isNotNull();
+        assertThat(ent2.getId()).isNotEqualTo(ent1.getId());
 
-        assertNotNull(cert1.getId());
-        assertNotNull(cert2a.getId());
-        assertNotNull(cert2b.getId());
+        assertThat(cert1.getId()).isNotNull();
+        assertThat(cert2a.getId()).isNotNull();
+        assertThat(cert2b.getId()).isNotNull();
 
         this.entitlementCertificateCurator.clear();
 
         // Verify that we can fetch all three certs generally
         Collection<EntitlementCertificate> certs = this.entitlementCertificateCurator.listAll();
-        assertNotNull(certs);
-        assertEquals(3, certs.size());
+        assertThat(certs).isNotNull();
+        assertThat(certs).hasSize(3);
 
         this.entitlementCertificateCurator.clear();
 
         // Delete certs for ent1, verify we have one cert remaining
         int count = this.entitlementCertificateCurator.deleteByEntitlementIds(ent1.getId());
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         // Verify state after deletion
         certs = this.entitlementCertificateCurator.listAll();
-        assertNotNull(certs);
-        assertEquals(2, certs.size());
+        assertThat(certs).isNotNull();
+        assertThat(certs).hasSize(2);
 
         ent1 = this.entitlementCurator.get(ent1.getId());
-        assertNotNull(ent1);
-        assertNotNull(ent1.getCertificates());
-        assertEquals(0, ent1.getCertificates().size());
+        assertThat(ent1).isNotNull();
+        assertThat(ent1.getCertificates()).isNotNull();
+        assertThat(ent1.getCertificates()).hasSize(0);
 
         ent2 = this.entitlementCurator.get(ent2.getId());
-        assertNotNull(ent2);
-        assertNotNull(ent2.getCertificates());
-        assertEquals(2, ent2.getCertificates().size());
+        assertThat(ent2).isNotNull();
+        assertThat(ent2.getCertificates()).isNotNull();
+        assertThat(ent2.getCertificates()).hasSize(2);
 
         Set<String> remaining = ent2.getCertificates().stream()
             .map(c -> c.getId())
             .collect(Collectors.toSet());
 
-        assertTrue(remaining.contains(cert2a.getId()));
-        assertTrue(remaining.contains(cert2b.getId()));
+        assertThat(remaining)
+                .contains(cert2a.getId())
+                .contains(cert2b.getId());
     }
 
     @Test
-    public void testDeleteMultipleCertsBySingleEntitlementId() {
+    void deleteMultipleCertsBySingleEntitlementId() {
         Entitlement ent1 = this.createEntitlement(this.owner, this.consumer, this.pool);
         Entitlement ent2 = this.createEntitlement(this.owner, this.consumer, this.pool);
 
@@ -203,58 +194,58 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         EntitlementCertificate cert2b = this.createEntitlementCertificate(ent2, "key2b", "cert2b");
 
         // Verify initial state
-        assertNotNull(ent1.getId());
-        assertNotNull(ent2.getId());
-        assertNotEquals(ent1.getId(), ent2.getId());
+        assertThat(ent1.getId()).isNotNull();
+        assertThat(ent2.getId()).isNotNull();
+        assertThat(ent2.getId()).isNotEqualTo(ent1.getId());
 
-        assertNotNull(cert1.getId());
-        assertNotNull(cert2a.getId());
-        assertNotNull(cert2b.getId());
+        assertThat(cert1.getId()).isNotNull();
+        assertThat(cert2a.getId()).isNotNull();
+        assertThat(cert2b.getId()).isNotNull();
 
         this.entitlementCertificateCurator.clear();
 
         // Verify that we can fetch all three certs generally
         Collection<EntitlementCertificate> certs = this.entitlementCertificateCurator.listAll();
-        assertNotNull(certs);
-        assertEquals(3, certs.size());
+        assertThat(certs).isNotNull();
+        assertThat(certs).hasSize(3);
 
         this.entitlementCertificateCurator.clear();
 
         // Delete certs for ent1, verify we have one cert remaining
         int count = this.entitlementCertificateCurator.deleteByEntitlementIds(ent2.getId());
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         // Verify state after deletion
         certs = this.entitlementCertificateCurator.listAll();
-        assertNotNull(certs);
-        assertEquals(1, certs.size());
+        assertThat(certs).isNotNull();
+        assertThat(certs).hasSize(1);
 
         ent1 = this.entitlementCurator.get(ent1.getId());
-        assertNotNull(ent1);
-        assertNotNull(ent1.getCertificates());
-        assertEquals(1, ent1.getCertificates().size());
+        assertThat(ent1).isNotNull();
+        assertThat(ent1.getCertificates()).isNotNull();
+        assertThat(ent1.getCertificates()).hasSize(1);
 
         Set<String> remaining = ent1.getCertificates().stream()
             .map(c -> c.getId())
             .collect(Collectors.toSet());
 
-        assertTrue(remaining.contains(cert1.getId()));
+        assertThat(remaining).contains(cert1.getId());
 
         ent2 = this.entitlementCurator.get(ent2.getId());
-        assertNotNull(ent2);
-        assertNotNull(ent2.getCertificates());
-        assertEquals(0, ent2.getCertificates().size());
+        assertThat(ent2).isNotNull();
+        assertThat(ent2.getCertificates()).isNotNull();
+        assertThat(ent2.getCertificates()).hasSize(0);
 
     }
 
     @Test
-    public void testDeleteDoesntAffectUnsavedCerts() {
+    void deleteDoesntAffectUnsavedCerts() {
         Entitlement ent1 = this.createEntitlement(this.owner, this.consumer, this.pool);
         EntitlementCertificate cert1 = this.createEntitlementCertificate(ent1, "key1", "cert1");
 
         // Verify initial state
-        assertNotNull(ent1.getId());
-        assertNotNull(cert1.getId());
+        assertThat(ent1.getId()).isNotNull();
+        assertThat(cert1.getId()).isNotNull();
 
         // Create a new, unsaved cert
         EntitlementCertificate certN = new EntitlementCertificate();
@@ -269,7 +260,7 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
 
         // Delete existing certs for ent1, without affecting the new, unsaved cert.
         int count = this.entitlementCertificateCurator.deleteByEntitlementIds(ent1.getId());
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         // Merge the changes on entitlement; we should end up with the entitlement only having the
         // new cert
@@ -277,15 +268,15 @@ public class EntitlementCertificateCuratorTest extends DatabaseTestFixture {
         this.entitlementCurator.clear();
 
         ent1 = this.entitlementCurator.get(ent1.getId());
-        assertNotNull(ent1);
-        assertNotNull(ent1.getCertificates());
-        assertEquals(1, ent1.getCertificates().size());
+        assertThat(ent1).isNotNull();
+        assertThat(ent1.getCertificates()).isNotNull();
+        assertThat(ent1.getCertificates()).hasSize(1);
 
         // Verify the serial on the remaining cert is what we expect it to be
         EntitlementCertificate remaining = ent1.getCertificates().iterator().next();
         CertificateSerial remSerial = remaining.getSerial();
 
-        assertEquals(certSerial.getId(), remSerial.getId());
+        assertThat(remSerial.getId()).isEqualTo(certSerial.getId());
     }
 
 }

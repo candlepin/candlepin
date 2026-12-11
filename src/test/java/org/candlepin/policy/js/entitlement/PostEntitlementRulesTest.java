@@ -14,8 +14,7 @@
  */
 package org.candlepin.policy.js.entitlement;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
@@ -79,7 +78,7 @@ import java.util.Map;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PostEntitlementRulesTest {
+class PostEntitlementRulesTest {
 
     @Mock
     private RulesCurator rulesCurator;
@@ -104,7 +103,7 @@ public class PostEntitlementRulesTest {
     private Consumer consumer;
 
     @BeforeEach
-    public void createEnforcer() {
+    void createEnforcer() {
         this.config = TestConfig.defaults();
         this.config.setProperty(ConfigProperties.PRODUCT_CACHE_MAX, "100");
 
@@ -141,7 +140,7 @@ public class PostEntitlementRulesTest {
     }
 
     @Test
-    public void virtLimitSubPool() {
+    void virtLimitSubPool() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         Pool pool = setupVirtLimitPool();
         pool.setAttribute(Product.Attributes.VIRT_LIMIT, "10");
@@ -156,12 +155,12 @@ public class PostEntitlementRulesTest {
             consumer, entitlements, null, false, poolQuantityMap);
 
         List<Pool> pools = poolOperations.creations();
-        assertEquals(1, pools.size());
-        assertEquals(10L, pools.get(0).getQuantity().longValue());
+        assertThat(pools).hasSize(1);
+        assertThat(pools.get(0).getQuantity().longValue()).isEqualTo(10L);
     }
 
     @Test
-    public void virtLimitSubPoolBatch() {
+    void virtLimitSubPoolBatch() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         Pool pool = setupVirtLimitPool();
         pool.setAttribute(Product.Attributes.VIRT_LIMIT, "10");
@@ -183,13 +182,13 @@ public class PostEntitlementRulesTest {
             consumer, entitlements, null, false, poolQuantityMap);
 
         List<Pool> pools = poolOperations.creations();
-        assertEquals(2, pools.size());
-        assertEquals(10L, pools.get(0).getQuantity().longValue());
-        assertEquals(10L, pools.get(1).getQuantity().longValue());
+        assertThat(pools).hasSize(2);
+        assertThat(pools.get(0).getQuantity().longValue()).isEqualTo(10L);
+        assertThat(pools.get(1).getQuantity().longValue()).isEqualTo(10L);
     }
 
     @Test
-    public void unlimitedVirtLimitSubPool() {
+    void unlimitedVirtLimitSubPool() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         Pool pool = setupVirtLimitPool();
         pool.setAttribute(Product.Attributes.VIRT_LIMIT, "unlimited");
@@ -205,12 +204,12 @@ public class PostEntitlementRulesTest {
 
         // Pool quantity should be virt_limit:
         List<Pool> pools = poolOperations.creations();
-        assertEquals(1, pools.size());
-        assertEquals(-1L, pools.get(0).getQuantity().longValue());
+        assertThat(pools).hasSize(1);
+        assertThat(pools.get(0).getQuantity().longValue()).isEqualTo(-1L);
     }
 
     @Test
-    public void unlimitedVirtLimitSubPoolBatch() {
+    void unlimitedVirtLimitSubPoolBatch() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         Pool pool = setupVirtLimitPool();
         pool.setAttribute(Product.Attributes.VIRT_LIMIT, "unlimited");
@@ -232,14 +231,14 @@ public class PostEntitlementRulesTest {
 
         // Pool quantity should be virt_limit:
         List<Pool> pools = poolOperations.creations();
-        assertEquals(2, pools.size());
-        assertEquals(-1L, pools.get(0).getQuantity().longValue());
-        assertEquals(-1L, pools.get(1).getQuantity().longValue());
+        assertThat(pools).hasSize(2);
+        assertThat(pools.get(0).getQuantity().longValue()).isEqualTo(-1L);
+        assertThat(pools.get(1).getQuantity().longValue()).isEqualTo(-1L);
     }
 
     // Sub-pools should not be created when distributors bind:
     @Test
-    public void noSubPoolsForDistributorBinds() {
+    void noSubPoolsForDistributorBinds() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         ConsumerType cType = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.CANDLEPIN));
         consumer.setType(cType);
@@ -253,13 +252,13 @@ public class PostEntitlementRulesTest {
         PoolOperations poolOperations = enforcer.postEntitlement(
             consumer, entitlements, null, false, poolQuantityMap);
 
-        assertTrue(poolOperations.creations().isEmpty());
-        assertTrue(poolOperations.updates().isEmpty());
+        assertThat(poolOperations.creations()).isEmpty();
+        assertThat(poolOperations.updates()).isEmpty();
     }
 
     // Sub-pools should not be created when guests bind:
     @Test
-    public void noSubPoolsForGuestBinds() {
+    void noSubPoolsForGuestBinds() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         Pool pool = setupVirtLimitPool();
         consumer.setFact("virt.is_guest", "true");
@@ -272,8 +271,8 @@ public class PostEntitlementRulesTest {
         PoolOperations poolOperations = enforcer.postEntitlement(
             consumer, entitlements, null, false, poolQuantityMap);
 
-        assertTrue(poolOperations.creations().isEmpty());
-        assertTrue(poolOperations.updates().isEmpty());
+        assertThat(poolOperations.creations()).isEmpty();
+        assertThat(poolOperations.updates()).isEmpty();
     }
 
     private ConsumerType mockConsumerType(ConsumerType ctype) {

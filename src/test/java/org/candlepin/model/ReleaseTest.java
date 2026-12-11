@@ -14,39 +14,38 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 
-public class ReleaseTest {
+class ReleaseTest {
     @Test
-    public void testEquals() {
+    void equals() {
         Release rl = new Release("24.1");
         Release rl1 = new Release("24.1");
         Release rl2 = new Release("18.9");
 
-        assertEquals(rl, rl1);
-        assertNotEquals(rl, rl2);
-        assertNotEquals("345345", rl);
+        assertThat(rl1).isEqualTo(rl);
+        assertThat(rl2).isNotEqualTo(rl);
+        assertThat(rl).isNotEqualTo("345345");
 
         Release rlE = new Release("");
         Release rlE2 = new Release("");
 
-        assertEquals(rlE, rlE2);
-        assertEquals(rl, rl);
-        assertNotEquals(rl, rlE);
+        assertThat(rlE2).isEqualTo(rlE);
+        assertThat(rl).isEqualTo(rl);
+        assertThat(rlE).isNotEqualTo(rl);
     }
 
     @Test
-    public void testNullEquals() {
+    void nullEquals() {
         Release r = new Release(null);
         Release r1 = new Release("2.0");
 
-        assertNotEquals(r, r1);
-        assertNotEquals(r1, r);
-        assertEquals(r, r);
-        assertEquals(r1, r1);
+        assertThat(r1).isNotEqualTo(r);
+        assertThat(r).isNotEqualTo(r1);
+        assertThat(r).isEqualTo(r);
+        assertThat(r1).isEqualTo(r1);
     }
 }

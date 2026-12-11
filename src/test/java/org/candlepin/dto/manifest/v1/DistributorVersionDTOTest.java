@@ -14,9 +14,8 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.AbstractDTOTest;
 
@@ -73,36 +72,35 @@ public class DistributorVersionDTOTest extends AbstractDTOTest<DistributorVersio
     }
 
     @Test
-    public void testAddCapabilityWithAbsentCapability() {
+    void addCapabilityWithAbsentCapability() {
         DistributorVersionDTO dto = new DistributorVersionDTO();
 
         DistributorVersionDTO.DistributorVersionCapabilityDTO dvcDTO =
             new DistributorVersionDTO.DistributorVersionCapabilityDTO("dvc-id-1", "dvc-name-1");
-        assertTrue(dto.addCapability(dvcDTO));
+        assertThat(dto.addCapability(dvcDTO)).isTrue();
     }
 
     @Test
-    public void testAddCapabilityWithPresentCapability() {
+    void addCapabilityWithPresentCapability() {
         DistributorVersionDTO dto = new DistributorVersionDTO();
 
         DistributorVersionDTO.DistributorVersionCapabilityDTO dvcDTO1 =
             new DistributorVersionDTO.DistributorVersionCapabilityDTO("dvc-id-2", "dvc-name-2");
-        assertTrue(dto.addCapability(dvcDTO1));
+        assertThat(dto.addCapability(dvcDTO1)).isTrue();
 
         DistributorVersionDTO.DistributorVersionCapabilityDTO dvcDTO2 =
             new DistributorVersionDTO.DistributorVersionCapabilityDTO("dvc-id-2", "dvc-name-2");
-        assertFalse(dto.addCapability(dvcDTO2));
+        assertThat(dto.addCapability(dvcDTO2)).isFalse();
     }
 
     @Test
-    public void testAddCapabilityWithNullInput() {
+    void addCapabilityWithNullInput() {
         DistributorVersionDTO dto = new DistributorVersionDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.addCapability(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addCapability(null));
     }
 
     @Test
-    public void capabilityCannotHaveEmptyName() {
-        assertThrows(IllegalArgumentException.class,
-            () -> new DistributorVersionDTO.DistributorVersionCapabilityDTO("dvc-id-3", ""));
+    void capabilityCannotHaveEmptyName() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new DistributorVersionDTO.DistributorVersionCapabilityDTO("dvc-id-3", ""));
     }
 }

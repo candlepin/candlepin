@@ -48,7 +48,7 @@ import java.util.Set;
 
 
 @SpecTest
-public class HealingSpecTest {
+class HealingSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -56,7 +56,7 @@ public class HealingSpecTest {
     private static ConsumerClient consumerClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -64,7 +64,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldEntitleNonCompliantProducts() {
+    void shouldEntitleNonCompliantProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -100,7 +100,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldEntitleNonCompliantProductsDespiteAValidFutureEntitlement() {
+    void shouldEntitleNonCompliantProductsDespiteAValidFutureEntitlement() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -140,7 +140,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldEntitleNonCompliantProductsAtAFutureDate() {
+    void shouldEntitleNonCompliantProductsAtAFutureDate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -181,7 +181,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldMultiEntitleStackedEntitlements() {
+    void shouldMultiEntitleStackedEntitlements() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -214,7 +214,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldCompletePartialStacksWithNoInstalledProd() {
+    void shouldCompletePartialStacksWithNoInstalledProd() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -253,7 +253,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldMultiEntitleStackedEntitlementsAcrossPools() {
+    void shouldMultiEntitleStackedEntitlementsAcrossPools() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -294,7 +294,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldCompleteAPreExistingPartialStack() {
+    void shouldCompleteAPreExistingPartialStack() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.randomEng();
         product1 = ownerProductApi.createProduct(owner.getKey(), product1);
@@ -336,7 +336,7 @@ public class HealingSpecTest {
     }
 
     @Test
-    public void shouldHealingFailsWhenAutobindDisabledOnOwner() {
+    void shouldHealingFailsWhenAutobindDisabledOnOwner() {
         OwnerDTO owner = Owners.random()
             .autobindDisabled(true)
             .autobindHypervisorDisabled(false);

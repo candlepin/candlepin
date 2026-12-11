@@ -14,9 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -27,7 +25,7 @@ import org.candlepin.model.User;
 /**
  * Test suite for the UserTranslator class
  */
-public class UserTranslatorTest extends AbstractTranslatorTest<User, UserDTO, UserTranslator> {
+class UserTranslatorTest extends AbstractTranslatorTest<User, UserDTO, UserTranslator> {
 
     protected UserTranslator translator = new UserTranslator();
 
@@ -66,17 +64,17 @@ public class UserTranslatorTest extends AbstractTranslatorTest<User, UserDTO, Us
             // This DTO does not have any nested objects, so we don't need to worry about the
             // childrenGenerated flag
 
-            assertEquals(source.getUsername(), dest.getUsername());
-            assertEquals(source.isSuperAdmin(), dest.getSuperAdmin());
-            assertEquals(source.getId(), dest.getId());
+            assertThat(dest.getUsername()).isEqualTo(source.getUsername());
+            assertThat(dest.getSuperAdmin()).isEqualTo(source.isSuperAdmin());
+            assertThat(dest.getId()).isEqualTo(source.getId());
 
             // Under no circumstance should we be copying over the password field on translation.
             // This should always be null on the DTO.
-            assertNotNull(source.getHashedPassword());
-            assertNull(dest.getPassword());
+            assertThat(source.getHashedPassword()).isNotNull();
+            assertThat(dest.getPassword()).isNull();
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

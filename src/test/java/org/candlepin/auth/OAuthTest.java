@@ -15,7 +15,8 @@
 package org.candlepin.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -82,7 +83,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response.Status;
 
 @ExtendWith(MockitoExtension.class)
-public class OAuthTest {
+class OAuthTest {
 
     private static final String URL = "https://localhost:8443/candlepin/owners";
     private static final String CONSUMER_KEY = "oauth-test";
@@ -162,7 +163,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("requestVariants")
-    public void testAuthenticatesEmptyRequestBody(String method, String contentType) throws Exception {
+    void authenticatesEmptyRequestBody(String method, String contentType) throws Exception {
         MockHttpRequest request = this.request(method, URL, contentType, "");
         this.authorize(request, this.message(method, URL, List.of()));
 
@@ -171,7 +172,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("requestVariants")
-    public void testAuthenticatesRequestsWithQueryParameters(String method, String contentType) throws Exception {
+    void authenticatesRequestsWithQueryParameters(String method, String contentType) throws Exception {
         String url = URL + "?name=hello+world&name=a%2Bb&empty=&symbol=%26%3D%25&unicode=%C4%8D";
         MockHttpRequest request = this.request(method, url, contentType, "");
         this.authorize(request, this.message(method, url, List.of()));
@@ -181,7 +182,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("requestVariants")
-    public void testIgnoresOAuthParametersInUriWithoutAuthorizationHeader(String method, String contentType)
+    void ignoresOAuthParametersInUriWithoutAuthorizationHeader(String method, String contentType)
         throws Exception {
         OAuthMessage message = this.message(method, URL + "?name=value", List.of());
         this.sign(message, CONSUMER_SECRET);
@@ -194,7 +195,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("formRequestVariants")
-    public void testIgnoresOAuthParametersInFormBodyWithoutAuthorizationHeader(String method, String contentType)
+    void ignoresOAuthParametersInFormBodyWithoutAuthorizationHeader(String method, String contentType)
         throws Exception {
         String url = URL + "?name=shared";
         List<Parameter> parameters = List.of(new Parameter("name", "shared"), new Parameter("name", "a+b"),
@@ -212,7 +213,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("servletOAuthFormVariants")
-    public void testIgnoresServletOAuthParametersInFormBodyWithoutAuthorizationHeader(String method, String contentType,
+    void ignoresServletOAuthParametersInFormBodyWithoutAuthorizationHeader(String method, String contentType,
         String reader) throws Exception {
 
         String url = URL + "?name=shared";
@@ -241,7 +242,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("nonFormRequestVariants")
-    public void testIgnoresOAuthCredentialsInNonFormBodies(String method, String contentType) throws Exception {
+    void ignoresOAuthCredentialsInNonFormBodies(String method, String contentType) throws Exception {
         String body = "oauth_consumer_key=" + CONSUMER_KEY + "&oauth_signature=untrusted";
         MockHttpRequest request = this.request(method, URL, contentType, body);
 
@@ -251,8 +252,8 @@ public class OAuthTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "name=value", "name=oauth_consumer_key&empty=", "oauth=value"})
-    public void testIgnoresFormBodiesWithoutOAuthCredentials(String body) throws Exception {
+    @ValueSource(strings = { "", "name=value", "name=oauth_consumer_key&empty=", "oauth=value" })
+    void ignoresFormBodiesWithoutOAuthCredentials(String body) throws Exception {
         MockHttpRequest request = this.request("POST", URL, MediaType.APPLICATION_FORM_URLENCODED, body);
 
         assertThat(this.auth.getPrincipal(request)).isNull();
@@ -263,7 +264,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("nonFormRequestVariants")
-    public void testLeavesNonFormBodiesAvailable(String method, String contentType) throws Exception {
+    void leavesNonFormBodiesAvailable(String method, String contentType) throws Exception {
         String body = "name=value&oauth_consumer_key=untrusted";
         MockHttpRequest request = this.request(method, URL, contentType, body);
         this.authorize(request, this.message(method, URL, List.of()));
@@ -274,7 +275,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("formRequestVariants")
-    public void testAuthenticatesFormBodiesAndQueryParameters(String method, String contentType) throws Exception {
+    void authenticatesFormBodiesAndQueryParameters(String method, String contentType) throws Exception {
         List<Parameter> parameters = List.of(new Parameter("name", "first"), new Parameter("name", "second"),
             new Parameter("empty", ""));
         String url = URL + "?name=query&empty=";
@@ -287,7 +288,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("formContentTypes")
-    public void testAuthenticatesServletPostAfterServletParametersRead(String contentType) throws Exception {
+    void authenticatesServletPostAfterServletParametersRead(String contentType) throws Exception {
         String url = URL + "?name=query";
         List<Parameter> parameters = List.of(new Parameter("name", "body"));
         HttpRequest request = this.servletRequest("POST", url, contentType,
@@ -302,7 +303,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("previouslyReadServletFormVariants")
-    public void testAuthenticatesPreviouslyReadServletQueryOnlyRequests(String method, String contentType,
+    void authenticatesPreviouslyReadServletQueryOnlyRequests(String method, String contentType,
         String reader) throws Exception {
 
         String url = URL + "?name=shared&name=shared&empty=";
@@ -317,7 +318,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("servletFormRequestVariants")
-    public void testAuthenticatesServletFormBodies(String method, String contentType) throws Exception {
+    void authenticatesServletFormBodies(String method, String contentType) throws Exception {
         String url = URL + "?query=value";
         List<Parameter> parameters = List.of(new Parameter("name", "first"), new Parameter("name", "second"),
             new Parameter("empty", ""));
@@ -334,7 +335,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("servletFormRequestVariants")
-    public void testRejectsUnsignedServletFormBodies(String method, String contentType) throws Exception {
+    void rejectsUnsignedServletFormBodies(String method, String contentType) throws Exception {
         String url = URL + "?query=value";
         Map<String, String[]> servletParameters = method.equals("POST") ?
             Map.of("query", new String[] {"value"}, "name", new String[] {"unsigned"}) :
@@ -347,7 +348,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("formRequestVariants")
-    public void testRejectsTamperedFormBodies(String method, String contentType) throws Exception {
+    void rejectsTamperedFormBodies(String method, String contentType) throws Exception {
         MockHttpRequest request = this.request(method, URL, contentType, "name=changed");
         this.authorize(request, this.message(method, URL, List.of(new Parameter("name", "original"))));
 
@@ -356,7 +357,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("requestVariants")
-    public void testRejectsIncorrectSecret(String method, String contentType) throws Exception {
+    void rejectsIncorrectSecret(String method, String contentType) throws Exception {
         MockHttpRequest request = this.request(method, URL, contentType, "");
         OAuthMessage message = this.message(method, URL, List.of());
         this.sign(message, "incorrect-secret");
@@ -366,8 +367,8 @@ public class OAuthTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"method", "path", "query"})
-    public void testRejectsTamperedSignedRequest(String component) throws Exception {
+    @ValueSource(strings = { "method", "path", "query" })
+    void rejectsTamperedSignedRequest(String component) throws Exception {
         OAuthMessage message = this.message("POST", URL + "?name=original", List.of());
         String method = component.equals("method") ? "PUT" : "POST";
         String url = switch (component) {
@@ -382,7 +383,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testRejectsInvalidSignature() throws Exception {
+    void rejectsInvalidSignature() throws Exception {
         OAuthMessage signed = this.message("GET", URL, List.of());
         this.sign(signed, CONSUMER_SECRET);
         String signature = signed.getSignature();
@@ -395,8 +396,7 @@ public class OAuthTest {
         request.header(HttpHeaders.AUTHORIZATION, invalid.getAuthorizationHeader(null));
 
         // A known consumer and complete credentials reach validation, which reports signature_invalid.
-        NotAuthorizedException exception = assertThrows(NotAuthorizedException.class,
-            () -> this.auth.getPrincipal(request));
+        NotAuthorizedException exception = assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
         assertThat(exception.httpReturnCode()).isEqualTo(Status.UNAUTHORIZED);
         assertThat(exception).hasMessage("Invalid OAuth unit or secret");
@@ -404,7 +404,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testRejectsUnknownConsumer() throws Exception {
+    void rejectsUnknownConsumer() throws Exception {
         OAuthMessage message = new OAuthMessage("GET", URL, this.message("GET", URL, List.of()).getParameters()
             .stream()
             .filter(parameter -> !parameter.getKey().equals("oauth_consumer_key"))
@@ -417,7 +417,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testRejectsUnknownConsumerBeforeSignatureValidation() throws Exception {
+    void rejectsUnknownConsumerBeforeSignatureValidation() throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         request.header(HttpHeaders.AUTHORIZATION, "OAuth oauth_consumer_key=\"unknown-consumer\"");
         try (MockedConstruction<RestEasyOAuthMessage> messages = mockConstruction(RestEasyOAuthMessage.class,
@@ -432,7 +432,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testTranslatesOAuthValidationFailureToBadRequest() throws Exception {
+    void translatesOAuthValidationFailureToBadRequest() throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         this.authorize(request, this.message("GET", URL, List.of()));
         OAuthException failure = new OAuthException("Unable to validate signature");
@@ -443,8 +443,7 @@ public class OAuthTest {
             methods.when(() -> OAuthSignatureMethod.newSigner(any(OAuthMessage.class), any(OAuthAccessor.class)))
                 .thenReturn(signer);
 
-            BadRequestException exception = assertThrows(BadRequestException.class,
-                () -> this.auth.getPrincipal(request));
+            BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
             assertThat(exception.httpReturnCode()).isEqualTo(Status.BAD_REQUEST);
             assertThat(exception).hasMessage(
@@ -456,7 +455,7 @@ public class OAuthTest {
 
     @ParameterizedTest
     @MethodSource("validationFailures")
-    public void testTranslatesValidationFailureToInternalServerError(Exception failure) throws Exception {
+    void translatesValidationFailureToInternalServerError(Exception failure) throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         this.authorize(request, this.message("GET", URL, List.of()));
         OAuthSignatureMethod signer = mock(OAuthSignatureMethod.class);
@@ -466,7 +465,7 @@ public class OAuthTest {
             methods.when(() -> OAuthSignatureMethod.newSigner(any(OAuthMessage.class), any(OAuthAccessor.class)))
                 .thenReturn(signer);
 
-            IseException exception = assertThrows(IseException.class, () -> this.auth.getPrincipal(request));
+            IseException exception = assertThatExceptionOfType(IseException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
             assertThat(exception.httpReturnCode()).isEqualTo(Status.INTERNAL_SERVER_ERROR);
             assertThat(exception).hasMessage(failure.getMessage());
@@ -477,7 +476,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testTranslatesConsumerKeyReadFailureToInternalServerError() throws Exception {
+    void translatesConsumerKeyReadFailureToInternalServerError() throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         this.authorize(request, this.message("GET", URL, List.of()));
         IOException failure = new IOException("Unable to read consumer key");
@@ -485,7 +484,7 @@ public class OAuthTest {
         try (MockedConstruction<RestEasyOAuthMessage> messages = mockConstruction(RestEasyOAuthMessage.class,
             (message, _) -> when(message.getConsumerKey()).thenThrow(failure))) {
 
-            IseException exception = assertThrows(IseException.class, () -> this.auth.getPrincipal(request));
+            IseException exception = assertThatExceptionOfType(IseException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
 
             assertThat(exception.httpReturnCode()).isEqualTo(Status.INTERNAL_SERVER_ERROR);
             assertThat(exception).hasMessage("Error getting OAuth unit key");
@@ -497,8 +496,8 @@ public class OAuthTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ignored-consumer", "ignored-consumer.secret.extra", "ignored-consumer.other"})
-    public void testIgnoresInvalidConsumerConfiguration(String key) throws Exception {
+    @ValueSource(strings = { "ignored-consumer", "ignored-consumer.secret.extra", "ignored-consumer.other" })
+    void ignoresInvalidConsumerConfiguration(String key) throws Exception {
         this.auth = this.createAuth(Map.of(
             "candlepin.auth.oauth.consumer." + CONSUMER_KEY + ".secret", CONSUMER_SECRET,
             "candlepin.auth.oauth.consumer." + key, CONSUMER_SECRET));
@@ -519,7 +518,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testRejectsConsumerWhenNoConsumersConfigured() throws Exception {
+    void rejectsConsumerWhenNoConsumersConfigured() throws Exception {
         this.auth = this.createAuth(Map.of());
         MockHttpRequest request = this.request("GET", URL, null, "");
         this.authorize(request, this.message("GET", URL, List.of()));
@@ -528,8 +527,8 @@ public class OAuthTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"oauth_nonce", "oauth_timestamp", "oauth_signature_method", "oauth_signature"})
-    public void testRejectsMissingRequiredParameters(String parameter) throws Exception {
+    @ValueSource(strings = { "oauth_nonce", "oauth_timestamp", "oauth_signature_method", "oauth_signature" })
+    void rejectsMissingRequiredParameters(String parameter) throws Exception {
         OAuthMessage incomplete = this.messageWithoutParameter("GET", parameter);
         MockHttpRequest request = this.request("GET", URL, null, "");
         request.header(HttpHeaders.AUTHORIZATION, incomplete.getAuthorizationHeader(null));
@@ -538,7 +537,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testRejectsMissingConsumerKey() throws Exception {
+    void rejectsMissingConsumerKey() throws Exception {
         OAuthMessage incomplete = this.messageWithoutParameter("POST", "oauth_consumer_key");
         MockHttpRequest request = this.request("POST", URL, null, "");
         request.header(HttpHeaders.AUTHORIZATION, incomplete.getAuthorizationHeader(null));
@@ -548,7 +547,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testRejectsExpiredTimestamp() throws Exception {
+    void rejectsExpiredTimestamp() throws Exception {
         OAuthMessage message = this.message("GET", URL, List.of());
         OAuthMessage expired = new OAuthMessage("GET", URL, message.getParameters().stream()
             .filter(entry -> !entry.getKey().equals("oauth_timestamp"))
@@ -557,24 +556,24 @@ public class OAuthTest {
         MockHttpRequest request = this.request("GET", URL, null, "");
         this.authorize(request, expired);
 
-        assertThrows(CandlepinException.class, () -> this.auth.getPrincipal(request));
+        assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(request));
         verifyNoInteractions(this.userAuth, this.consumerAuth, this.systemAuth);
     }
 
     @Test
-    public void testRejectsReplayedRequest() throws Exception {
+    void rejectsReplayedRequest() throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         this.authorize(request, this.message("GET", URL, List.of()));
         this.assertSystemPrincipal(request);
 
-        assertThrows(CandlepinException.class, () -> this.auth.getPrincipal(request));
+        assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(request));
         verify(this.systemAuth).getPrincipal(request);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"Basic dXNlcjpwYXNz", "Bearer token"})
-    public void testIgnoresRequestsWithoutOAuthCredentials(String authorization) throws Exception {
+    @ValueSource(strings = { "Basic dXNlcjpwYXNz", "Bearer token" })
+    void ignoresRequestsWithoutOAuthCredentials(String authorization) throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         if (authorization != null) {
             request.header(HttpHeaders.AUTHORIZATION, authorization);
@@ -585,14 +584,14 @@ public class OAuthTest {
     }
 
     @Test
-    public void testIgnoresNullRequest() {
+    void ignoresNullRequest() {
         assertThat(this.auth.getPrincipal(null)).isNull();
         verifyNoInteractions(this.userAuth, this.consumerAuth, this.systemAuth);
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    public void testSelectsUserAuthBeforeConsumerAuth(boolean includeConsumer) throws Exception {
+    @ValueSource(booleans = { false, true })
+    void selectsUserAuthBeforeConsumerAuth(boolean includeConsumer) throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         request.header(TrustedUserAuth.USER_HEADER, "test-user");
         if (includeConsumer) {
@@ -608,7 +607,7 @@ public class OAuthTest {
     }
 
     @Test
-    public void testSelectsConsumerAuthWithEmptyUserHeader() throws Exception {
+    void selectsConsumerAuthWithEmptyUserHeader() throws Exception {
         MockHttpRequest request = this.request("GET", URL, null, "");
         request.header(TrustedUserAuth.USER_HEADER, "");
         request.header(TrustedConsumerAuth.CONSUMER_HEADER, "test-consumer");
@@ -724,16 +723,13 @@ public class OAuthTest {
     }
 
     private void assertUnauthorized(HttpRequest request) {
-        NotAuthorizedException exception = assertThrows(NotAuthorizedException.class,
-            () -> this.auth.getPrincipal(request));
+        NotAuthorizedException exception = assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> this.auth.getPrincipal(request)).actual();
         assertThat(exception.httpReturnCode()).isEqualTo(Status.UNAUTHORIZED);
         verifyNoInteractions(this.userAuth, this.consumerAuth, this.systemAuth);
     }
 
     private void assertMissingParameter(HttpRequest request) {
-        CandlepinException exception = assertThrows(CandlepinException.class,
-            () -> this.auth.getPrincipal(request));
-        assertThat(exception).hasMessageEndingWith("parameter_absent");
+        assertThatThrownBy(() -> this.auth.getPrincipal(request)).isInstanceOf(CandlepinException.class).hasMessageEndingWith("parameter_absent");
         verifyNoInteractions(this.userAuth, this.consumerAuth, this.systemAuth);
     }
 }

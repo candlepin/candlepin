@@ -14,9 +14,7 @@
  */
 package org.candlepin.logging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.config.ConfigurationPrefixes;
 import org.candlepin.config.DevConfig;
@@ -32,20 +30,20 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 
 
-public class LoggingConfiguratorTest {
+class LoggingConfiguratorTest {
     @Test
-    public void configure() {
+    void configure() {
         LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
         Logger l = context.getLogger(LoggingConfiguratorTest.class);
         DevConfig config = TestConfig.custom(Map.of(
             ConfigurationPrefixes.LOGGING_CONFIG_PREFIX + LoggingConfiguratorTest.class.getName(), "DEBUG"
         ));
-        assertNotNull(l);
-        assertNull(l.getLevel());
+        assertThat(l).isNotNull();
+        assertThat(l.getLevel()).isNull();
 
         LoggingConfigurator.init(config);
 
-        assertNotNull(l.getLevel());
-        assertEquals(Level.DEBUG, l.getLevel());
+        assertThat(l.getLevel()).isNotNull();
+        assertThat(l.getLevel()).isEqualTo(Level.DEBUG);
     }
 }

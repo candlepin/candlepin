@@ -17,8 +17,6 @@ package org.candlepin.spec.jobs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertGone;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -62,7 +60,7 @@ import java.util.UUID;
  */
 @Isolated
 @SpecTest
-public class InactiveConsumerCleanerJobSpecTest {
+class InactiveConsumerCleanerJobSpecTest {
 
     private static final String JOB_KEY = "InactiveConsumerCleanerJob";
     private static final int DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS = 397;
@@ -77,7 +75,7 @@ public class InactiveConsumerCleanerJobSpecTest {
     private OwnerDTO owner;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         ApiClient client = ApiClients.admin();
         consumerApi = client.consumers();
         deletedConsumerApi = client.deletedConsumers();
@@ -92,7 +90,7 @@ public class InactiveConsumerCleanerJobSpecTest {
     }
 
     @Test
-    public void shouldDeleteInactiveConsumers() {
+    void shouldDeleteInactiveConsumers() {
         Instant inactiveTime = Instant.now()
             .minus(DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS + 10, ChronoUnit.DAYS);
         Instant activeTime = Instant.now()
@@ -167,11 +165,11 @@ public class InactiveConsumerCleanerJobSpecTest {
 
         // Make sure we have the exact size that we are expecting so that we do not have any extra or missing
         // deletions
-        assertEquals(inactiveConsumers.size(), actual.size());
+        assertThat(actual).hasSize(inactiveConsumers.size());
 
         for (DeletedConsumerDTO deletedConsumer : actual) {
             ConsumerDTO expected = inactiveConsumers.get(deletedConsumer.getConsumerUuid());
-            assertNotNull(expected);
+            assertThat(expected).isNotNull();
 
             assertThat(deletedConsumer)
                 .returns(expected.getUuid(), DeletedConsumerDTO::getConsumerUuid)
@@ -189,7 +187,7 @@ public class InactiveConsumerCleanerJobSpecTest {
     }
 
     @Test
-    public void shouldCreateNewConsumerDeletionRecordWhenConsumerUuidReused() {
+    void shouldCreateNewConsumerDeletionRecordWhenConsumerUuidReused() {
         final String uuid = UUID.randomUUID().toString();
 
         Instant inactiveTime = Instant.now()
@@ -236,7 +234,6 @@ public class InactiveConsumerCleanerJobSpecTest {
             .toList();
 
         assertThat(rowsForUuid)
-            .isNotNull()
             .hasSize(2);
 
         for (DeletedConsumerDTO rec : rowsForUuid) {
@@ -272,10 +269,10 @@ public class InactiveConsumerCleanerJobSpecTest {
     }
 
     private void compareConsumers(ConsumerDTO expected, ConsumerDTO actual) {
-        assertEquals(expected.getId(), actual.getId());
-        assertEquals(expected.getUuid(), actual.getUuid());
-        assertEquals(expected.getName(), actual.getName());
-        assertEquals(expected.getCreated(), actual.getCreated());
+        assertThat(actual.getId()).isEqualTo(expected.getId());
+        assertThat(actual.getUuid()).isEqualTo(expected.getUuid());
+        assertThat(actual.getName()).isEqualTo(expected.getName());
+        assertThat(actual.getCreated()).isEqualTo(expected.getCreated());
     }
 
 }

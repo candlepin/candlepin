@@ -15,16 +15,15 @@
 package org.candlepin.spec.bootstrap.assertions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import org.candlepin.invoker.client.ApiException;
 import org.candlepin.spec.bootstrap.client.request.Response;
 
 import org.assertj.core.api.AbstractThrowableAssert;
-import org.assertj.core.api.AssertionsForClassTypes;
 import org.assertj.core.api.ThrowableAssert;
 
 import java.util.function.Supplier;
-
 
 
 public final class StatusCodeAssertions {
@@ -106,14 +105,13 @@ public final class StatusCodeAssertions {
     }
 
     public static ApiException catchApiException(ThrowableAssert.ThrowingCallable code) {
-        ApiException exception = AssertionsForClassTypes.catchThrowableOfType(code, ApiException.class);
-        assertThat(exception)
+        ApiException exception = catchThrowableOfType(code, ApiException.class);
+        return assertThat(exception)
             .as("Expected ApiException but nothing was thrown")
             .isNotNull()
             .as("Expected successful request")
             // Cause will be empty if we successfully reached the server
-            .hasNoCause();
-        return exception;
+            .hasNoCause().actual();
     }
 
     private static AbstractThrowableAssert<?, ? extends Throwable> assertReturnCode(

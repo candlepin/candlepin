@@ -14,10 +14,9 @@
  */
 package org.candlepin.resteasy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import org.candlepin.config.Configuration;
 import org.candlepin.dto.api.server.v1.ActivationKeyDTO;
@@ -50,9 +49,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import jakarta.ws.rs.core.MediaType;
 
 
-
 @ExtendWith(MockitoExtension.class)
-public class JsonProviderTest {
+class JsonProviderTest {
 
     @Mock
     private Configuration config;
@@ -61,7 +59,7 @@ public class JsonProviderTest {
     private ObjectMapper ourMapper;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         JsonProvider provider = new JsonProvider(config);
         ourMapper = provider.locateMapper(Object.class, MediaType.APPLICATION_JSON_TYPE);
 
@@ -70,13 +68,13 @@ public class JsonProviderTest {
 
     // This tests to see that the ObjectMapper serializes Date objects to the proper format
     @Test
-    public void serializedDateDoesNotIncludeMilliseconds() {
+    void serializedDateDoesNotIncludeMilliseconds() {
         Date now = new Date(); // will be initialized to when it was allocated with millisecond precision
         SimpleDateFormat iso8601WithoutMilliseconds = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ");
         iso8601WithoutMilliseconds.setTimeZone(TimeZone.getTimeZone("UTC"));
         String expectedDate = "\"" + iso8601WithoutMilliseconds.format(now) + "\"";
         String serializedDate = ourMapper.writeValueAsString(now);
-        assertTrue(serializedDate.equals(expectedDate));
+        assertThat(expectedDate).isEqualTo(serializedDate);
     }
 
     /*
@@ -88,7 +86,7 @@ public class JsonProviderTest {
      * For this reason, SimpleDateFormat has been replaced with DateTimeFormatter, which is thread-safe.
      */
     @Test
-    public void canSerializeDatesWithLargeTimestampsConcurrently() {
+    void canSerializeDatesWithLargeTimestampsConcurrently() {
         final AtomicBoolean processingFailure = new AtomicBoolean(false);
         final AtomicBoolean comparisonFailure = new AtomicBoolean(false);
         ExecutorService ex = Executors.newFixedThreadPool(1000);
@@ -103,7 +101,7 @@ public class JsonProviderTest {
                 try {
                     String receivedDate = ourMapper.writeValueAsString(randomDate);
                     try {
-                        assertEquals(expectedDate, receivedDate, "The date was not serialized properly.");
+                        assertThat(receivedDate).as("The date was not serialized properly.").isEqualTo(expectedDate);
                     }
                     catch (AssertionError cf) {
                         cf.printStackTrace();
@@ -143,36 +141,30 @@ public class JsonProviderTest {
     // }
 
     @Test
-    public void testDynamicPropertyFilterExcludeSingleProperty() {
+    void dynamicPropertyFilterExcludeSingleProperty() {
         DynamicFilterData filterData = new DynamicFilterData();
         filterData.excludeAttribute("name");
         ResteasyContext.pushContext(DynamicFilterData.class, filterData);
 
         ActivationKeyDTO keyDTO = new ActivationKeyDTO();
         String serializedKey = "";
-        try {
+        assertDoesNotThrow(() -> {
             serializedKey = ourMapper.writeValueAsString(keyDTO);
-        }
-        catch (JacksonException e) {
-            fail("Serializing ActivationKeyDTO failed!");
-        }
+        }, "Serializing ActivationKeyDTO failed!");
 
         JsonNode akNode = null;
-        try {
+        assertDoesNotThrow(() -> {
             akNode = ObjectMapperFactory.getObjectMapper().readTree(serializedKey);
-        }
-        catch (JacksonException e) {
-            fail("Parsing serialized ActivationKeyDTO failed!");
-        }
+        }, "Parsing serialized ActivationKeyDTO failed!");
 
-        assertTrue(akNode.has("id"), "The 'id' field should NOT have been excluded!");
-        assertTrue(akNode.has("description"), "The 'description' field should NOT have been excluded!");
-        assertTrue(akNode.has("releaseVer"), "The 'releaseVer' field should NOT have been excluded!");
-        assertFalse(akNode.has("name"), "The 'name' field should have been excluded!");
+        assertThat(akNode.has("id")).as("The 'id' field should NOT have been excluded!").isTrue();
+        assertThat(akNode.has("description")).as("The 'description' field should NOT have been excluded!").isTrue();
+        assertThat(akNode.has("releaseVer")).as("The 'releaseVer' field should NOT have been excluded!").isTrue();
+        assertThat(akNode.has("name")).as("The 'name' field should have been excluded!").isFalse();
     }
 
     @Test
-    public void testDynamicPropertyFilterExcludeMultipleProperties() {
+    void dynamicPropertyFilterExcludeMultipleProperties() {
         DynamicFilterData filterData = new DynamicFilterData();
         filterData.excludeAttribute("name");
         filterData.excludeAttribute("addOns");
@@ -181,31 +173,25 @@ public class JsonProviderTest {
 
         ActivationKeyDTO keyDTO = new ActivationKeyDTO();
         String serializedKey = "";
-        try {
+        assertDoesNotThrow(() -> {
             serializedKey = ourMapper.writeValueAsString(keyDTO);
-        }
-        catch (JacksonException e) {
-            fail("Serializing ActivationKeyDTO failed!");
-        }
+        }, "Serializing ActivationKeyDTO failed!");
 
         JsonNode akNode = null;
-        try {
+        assertDoesNotThrow(() -> {
             akNode = ObjectMapperFactory.getObjectMapper().readTree(serializedKey);
-        }
-        catch (JacksonException e) {
-            fail("Parsing serialized ActivationKeyDTO failed!");
-        }
+        }, "Parsing serialized ActivationKeyDTO failed!");
 
-        assertTrue(akNode.has("id"), "The 'id' field should NOT have been excluded!");
-        assertTrue(akNode.has("description"), "The 'description' field should NOT have been excluded!");
-        assertTrue(akNode.has("releaseVer"), "The 'releaseVer' field should NOT have been excluded!");
-        assertFalse(akNode.has("name"), "The 'name' field should have been excluded!");
-        assertFalse(akNode.has("addOns"), "The 'addOns' field should have been excluded!");
-        assertFalse(akNode.has("serviceLevel"), "The 'serviceLevel' field should have been excluded!");
+        assertThat(akNode.has("id")).as("The 'id' field should NOT have been excluded!").isTrue();
+        assertThat(akNode.has("description")).as("The 'description' field should NOT have been excluded!").isTrue();
+        assertThat(akNode.has("releaseVer")).as("The 'releaseVer' field should NOT have been excluded!").isTrue();
+        assertThat(akNode.has("name")).as("The 'name' field should have been excluded!").isFalse();
+        assertThat(akNode.has("addOns")).as("The 'addOns' field should have been excluded!").isFalse();
+        assertThat(akNode.has("serviceLevel")).as("The 'serviceLevel' field should have been excluded!").isFalse();
     }
 
     @Test
-    public void testDynamicPropertyFilterIncludeSingleProperty() {
+    void dynamicPropertyFilterIncludeSingleProperty() {
         DynamicFilterData filterData = new DynamicFilterData();
         filterData.includeAttribute("name");
         filterData.setAllowlistMode(true); // When only includes are set, we should be in allowlist mode
@@ -213,26 +199,20 @@ public class JsonProviderTest {
 
         ActivationKeyDTO keyDTO = new ActivationKeyDTO();
         String serializedKey = "";
-        try {
+        assertDoesNotThrow(() -> {
             serializedKey = ourMapper.writeValueAsString(keyDTO);
-        }
-        catch (JacksonException e) {
-            fail("Serializing ActivationKeyDTO failed!");
-        }
+        }, "Serializing ActivationKeyDTO failed!");
 
         JsonNode akNode = null;
-        try {
+        assertDoesNotThrow(() -> {
             akNode = ObjectMapperFactory.getObjectMapper().readTree(serializedKey);
-        }
-        catch (JacksonException e) {
-            fail("Parsing serialized ActivationKeyDTO failed!");
-        }
-        assertEquals(1, akNode.size());
-        assertTrue(akNode.has("name"), "The 'name' field should have been included!");
+        }, "Parsing serialized ActivationKeyDTO failed!");
+        assertThat(akNode.size()).isOne();
+        assertThat(akNode.has("name")).as("The 'name' field should have been included!").isTrue();
     }
 
     @Test
-    public void testDynamicPropertyFilterIncludeMultipleProperties() {
+    void dynamicPropertyFilterIncludeMultipleProperties() {
         DynamicFilterData filterData = new DynamicFilterData();
         filterData.includeAttribute("name");
         filterData.includeAttribute("releaseVer");
@@ -242,28 +222,22 @@ public class JsonProviderTest {
 
         ActivationKeyDTO keyDTO = new ActivationKeyDTO();
         String serializedKey = "";
-        try {
+        assertDoesNotThrow(() -> {
             serializedKey = ourMapper.writeValueAsString(keyDTO);
-        }
-        catch (JacksonException e) {
-            fail("Serializing ActivationKeyDTO failed!");
-        }
+        }, "Serializing ActivationKeyDTO failed!");
 
         JsonNode akNode = null;
-        try {
+        assertDoesNotThrow(() -> {
             akNode = ObjectMapperFactory.getObjectMapper().readTree(serializedKey);
-        }
-        catch (JacksonException e) {
-            fail("Parsing serialized ActivationKeyDTO failed!");
-        }
-        assertEquals(3, akNode.size());
-        assertTrue(akNode.has("name"), "The 'name' field should have been included!");
-        assertTrue(akNode.has("releaseVer"), "The 'releaseVer' field should have been included!");
-        assertTrue(akNode.has("addOns"), "The 'addOns' field should have been included!");
+        }, "Parsing serialized ActivationKeyDTO failed!");
+        assertThat(akNode.size()).isEqualTo(3);
+        assertThat(akNode.has("name")).as("The 'name' field should have been included!").isTrue();
+        assertThat(akNode.has("releaseVer")).as("The 'releaseVer' field should have been included!").isTrue();
+        assertThat(akNode.has("addOns")).as("The 'addOns' field should have been included!").isTrue();
     }
 
     @Test
-    public void testDynamicPropertyFilterIncludeNestedProperty() {
+    void dynamicPropertyFilterIncludeNestedProperty() {
         DynamicFilterData filterData = new DynamicFilterData();
         filterData.includeAttribute("owner.id");
         filterData.setAllowlistMode(true); // When only includes are set, we should be in allowlist mode
@@ -276,28 +250,22 @@ public class JsonProviderTest {
         keyDTO.setOwner(ownerDTO);
 
         String serializedKey = "";
-        try {
+        assertDoesNotThrow(() -> {
             serializedKey = ourMapper.writeValueAsString(keyDTO);
-        }
-        catch (JacksonException e) {
-            fail("Serializing ActivationKeyDTO failed!");
-        }
+        }, "Serializing ActivationKeyDTO failed!");
 
         JsonNode akNode = null;
-        try {
+        assertDoesNotThrow(() -> {
             akNode = ObjectMapperFactory.getObjectMapper().readTree(serializedKey);
-        }
-        catch (JacksonException e) {
-            fail("Parsing serialized ActivationKeyDTO failed!");
-        }
-        assertEquals(1, akNode.size());
-        assertTrue(akNode.has("owner"), "The 'owner' field should have been included!");
-        assertEquals(1, akNode.get("owner").size());
-        assertTrue(akNode.get("owner").has("id"), "The 'owner.id' field should have been included!");
+        }, "Parsing serialized ActivationKeyDTO failed!");
+        assertThat(akNode.size()).isOne();
+        assertThat(akNode.has("owner")).as("The 'owner' field should have been included!").isTrue();
+        assertThat(akNode.get("owner").size()).isOne();
+        assertThat(akNode.get("owner").has("id")).as("The 'owner.id' field should have been included!").isTrue();
     }
 
     @Test
-    public void testDynamicPropertyFilterIncludeNestedPropertiesOnListElements() {
+    void dynamicPropertyFilterIncludeNestedPropertiesOnListElements() {
         DynamicFilterData filterData = new DynamicFilterData();
         filterData.includeAttribute("owner.id");
         filterData.setAllowlistMode(true); // When only includes are set, we should be in allowlist mode
@@ -315,27 +283,21 @@ public class JsonProviderTest {
         activationKeys.add(keyDTO2);
 
         String serializedKeys = "";
-        try {
+        assertDoesNotThrow(() -> {
             serializedKeys = ourMapper.writeValueAsString(activationKeys);
             System.out.println(serializedKeys);
-        }
-        catch (JacksonException e) {
-            fail("Serializing a list ActivationKeyDTOs failed!");
-        }
+        }, "Serializing a list ActivationKeyDTOs failed!");
 
         JsonNode akNode = null;
-        try {
+        assertDoesNotThrow(() -> {
             akNode = ObjectMapperFactory.getObjectMapper().readTree(serializedKeys);
-        }
-        catch (JacksonException e) {
-            fail("Parsing serialized ActivationKeyDTO list failed!");
-        }
-        assertEquals(2, akNode.size());
-        assertTrue(akNode.get(0).has("owner"), "The 'owner' field should have been included!");
-        assertEquals(1, akNode.get(0).get("owner").size());
-        assertTrue(akNode.get(0).get("owner").has("id"), "The 'owner.id' field should have been included!");
-        assertTrue(akNode.get(1).has("owner"), "The 'owner' field should have been included!");
-        assertEquals(1, akNode.get(1).get("owner").size());
-        assertTrue(akNode.get(1).get("owner").has("id"), "The 'owner.id' field should have been included!");
+        }, "Parsing serialized ActivationKeyDTO list failed!");
+        assertThat(akNode.size()).isEqualTo(2);
+        assertThat(akNode.get(0).has("owner")).as("The 'owner' field should have been included!").isTrue();
+        assertThat(akNode.get(0).get("owner").size()).isOne();
+        assertThat(akNode.get(0).get("owner").has("id")).as("The 'owner.id' field should have been included!").isTrue();
+        assertThat(akNode.get(1).has("owner")).as("The 'owner' field should have been included!").isTrue();
+        assertThat(akNode.get(1).get("owner").size()).isOne();
+        assertThat(akNode.get(1).get("owner").has("id")).as("The 'owner.id' field should have been included!").isTrue();
     }
 }

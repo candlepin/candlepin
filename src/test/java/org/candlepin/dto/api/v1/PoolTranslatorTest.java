@@ -15,9 +15,7 @@
 package org.candlepin.dto.api.v1;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -44,11 +42,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
-
 /**
  * Test suite for the PoolTranslator class.
  */
-public class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, PoolTranslator> {
+class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, PoolTranslator> {
 
     protected PoolTranslator translator = new PoolTranslator();
 
@@ -168,62 +165,62 @@ public class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, Po
     @SuppressWarnings("checkstyle:methodlength")
     protected void verifyOutput(Pool source, PoolDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getType().toString(), dest.getType());
-            assertEquals(source.getActiveSubscription(), dest.getActiveSubscription());
-            assertEquals(source.getQuantity(), dest.getQuantity());
-            assertEquals(source.getStartDate(), Util.toDate(dest.getStartDate()));
-            assertEquals(source.getEndDate(), Util.toDate(dest.getEndDate()));
-            assertEquals(source.getAttributes(), Util.toMap(dest.getAttributes()));
-            assertEquals(source.getRestrictedToUsername(), dest.getRestrictedToUsername());
-            assertEquals(source.getContractNumber(), dest.getContractNumber());
-            assertEquals(source.getAccountNumber(), dest.getAccountNumber());
-            assertEquals(source.getOrderNumber(), dest.getOrderNumber());
-            assertEquals(source.getConsumed(), dest.getConsumed());
-            assertEquals(source.getExported(), dest.getExported());
-            assertEquals(source.getCalculatedAttributes(), dest.getCalculatedAttributes());
-            assertEquals(source.getUpstreamPoolId(), dest.getUpstreamPoolId());
-            assertEquals(source.getUpstreamEntitlementId(), dest.getUpstreamEntitlementId());
-            assertEquals(source.getUpstreamConsumerId(), dest.getUpstreamConsumerId());
-            assertEquals(source.getStackId(), dest.getStackId());
-            assertEquals(source.isStacked(), dest.getStacked());
-            assertEquals(source.getSourceStackId(), dest.getSourceStackId());
-            assertEquals(source.getSubscriptionSubKey(), dest.getSubscriptionSubKey());
-            assertEquals(source.getSubscriptionId(), dest.getSubscriptionId());
-            assertEquals(source.isManaged(), dest.getManaged());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getType()).isEqualTo(source.getType().toString());
+            assertThat(dest.getActiveSubscription()).isEqualTo(source.getActiveSubscription());
+            assertThat(dest.getQuantity()).isEqualTo(source.getQuantity());
+            assertThat(Util.toDate(dest.getStartDate())).isEqualTo(source.getStartDate());
+            assertThat(Util.toDate(dest.getEndDate())).isEqualTo(source.getEndDate());
+            assertThat(Util.toMap(dest.getAttributes())).containsExactlyInAnyOrderEntriesOf(source.getAttributes());
+            assertThat(dest.getRestrictedToUsername()).isEqualTo(source.getRestrictedToUsername());
+            assertThat(dest.getContractNumber()).isEqualTo(source.getContractNumber());
+            assertThat(dest.getAccountNumber()).isEqualTo(source.getAccountNumber());
+            assertThat(dest.getOrderNumber()).isEqualTo(source.getOrderNumber());
+            assertThat(dest.getConsumed()).isEqualTo(source.getConsumed());
+            assertThat(dest.getExported()).isEqualTo(source.getExported());
+            assertThat(dest.getCalculatedAttributes()).containsExactlyInAnyOrderEntriesOf(source.getCalculatedAttributes());
+            assertThat(dest.getUpstreamPoolId()).isEqualTo(source.getUpstreamPoolId());
+            assertThat(dest.getUpstreamEntitlementId()).isEqualTo(source.getUpstreamEntitlementId());
+            assertThat(dest.getUpstreamConsumerId()).isEqualTo(source.getUpstreamConsumerId());
+            assertThat(dest.getStackId()).isEqualTo(source.getStackId());
+            assertThat(dest.getStacked()).isEqualTo(source.isStacked());
+            assertThat(dest.getSourceStackId()).isEqualTo(source.getSourceStackId());
+            assertThat(dest.getSubscriptionSubKey()).isEqualTo(source.getSubscriptionSubKey());
+            assertThat(dest.getSubscriptionId()).isEqualTo(source.getSubscriptionId());
+            assertThat(dest.getManaged()).isEqualTo(source.isManaged());
 
             // Check data originating from the product
             Product srcProduct = source.getProduct();
             Product srcDerived = null;
 
             if (srcProduct != null) {
-                assertEquals(srcProduct.getId(), dest.getProductId());
-                assertEquals(srcProduct.getName(), dest.getProductName());
-                assertEquals(srcProduct.getAttributes(), Util.toMap(dest.getProductAttributes()));
+                assertThat(dest.getProductId()).isEqualTo(srcProduct.getId());
+                assertThat(dest.getProductName()).isEqualTo(srcProduct.getName());
+                assertThat(Util.toMap(dest.getProductAttributes())).containsExactlyInAnyOrderEntriesOf(srcProduct.getAttributes());
 
                 verifyProductCollection(srcProduct.getProvidedProducts(), dest.getProvidedProducts());
 
                 srcDerived = srcProduct.getDerivedProduct();
             }
             else {
-                assertNull(dest.getProductId());
-                assertNull(dest.getProductName());
-                assertNull(dest.getProductAttributes());
+                assertThat(dest.getProductId()).isNull();
+                assertThat(dest.getProductName()).isNull();
+                assertThat(dest.getProductAttributes()).isNull();
 
                 verifyProductCollection(null, dest.getProvidedProducts());
             }
 
             if (srcDerived != null) {
-                assertEquals(srcDerived.getId(), dest.getDerivedProductId());
-                assertEquals(srcDerived.getName(), dest.getDerivedProductName());
-                assertEquals(srcDerived.getAttributes(), Util.toMap(dest.getDerivedProductAttributes()));
+                assertThat(dest.getDerivedProductId()).isEqualTo(srcDerived.getId());
+                assertThat(dest.getDerivedProductName()).isEqualTo(srcDerived.getName());
+                assertThat(Util.toMap(dest.getDerivedProductAttributes())).containsExactlyInAnyOrderEntriesOf(srcDerived.getAttributes());
 
                 verifyProductCollection(srcDerived.getProvidedProducts(), dest.getDerivedProvidedProducts());
             }
             else {
-                assertNull(dest.getDerivedProductId());
-                assertNull(dest.getDerivedProductName());
-                assertNull(dest.getDerivedProductAttributes());
+                assertThat(dest.getDerivedProductId()).isNull();
+                assertThat(dest.getDerivedProductName()).isNull();
+                assertThat(dest.getDerivedProductAttributes()).isNull();
 
                 verifyProductCollection(null, dest.getDerivedProvidedProducts());
             }
@@ -236,11 +233,11 @@ public class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, Po
                 // Source entitlements
                 Entitlement srcSourceEntitlement = source.getSourceEntitlement();
                 if (srcSourceEntitlement != null) {
-                    assertNotNull(dest.getSourceEntitlement());
-                    assertEquals(srcSourceEntitlement.getId(), dest.getSourceEntitlement().getId());
+                    assertThat(dest.getSourceEntitlement()).isNotNull();
+                    assertThat(dest.getSourceEntitlement().getId()).isEqualTo(srcSourceEntitlement.getId());
                 }
                 else {
-                    assertNull(dest.getSourceEntitlement());
+                    assertThat(dest.getSourceEntitlement()).isNull();
                 }
 
                 // Check branding
@@ -250,8 +247,8 @@ public class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, Po
                     for (Branding brandingSource : srcProduct.getBranding()) {
                         for (BrandingDTO brandingDTO : dest.getBranding()) {
 
-                            assertNotNull(brandingDTO);
-                            assertNotNull(brandingDTO.getProductId());
+                            assertThat(brandingDTO).isNotNull();
+                            assertThat(brandingDTO.getProductId()).isNotNull();
 
                             if (brandingDTO.getProductId().equals(brandingSource.getProductId())) {
                                 this.brandingTranslatorTest.verifyOutput(brandingSource, brandingDTO, true);
@@ -260,20 +257,20 @@ public class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, Po
                         }
                     }
 
-                    assertEquals(srcProduct.getBranding().size(), matched);
+                    assertThat(matched).isEqualTo(srcProduct.getBranding().size());
                 }
                 else {
-                    assertNull(dest.getBranding());
+                    assertThat(dest.getBranding()).isNull();
                 }
             }
             else {
-                assertNull(dest.getOwner());
-                assertNull(dest.getSourceEntitlement());
-                assertNull(dest.getBranding());
+                assertThat(dest.getOwner()).isNull();
+                assertThat(dest.getSourceEntitlement()).isNull();
+                assertThat(dest.getBranding()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 
@@ -296,21 +293,21 @@ public class PoolTranslatorTest extends AbstractTranslatorTest<Pool, PoolDTO, Po
             Map<String, ProvidedProductDTO> outProductMap = output.stream()
                 .collect(Collectors.toMap(ProvidedProductDTO::getProductId, Function.identity()));
 
-            assertEquals(srcProductMap.keySet(), outProductMap.keySet());
+            assertThat(outProductMap.keySet()).isEqualTo(srcProductMap.keySet());
 
             for (String id : srcProductMap.keySet()) {
                 Product srcProduct = srcProductMap.get(id);
                 ProvidedProductDTO outProduct = outProductMap.get(id);
 
-                assertNotNull(srcProduct);
-                assertNotNull(outProduct);
+                assertThat(srcProduct).isNotNull();
+                assertThat(outProduct).isNotNull();
 
-                assertEquals(srcProduct.getId(), outProduct.getProductId());
-                assertEquals(srcProduct.getName(), outProduct.getProductName());
+                assertThat(outProduct.getProductId()).isEqualTo(srcProduct.getId());
+                assertThat(outProduct.getProductName()).isEqualTo(srcProduct.getName());
             }
         }
         else {
-            assertNull(output);
+            assertThat(output).isNull();
         }
     }
 }

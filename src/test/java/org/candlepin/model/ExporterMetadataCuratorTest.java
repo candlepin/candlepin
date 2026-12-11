@@ -14,9 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 
@@ -27,81 +25,80 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import java.util.Date;
 
 
-
 /**
  * ExporterMetadataCuratorTest
  */
-public class ExporterMetadataCuratorTest extends DatabaseTestFixture {
+class ExporterMetadataCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void testCreation() {
+    void creation() {
         ExporterMetadata em = new ExporterMetadata();
         em.setType(ExporterMetadata.TYPE_SYSTEM);
         em.setExported(new Date());
-        assertNull(em.getId());
+        assertThat(em.getId()).isNull();
         ExporterMetadata emdb = exporterMetadataCurator.create(em);
-        assertNotNull(emdb);
-        assertNotNull(emdb.getId());
-        assertNull(emdb.getOwner());
+        assertThat(emdb).isNotNull();
+        assertThat(emdb.getId()).isNotNull();
+        assertThat(emdb.getOwner()).isNull();
     }
 
     @Test
-    public void testLookup() {
+    void lookup() {
         ExporterMetadata em = new ExporterMetadata();
         em.setType(ExporterMetadata.TYPE_SYSTEM);
         em.setExported(new Date());
-        assertNull(em.getId());
+        assertThat(em.getId()).isNull();
         ExporterMetadata emdb = exporterMetadataCurator.create(em);
         ExporterMetadata emfound = exporterMetadataCurator.get(emdb.getId());
-        assertNotNull(emfound);
-        assertNotNull(emfound.getId());
-        assertEquals(emdb.getId(), emfound.getId());
+        assertThat(emfound).isNotNull();
+        assertThat(emfound.getId()).isNotNull();
+        assertThat(emfound.getId()).isEqualTo(emdb.getId());
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void getByTypeWithInvalidType(String type) {
-        assertNull(exporterMetadataCurator.getByType(type));
+    void getByTypeWithInvalidType(String type) {
+        assertThat(exporterMetadataCurator.getByType(type)).isNull();
     }
 
     @Test
-    public void getByType() {
+    void getByType() {
         ExporterMetadata em = new ExporterMetadata();
         em.setType(ExporterMetadata.TYPE_SYSTEM);
         em.setExported(new Date());
-        assertNull(em.getId());
+        assertThat(em.getId()).isNull();
         ExporterMetadata emdb = exporterMetadataCurator.create(em);
 
-        assertNull(exporterMetadataCurator.getByType(ExporterMetadata.TYPE_PER_USER));
-        assertEquals(emdb, exporterMetadataCurator.getByType(ExporterMetadata.TYPE_SYSTEM));
+        assertThat(exporterMetadataCurator.getByType(ExporterMetadata.TYPE_PER_USER)).isNull();
+        assertThat(exporterMetadataCurator.getByType(ExporterMetadata.TYPE_SYSTEM)).isEqualTo(emdb);
     }
 
     @Test
-    public void setOwner() {
+    void setOwner() {
         ExporterMetadata em = new ExporterMetadata();
         em.setType(ExporterMetadata.TYPE_PER_USER);
         em.setExported(new Date());
         em.setOwner(createOwner());
         ExporterMetadata emdb = exporterMetadataCurator.create(em);
-        assertNotNull(emdb);
-        assertNotNull(emdb.getOwner());
-        assertNotNull(emdb.getOwner().getId());
+        assertThat(emdb).isNotNull();
+        assertThat(emdb.getOwner()).isNotNull();
+        assertThat(emdb.getOwner().getId()).isNotNull();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void getByTypeAndOwnerWithInvalidType(String type) {
+    void getByTypeAndOwnerWithInvalidType(String type) {
         Owner owner = createOwner();
-        assertNull(exporterMetadataCurator.getByTypeAndOwner(type, owner));
+        assertThat(exporterMetadataCurator.getByTypeAndOwner(type, owner)).isNull();
     }
 
     @Test
-    public void getByTypeAndOwnerWithNullOwner() {
-        assertNull(exporterMetadataCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, null));
+    void getByTypeAndOwnerWithNullOwner() {
+        assertThat(exporterMetadataCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, null)).isNull();
     }
 
     @Test
-    public void getByTypeAndOwner() {
+    void getByTypeAndOwner() {
         ExporterMetadata em = new ExporterMetadata();
         Owner owner = createOwner();
         em.setType(ExporterMetadata.TYPE_PER_USER);
@@ -115,12 +112,12 @@ public class ExporterMetadataCuratorTest extends DatabaseTestFixture {
         differentTypeMetadata.setOwner(owner);
         exporterMetadataCurator.create(em);
 
-        assertEquals(emdb, exporterMetadataCurator.getByTypeAndOwner(
-            ExporterMetadata.TYPE_PER_USER, owner));
+        assertThat(exporterMetadataCurator.getByTypeAndOwner(
+            ExporterMetadata.TYPE_PER_USER, owner)).isEqualTo(emdb);
 
         // Owner with no exporter metadata
         Owner owner2 = createOwner();
-        assertNull(exporterMetadataCurator
-            .getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner2));
+        assertThat(exporterMetadataCurator
+            .getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner2)).isNull();
     }
 }

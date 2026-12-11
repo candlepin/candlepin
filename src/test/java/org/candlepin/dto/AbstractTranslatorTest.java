@@ -14,15 +14,13 @@
  */
 package org.candlepin.dto;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 
 
 /**
@@ -69,64 +67,64 @@ public abstract class AbstractTranslatorTest<S, D, T extends ObjectTranslator<S,
     protected abstract void verifyOutput(S source, D dest, boolean childrenGenerated);
 
     @Test
-    public void testTranslate() {
+    public void translate() {
         D dto = (D) this.translator.translate(this.source);
         this.verifyOutput(this.source, dto, false);
     }
 
     @Test
-    public void testTranslateWithNullSource() {
+    public void translateWithNullSource() {
         D dto = (D) this.translator.translate(null);
-        assertNull(dto);
+        assertThat(dto).isNull();
     }
 
     @Test
-    public void testTranslateWithModelTranslator() {
+    public void translateWithModelTranslator() {
         D dto = (D) this.translator.translate(this.modelTranslator, this.source);
         this.verifyOutput(this.source, dto, true);
     }
 
     @Test
-    public void testTranslateWithModelTranslatorAndNullSource() {
+    public void translateWithModelTranslatorAndNullSource() {
         D dto = (D) this.translator.translate(this.modelTranslator, null);
-        assertNull(dto);
+        assertThat(dto).isNull();
     }
 
     @Test
-    public void testPopulate() {
+    public void populate() {
         D dto = (D) this.translator.populate(this.source, this.dest);
-        assertSame(dto, this.dest);
+        assertThat(this.dest).isSameAs(dto);
         this.verifyOutput(this.source, this.dest, false);
     }
 
     @Test
-    public void testPopulateWithNullSource() {
-        assertThrows(IllegalArgumentException.class, ()->
+    public void populateWithNullSource() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             this.translator.populate(null, this.dest));
     }
 
     @Test
-    public void testPopulateWithNullDestination() {
-        assertThrows(IllegalArgumentException.class, ()->
+    public void populateWithNullDestination() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             this.translator.populate(this.source, null));
     }
 
     @Test
-    public void testPopulateWithModelTranslator() {
+    public void populateWithModelTranslator() {
         D dto = (D) this.translator.populate(this.modelTranslator, this.source, this.dest);
-        assertSame(dto, this.dest);
+        assertThat(this.dest).isSameAs(dto);
         this.verifyOutput(this.source, this.dest, true);
     }
 
     @Test
-    public void testPopulateWithModelTranslatorAndNullSource() {
-        assertThrows(IllegalArgumentException.class, ()->
+    public void populateWithModelTranslatorAndNullSource() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             this.translator.populate(this.modelTranslator, null, this.dest));
     }
 
     @Test
-    public void testPopulateWithModelTranslatorAndNullDestination() {
-        assertThrows(IllegalArgumentException.class, ()->
+    public void populateWithModelTranslatorAndNullDestination() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             this.translator.populate(this.modelTranslator, this.source, null));
     }
 }

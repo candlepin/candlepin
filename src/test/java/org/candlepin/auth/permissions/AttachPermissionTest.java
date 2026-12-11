@@ -14,8 +14,7 @@
  */
 package org.candlepin.auth.permissions;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.SubResource;
@@ -26,13 +25,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class AttachPermissionTest {
+class AttachPermissionTest {
 
     private AttachPermission perm;
     private Owner owner;
 
     @BeforeEach
-    public void init() {
+    void init() {
         owner = new Owner()
             .setKey("ownerkey")
             .setDisplayName("My Org");
@@ -41,42 +40,42 @@ public class AttachPermissionTest {
     }
 
     @Test
-    public void allowsGetPool() {
+    void allowsGetPool() {
         Pool p = new Pool();
         p.setOwner(owner);
-        assertTrue(perm.canAccess(p, SubResource.NONE, Access.READ_ONLY));
+        assertThat(perm.canAccess(p, SubResource.NONE, Access.READ_ONLY)).isTrue();
     }
 
     @Test
-    public void blocksModifyPool() {
+    void blocksModifyPool() {
         Pool p = new Pool();
         p.setOwner(owner);
-        assertFalse(perm.canAccess(p, SubResource.NONE, Access.ALL));
+        assertThat(perm.canAccess(p, SubResource.NONE, Access.ALL)).isFalse();
     }
 
     @Test
-    public void allowsBindToOrgPools() {
+    void allowsBindToOrgPools() {
         Pool p = new Pool();
         p.setOwner(owner);
-        assertTrue(perm.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE));
+        assertThat(perm.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE)).isTrue();
     }
 
     @Test
-    public void blocksBindToOtherOrgPools() {
+    void blocksBindToOtherOrgPools() {
         Pool p = new Pool();
         Owner owner2 = new Owner()
             .setKey("someother")
             .setDisplayName("whatever");
 
         p.setOwner(owner2);
-        assertFalse(perm.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE));
+        assertThat(perm.canAccess(p, SubResource.ENTITLEMENTS, Access.CREATE)).isFalse();
     }
 
     @Test
-    public void blocksListEntitlementsInOrgPools() {
+    void blocksListEntitlementsInOrgPools() {
         Pool p = new Pool();
         p.setOwner(owner);
-        assertFalse(perm.canAccess(owner, SubResource.ENTITLEMENTS, Access.READ_ONLY));
+        assertThat(perm.canAccess(owner, SubResource.ENTITLEMENTS, Access.READ_ONLY)).isFalse();
     }
 
 }

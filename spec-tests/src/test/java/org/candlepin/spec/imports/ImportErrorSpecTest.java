@@ -16,7 +16,6 @@ package org.candlepin.spec.imports;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -72,7 +71,7 @@ import java.util.zip.ZipOutputStream;
 @OnlyInStandalone
 @Isolated("Manifest imports update global distributor versions and rules")
 @Execution(ExecutionMode.SAME_THREAD)
-public class ImportErrorSpecTest {
+class ImportErrorSpecTest {
     private static Stream<Arguments> capabilitiesSource() {
         return CryptoCapabilities.getSupportedCapabilities()
             .stream()
@@ -82,7 +81,7 @@ public class ImportErrorSpecTest {
     private static ApiClient adminClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -99,7 +98,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldReturnCorrectErrorStatusMessageOnADuplicateImport(
+    void shouldReturnCorrectErrorStatusMessageOnADuplicateImport(
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -131,7 +130,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldAllowForcingTheSameManifest(CryptographicCapabilitiesDTO capabilities)
+    void shouldAllowForcingTheSameManifest(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -163,7 +162,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldNotAllowImportingAnOldManifest(CryptographicCapabilitiesDTO capabilities)
+    void shouldNotAllowImportingAnOldManifest(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -200,7 +199,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldAllowImportingOlderManifestsIntoAnotherOwner(CryptographicCapabilitiesDTO capabilities)
+    void shouldAllowImportingOlderManifestsIntoAnotherOwner(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
@@ -239,7 +238,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldReturnConflictWhenImportingManifestFromDifferentSubscriptionManagementApplication(
+    void shouldReturnConflictWhenImportingManifestFromDifferentSubscriptionManagementApplication(
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -269,7 +268,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldAllowForcingManifestFromDifferentSubscriptionManagementApplication(
+    void shouldAllowForcingManifestFromDifferentSubscriptionManagementApplication(
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -334,12 +333,12 @@ public class ImportErrorSpecTest {
 
         // The upstream consumer UUID after importing the second manifest should no longer match the
         // upstream consumer UUID of the first manifest.
-        assertNotEquals(upstreamConsumerUuid1, upstreamConsumerUuid2);
+        assertThat(upstreamConsumerUuid2).isNotEqualTo(upstreamConsumerUuid1);
     }
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldReturnBadRequestWhenImportingManifestInUseByAnotherOwner(
+    void shouldReturnBadRequestWhenImportingManifestInUseByAnotherOwner(
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
@@ -367,7 +366,7 @@ public class ImportErrorSpecTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "", "invalid" })
-    public void shouldFailImportWithInvalidSignature(String signature) throws Exception {
+    void shouldFailImportWithInvalidSignature(String signature) throws Exception {
         CryptographicCapabilitiesDTO capabilities = CryptoCapabilities.rsa();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
@@ -397,7 +396,7 @@ public class ImportErrorSpecTest {
     }
 
     @Test
-    public void shouldFailImportWithUntrustedCertificate() throws Exception {
+    void shouldFailImportWithUntrustedCertificate() throws Exception {
         CryptographicCapabilitiesDTO capabilities = CryptoCapabilities.rsa();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 

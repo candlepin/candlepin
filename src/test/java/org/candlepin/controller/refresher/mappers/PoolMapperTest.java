@@ -14,9 +14,8 @@
  */
 package org.candlepin.controller.refresher.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Owner;
 import org.candlepin.model.Pool;
@@ -33,9 +32,8 @@ import java.util.List;
 import java.util.Map;
 
 
-
 @ExtendWith(MockitoExtension.class)
-public class PoolMapperTest extends AbstractEntityMapperTest<Pool, SubscriptionInfo> {
+class PoolMapperTest extends AbstractEntityMapperTest<Pool, SubscriptionInfo> {
 
     /** Used to ensure generated instances have some differences between them */
     private static int generatedEntityCount = 0;
@@ -73,21 +71,21 @@ public class PoolMapperTest extends AbstractEntityMapperTest<Pool, SubscriptionI
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddExistingEntityWithNullOrEmptyEntityId(String entityId) {
+    void addExistingEntityWithNullOrEmptyEntityId(String entityId) {
         Owner owner = TestUtil.createOwner();
         Pool entity = this.buildLocalEntity(owner, entityId);
 
         EntityMapper<Pool, SubscriptionInfo> mapper = this.buildEntityMapper();
-        assertThrows(IllegalArgumentException.class, () -> mapper.addExistingEntity(entity));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addExistingEntity(entity));
 
         Map<String, Pool> map = mapper.getExistingEntities();
-        assertNotNull(map);
-        assertTrue(map.isEmpty());
+        assertThat(map).isNotNull();
+        assertThat(map).isEmpty();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddExistingEntitiesFailsWithNullOrEmptyEntityIds(String entityId) {
+    void addExistingEntitiesFailsWithNullOrEmptyEntityIds(String entityId) {
         Owner owner = TestUtil.createOwner();
         Pool entity1 = this.buildLocalEntity(owner, "test_id-1");
         Pool entity2 = this.buildLocalEntity(owner, "test_id-2");
@@ -97,7 +95,7 @@ public class PoolMapperTest extends AbstractEntityMapperTest<Pool, SubscriptionI
         EntityMapper<Pool, SubscriptionInfo> mapper = this.buildEntityMapper();
         Collection<Pool> input = List.of(entity1, badEntity, entity2, badEntity, entity3);
 
-        assertThrows(IllegalArgumentException.class, () -> mapper.addExistingEntities(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> mapper.addExistingEntities(input));
     }
 
 }

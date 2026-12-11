@@ -14,8 +14,7 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -44,7 +43,7 @@ import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.FeatureContext;
 
 @ExtendWith(MockitoExtension.class)
-public class AuthorizationFeatureTest {
+class AuthorizationFeatureTest {
     Injector injector;
 
     public static class FakeResource {
@@ -103,7 +102,7 @@ public class AuthorizationFeatureTest {
     private AuthorizationFeature authorizationFeature;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         injector = Guice.createInjector(getGuiceOverrideModule());
         MethodLocator methodLocator = new MethodLocator(injector);
         methodLocator.init();
@@ -113,7 +112,7 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testConfigureWithSecurityHole() throws Exception {
+    void configureWithSecurityHole() throws Exception {
         Method m = FakeResource.class.getMethod("methodWithSecurityHole", String.class);
 
         when(resourceInfo.getResourceMethod()).thenReturn(m);
@@ -123,7 +122,7 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testConfigureWithSuperAdminMethod() throws Exception {
+    void configureWithSuperAdminMethod() throws Exception {
         Method m = FakeResource.class.getMethod("superAdminOnlyMethod", String.class);
 
         when(resourceInfo.getResourceMethod()).thenReturn(m);
@@ -133,7 +132,7 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testConfigureWithVerifyAnnotation() throws Exception {
+    void configureWithVerifyAnnotation() throws Exception {
         Method m = FakeResource.class.getMethod("methodWithVerify", String.class);
 
         when(resourceInfo.getResourceMethod()).thenReturn(m);
@@ -143,23 +142,23 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testVerifyIsNotSuperAdminOnly() throws Exception {
+    void verifyIsNotSuperAdminOnly() throws Exception {
         Method m = FakeResource.class.getMethod("methodWithVerify", String.class);
         boolean isSuperAdminOnly = authorizationFeature.isSuperAdminOnly(m);
 
-        assertFalse(isSuperAdminOnly);
+        assertThat(isSuperAdminOnly).isFalse();
     }
 
     @Test
-    public void testIsSuperAdminOnly() throws Exception {
+    void isSuperAdminOnly() throws Exception {
         Method m = FakeResource.class.getMethod("superAdminOnlyMethod", String.class);
         boolean isSuperAdminOnly = authorizationFeature.isSuperAdminOnly(m);
 
-        assertTrue(isSuperAdminOnly);
+        assertThat(isSuperAdminOnly).isTrue();
     }
 
     @Test
-    public void testConfigureSpecFirstWithSecurityHole() throws Exception {
+    void configureSpecFirstWithSecurityHole() throws Exception {
         Method m = FakeApi.class.getMethod("methodWithSecurityHole", String.class);
 
         when(resourceInfo.getResourceMethod()).thenReturn(m);
@@ -169,7 +168,7 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testConfigureSpecFirstWithSuperAdminMethod() throws Exception {
+    void configureSpecFirstWithSuperAdminMethod() throws Exception {
         Method m = FakeApi.class.getMethod("superAdminOnlyMethod", String.class);
 
         when(resourceInfo.getResourceMethod()).thenReturn(m);
@@ -179,7 +178,7 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testConfigureSpecFirstWithVerifyAnnotation() throws Exception {
+    void configureSpecFirstWithVerifyAnnotation() throws Exception {
         Method m = FakeApi.class.getMethod("methodWithVerify", String.class);
 
         when(resourceInfo.getResourceMethod()).thenReturn(m);
@@ -189,19 +188,19 @@ public class AuthorizationFeatureTest {
     }
 
     @Test
-    public void testSpecFirstVerifyIsNotSuperAdminOnly() throws Exception {
+    void specFirstVerifyIsNotSuperAdminOnly() throws Exception {
         Method m = FakeApi.class.getMethod("methodWithVerify", String.class);
         boolean isSuperAdminOnly = authorizationFeature.isSuperAdminOnly(m);
 
-        assertFalse(isSuperAdminOnly);
+        assertThat(isSuperAdminOnly).isFalse();
     }
 
     @Test
-    public void testSpecFirstIsSuperAdminOnly() throws Exception {
+    void specFirstIsSuperAdminOnly() throws Exception {
         Method m = FakeApi.class.getMethod("superAdminOnlyMethod", String.class);
         boolean isSuperAdminOnly = authorizationFeature.isSuperAdminOnly(m);
 
-        assertTrue(isSuperAdminOnly);
+        assertThat(isSuperAdminOnly).isTrue();
     }
 
     protected Module getGuiceOverrideModule() {

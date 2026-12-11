@@ -14,9 +14,8 @@
  */
 package org.candlepin.async;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -53,7 +52,7 @@ import org.mockito.ArgumentCaptor;
 import tools.jackson.databind.ObjectMapper;
 
 
-public class JobMessageReceiverTest {
+class JobMessageReceiverTest {
 
     private JobManager jobManager;
     private DevConfig config;
@@ -67,7 +66,7 @@ public class JobMessageReceiverTest {
     private ThreadLocal<CPMMessageListener> listenerContainer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         this.config = TestConfig.defaults();
         this.jobManager = mock(JobManager.class);
         this.unitOfWork = mock(UnitOfWork.class);
@@ -150,22 +149,22 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testReceiveAddressCannotBeNull() {
+    void receiveAddressCannotBeNull() {
         this.config.clearProperty(ConfigProperties.ASYNC_JOBS_RECEIVE_ADDRESS);
 
-        assertThrows(ConfigurationException.class, () -> new JobMessageReceiver(
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() -> new JobMessageReceiver(
             this.config, this.cpmSessionFactory, this.mapper, this.unitOfWork));
     }
 
     @Test
-    public void testReceiveAddressCannotBeEmpty() {
+    void receiveAddressCannotBeEmpty() {
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_RECEIVE_ADDRESS, "");
 
-        assertThrows(ConfigurationException.class, this::buildJobMessageReceiver);
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(this::buildJobMessageReceiver);
     }
 
     @Test
-    public void testCreatesConsumersListeningOnConfiguredQueue() throws Exception {
+    void createsConsumersListeningOnConfiguredQueue() throws Exception {
         String queue = TestUtil.randomString("test_queue");
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_RECEIVE_ADDRESS, queue);
 
@@ -176,12 +175,12 @@ public class JobMessageReceiverTest {
         verify(this.session).createConsumer(captor.capture());
 
         CPMConsumerConfig config = captor.getValue();
-        assertNotNull(config);
-        assertEquals(queue, config.getQueue());
+        assertThat(config).isNotNull();
+        assertThat(config.getQueue()).isEqualTo(queue);
     }
 
     @Test
-    public void testCreatesConsumersUsingConfiguredFilter() throws Exception {
+    void createsConsumersUsingConfiguredFilter() throws Exception {
         String filter = TestUtil.randomString("test_filter");
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_RECEIVE_FILTER, filter);
 
@@ -192,16 +191,16 @@ public class JobMessageReceiverTest {
         verify(this.session).createConsumer(captor.capture());
 
         CPMConsumerConfig config = captor.getValue();
-        assertNotNull(config);
-        assertEquals(filter, config.getMessageFilter());
+        assertThat(config).isNotNull();
+        assertThat(config.getMessageFilter()).isEqualTo(filter);
     }
 
     @Test
-    public void testMessageAckAndSessionCommitOnSuccess() throws Exception {
+    void messageAckAndSessionCommitOnSuccess() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         listener.handleMessage(this.session, this.consumer, message);
 
@@ -214,11 +213,11 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageCommitOnJobExecutionException() throws Exception {
+    void messageCommitOnJobExecutionException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         doThrow(new JobExecutionException()).when(this.jobManager).executeJob(any(JobMessage.class));
 
@@ -233,11 +232,11 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageCommitOnTerminalJobStateManagementException() throws Exception {
+    void messageCommitOnTerminalJobStateManagementException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         JobStateManagementException exception = new JobStateManagementException(new AsyncJobStatus(),
             JobState.RUNNING, JobState.FAILED, true);
@@ -255,11 +254,11 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageRollbackOnNonTerminalJobStateManagementException() throws Exception {
+    void messageRollbackOnNonTerminalJobStateManagementException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         JobStateManagementException exception = new JobStateManagementException(new AsyncJobStatus(),
             JobState.RUNNING, JobState.FAILED_WITH_RETRY, false);
@@ -277,11 +276,11 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageRollbackOnMessageDispatchException() throws Exception {
+    void messageRollbackOnMessageDispatchException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         doThrow(new JobMessageDispatchException()).when(this.jobManager).executeJob(any(JobMessage.class));
 
@@ -296,11 +295,11 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageCommitOnTerminalJobException() throws Exception {
+    void messageCommitOnTerminalJobException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         doThrow(new JobException(true)).when(this.jobManager).executeJob(any(JobMessage.class));
 
@@ -315,11 +314,11 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageRollbackOnNonTerminalJobException() throws Exception {
+    void messageRollbackOnNonTerminalJobException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         doThrow(new JobException(false)).when(this.jobManager).executeJob(any(JobMessage.class));
 
@@ -334,7 +333,7 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testMessageRollbackOnMessageProcessingException() throws Exception {
+    void messageRollbackOnMessageProcessingException() throws Exception {
         CPMMessage message = this.createCPMMessage("test_id", "test_key");
 
         this.mapper = mock(ObjectMapper.class);
@@ -342,7 +341,7 @@ public class JobMessageReceiverTest {
 
         this.buildJobMessageReceiver();
         CPMMessageListener listener = this.listenerContainer.get();
-        assertNotNull(listener);
+        assertThat(listener).isNotNull();
 
         listener.handleMessage(this.session, this.consumer, message);
 
@@ -355,7 +354,7 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testStartWithClosedAndOpenSessions() throws Exception {
+    void startWithClosedAndOpenSessions() throws Exception {
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_THREADS, "3");
 
         CPMSession initialSession1 = createMockCPMSession(createMockCPMConsumer(new ThreadLocal<>()));
@@ -383,7 +382,7 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testStartWithCPMExceptionWhenCreatingSession() throws Exception {
+    void startWithCPMExceptionWhenCreatingSession() throws Exception {
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_THREADS, "3");
 
         CPMSession initialSession1 = createMockCPMSession(createMockCPMConsumer(new ThreadLocal<>()));
@@ -404,7 +403,7 @@ public class JobMessageReceiverTest {
 
         JobMessageReceiver receiver = buildJobMessageReceiver();
 
-        assertThrows(JobException.class, () -> receiver.start());
+        assertThatExceptionOfType(JobException.class).isThrownBy(() -> receiver.start());
         // We should only start the first session
         verify(recreatedSession1).start();
 
@@ -427,7 +426,7 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testStartShouldStartAnOpenSession() throws Exception {
+    void startShouldStartAnOpenSession() throws Exception {
         this.config.setProperty(ConfigProperties.ASYNC_JOBS_THREADS, "1");
 
         CPMSession session = createMockCPMSession(createMockCPMConsumer(new ThreadLocal<>()));
@@ -441,7 +440,7 @@ public class JobMessageReceiverTest {
     }
 
     @Test
-    public void testStartWhenNotSuspended() throws Exception {
+    void startWhenNotSuspended() throws Exception {
         CPMSession session = createMockCPMSession(createMockCPMConsumer(new ThreadLocal<>()));
         doReturn(true).when(session).isClosed();
         doReturn(session).when(this.cpmSessionFactory).createSession(any(CPMSessionConfig.class));

@@ -29,7 +29,7 @@ import org.candlepin.test.CryptoUtil;
 /**
  * PKR test suite for the Bouncy Castle security provider
  */
-public class BouncyCastleCryptoManagerTest extends CryptoManagerTest {
+class BouncyCastleCryptoManagerTest extends CryptoManagerTest {
 
     private static final BouncyCastleSecurityProvider SECURITY_PROVIDER_PROVIDER =
         new BouncyCastleSecurityProvider();

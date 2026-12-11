@@ -14,7 +14,7 @@
  */
 package org.candlepin.spec.owners;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.api.client.v1.OwnerDTO;
 import org.candlepin.dto.api.client.v1.UserDTO;
@@ -32,10 +32,10 @@ import org.junit.jupiter.api.Test;
 import java.util.Set;
 
 @SpecTest
-public class OwnerResourceCountingFeatureSpecTest {
+class OwnerResourceCountingFeatureSpecTest {
 
     @Test
-    public void shouldCountAllConsumersOfGivenOwner() throws ApiException {
+    void shouldCountAllConsumersOfGivenOwner() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -43,18 +43,18 @@ public class OwnerResourceCountingFeatureSpecTest {
         userClient.consumers().createConsumer(Consumers.random(owner));
         userClient.consumers().createConsumer(Consumers.random(owner));
         Integer count = userClient.owners().countConsumers(owner.getKey(), null, null, null, null);
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         OwnerDTO otherOwner = createOwner(adminClient);
         ApiClient otherUserClient = createUserClient(adminClient, otherOwner);
 
         otherUserClient.consumers().createConsumer(Consumers.random(otherOwner));
         count = adminClient.owners().countConsumers(otherOwner.getKey(), null, null, null, null);
-        assertEquals(1, count);
+        assertThat(count).isOne();
     }
 
     @Test
-    public void shouldCountOnlyConsumersSpecifiedByTypeLabel() throws ApiException {
+    void shouldCountOnlyConsumersSpecifiedByTypeLabel() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -64,11 +64,11 @@ public class OwnerResourceCountingFeatureSpecTest {
 
         Integer count = userClient.owners().countConsumers(
             owner.getKey(), null, Set.of("system"), null, null);
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         count = userClient.owners().countConsumers(
             owner.getKey(), null, Set.of("system", "hypervisor"), null, null);
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
     }
 
     private static ApiClient createUserClient(ApiClient client, OwnerDTO owner) throws ApiException {

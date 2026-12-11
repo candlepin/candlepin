@@ -41,7 +41,7 @@ import java.util.List;
 
 
 @SpecTest
-public class EnvironmentContentOverrideSpecTest {
+class EnvironmentContentOverrideSpecTest {
 
     private ListAssert<ContentOverrideDTO> assertEnvironmentContentOverrides(ApiClient client,
         EnvironmentDTO environment) {
@@ -61,7 +61,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingConsumerContentOverrides() throws Exception {
+    void shouldPopulateGeneratedFieldsWhenCreatingConsumerContentOverrides() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -90,7 +90,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowCreatingEnvironmentContentOverrides() throws Exception {
+    void shouldAllowCreatingEnvironmentContentOverrides() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -141,7 +141,7 @@ public class EnvironmentContentOverrideSpecTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldThrowBadRequestOnCreationWithNullOrEmptyLabel(String label) {
+    void shouldThrowBadRequestOnCreationWithNullOrEmptyLabel(String label) {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -154,13 +154,12 @@ public class EnvironmentContentOverrideSpecTest {
             .putEnvironmentContentOverrides(environment.getId(), List.of(co1, co2, co3)));
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldThrowBadRequestOnCreationWithNullOrEmptyAttribute(String attrib) {
+    void shouldThrowBadRequestOnCreationWithNullOrEmptyAttribute(String attrib) {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -173,13 +172,12 @@ public class EnvironmentContentOverrideSpecTest {
             .putEnvironmentContentOverrides(environment.getId(), List.of(co1, co2, co3)));
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldThrowBadRequestOnCreationWithNullOrEmptyValue(String value) {
+    void shouldThrowBadRequestOnCreationWithNullOrEmptyValue(String value) {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -192,12 +190,11 @@ public class EnvironmentContentOverrideSpecTest {
             .putEnvironmentContentOverrides(environment.getId(), List.of(co1, co2, co3)));
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void shouldThrowNotFoundExceptionWithInvalidEnvironmentIdOnFetch() {
+    void shouldThrowNotFoundExceptionWithInvalidEnvironmentIdOnFetch() {
         ApiClient adminClient = ApiClients.admin();
 
         assertNotFound(() -> adminClient.environments()
@@ -205,7 +202,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingEnvironmentContentOverrides() throws Exception {
+    void shouldAllowUpdatingEnvironmentContentOverrides() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -256,7 +253,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldNotShareContentOverridesBetweenEnvironments() {
+    void shouldNotShareContentOverridesBetweenEnvironments() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
@@ -319,8 +316,8 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"name", "NAME", "NAme", "label", "LABEL", "LaBeL"})
-    public void shouldRejectChangesForProtectedAttributes(String attribute) {
+    @ValueSource(strings = { "name", "NAME", "NAme", "label", "LABEL", "LaBeL" })
+    void shouldRejectChangesForProtectedAttributes(String attribute) {
         ApiClient adminClient = ApiClients.admin();
 
         EnvironmentDTO environment = this.createEnvironment(adminClient);
@@ -331,13 +328,12 @@ public class EnvironmentContentOverrideSpecTest {
             .putEnvironmentContentOverrides(environment.getId(), List.of(override)));
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"name", "NAME", "NAme", "label", "LABEL", "LaBeL"})
-    public void shouldRejectAllChangesIfAnyOverrideContainsProtectedAttributes(String attribute) {
+    @ValueSource(strings = { "name", "NAME", "NAme", "label", "LABEL", "LaBeL" })
+    void shouldRejectAllChangesIfAnyOverrideContainsProtectedAttributes(String attribute) {
         ApiClient adminClient = ApiClients.admin();
 
         EnvironmentDTO environment = this.createEnvironment(adminClient);
@@ -349,12 +345,11 @@ public class EnvironmentContentOverrideSpecTest {
             .putEnvironmentContentOverrides(environment.getId(), List.of(co1, co2, co3)));
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void shouldUpdateContentOverrideValueForAttributeWithDifferentCase() {
+    void shouldUpdateContentOverrideValueForAttributeWithDifferentCase() {
         ApiClient adminClient = ApiClients.admin();
 
         EnvironmentDTO environment = this.createEnvironment(adminClient);
@@ -397,7 +392,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldUseLastValueWhenDuplicateValuesAreProvided() {
+    void shouldUseLastValueWhenDuplicateValuesAreProvided() {
         ApiClient adminClient = ApiClients.admin();
 
         EnvironmentDTO environment = this.createEnvironment(adminClient);
@@ -432,7 +427,7 @@ public class EnvironmentContentOverrideSpecTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldAllowDeletingAllEnvironmentContentOverridesWithNullOrEmptyList(
+    void shouldAllowDeletingAllEnvironmentContentOverridesWithNullOrEmptyList(
         List<ContentOverrideDTO> input) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -456,11 +451,9 @@ public class EnvironmentContentOverrideSpecTest {
             .deleteEnvironmentContentOverrides(environment.getId(), input);
 
         assertThat(overrides2)
-            .isNotNull()
             .isEmpty();
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
 
         // Verify that the last update time has changed as a result
@@ -477,7 +470,7 @@ public class EnvironmentContentOverrideSpecTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldNotAffectOtherEnvironmentsWhenDeletingAllOverridesWithNullOrEmptyList(
+    void shouldNotAffectOtherEnvironmentsWhenDeletingAllOverridesWithNullOrEmptyList(
         List<ContentOverrideDTO> input) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -509,11 +502,9 @@ public class EnvironmentContentOverrideSpecTest {
             .deleteEnvironmentContentOverrides(environment1.getId(), input);
 
         assertThat(overrides3)
-            .isNotNull()
             .isEmpty();
 
         assertEnvironmentContentOverrides(adminClient, environment1)
-            .isNotNull()
             .isEmpty();
 
         assertEnvironmentContentOverrides(adminClient, environment2)
@@ -523,7 +514,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowDeletingAllEnvironmentContentOverridesWithLabellessElement() {
+    void shouldAllowDeletingAllEnvironmentContentOverridesWithLabellessElement() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -547,16 +538,14 @@ public class EnvironmentContentOverrideSpecTest {
             .deleteEnvironmentContentOverrides(environment.getId(), List.of(toDelete));
 
         assertThat(overrides2)
-            .isNotNull()
             .isEmpty();
 
         assertEnvironmentContentOverrides(adminClient, environment)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void shouldNotAffectOtherEnvironmentsWhenDeletingAllOverridesWithLabellessElement() {
+    void shouldNotAffectOtherEnvironmentsWhenDeletingAllOverridesWithLabellessElement() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment1 = this.createEnvironment(adminClient);
         EnvironmentDTO environment2 = this.createEnvironment(adminClient);
@@ -590,11 +579,9 @@ public class EnvironmentContentOverrideSpecTest {
             .deleteEnvironmentContentOverrides(environment1.getId(), List.of(toDelete));
 
         assertThat(overrides3)
-            .isNotNull()
             .isEmpty();
 
         assertEnvironmentContentOverrides(adminClient, environment1)
-            .isNotNull()
             .isEmpty();
 
         assertEnvironmentContentOverrides(adminClient, environment2)
@@ -604,7 +591,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowDeletingMultipleEnvironmentContentOverridesByLabel() {
+    void shouldAllowDeletingMultipleEnvironmentContentOverridesByLabel() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -643,7 +630,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldNotAffectOtherEnvironmentsWhenDeletingMultipleOverridesByLabel() {
+    void shouldNotAffectOtherEnvironmentsWhenDeletingMultipleOverridesByLabel() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment1 = this.createEnvironment(adminClient);
         EnvironmentDTO environment2 = this.createEnvironment(adminClient);
@@ -699,7 +686,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowDeletingMultipleEnvironmentContentOverridesByAttribute() {
+    void shouldAllowDeletingMultipleEnvironmentContentOverridesByAttribute() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -742,7 +729,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldNotAffectOtherEnvironmentsWhenDeletingMultipleOverridesByAttribute() {
+    void shouldNotAffectOtherEnvironmentsWhenDeletingMultipleOverridesByAttribute() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment1 = this.createEnvironment(adminClient);
         EnvironmentDTO environment2 = this.createEnvironment(adminClient);
@@ -802,7 +789,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldNotChangeEnvironmentWithMismatchedContentOverride() {
+    void shouldNotChangeEnvironmentWithMismatchedContentOverride() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 
@@ -836,7 +823,7 @@ public class EnvironmentContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowDeletingEnvironmentContentOverridesWithMultipleCriteria() {
+    void shouldAllowDeletingEnvironmentContentOverridesWithMultipleCriteria() {
         ApiClient adminClient = ApiClients.admin();
         EnvironmentDTO environment = this.createEnvironment(adminClient);
 

@@ -14,11 +14,8 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -51,7 +48,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-public class ProductImporterTest {
+class ProductImporterTest {
 
     private I18n i18n;
     private DevConfig config;
@@ -59,7 +56,7 @@ public class ProductImporterTest {
     private ObjectMapper mapper;
 
     @BeforeEach
-    public void setup() throws Exception {
+    void setup() throws Exception {
         this.i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
 
         this.config = TestConfig.defaults();
@@ -72,7 +69,7 @@ public class ProductImporterTest {
     }
 
     @Test
-    public void testImportProduct() throws Exception {
+    void importProduct() throws Exception {
         ProductDTO pdto1 = this.generateProductDTO(3, 3);
         ProductDTO pdto2 = this.generateProductDTO(3, 3);
         ProductDTO pdto3 = this.generateProductDTO(3, 3);
@@ -83,12 +80,12 @@ public class ProductImporterTest {
 
         ProductDTO output = importer.importProduct(pdto2.getId());
 
-        assertNotNull(output);
-        assertEquals(this.normalizeProductDTO(pdto2), output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(this.normalizeProductDTO(pdto2));
     }
 
     @Test
-    public void testImportProductResolvesProvidedProductsFavoringManifest() throws Exception {
+    void importProductResolvesProvidedProductsFavoringManifest() throws Exception {
         ProductDTO child1a = this.generateProductDTO(3, 0)
             .setId("child_prod");
         ProductDTO child1b = this.generateProductDTO(3, 0)
@@ -107,19 +104,19 @@ public class ProductImporterTest {
 
         ProductImporter importer = this.buildProductImporter();
         ProductDTO output = importer.importProduct(product.getId());
-        assertNotNull(output);
-        assertNotNull(output.getProvidedProducts());
+        assertThat(output).isNotNull();
+        assertThat(output.getProvidedProducts()).isNotNull();
 
         for (ProductDTO child : output.getProvidedProducts()) {
             ProductDTO expected = expectedChildren.get(child.getId());
 
-            assertNotNull(expected);
-            assertEquals(this.normalizeProductDTO(expected), child);
+            assertThat(expected).isNotNull();
+            assertThat(child).isEqualTo(this.normalizeProductDTO(expected));
         }
     }
 
     @Test
-    public void testImportProductResolvesDerivedProductFavoringManifest() throws Exception {
+    void importProductResolvesDerivedProductFavoringManifest() throws Exception {
         ProductDTO child1a = this.generateProductDTO(3, 0)
             .setId("child_prod");
         ProductDTO child1b = this.generateProductDTO(3, 0)
@@ -134,16 +131,16 @@ public class ProductImporterTest {
 
         ProductImporter importer = this.buildProductImporter();
         ProductDTO output = importer.importProduct(product.getId());
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         ProductDTO outputDerived = output.getDerivedProduct();
-        assertNotNull(outputDerived);
-        assertNotEquals(this.normalizeProductDTO(child1a), outputDerived);
-        assertEquals(this.normalizeProductDTO(child1b), outputDerived);
+        assertThat(outputDerived).isNotNull();
+        assertThat(outputDerived).isNotEqualTo(this.normalizeProductDTO(child1a));
+        assertThat(outputDerived).isEqualTo(this.normalizeProductDTO(child1b));
     }
 
     @Test
-    public void testImportProductResolvesDerivedProvidedProductsFavoringManifest() throws Exception {
+    void importProductResolvesDerivedProvidedProductsFavoringManifest() throws Exception {
         ProductDTO child1a = this.generateProductDTO(3, 0)
             .setId("child_prod");
         ProductDTO child1b = this.generateProductDTO(3, 0)
@@ -165,22 +162,22 @@ public class ProductImporterTest {
 
         ProductImporter importer = this.buildProductImporter();
         ProductDTO output = importer.importProduct(product.getId());
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         ProductDTO outputDerived = output.getDerivedProduct();
-        assertNotNull(outputDerived);
-        assertNotNull(outputDerived.getProvidedProducts());
+        assertThat(outputDerived).isNotNull();
+        assertThat(outputDerived.getProvidedProducts()).isNotNull();
 
         for (ProductDTO child : outputDerived.getProvidedProducts()) {
             ProductDTO expected = expectedChildren.get(child.getId());
 
-            assertNotNull(expected);
-            assertEquals(this.normalizeProductDTO(expected), child);
+            assertThat(expected).isNotNull();
+            assertThat(child).isEqualTo(this.normalizeProductDTO(expected));
         }
     }
 
     @Test
-    public void testImportProductThrowsExceptionOnInvalidProductId() throws Exception {
+    void importProductThrowsExceptionOnInvalidProductId() throws Exception {
         ProductDTO pdto1 = this.generateProductDTO(3, 3);
         ProductDTO pdto2 = this.generateProductDTO(3, 3);
         ProductDTO pdto3 = this.generateProductDTO(3, 3);
@@ -188,7 +185,7 @@ public class ProductImporterTest {
         this.writeMockProductData(pdto1, pdto2, pdto3);
         ProductImporter importer = this.buildProductImporter();
 
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct("invalid pid"));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct("invalid pid"));
     }
 
     /**
@@ -197,7 +194,7 @@ public class ProductImporterTest {
      * valid, this test and all the code that supports it can be removed.
      */
     @Test
-    public void testImportProductLeavesDanglingChildReferences() throws Exception {
+    void importProductLeavesDanglingChildReferences() throws Exception {
         ProductDTO provided1 = this.generateProductDTO(3, 0);
         ProductDTO provided2 = this.generateProductDTO(3, 0);
         ProductDTO provided3 = this.generateProductDTO(3, 0);
@@ -219,32 +216,32 @@ public class ProductImporterTest {
         ProductImporter importer = this.buildProductImporter();
 
         ProductDTO output = importer.importProduct(product.getId());
-        assertNotNull(output);
-        assertEquals(this.normalizeProductDTO(product), output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(this.normalizeProductDTO(product));
 
         // The equals assertion above should cover these, but for clarity, we'll include basic
         // checks on the children
-        assertNotNull(output.getProvidedProducts());
-        assertEquals(3, output.getProvidedProducts().size());
+        assertThat(output.getProvidedProducts()).isNotNull();
+        assertThat(output.getProvidedProducts()).hasSize(3);
 
-        assertNotNull(output.getDerivedProduct());
-        assertEquals(this.normalizeProductDTO(derived), output.getDerivedProduct());
+        assertThat(output.getDerivedProduct()).isNotNull();
+        assertThat(output.getDerivedProduct()).isEqualTo(this.normalizeProductDTO(derived));
 
-        assertNotNull(output.getDerivedProduct().getProvidedProducts());
-        assertEquals(3, output.getDerivedProduct().getProvidedProducts().size());
+        assertThat(output.getDerivedProduct().getProvidedProducts()).isNotNull();
+        assertThat(output.getDerivedProduct().getProvidedProducts()).hasSize(3);
 
         // These should all fail as they are dangling references off the single exported product
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(provided1.getId()));
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(provided2.getId()));
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(provided3.getId()));
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(derived.getId()));
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(derivedProvided1.getId()));
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(derivedProvided2.getId()));
-        assertThrows(SyncDataFormatException.class, () -> importer.importProduct(derivedProvided3.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(provided1.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(provided2.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(provided3.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(derived.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(derivedProvided1.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(derivedProvided2.getId()));
+        assertThatExceptionOfType(SyncDataFormatException.class).isThrownBy(() -> importer.importProduct(derivedProvided3.getId()));
     }
 
     @Test
-    public void testImportProductMap() throws Exception {
+    void importProductMap() throws Exception {
         ProductDTO pdto1 = this.generateProductDTO(3, 3);
         ProductDTO pdto2 = this.generateProductDTO(3, 3);
         ProductDTO pdto3 = this.generateProductDTO(3, 3);
@@ -258,22 +255,22 @@ public class ProductImporterTest {
 
         Map<String, ProductDTO> output = importer.importProductMap();
 
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testImportProductMapReturnsEmptyMapWithNoData() throws IOException {
+    void importProductMapReturnsEmptyMapWithNoData() throws Exception {
         ProductImporter importer = this.buildProductImporter();
 
         Map<String, ProductDTO> output = importer.importProductMap();
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void importShouldSetMetadataExpireTo1() throws Exception {
+    void importShouldSetMetadataExpireTo1() throws Exception {
         ProductDTO productToImport = this.generateProductDTO(3, 3);
         ProductDTO providedProduct = this.generateProductDTO(3, 3);
         ProductDTO derivedProduct = this.generateProductDTO(3, 3);
@@ -286,17 +283,17 @@ public class ProductImporterTest {
 
         ProductDTO importedProduct = importer.importProduct(productToImport.getId());
 
-        assertNotNull(importedProduct);
+        assertThat(importedProduct).isNotNull();
         for (ProductContentDTO content : importedProduct.getProductContent()) {
-            assertEquals(1L, content.getContent().getMetadataExpiration());
+            assertThat(content.getContent().getMetadataExpiration()).isOne();
         }
         for (ProductDTO importedProvided : importedProduct.getProvidedProducts()) {
             for (ProductContentDTO content : importedProvided.getProductContent()) {
-                assertEquals(1L, content.getContent().getMetadataExpiration());
+                assertThat(content.getContent().getMetadataExpiration()).isOne();
             }
         }
         for (ProductContentDTO content : importedProduct.getDerivedProduct().getProductContent()) {
-            assertEquals(1L, content.getContent().getMetadataExpiration());
+            assertThat(content.getContent().getMetadataExpiration()).isOne();
         }
     }
 

@@ -14,8 +14,7 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -46,13 +45,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
 /**
  * JsExportRulesTest: Tests for the default rules.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ExportRulesTest {
+class ExportRulesTest {
 
     private ExportRules exportRules;
 
@@ -60,7 +58,7 @@ public class ExportRulesTest {
     @Mock private RulesCurator rulesCuratorMock;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
 
         // Load the default production rules:
         InputStream is = this.getClass().getResourceAsStream(RulesCurator.DEFAULT_RULES_FILE);
@@ -73,7 +71,7 @@ public class ExportRulesTest {
     }
 
     @Test
-    public void cannotExportProduct() throws NoSuchMethodException {
+    void cannotExportProduct() throws Exception {
         Entitlement entitlement = mock(Entitlement.class);
 
         Consumer consumer = mock(Consumer.class);
@@ -92,11 +90,11 @@ public class ExportRulesTest {
         when(consumerTypeCuratorMock.get(eq(consumerType.getId()))).thenReturn(consumerType);
         when(consumerTypeCuratorMock.getConsumerType(eq(consumer))).thenReturn(consumerType);
 
-        assertFalse(exportRules.canExport(entitlement));
+        assertThat(exportRules.canExport(entitlement)).isFalse();
     }
 
     @Test
-    public void canExportProductConsumer() throws NoSuchMethodException {
+    void canExportProductConsumer() throws Exception {
         Entitlement entitlement = mock(Entitlement.class);
 
         Consumer consumer = mock(Consumer.class);
@@ -119,11 +117,11 @@ public class ExportRulesTest {
         when(consumerTypeCuratorMock.get(eq(consumerType.getId()))).thenReturn(consumerType);
         when(consumerTypeCuratorMock.getConsumerType(eq(consumer))).thenReturn(consumerType);
 
-        assertTrue(exportRules.canExport(entitlement));
+        assertThat(exportRules.canExport(entitlement)).isTrue();
     }
 
     @Test
-    public void canExportProductVirt() throws NoSuchMethodException {
+    void canExportProductVirt() throws Exception {
         Entitlement entitlement = mock(Entitlement.class);
 
         Consumer consumer = mock(Consumer.class);
@@ -143,6 +141,6 @@ public class ExportRulesTest {
         when(consumerTypeCuratorMock.get(eq(consumerType.getId()))).thenReturn(consumerType);
         when(consumerTypeCuratorMock.getConsumerType(eq(consumer))).thenReturn(consumerType);
 
-        assertTrue(exportRules.canExport(entitlement));
+        assertThat(exportRules.canExport(entitlement)).isTrue();
     }
 }

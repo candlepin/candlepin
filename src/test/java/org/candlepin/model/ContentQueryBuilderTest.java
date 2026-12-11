@@ -15,8 +15,7 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.QueryBuilder.Inclusion;
 import org.candlepin.model.exceptions.InvalidOrderKeyException;
@@ -38,11 +37,10 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 
-
 /**
  * ContentQueryBuilderTest
  */
-public class ContentQueryBuilderTest extends DatabaseTestFixture {
+class ContentQueryBuilderTest extends DatabaseTestFixture {
 
     private ContentQueryBuilder buildQueryBuilder() {
         return new ContentQueryBuilder(this.getEntityManagerProvider());
@@ -129,13 +127,11 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
         Stream<Content> outputStream = queryBuilder.getResultStream();
 
         assertThat(outputList)
-            .isNotNull()
             .hasSize(count)
             .map(Content::getId)
             .containsExactlyInAnyOrderElementsOf(expectedCids);
 
         assertThat(outputStream)
-            .isNotNull()
             .hasSize(count)
             .map(Content::getId)
             .containsExactlyInAnyOrderElementsOf(expectedCids);
@@ -143,7 +139,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
 
     @Test
-    public void testQueryBuilderFetchesEverythingWithNoFiltering() {
+    void queryBuilderFetchesEverythingWithNoFiltering() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -157,7 +153,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByOwnersAsArray() {
+    void queryBuilderFiltersByOwnersAsArray() {
         this.createDataForQueryBuilderTesting();
 
         List<Owner> owners = Stream.of("owner2", "owner3")
@@ -175,7 +171,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByOwnersAsCollection() {
+    void queryBuilderFiltersByOwnersAsCollection() {
         this.createDataForQueryBuilderTesting();
 
         List<Owner> owners = Stream.of("owner2", "owner3")
@@ -193,7 +189,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderSilentlyIgnoresNullOwnersInArray() {
+    void queryBuilderSilentlyIgnoresNullOwnersInArray() {
         this.createDataForQueryBuilderTesting();
 
         // Ignored parameters should result in an effective "fetch everything" with no other filters present
@@ -209,7 +205,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderSilentlyIgnoresNullOwnersInCollection() {
+    void queryBuilderSilentlyIgnoresNullOwnersInCollection() {
         this.createDataForQueryBuilderTesting();
 
         // Ignored parameters should result in an effective "fetch everything" with no other filters present
@@ -225,7 +221,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByContentIdAsArray() {
+    void queryBuilderFiltersByContentIdAsArray() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-2a", "g-content-2b", "o1-content-1a", "o1-content-1b",
@@ -239,7 +235,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByContentIdAsCollection() {
+    void queryBuilderFiltersByContentIdAsCollection() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-2a", "g-content-2b", "o1-content-1a", "o1-content-1b",
@@ -253,9 +249,9 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { " ",  "\t", "  \t  ", "\t  \t" })
+    @ValueSource(strings = { " ", "\t", "  \t  ", "\t  \t" })
     @NullAndEmptySource
-    public void testQueryBuilderSilentlyIgnoresNullAndBlankContentIdsInArray(String pid) {
+    void queryBuilderSilentlyIgnoresNullAndBlankContentIdsInArray(String pid) {
         this.createDataForQueryBuilderTesting();
 
         // Ignored parameters should result in an effective "fetch everything" with no other filters present
@@ -271,9 +267,9 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { " ",  "\t", "  \t  ", "\t  \t" })
+    @ValueSource(strings = { " ", "\t", "  \t  ", "\t  \t" })
     @NullAndEmptySource
-    public void testQueryBuilderSilentlyIgnoresNullAndBlankContentIdsInCollection(String pid) {
+    void queryBuilderSilentlyIgnoresNullAndBlankContentIdsInCollection(String pid) {
         this.createDataForQueryBuilderTesting();
 
         // Ignored parameters should result in an effective "fetch everything" with no other filters present
@@ -289,7 +285,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersOnInvalidContentIdsInArray() {
+    void queryBuilderFiltersOnInvalidContentIdsInArray() {
         this.createDataForQueryBuilderTesting();
 
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder()
@@ -299,7 +295,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersOnInvalidContentIdsInCollection() {
+    void queryBuilderFiltersOnInvalidContentIdsInCollection() {
         this.createDataForQueryBuilderTesting();
 
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder()
@@ -309,7 +305,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByContentLabelsAsArray() {
+    void queryBuilderFiltersByContentLabelsAsArray() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-3a", "g-content-3b", "o1-content-2a", "o1-content-2b",
@@ -323,7 +319,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByContentLabelsAsCollection() {
+    void queryBuilderFiltersByContentLabelsAsCollection() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-3a", "g-content-3b", "o1-content-2a", "o1-content-2b",
@@ -337,9 +333,9 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { " ",  "\t", "  \t  ", "\t  \t" })
+    @ValueSource(strings = { " ", "\t", "  \t  ", "\t  \t" })
     @NullAndEmptySource
-    public void testQueryBuilderSilentlyIgnoresNullAndBlankContentLabelsInArray(String contentLabel) {
+    void queryBuilderSilentlyIgnoresNullAndBlankContentLabelsInArray(String contentLabel) {
         this.createDataForQueryBuilderTesting();
 
         // Ignored parameters should result in an effective "fetch everything" with no other filters present
@@ -355,9 +351,9 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { " ",  "\t", "  \t  ", "\t  \t" })
+    @ValueSource(strings = { " ", "\t", "  \t  ", "\t  \t" })
     @NullAndEmptySource
-    public void testQueryBuilderSilentlyIgnoresNullAndBlankContentLabelsInCollection(String contentLabel) {
+    void queryBuilderSilentlyIgnoresNullAndBlankContentLabelsInCollection(String contentLabel) {
         this.createDataForQueryBuilderTesting();
 
         // Ignored parameters should result in an effective "fetch everything" with no other filters present
@@ -373,7 +369,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersOnInvalidContentLabelsInArray() {
+    void queryBuilderFiltersOnInvalidContentLabelsInArray() {
         this.createDataForQueryBuilderTesting();
 
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder()
@@ -383,7 +379,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersWithExcludeActiveFilter() {
+    void queryBuilderFiltersWithExcludeActiveFilter() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-2a", "g-content-2b", "g-content-3a", "g-content-3b",
@@ -397,7 +393,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersWithExclusiveActiveFilter() {
+    void queryBuilderFiltersWithExclusiveActiveFilter() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "o1-content-1a", "o1-content-1b",
@@ -410,7 +406,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersWithIncludeActiveFilter() {
+    void queryBuilderFiltersWithIncludeActiveFilter() {
         this.createDataForQueryBuilderTesting();
 
         // active = "include" with no other filters is effectively a "fetch the world" kind of option.
@@ -426,7 +422,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersWithExcludeCustomFilter() {
+    void queryBuilderFiltersWithExcludeCustomFilter() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -439,7 +435,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersWithExclusiveCustomFilter() {
+    void queryBuilderFiltersWithExclusiveCustomFilter() {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("o1-content-1a", "o1-content-1b", "o1-content-2a",
@@ -453,7 +449,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersWithIncludeCustomFilter() {
+    void queryBuilderFiltersWithIncludeCustomFilter() {
         this.createDataForQueryBuilderTesting();
 
         // custom = "include" with no other filters is effectively a "fetch the world" kind of option.
@@ -469,7 +465,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderFiltersByMultipleFilters() {
+    void queryBuilderFiltersByMultipleFilters() {
         this.createDataForQueryBuilderTesting();
 
         // This test configures a bunch of filters which loosely resolve to the following:
@@ -505,7 +501,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-    public void testQueryBuilderPagesResultsByPage(int pageSize) {
+    void queryBuilderPagesResultsByPage(int pageSize) {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -535,14 +531,14 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
             found.addAll(receivedPids);
         }
 
-        assertEquals(expectedPages, pages);
+        assertThat(pages).isEqualTo(expectedPages);
         assertThat(found)
             .containsExactlyInAnyOrderElementsOf(expectedCids);
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-    public void testQueryBuilderPagesResultsByOffsetAndLimit(int pageSize) {
+    void queryBuilderPagesResultsByOffsetAndLimit(int pageSize) {
         this.createDataForQueryBuilderTesting();
 
         List<String> expectedCids = List.of("g-content-1a", "g-content-1b", "g-content-2a", "g-content-2b",
@@ -573,46 +569,46 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
             found.addAll(receivedPids);
         }
 
-        assertEquals(expectedPages, pages);
+        assertThat(pages).isEqualTo(expectedPages);
         assertThat(found)
             .containsExactlyInAnyOrderElementsOf(expectedCids);
     }
 
     @ParameterizedTest
     @ValueSource(ints = { -1, -100, -10000 })
-    public void testQueryBuilderErrorsWithInvalidOffset(int offset) {
+    void queryBuilderErrorsWithInvalidOffset(int offset) {
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> queryBuilder.setOffset(offset));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> queryBuilder.setOffset(offset));
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 0, -1, -100, -10000 })
-    public void testQueryBuilderErrorsWithInvalidLimit(int limit) {
+    void queryBuilderErrorsWithInvalidLimit(int limit) {
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> queryBuilder.setLimit(limit));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> queryBuilder.setLimit(limit));
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 0, -1, -100, -10000 })
-    public void testQueryBuilderErrorsWithInvalidPage(int page) {
+    void queryBuilderErrorsWithInvalidPage(int page) {
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> queryBuilder.setPage(page, 10));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> queryBuilder.setPage(page, 10));
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 0, -1, -100, -10000 })
-    public void testQueryBuilderErrorsWithInvalidPageSize(int pageSize) {
+    void queryBuilderErrorsWithInvalidPageSize(int pageSize) {
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> queryBuilder.setPage(1, pageSize));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> queryBuilder.setPage(1, pageSize));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testQueryBuilderOrdersResultsByNameAscending(String field) {
+    void queryBuilderOrdersResultsByNameAscending(String field) {
         this.createDataForQueryBuilderTesting();
 
         Map<String, Comparator<Content>> comparatorMap = Map.of(
@@ -634,7 +630,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testQueryBuilderOrdersResultsByNameDescending(String field) {
+    void queryBuilderOrdersResultsByNameDescending(String field) {
         this.createDataForQueryBuilderTesting();
 
         Map<String, Comparator<Content>> comparatorMap = Map.of(
@@ -656,7 +652,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testQueryBuilderOrdersResultsByOrderAscending(String field) {
+    void queryBuilderOrdersResultsByOrderAscending(String field) {
         this.createDataForQueryBuilderTesting();
 
         Map<String, Comparator<Content>> comparatorMap = Map.of(
@@ -678,7 +674,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testQueryBuilderOrdersResultsByOrderDescending(String field) {
+    void queryBuilderOrdersResultsByOrderDescending(String field) {
         this.createDataForQueryBuilderTesting();
 
         Map<String, Comparator<Content>> comparatorMap = Map.of(
@@ -699,7 +695,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testQueryBuilderOrdersResultsByMultipleFields() {
+    void queryBuilderOrdersResultsByMultipleFields() {
         this.createDataForQueryBuilderTesting();
 
         Comparator<Content> updateComparator = Comparator.comparing(Content::getUpdated);
@@ -729,7 +725,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
-    public void testQueryBuilderErrorsWithInvalidOrderingByField(boolean reverse) {
+    void queryBuilderErrorsWithInvalidOrderingByField(boolean reverse) {
         this.createDataForQueryBuilderTesting();
 
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder()
@@ -737,13 +733,13 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
         // At the time of writing, invalid keys don't trigger a failure until the query itself runs,
         // so we have to attempt to fetch values to see the error.
-        assertThrows(InvalidOrderKeyException.class, () -> queryBuilder.getResultList());
-        assertThrows(InvalidOrderKeyException.class, () -> queryBuilder.getResultStream());
+        assertThatExceptionOfType(InvalidOrderKeyException.class).isThrownBy(() -> queryBuilder.getResultList());
+        assertThatExceptionOfType(InvalidOrderKeyException.class).isThrownBy(() -> queryBuilder.getResultStream());
     }
 
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
-    public void testQueryBuilderErrorsWithInvalidOrderingByOrder(boolean reverse) {
+    void queryBuilderErrorsWithInvalidOrderingByOrder(boolean reverse) {
         this.createDataForQueryBuilderTesting();
 
         ContentQueryBuilder queryBuilder = this.buildQueryBuilder()
@@ -751,8 +747,8 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
 
         // At the time of writing, invalid keys don't trigger a failure until the query itself runs,
         // so we have to attempt to fetch values to see the error.
-        assertThrows(InvalidOrderKeyException.class, () -> queryBuilder.getResultList());
-        assertThrows(InvalidOrderKeyException.class, () -> queryBuilder.getResultStream());
+        assertThatExceptionOfType(InvalidOrderKeyException.class).isThrownBy(() -> queryBuilder.getResultList());
+        assertThatExceptionOfType(InvalidOrderKeyException.class).isThrownBy(() -> queryBuilder.getResultStream());
     }
 
     // These tests verify the definition of "active" is properly implemented, ensuring "active" is defined
@@ -763,7 +759,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     // is a descendant of a product attached to a non-future pool that hasn't yet expired.
 
     @Test
-    public void testQueryBuilderActiveFilterOnlyConsidersActivePools() {
+    void queryBuilderActiveFilterOnlyConsidersActivePools() {
         // - "active" only considers pools which have started but not expired (start time < now() < end time)
         Owner owner = this.createOwner("test_org");
 
@@ -803,7 +799,7 @@ public class ContentQueryBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
+    void getActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
         // - "active" includes descendants of products attached to a pool
         Owner owner = this.createOwner("test_org");
 

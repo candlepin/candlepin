@@ -14,7 +14,7 @@
  */
 package org.candlepin.servlet.filter.logging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.util.Util;
@@ -40,12 +40,12 @@ import jakarta.ws.rs.core.MediaType;
  * TeeHttpServletResponseTest
  */
 @ExtendWith(MockitoExtension.class)
-public class TeeHttpServletResponseTest {
+class TeeHttpServletResponseTest {
 
     @Mock private HttpServletResponse resp;
 
     @BeforeEach
-    public void setUp() throws IOException {
+    void setUp() throws IOException {
         final StringWriter sw = new StringWriter();
         when(resp.getOutputStream()).thenReturn(new ServletOutputStream() {
             @Override
@@ -65,7 +65,7 @@ public class TeeHttpServletResponseTest {
     }
 
     @Test
-    public void getBodyTest() throws IOException {
+    void getBodyTest() throws Exception {
         TeeHttpServletResponse tee = new TeeHttpServletResponse(resp);
         tee.getOutputStream().write("this is my body".getBytes());
 
@@ -84,11 +84,10 @@ public class TeeHttpServletResponseTest {
         for (String type : types.keySet()) {
             when(resp.getContentType()).thenReturn(type);
             if (types.get(type)) {
-                assertEquals("this is my body", tee.getBody());
+                assertThat(tee.getBody()).isEqualTo("this is my body");
             }
             else {
-                assertEquals(Util.toBase64("this is my body".getBytes()),
-                    tee.getBody());
+                assertThat(tee.getBody()).isEqualTo(Util.toBase64("this is my body".getBytes()));
             }
         }
     }

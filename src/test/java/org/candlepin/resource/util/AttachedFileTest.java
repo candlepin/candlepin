@@ -14,9 +14,8 @@
  */
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.test.TestUtil;
 
@@ -44,8 +43,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.ext.Providers;
 
 
-
-public class AttachedFileTest {
+class AttachedFileTest {
 
     private Providers buildProviderFactory() {
         ResteasyProviderFactory factory = new ResteasyProviderFactoryImpl();
@@ -143,34 +141,34 @@ public class AttachedFileTest {
     private void verifyAttachedFile(AttachedFile attached, String filename, String expectedData)
         throws IOException {
 
-        assertNotNull(attached);
+        assertThat(attached).isNotNull();
 
         String defaultFilename = "default filename";
         if (filename != null) {
-            assertEquals(filename, attached.getFilename());
-            assertEquals(filename, attached.getFilename(defaultFilename));
+            assertThat(attached.getFilename()).isEqualTo(filename);
+            assertThat(attached.getFilename(defaultFilename)).isEqualTo(filename);
         }
         else {
-            assertEquals(null, attached.getFilename());
-            assertEquals(defaultFilename, attached.getFilename(defaultFilename));
+            assertThat(attached.getFilename()).isNull();
+            assertThat(attached.getFilename(defaultFilename)).isEqualTo(defaultFilename);
         }
 
         File file = attached.getFile();
-        assertNotNull(file);
+        assertThat(file).isNotNull();
 
         String filedata = this.readFileData(file);
-        assertEquals(expectedData, filedata);
+        assertThat(filedata).isEqualTo(expectedData);
 
         InputStream istream = attached.getInputStream();
-        assertNotNull(istream);
+        assertThat(istream).isNotNull();
 
         String streamdata = this.readInputStream(istream);
-        assertEquals(expectedData, streamdata);
+        assertThat(streamdata).isEqualTo(expectedData);
         istream.close();
     }
 
     @Test
-    public void testGetAttachedFileWithNoIndexGetsFirstPartOfSinglePartInput() throws Exception {
+    void getAttachedFileWithNoIndexGetsFirstPartOfSinglePartInput() throws Exception {
         String chunk = this.buildInputChunk("part1", "part1.txt", "this is part 1");
         MultipartInput input = this.buildMultipartInput("/path/to/my/upload.txt", chunk);
 
@@ -180,7 +178,7 @@ public class AttachedFileTest {
     }
 
     @Test
-    public void testGetAttachedFileWithNoIndexGetsFirstPartOfMultiPartInput() throws Exception {
+    void getAttachedFileWithNoIndexGetsFirstPartOfMultiPartInput() throws Exception {
         String chunk1 = this.buildInputChunk("part1", "part1.txt", "this is part 1");
         String chunk2 = this.buildInputChunk("part2", "part2.txt", "this is part 2");
         MultipartInput input = this.buildMultipartInput("/path/to/my/upload.txt", chunk1, chunk2);
@@ -191,7 +189,7 @@ public class AttachedFileTest {
     }
 
     @Test
-    public void testGetAttachedFileWithIndexGetsRequestedPartOfMultiPartInput() throws Exception {
+    void getAttachedFileWithIndexGetsRequestedPartOfMultiPartInput() throws Exception {
         String chunk1 = this.buildInputChunk("part1", "part1.txt", "this is part 1");
         String chunk2 = this.buildInputChunk("part2", "part2.txt", "this is part 2");
         String chunk3 = this.buildInputChunk("part3", "part3.txt", "this is part 3");
@@ -204,37 +202,37 @@ public class AttachedFileTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(ints = { -30, -1, 30 })
-    public void testGetAttachedFileWithInvalidIndexThrowsException(int index) throws Exception {
+    void getAttachedFileWithInvalidIndexThrowsException(int index) throws Exception {
         String chunk1 = this.buildInputChunk("part1", "part1.txt", "this is part 1");
         String chunk2 = this.buildInputChunk("part2", "part2.txt", "this is part 2");
         String chunk3 = this.buildInputChunk("part3", "part3.txt", "this is part 3");
         MultipartInput input = this.buildMultipartInput("/path/to/my/upload.txt", chunk1, chunk2, chunk3);
 
-        assertThrows(IndexOutOfBoundsException.class, () -> AttachedFile.getAttachedFile(input, index));
+        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> AttachedFile.getAttachedFile(input, index));
     }
 
     @Test
-    public void testGetAttachedFilesWithSinglePartInput() throws Exception {
+    void getAttachedFilesWithSinglePartInput() throws Exception {
         String chunk = this.buildInputChunk("part1", "part1.txt", "this is part 1");
         MultipartInput input = this.buildMultipartInput("/path/to/my/upload.txt", chunk);
 
         List<AttachedFile> attachedList = AttachedFile.getAttachedFiles(input);
-        assertNotNull(attachedList);
-        assertEquals(1, attachedList.size());
+        assertThat(attachedList).isNotNull();
+        assertThat(attachedList).hasSize(1);
 
         this.verifyAttachedFile(attachedList.get(0), "part1.txt", "this is part 1");
     }
 
     @Test
-    public void testGetAttachedFilesWithMultiPartInput() throws Exception {
+    void getAttachedFilesWithMultiPartInput() throws Exception {
         String chunk1 = this.buildInputChunk("part1", "part1.txt", "this is part 1");
         String chunk2 = this.buildInputChunk("part2", "part2.txt", "this is part 2");
         String chunk3 = this.buildInputChunk("part3", "part3.txt", "this is part 3");
         MultipartInput input = this.buildMultipartInput("/path/to/my/upload.txt", chunk1, chunk2, chunk3);
 
         List<AttachedFile> attachedList = AttachedFile.getAttachedFiles(input);
-        assertNotNull(attachedList);
-        assertEquals(3, attachedList.size());
+        assertThat(attachedList).isNotNull();
+        assertThat(attachedList).hasSize(3);
 
         // These should be received in the order they're defined in the request
         this.verifyAttachedFile(attachedList.get(0), "part1.txt", "this is part 1");

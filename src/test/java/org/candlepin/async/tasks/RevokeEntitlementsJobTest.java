@@ -15,7 +15,7 @@
 package org.candlepin.async.tasks;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -44,7 +44,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
-public class RevokeEntitlementsJobTest {
+class RevokeEntitlementsJobTest {
     private static final String JOB_KEY = "EntitlementRevokingJob";
     private static final String CFG_BATCH_SIZE = "batch_size";
 
@@ -61,33 +61,33 @@ public class RevokeEntitlementsJobTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testRevokeEntitlementsJobConfigSetOwnerWithInvalidKey(String ownerKey)
-        throws JobExecutionException {
+    void revokeEntitlementsJobConfigSetOwnerWithInvalidKey(String ownerKey)
+        throws Exception {
         RevokeEntitlementsJobConfig jobConfig = new RevokeEntitlementsJobConfig();
 
         Owner owner = new Owner()
             .setKey(ownerKey);
 
-        assertThrows(IllegalArgumentException.class, () -> jobConfig.setOwner(owner));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> jobConfig.setOwner(owner));
     }
 
     @Test
-    public void testRevokeEntitlementsJobConfigSetOwnerWithNullOwner()
-        throws JobExecutionException {
+    void revokeEntitlementsJobConfigSetOwnerWithNullOwner()
+        throws Exception {
         RevokeEntitlementsJobConfig jobConfig = new RevokeEntitlementsJobConfig();
 
-        assertThrows(IllegalArgumentException.class, () -> jobConfig.setOwner(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> jobConfig.setOwner(null));
     }
 
     @Test
-    public void testRevokeEntitlementsJobConfigValidateWithMissingOwnerKey() throws JobExecutionException {
+    void revokeEntitlementsJobConfigValidateWithMissingOwnerKey() throws Exception {
         RevokeEntitlementsJobConfig jobConfig = new RevokeEntitlementsJobConfig();
 
-        assertThrows(JobConfigValidationException.class, () -> jobConfig.validate());
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(() -> jobConfig.validate());
     }
 
     @Test
-    public void testRevokeEntitlementsJobConfigValidate() throws Exception {
+    void revokeEntitlementsJobConfigValidate() throws Exception {
         Owner owner = new Owner()
             .setKey(TestUtil.randomString());
 
@@ -100,7 +100,7 @@ public class RevokeEntitlementsJobTest {
     }
 
     @Test
-    public void testExecuteWithNoExistingOwner() throws JobExecutionException {
+    void executeWithNoExistingOwner() throws Exception {
         RevokeEntitlementsJob job = new RevokeEntitlementsJob(config, consumerCurator, ownerCurator,
             poolService, activationKeyCurator);
 
@@ -114,11 +114,11 @@ public class RevokeEntitlementsJobTest {
             .setJobArguments(jobConfig.getJobArguments());
         JobExecutionContext context = new JobExecutionContext(jobStatus);
 
-        assertThrows(JobExecutionException.class, () -> job.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context));
     }
 
     @Test
-    public void testExecuteWithInvalidBatchSize() throws JobExecutionException {
+    void executeWithInvalidBatchSize() throws Exception {
         RevokeEntitlementsJob job = new RevokeEntitlementsJob(config, consumerCurator, ownerCurator,
             poolService, activationKeyCurator);
 
@@ -136,11 +136,11 @@ public class RevokeEntitlementsJobTest {
 
         doReturn(-10).when(config).getInt(ConfigProperties.jobConfig(JOB_KEY, CFG_BATCH_SIZE));
 
-        assertThrows(JobExecutionException.class, () -> job.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context));
     }
 
     @Test
-    public void testExecute() throws JobExecutionException {
+    void execute() throws Exception {
         RevokeEntitlementsJob job = new RevokeEntitlementsJob(config, consumerCurator, ownerCurator,
             poolService, activationKeyCurator);
 

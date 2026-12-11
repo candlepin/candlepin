@@ -15,9 +15,7 @@
 package org.candlepin.liquibase;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -54,7 +52,7 @@ import java.util.logging.Logger;
 
 
 @ResourceLock("DriverManager")
-public class LiquibaseConnectionGeneratorTest {
+class LiquibaseConnectionGeneratorTest {
 
     /**
      * A null driver to use in place of an actual jdbc driver
@@ -106,7 +104,7 @@ public class LiquibaseConnectionGeneratorTest {
     private DevConfig config;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
 
         this.config.setProperty(ConfigProperties.DB_DRIVER_CLASS, NullJdbcDriver.class.getName());
@@ -114,7 +112,7 @@ public class LiquibaseConnectionGeneratorTest {
     }
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         try {
             DriverManager.registerDriver(NullJdbcDriver.INSTANCE);
         }
@@ -124,7 +122,7 @@ public class LiquibaseConnectionGeneratorTest {
     }
 
     @AfterAll
-    public static void afterAll() {
+    static void afterAll() {
         try {
             DriverManager.deregisterDriver(NullJdbcDriver.INSTANCE);
         }
@@ -134,12 +132,12 @@ public class LiquibaseConnectionGeneratorTest {
     }
 
     @Test
-    public void testConstructorWithNullConfiguration() {
-        assertThrows(NullPointerException.class, () -> new LiquibaseConnectionGenerator(null));
+    void constructorWithNullConfiguration() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new LiquibaseConnectionGenerator(null));
     }
 
     @Test
-    public void testGetConnectionWithValidConnection() throws Exception {
+    void getConnectionWithValidConnection() throws Exception {
         String url = this.config.getString(ConfigProperties.DB_URL);
         String username = TestUtil.randomString();
         String password = TestUtil.randomString();
@@ -168,18 +166,18 @@ public class LiquibaseConnectionGeneratorTest {
             LiquibaseConnectionGenerator connGenerator = new LiquibaseConnectionGenerator(this.config);
 
             Database database = connGenerator.getDatabase();
-            assertNotNull(database);
+            assertThat(database).isNotNull();
 
             manager.verify(() -> DriverManager.getConnection(url, username, password));
 
             // Verify the underlying connection is the one we created
             JdbcConnection jdbcConnection = captor.getValue();
-            assertEquals(mockConnection, jdbcConnection.getWrappedConnection());
+            assertThat(jdbcConnection.getWrappedConnection()).isEqualTo(mockConnection);
         }
     }
 
     @Test
-    public void testGetConnectionWithUnsuccesfulConnection() throws Exception {
+    void getConnectionWithUnsuccesfulConnection() throws Exception {
         String url = this.config.getString(ConfigProperties.DB_URL);
         String username = TestUtil.randomString();
         String password = TestUtil.randomString();
@@ -198,7 +196,7 @@ public class LiquibaseConnectionGeneratorTest {
                 .thenThrow(SQLException.class);
 
             LiquibaseConnectionGenerator generator = new LiquibaseConnectionGenerator(this.config);
-            assertThrows(LiquibaseException.class, () -> generator.getDatabase());
+            assertThatExceptionOfType(LiquibaseException.class).isThrownBy(() -> generator.getDatabase());
 
             manager.verify(() -> DriverManager.getConnection(url, username, password),
                 times(maxRetryAttempts));
@@ -206,7 +204,7 @@ public class LiquibaseConnectionGeneratorTest {
     }
 
     @Test
-    public void testGetConnectionWithEventualValidConnection() throws Exception {
+    void getConnectionWithEventualValidConnection() throws Exception {
         String url = this.config.getString(ConfigProperties.DB_URL);
         String username = TestUtil.randomString();
         String password = TestUtil.randomString();
@@ -238,19 +236,19 @@ public class LiquibaseConnectionGeneratorTest {
             LiquibaseConnectionGenerator conManager = new LiquibaseConnectionGenerator(config);
 
             Database database = conManager.getDatabase();
-            assertNotNull(database);
+            assertThat(database).isNotNull();
 
             manager.verify(() -> DriverManager.getConnection(url, username, password),
                 times(maxRetryAttempts));
 
             // Verify the underlying connection is the one we created after a delay
             JdbcConnection jdbcConnection = captor.getValue();
-            assertEquals(mockConnection, jdbcConnection.getWrappedConnection());
+            assertThat(jdbcConnection.getWrappedConnection()).isEqualTo(mockConnection);
         }
     }
 
     @Test
-    public void testGetDatabase() throws Exception {
+    void getDatabase() throws Exception {
         String url = this.config.getString(ConfigProperties.DB_URL);
         String username = TestUtil.randomString();
         String password = TestUtil.randomString();
@@ -284,9 +282,9 @@ public class LiquibaseConnectionGeneratorTest {
     }
 
     @Test
-    void testMissingDbDriverClass() {
+    void missingDbDriverClass() {
         this.config.setProperty(ConfigProperties.DB_DRIVER_CLASS, TestUtil.randomString("random_driver-"));
 
-        assertThrows(ReflectiveOperationException.class, () -> new LiquibaseConnectionGenerator(this.config));
+        assertThatExceptionOfType(ReflectiveOperationException.class).isThrownBy(() -> new LiquibaseConnectionGenerator(this.config));
     }
 }

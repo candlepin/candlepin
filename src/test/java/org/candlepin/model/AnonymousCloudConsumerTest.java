@@ -16,10 +16,8 @@ package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.candlepin.model.exceptions.ValueTooLargeException;
 import org.candlepin.test.DatabaseTestFixture;
@@ -37,10 +35,10 @@ import java.util.List;
 import jakarta.validation.ConstraintViolationException;
 
 
-public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
+class AnonymousCloudConsumerTest extends DatabaseTestFixture {
 
     @Test
-    public void testUuidGeneration() throws Exception {
+    void uuidGeneration() throws Exception {
         String expectedCloudAccountId = "cloud-account-id";
         String expectedInstanceId = "instance-id";
         String expectedOfferId = "offer-id";
@@ -68,101 +66,96 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCloudAccountIdFieldRequired() throws Exception {
+    void cloudAccountIdFieldRequired() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setProductIds(List.of("product-id"))
             .setCloudInstanceId("instance-id")
             .setCloudOfferingId("offer-id")
             .setCloudProviderShortName(TestUtil.randomString());
 
-        assertThrows(ConstraintViolationException.class,
-            () -> anonymousCloudConsumerCurator.create(consumer));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> anonymousCloudConsumerCurator.create(consumer));
     }
 
     @Test
-    public void testCloudInstanceIdFieldRequired() throws Exception {
+    void cloudInstanceIdFieldRequired() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setCloudAccountId("cloud-account-id")
             .setProductIds(List.of("product-id"))
             .setCloudOfferingId("offer-id")
             .setCloudProviderShortName(TestUtil.randomString());
 
-        assertThrows(ConstraintViolationException.class,
-            () -> anonymousCloudConsumerCurator.create(consumer));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> anonymousCloudConsumerCurator.create(consumer));
     }
 
     @Test
-    public void testCloudOfferingIdFieldRequired() throws Exception {
+    void cloudOfferingIdFieldRequired() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setCloudAccountId("cloud-account-id")
             .setProductIds(List.of("product-id"))
             .setCloudInstanceId("instance-id")
             .setCloudProviderShortName(TestUtil.randomString());
 
-        assertThrows(ConstraintViolationException.class,
-            () -> anonymousCloudConsumerCurator.create(consumer));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> anonymousCloudConsumerCurator.create(consumer));
     }
 
     @Test
-    public void testProductIdsFieldRequired() throws Exception {
+    void productIdsFieldRequired() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setCloudAccountId("cloud-account-id")
             .setCloudInstanceId("instance-id")
             .setCloudOfferingId("offer-id")
             .setCloudProviderShortName(TestUtil.randomString());
 
-        assertThrows(ConstraintViolationException.class,
-            () -> anonymousCloudConsumerCurator.create(consumer));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> anonymousCloudConsumerCurator.create(consumer));
     }
 
     @Test
-    public void testCloudProviderShortNameFieldRequired() throws Exception {
+    void cloudProviderShortNameFieldRequired() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setCloudAccountId("cloud-account-id")
             .setCloudInstanceId("instance-id")
             .setCloudOfferingId("offer-id")
             .setProductIds(List.of("product-id"));
 
-        assertThrows(ConstraintViolationException.class,
-            () -> anonymousCloudConsumerCurator.create(consumer));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> anonymousCloudConsumerCurator.create(consumer));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testSetIdWithInvalidValue(String id) {
+    void setIdWithInvalidValue(String id) {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setId(id));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setId(id));
     }
 
     @Test
-    public void testSetIdWithGreaterThanMaxLength() {
+    void setIdWithGreaterThanMaxLength() {
         String id = generateString(AnonymousCloudConsumer.ID_MAX_LENGTH + 1);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setId(id));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setId(id));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testSetUuidWithInvalidValue(String uuid) {
+    void setUuidWithInvalidValue(String uuid) {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setUuid(uuid));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setUuid(uuid));
     }
 
     @Test
-    public void testSetUuidWithGreaterThanMaxLength() {
+    void setUuidWithGreaterThanMaxLength() {
         String uuid = generateString(AnonymousCloudConsumer.UUID_MAX_LENGTH + 1);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setUuid(uuid));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setUuid(uuid));
     }
 
     @Test
-    public void testUpdateToUuid() {
+    void updateToUuid() {
         String expectedCloudAccountId = "cloud-account-id";
         String expectedProductId = "product-id";
         String expectedCloudProviderShortName = TestUtil.randomString();
@@ -194,22 +187,22 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetCloudAccountIdWithNullValue() {
+    void setCloudAccountIdWithNullValue() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setCloudAccountId(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudAccountId(null));
     }
 
     @Test
-    public void testSetCloudAccountIdWithGreaterThanMaxLength() {
+    void setCloudAccountIdWithGreaterThanMaxLength() {
         String cloudAccountId = generateString(AnonymousCloudConsumer.CLOUD_ACCOUNT_ID_MAX_LENGTH + 1);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setCloudAccountId(cloudAccountId));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudAccountId(cloudAccountId));
     }
 
     @Test
-    public void testUpdateToCloudAccountId() {
+    void updateToCloudAccountId() {
         String expectedInstanceId = "instance-id";
         String expectedProductId = "product-id";
         String expectedOfferId = "offer-id";
@@ -240,22 +233,22 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetCloudInstanceIdWithNull() {
+    void setCloudInstanceIdWithNull() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setCloudInstanceId(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudInstanceId(null));
     }
 
     @Test
-    public void testSetCloudInstanceIdWithGreaterThanMaxLength() {
+    void setCloudInstanceIdWithGreaterThanMaxLength() {
         String instanceId = generateString(AnonymousCloudConsumer.CLOUD_INSTANCE_ID_MAX_LENGTH + 1);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setCloudInstanceId(instanceId));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudInstanceId(instanceId));
     }
 
     @Test
-    public void testUpdateToCloudInstanceId() {
+    void updateToCloudInstanceId() {
         String expectedCloudAccountId = "cloud-account-id";
         String expectedOfferId = "offer-id";
         String expectedProductId = "product-id";
@@ -286,22 +279,22 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetCloudOfferingIdWithNull() {
+    void setCloudOfferingIdWithNull() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setCloudOfferingId(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudOfferingId(null));
     }
 
     @Test
-    public void testSetCloudOfferingIdWithGreaterThanMaxLength() {
+    void setCloudOfferingIdWithGreaterThanMaxLength() {
         String offerId = generateString(AnonymousCloudConsumer.CLOUD_OFFERING_ID_MAX_LENGTH + 1);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setCloudOfferingId(offerId));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudOfferingId(offerId));
     }
 
     @Test
-    public void testUpdateToCloudOfferingId() {
+    void updateToCloudOfferingId() {
         String expectedCloudAccountId = "cloud-account-id";
         String expectedProductId = "product-id";
         String expectedInstanceId = "instance-id";
@@ -333,21 +326,21 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
 
 
     @Test
-    public void testSetProductIdsWithNull() {
+    void setProductIdsWithNull() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setProductIds(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setProductIds(null));
     }
 
     @Test
-    public void testSetProductIdsWithEmptyList() {
+    void setProductIdsWithEmptyList() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class, () -> consumer.setProductIds(List.of()));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setProductIds(List.of()));
     }
 
     @Test
-    public void testSetProductIdsWithNullAndBlankValues() {
+    void setProductIdsWithNullAndBlankValues() {
         String expectedProdId = "prod-id";
         List<String> productIds = new ArrayList<>();
         productIds.add(expectedProdId);
@@ -371,7 +364,7 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateToProductIds() {
+    void updateToProductIds() {
         String expectedCloudAccountId = "cloud-account-id";
         String expectedInstanceId = "instance-id";
         String expectedOfferId = "offer-id";
@@ -402,15 +395,14 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetCloudProviderShortNameWithNull() {
+    void setCloudProviderShortNameWithNull() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> consumer.setCloudProviderShortName(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> consumer.setCloudProviderShortName(null));
     }
 
     @Test
-    public void testUpdateToCloudProviderShortName() {
+    void updateToCloudProviderShortName() {
         String expectedCloudAccountId = "cloud-account-id";
         String expectedInstanceId = "instance-id";
         String expectedOfferId = "offer-id";
@@ -442,7 +434,7 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateToAnonymousContentAccessCertificate() {
+    void updateToAnonymousContentAccessCertificate() {
         CertificateSerial serial = new CertificateSerial();
         this.certSerialCurator.create(serial);
         AnonymousContentAccessCertificate certificate = new AnonymousContentAccessCertificate();
@@ -492,7 +484,7 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSupportedKeyAlgorithmOidsReturnsNullWhenNotSet() {
+    void getSupportedKeyAlgorithmOidsReturnsNullWhenNotSet() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
         assertThat(consumer.getSupportedKeyAlgorithmOids())
@@ -500,20 +492,18 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSetSupportedKeyAlgorithmOids() {
+    void getSetSupportedKeyAlgorithmOids() {
         List<String> input = List.of("1.2.3", "3.4.5", "5.6.7");
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setSupportedKeyAlgorithmOids(input);
 
-        assertThat(consumer.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(input);
+        assertThat(consumer.getSupportedKeyAlgorithmOids()).hasSameElementsAs(input);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testSetSupportedKeyAlgorithmOidsAllowsClearingExistingValue(Collection<String> input) {
+    void setSupportedKeyAlgorithmOidsAllowsClearingExistingValue(Collection<String> input) {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setSupportedKeyAlgorithmOids(List.of("1.2.3", "3.4.5", "5.6.7"));
 
@@ -530,28 +520,26 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetSupportedKeyAlgorithmOidsRemovesBlankValues() {
+    void setSupportedKeyAlgorithmOidsRemovesBlankValues() {
         List<String> input = List.of("1.1", "", "1.2", " ", "\t", "1.3");
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setSupportedKeyAlgorithmOids(input);
 
         assertThat(consumer.getSupportedKeyAlgorithmOids())
-            .isNotNull()
             .containsExactlyInAnyOrder("1.1", "1.2", "1.3");
     }
 
     @Test
-    public void testSetSupportedKeyAlgorithmOidsRejectsSingleValueExceedingSize() {
+    void setSupportedKeyAlgorithmOidsRejectsSingleValueExceedingSize() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         String value = "1".repeat(Consumer.ALGORITHM_OIDS_MAX_LENGTH + 1);
 
-        assertThrows(ValueTooLargeException.class,
-            () -> consumer.setSupportedKeyAlgorithmOids(List.of(value)));
+        assertThatExceptionOfType(ValueTooLargeException.class).isThrownBy(() -> consumer.setSupportedKeyAlgorithmOids(List.of(value)));
     }
 
     @Test
-    public void testSetSupportedKeyAlgorithmOidsRejectsMultipleValuesExceedingSize() {
+    void setSupportedKeyAlgorithmOidsRejectsMultipleValuesExceedingSize() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         List<String> input = new ArrayList<>();
 
@@ -560,12 +548,11 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
         }
         while (String.join(",", input).length() <= Consumer.ALGORITHM_OIDS_MAX_LENGTH);
 
-        assertThrows(ValueTooLargeException.class,
-            () -> consumer.setSupportedKeyAlgorithmOids(input));
+        assertThatExceptionOfType(ValueTooLargeException.class).isThrownBy(() -> consumer.setSupportedKeyAlgorithmOids(input));
     }
 
     @Test
-    public void testGetSupportedSignatureAlgorithmOidsReturnsNullWhenNotSet() {
+    void getSupportedSignatureAlgorithmOidsReturnsNullWhenNotSet() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
         assertThat(consumer.getSupportedSignatureAlgorithmOids())
@@ -573,20 +560,18 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSetSupportedSignatureAlgorithmOids() {
+    void getSetSupportedSignatureAlgorithmOids() {
         List<String> input = List.of("1.2.3", "3.4.5", "5.6.7");
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setSupportedSignatureAlgorithmOids(input);
 
-        assertThat(consumer.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(input);
+        assertThat(consumer.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(input);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testSetSupportedSignatureAlgorithmOidsAllowsClearingExistingValue(Collection<String> input) {
+    void setSupportedSignatureAlgorithmOidsAllowsClearingExistingValue(Collection<String> input) {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setSupportedSignatureAlgorithmOids(List.of("1.2.3", "3.4.5", "5.6.7"));
 
@@ -603,28 +588,26 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetSupportedSignatureAlgorithmOidsRemovesBlankValues() {
+    void setSupportedSignatureAlgorithmOidsRemovesBlankValues() {
         List<String> input = List.of("1.1", "", "1.2", " ", "\t", "1.3");
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setSupportedSignatureAlgorithmOids(input);
 
         assertThat(consumer.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
             .containsExactlyInAnyOrder("1.1", "1.2", "1.3");
     }
 
     @Test
-    public void testSetSupportedSignatureAlgorithmOidsRejectsSingleValueExceedingSize() {
+    void setSupportedSignatureAlgorithmOidsRejectsSingleValueExceedingSize() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         String value = "1".repeat(Consumer.ALGORITHM_OIDS_MAX_LENGTH + 1);
 
-        assertThrows(ValueTooLargeException.class,
-            () -> consumer.setSupportedSignatureAlgorithmOids(List.of(value)));
+        assertThatExceptionOfType(ValueTooLargeException.class).isThrownBy(() -> consumer.setSupportedSignatureAlgorithmOids(List.of(value)));
     }
 
     @Test
-    public void testSetSupportedSignatureAlgorithmOidsRejectsMultipleValuesExceedingSize() {
+    void setSupportedSignatureAlgorithmOidsRejectsMultipleValuesExceedingSize() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         List<String> input = new ArrayList<>();
 
@@ -633,12 +616,11 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
         }
         while (String.join(",", input).length() <= Consumer.ALGORITHM_OIDS_MAX_LENGTH);
 
-        assertThrows(ValueTooLargeException.class,
-            () -> consumer.setSupportedSignatureAlgorithmOids(input));
+        assertThatExceptionOfType(ValueTooLargeException.class).isThrownBy(() -> consumer.setSupportedSignatureAlgorithmOids(input));
     }
 
     @Test
-    public void testGetSupportedKeyAlgorithmOidsCorrectsMalformedPseudoEntryDBState() {
+    void getSupportedKeyAlgorithmOidsCorrectsMalformedPseudoEntryDBState() {
         // This test verifies that in the event the DB is set to some string of delimiters, that it doesn't
         // return an empty list
         Owner owner = this.createOwner();
@@ -660,16 +642,16 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
             .setParameter("id", consumer.getId())
             .executeUpdate();
 
-        assertEquals(1, rows);
+        assertThat(rows).isOne();
         this.anonymousCloudConsumerCurator.flush();
         this.anonymousCloudConsumerCurator.clear();
 
         consumer = this.anonymousCloudConsumerCurator.get(consumer.getId());
-        assertNull(consumer.getSupportedKeyAlgorithmOids());
+        assertThat(consumer.getSupportedKeyAlgorithmOids()).isNull();
     }
 
     @Test
-    public void testGetSupportedSignatureAlgorithmOidsCorrectsMalformedPseudoEntryDBState() {
+    void getSupportedSignatureAlgorithmOidsCorrectsMalformedPseudoEntryDBState() {
         // This test verifies that in the event the DB is set to some string of delimiters, that it doesn't
         // return an empty list
         Owner owner = this.createOwner();
@@ -691,12 +673,12 @@ public class AnonymousCloudConsumerTest extends DatabaseTestFixture {
             .setParameter("id", consumer.getId())
             .executeUpdate();
 
-        assertEquals(1, rows);
+        assertThat(rows).isOne();
         this.anonymousCloudConsumerCurator.flush();
         this.anonymousCloudConsumerCurator.clear();
 
         consumer = this.anonymousCloudConsumerCurator.get(consumer.getId());
-        assertNull(consumer.getSupportedSignatureAlgorithmOids());
+        assertThat(consumer.getSupportedSignatureAlgorithmOids()).isNull();
     }
 
     private String generateString(int length) {

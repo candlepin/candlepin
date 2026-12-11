@@ -14,7 +14,7 @@
  */
 package org.candlepin.policy.js.compliance;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerInstalledProduct;
@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.Random;
 
 
-public class StatusReasonMessageGeneratorTest {
+class StatusReasonMessageGeneratorTest {
 
     private StatusReasonMessageGenerator generator;
     private Consumer consumer;
@@ -47,7 +47,7 @@ public class StatusReasonMessageGeneratorTest {
     private Entitlement entStacked1, entStacked2;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         Locale locale = new Locale("en_US");
         I18n i18n = I18nFactory.getI18n(getClass(), "org.candlepin.i18n.Messages", locale,
             I18nFactory.FALLBACK);
@@ -73,80 +73,71 @@ public class StatusReasonMessageGeneratorTest {
     }
 
     @Test
-    public void testSocketsMessage() {
+    void socketsMessage() {
         ComplianceReason reason = buildReason("SOCKETS", buildGeneralAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals("Only supports 4 of 8 sockets.", reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Only supports 4 of 8 sockets.");
     }
 
     @Test
-    public void testStackedSubs() {
+    void stackedSubs() {
         ComplianceReason reason = buildReason("SOCKETS", buildStackedAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
         String message = reason.getMessage();
-        assertEquals("Only supports 4 of 8 sockets.", message);
+        assertThat(message).isEqualTo("Only supports 4 of 8 sockets.");
         String[] names = reason.getAttributes().get("name").split("/");
         Arrays.sort(names);
-        assertEquals("Stack Subscription One", names[0]);
-        assertEquals("Stack Subscription Two", names[1]);
+        assertThat(names[0]).isEqualTo("Stack Subscription One");
+        assertThat(names[1]).isEqualTo("Stack Subscription Two");
     }
 
     @Test
-    public void testArchMessage() {
+    void archMessage() {
         ComplianceReason reason = buildReason("ARCH",
             buildGeneralAttributes("x86_64", "ppc64"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals(
-            "Supports architecture ppc64 but" +
-            " the system is x86_64.", reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Supports architecture ppc64 but" +
+            " the system is x86_64.");
     }
 
     @Test
-    public void testRamMessage() {
+    void ramMessage() {
         ComplianceReason reason = buildReason("RAM", buildGeneralAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals(
-            "Only supports 4GB of 8GB of RAM.",
-            reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Only supports 4GB of 8GB of RAM.");
     }
 
     @Test
-    public void testVirtLimitMessage() {
+    void virtLimitMessage() {
         ComplianceReason reason = buildReason("GUEST_LIMIT",
             buildGeneralAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals(
-            "Only supports 4 of 8 virtual guests.",
-            reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Only supports 4 of 8 virtual guests.");
     }
 
     @Test
-    public void testCoresMessage() {
+    void coresMessage() {
         ComplianceReason reason = buildReason("CORES", buildGeneralAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals(
-            "Only supports 4 of 8 cores.",
-            reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Only supports 4 of 8 cores.");
     }
 
     @Test
-    public void testVcpuMessage() {
+    void vcpuMessage() {
         ComplianceReason reason = buildReason("VCPU", buildGeneralAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals(
-            "Only supports 4 of 8 vCPUs.",
-            reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Only supports 4 of 8 vCPUs.");
     }
 
     @Test
-    public void testDefaultMessage() {
+    void defaultMessage() {
         ComplianceReason reason = buildReason("NOT_A_KEY", buildGeneralAttributes("8", "4"));
         generator.setMessage(consumer, reason, new Date());
-        assertEquals("NOT_A_KEY COVERAGE PROBLEM.  Supports 4 of 8", reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("NOT_A_KEY COVERAGE PROBLEM.  Supports 4 of 8");
     }
 
     @Test
-    public void testNonInstalled() {
+    void nonInstalled() {
         HashMap<String, String> attrs = new HashMap<>();
         attrs.put("product_id", "prod1");
         ComplianceReason reason = buildReason("NOTCOVERED", attrs);
@@ -158,7 +149,7 @@ public class StatusReasonMessageGeneratorTest {
 
         consumer.addInstalledProduct(installed);
         generator.setMessage(consumer, reason, new Date());
-        assertEquals("Not supported by a valid subscription.", reason.getMessage());
+        assertThat(reason.getMessage()).isEqualTo("Not supported by a valid subscription.");
     }
 
     private ComplianceReason buildReason(String key, Map<String, String> attributes) {

@@ -14,9 +14,7 @@
  */
 package org.candlepin.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Owner;
 import org.candlepin.model.Product;
@@ -29,11 +27,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * DefaultProductServiceAdapterTest
  */
-public class ProductCertCreationTest extends DatabaseTestFixture {
+class ProductCertCreationTest extends DatabaseTestFixture {
     private ProductServiceAdapter productAdapter;
 
     @BeforeEach
@@ -44,32 +41,32 @@ public class ProductCertCreationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void hasCert() {
+    void hasCert() {
         CertificateInfo cert = createDummyCert();
 
-        assertTrue(cert.getCertificate().length() > 0);
+        assertThat(cert.getCertificate().length()).isPositive();
     }
 
     @Test
-    public void hasKey() {
+    void hasKey() {
         CertificateInfo cert = createDummyCert();
 
-        assertTrue(cert.getKey().length() > 0);
+        assertThat(cert.getKey().length()).isPositive();
     }
 
     @Test
-    public void validProduct() {
+    void validProduct() {
         Owner owner = TestUtil.createOwner("Example-Corporation");
         Product product = this.createProduct("50", "Test Product", "Standard", "1", "x86_64", "Base");
 
         CertificateInfo cert = this.createCert(owner, product);
-        assertNotNull(cert);
-        assertNotNull(cert.getKey());
-        assertNotNull(cert.getCertificate());
+        assertThat(cert).isNotNull();
+        assertThat(cert.getKey()).isNotNull();
+        assertThat(cert.getCertificate()).isNotNull();
     }
 
     @Test
-    public void noHashCreation() {
+    void noHashCreation() {
         Owner owner = TestUtil.createOwner("Example-Corporation");
         Product product = TestUtil.createProduct("thin", "Not Much Here");
 
@@ -77,7 +74,7 @@ public class ProductCertCreationTest extends DatabaseTestFixture {
 
         // Marketing products, or products that don't have a numeric ID (i.e. non-engineering
         // products), will not have certificates.
-        assertNull(cert);
+        assertThat(cert).isNull();
     }
 
     private CertificateInfo createDummyCert() {

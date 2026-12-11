@@ -14,19 +14,17 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
 import org.candlepin.model.Entitlement;
 
 
-
 /**
  * Test suite for the EntitlementTranslator class.
  */
-public class EntitlementTranslatorTest extends
+class EntitlementTranslatorTest extends
     AbstractTranslatorTest<Entitlement, EntitlementDTO, EntitlementTranslator> {
 
     private PoolTranslatorTest poolTranslatorTest = new PoolTranslatorTest();
@@ -66,22 +64,22 @@ public class EntitlementTranslatorTest extends
     protected void verifyOutput(Entitlement source, EntitlementDTO dest, boolean childrenGenerated) {
         if (source != null) {
 
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getQuantity(), dest.getQuantity());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getQuantity()).isEqualTo(source.getQuantity());
 
             if (childrenGenerated) {
                 this.poolTranslatorTest.verifyOutput(source.getPool(), dest.getPool(), true);
 
                 // These getters' returned fields live on the pool, so they're children.
-                assertEquals(source.getStartDate(), dest.getStartDate());
-                assertEquals(source.getEndDate(), dest.getEndDate());
+                assertThat(dest.getStartDate()).isEqualTo(source.getStartDate());
+                assertThat(dest.getEndDate()).isEqualTo(source.getEndDate());
             }
             else {
-                assertNull(dest.getPool());
+                assertThat(dest.getPool()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

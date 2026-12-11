@@ -17,7 +17,6 @@ package org.candlepin.spec.owners;
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -45,13 +44,13 @@ import java.util.List;
 
 
 @SpecTest
-public class OwnerResourceEntitlementListSpecTest {
+class OwnerResourceEntitlementListSpecTest {
 
     private static ApiClient adminClient;
     private static ConsumerDTO consumer;
 
     @BeforeAll
-    public static void setUp() throws ApiException {
+    static void setUp() throws ApiException {
         adminClient = ApiClients.admin();
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -73,14 +72,14 @@ public class OwnerResourceEntitlementListSpecTest {
     }
 
     @Test
-    public void shouldFetchAllEntitlementsOfAnOwner() throws ApiException {
+    void shouldFetchAllEntitlementsOfAnOwner() throws Exception {
         List<EntitlementDTO> ents = adminClient.consumers()
             .listEntitlements(consumer.getUuid(), null, false, null, null, null, null, null);
-        assertEquals(2, ents.size());
+        assertThat(ents).hasSize(2);
     }
 
     @Test
-    public void shouldAllowFilterConsumerEntitlementsByProductAttribute() throws ApiException {
+    void shouldAllowFilterConsumerEntitlementsByProductAttribute() throws Exception {
         List<EntitlementDTO> ents = adminClient.consumers().listEntitlements(
             consumer.getUuid(), null, false, List.of("variant:Satellite Starter Pack"),
             null, null, null, null);

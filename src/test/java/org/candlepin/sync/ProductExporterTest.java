@@ -14,7 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -31,14 +31,13 @@ import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Map;
 
 
-public class ProductExporterTest {
+class ProductExporterTest {
     @Test
-    public void testProductExport() throws IOException {
+    void productExport() throws Exception {
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "false"));
 
@@ -53,10 +52,11 @@ public class ProductExporterTest {
 
         exporter.export(mapper, writer, product);
         String s = writer.toString();
-        assertTrue(s.contains("\"name\":\"product name\""));
-        assertTrue(s.contains("\"id\":\"my-id\""));
-        assertTrue(s.contains("\"productContent\":[]"));
-        assertTrue(s.contains("\"attributes\":[]"));
-        assertTrue(s.contains("\"multiplier\":1"));
+        assertThat(s)
+                .contains("\"name\":\"product name\"")
+                .contains("\"id\":\"my-id\"")
+                .contains("\"productContent\":[]")
+                .contains("\"attributes\":[]")
+                .contains("\"multiplier\":1");
     }
 }

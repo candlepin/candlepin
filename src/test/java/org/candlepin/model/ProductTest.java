@@ -14,13 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.util.Util;
 
@@ -40,11 +35,10 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 
-
 /**
  * ProductTest
  */
-public class ProductTest {
+class ProductTest {
 
     protected static Content buildContent(String id, String name, String type, String label, String vendor) {
         return new Content(id)
@@ -172,20 +166,20 @@ public class ProductTest {
     }
 
     @Test
-    public void testBaseEquality() {
+    void baseEquality() {
         Product lhs = new Product();
         Product rhs = new Product();
 
-        assertFalse(lhs.equals(null));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
-        assertTrue(lhs.equals(rhs));
-        assertTrue(rhs.equals(lhs));
+        assertThat(lhs).isNotEqualTo(null);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} => {1}, {2}")
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testEquality(String valueName, Object value1, Object value2) throws Exception {
+    void equality(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -196,25 +190,25 @@ public class ProductTest {
         mutator.invoke(lhs, value1);
         mutator.invoke(rhs, value1);
 
-        assertEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertTrue(lhs.equals(rhs));
-        assertTrue(rhs.equals(lhs));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(accessor.invoke(rhs)).isEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
 
         mutator.invoke(rhs, value2);
 
-        assertNotEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertFalse(lhs.equals(rhs));
-        assertFalse(rhs.equals(lhs));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
+        assertThat(accessor.invoke(rhs)).isNotEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isNotEqualTo(lhs);
+        assertThat(lhs).isNotEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testClone(String valueName, Object value1, Object value2) throws Exception {
+    void testClone(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -226,21 +220,21 @@ public class ProductTest {
         Product clone = (Product) base.clone();
 
         if (value1 instanceof Collection) {
-            assertTrue(Util.collectionsAreEqual(
+            assertThat(Util.collectionsAreEqual(
                 (Collection) accessor.invoke(base), (Collection) accessor.invoke(clone)
-            ));
+            )).isTrue();
         }
         else {
-            assertEquals(accessor.invoke(base), accessor.invoke(clone));
+            assertThat(accessor.invoke(clone)).isEqualTo(accessor.invoke(base));
         }
 
-        assertEquals(base, clone);
-        assertEquals(base.hashCode(), clone.hashCode());
+        assertThat(clone).isEqualTo(base);
+        assertThat(clone).hasSameHashCodeAs(base);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3", "5" })
-    public void testSetDerivedProductChecksForCyclesOnDerivedProducts(int depth) {
+    void setDerivedProductChecksForCyclesOnDerivedProducts(int depth) {
         Product parent = new Product();
 
         Product chain = new Product();
@@ -254,12 +248,12 @@ public class ProductTest {
 
         tail.setDerivedProduct(parent);
 
-        assertThrows(IllegalStateException.class, () -> parent.setDerivedProduct(chain));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> parent.setDerivedProduct(chain));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3", "5" })
-    public void testSetDerivedProductChecksForCyclesOnProvidedProducts(int depth) {
+    void setDerivedProductChecksForCyclesOnProvidedProducts(int depth) {
         Product parent = new Product();
 
         Product chain = new Product();
@@ -279,12 +273,12 @@ public class ProductTest {
 
         tail.addProvidedProduct(parent);
 
-        assertThrows(IllegalStateException.class, () -> parent.setDerivedProduct(chain));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> parent.setDerivedProduct(chain));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3", "5" })
-    public void testAddProvidedProductChecksForCyclesOnDerivedProducts(int depth) {
+    void addProvidedProductChecksForCyclesOnDerivedProducts(int depth) {
         Product parent = new Product();
 
         Product chain = new Product();
@@ -298,12 +292,12 @@ public class ProductTest {
 
         tail.setDerivedProduct(parent);
 
-        assertThrows(IllegalStateException.class, () -> parent.addProvidedProduct(chain));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> parent.addProvidedProduct(chain));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3", "5" })
-    public void testAddProvidedProductChecksForCyclesOnProvidedProducts(int depth) {
+    void addProvidedProductChecksForCyclesOnProvidedProducts(int depth) {
         Product parent = new Product();
 
         Product chain = new Product();
@@ -323,12 +317,12 @@ public class ProductTest {
 
         tail.addProvidedProduct(parent);
 
-        assertThrows(IllegalStateException.class, () -> parent.addProvidedProduct(chain));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> parent.addProvidedProduct(chain));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3", "5" })
-    public void testSetProvidedProductsChecksForCyclesOnDerivedProducts(int depth) {
+    void setProvidedProductsChecksForCyclesOnDerivedProducts(int depth) {
         Product parent = new Product();
 
         Product chain = new Product();
@@ -343,12 +337,12 @@ public class ProductTest {
         tail.setDerivedProduct(parent);
 
         List<Product> children = List.of(new Product(), new Product(), chain);
-        assertThrows(IllegalStateException.class, () -> parent.setProvidedProducts(children));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> parent.setProvidedProducts(children));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3", "5" })
-    public void testSetProvidedProductsChecksForCyclesOnProvidedProducts(int depth) {
+    void setProvidedProductsChecksForCyclesOnProvidedProducts(int depth) {
         Product parent = new Product();
 
         Product chain = new Product();
@@ -369,11 +363,11 @@ public class ProductTest {
         tail.addProvidedProduct(parent);
 
         List<Product> children = List.of(new Product(), new Product(), chain);
-        assertThrows(IllegalStateException.class, () -> parent.setProvidedProducts(children));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> parent.setProvidedProducts(children));
     }
 
     @Test
-    public void testSetProvidedProductsFiltersNullElements() {
+    void setProvidedProductsFiltersNullElements() {
         Product product = new Product();
         Product child1 = new Product().setId("child1");
         Product child2 = new Product().setId("child2");
@@ -384,15 +378,15 @@ public class ProductTest {
         children.add(child2);
 
         Product output = product.setProvidedProducts(children);
-        assertSame(output, product);
+        assertThat(product).isSameAs(output);
 
         Collection<Product> providedProducts = product.getProvidedProducts();
-        assertNotNull(providedProducts);
-        assertEquals(2, providedProducts.size());
+        assertThat(providedProducts).isNotNull();
+        assertThat(providedProducts).hasSize(2);
 
-        assertTrue(providedProducts.contains(child1));
-        assertTrue(providedProducts.contains(child2));
-        assertFalse(providedProducts.contains(null));
+        assertThat(providedProducts).contains(child1);
+        assertThat(providedProducts).contains(child2);
+        assertThat(providedProducts).doesNotContain(null);
     }
 
 }

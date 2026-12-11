@@ -14,7 +14,7 @@
  */
 package org.candlepin.liquibase;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
@@ -48,11 +48,11 @@ import javax.xml.xpath.XPathFactory;
  *
  * This class is not really a unit test, per se, but there's not really a better place for it.
  */
-public class SchemaCompatibilityTest {
+class SchemaCompatibilityTest {
     private static final Double EXPECTED_XSD_VERSION = 4.19;
 
     @Test
-    public void verifySchemaVersion() throws Exception {
+    void verifySchemaVersion() throws Exception {
         List<File> changesets = gatherChangesets();
         XPath xPath = XPathFactory.newInstance().newXPath();
         // the the schemaLocation attribute node within the databaseChangeLog element

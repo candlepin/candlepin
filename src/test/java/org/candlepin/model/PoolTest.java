@@ -14,11 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -41,160 +37,160 @@ import java.lang.reflect.Field;
 /**
  * Test suite for the Pool object
  */
-public class PoolTest {
+class PoolTest {
 
     @Test
-    public void testUnlimitedPoolsNeverOverflow() {
+    void unlimitedPoolsNeverOverflow() {
         Pool pool = new Pool()
             .setConsumed(9001L)
             .setQuantity(-1L);
 
-        assertFalse(pool.isOverflowing());
+        assertThat(pool.isOverflowing()).isFalse();
     }
 
     @Test
-    public void testIsOverflowingUnconsumed() {
+    void isOverflowingUnconsumed() {
         Pool pool = new Pool()
             .setConsumed(0L)
             .setQuantity(10L);
 
-        assertFalse(pool.isOverflowing());
+        assertThat(pool.isOverflowing()).isFalse();
     }
 
     @Test
-    public void testIsOverflowingUnderConsumed() {
+    void isOverflowingUnderConsumed() {
         Pool pool = new Pool()
             .setConsumed(5L)
             .setQuantity(10L);
 
-        assertFalse(pool.isOverflowing());
+        assertThat(pool.isOverflowing()).isFalse();
     }
 
     @Test
-    public void testIsOverflowingOverConsumed() {
+    void isOverflowingOverConsumed() {
         Pool pool = new Pool()
             .setConsumed(50L)
             .setQuantity(10L);
 
-        assertTrue(pool.isOverflowing());
+        assertThat(pool.isOverflowing()).isTrue();
     }
 
     @Test
-    public void testAdjustQuantity() {
+    void adjustQuantity() {
         Pool pool = new Pool()
             .setQuantity(10L);
 
         long quantity = pool.adjustQuantity(2L);
-        assertEquals(12L, quantity);
+        assertThat(quantity).isEqualTo(12L);
 
         // NOTE: pool.adjustQuantity DOES NOT CHANGE THE POOL'S QUANTITY (what!?)
-        assertEquals(10L, pool.getQuantity());
+        assertThat(pool.getQuantity()).isEqualTo(10L);
 
         quantity = pool.adjustQuantity(-2L);
-        assertEquals(8L, quantity);
-        assertEquals(10L, pool.getQuantity());
+        assertThat(quantity).isEqualTo(8L);
+        assertThat(pool.getQuantity()).isEqualTo(10L);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(longs = { -2L, -20L, -200L })
-    public void testAdjustQuantityDoesNotReturnNegativeQuantities(long adjustment) {
+    void adjustQuantityDoesNotReturnNegativeQuantities(long adjustment) {
         Pool pool = new Pool()
             .setQuantity(1L);
 
         long quantity = pool.adjustQuantity(adjustment);
-        assertEquals(0L, quantity);
-        assertEquals(1L, pool.getQuantity());
+        assertThat(quantity).isZero();
+        assertThat(pool.getQuantity()).isOne();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(ints = { -1, 0, 1, 10, 100, 1000, 10000, 1000000 })
-    public void testEntitlementsAlwaysAvailableForUnlimitedPools(int qtyToConsume) {
+    void entitlementsAlwaysAvailableForUnlimitedPools(int qtyToConsume) {
         Pool pool = new Pool()
             .setQuantity(-1L);
 
-        assertTrue(pool.entitlementsAvailable(qtyToConsume));
+        assertThat(pool.entitlementsAvailable(qtyToConsume)).isTrue();
     }
 
     @Test
-    public void testPoolTypeNormalAsDefault() {
+    void poolTypeNormalAsDefault() {
         Pool pool = new Pool();
 
-        assertEquals(PoolType.NORMAL, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.NORMAL);
     }
 
     @Test
-    public void testPoolTypeBonus() {
+    void poolTypeBonus() {
         Pool pool = new Pool()
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true");
 
-        assertEquals(PoolType.BONUS, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.BONUS);
     }
 
     @Test
-    public void testPoolTypeEntitlementDerived() {
+    void poolTypeEntitlementDerived() {
         Pool pool = new Pool()
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true")
             .setSourceEntitlement(new Entitlement())
             .setSourceStack(null);
 
-        assertEquals(PoolType.ENTITLEMENT_DERIVED, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.ENTITLEMENT_DERIVED);
     }
 
     @Test
-    public void testPoolTypeStackDerived() {
+    void poolTypeStackDerived() {
         Pool pool = new Pool()
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true")
             .setSourceEntitlement(null)
             .setSourceStack(new SourceStack(new Consumer(), "something"));
 
-        assertEquals(PoolType.STACK_DERIVED, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.STACK_DERIVED);
     }
 
     @Test
-    public void testPoolTypeUnmappedGuestFromAttribute() {
+    void poolTypeUnmappedGuestFromAttribute() {
         Pool pool = new Pool()
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true")
             .setAttribute(Pool.Attributes.UNMAPPED_GUESTS_ONLY, "true")
             .setSourceEntitlement(null)
             .setSourceStack(null);
 
-        assertEquals(PoolType.UNMAPPED_GUEST, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.UNMAPPED_GUEST);
     }
 
     @Test
-    public void testPoolTypeUnmappedGuest() {
+    void poolTypeUnmappedGuest() {
         Pool pool = new Pool()
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true")
             .setAttribute(Pool.Attributes.UNMAPPED_GUESTS_ONLY, "true")
             .setSourceEntitlement(new Entitlement())
             .setSourceStack(null);
 
-        assertEquals(PoolType.UNMAPPED_GUEST, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.UNMAPPED_GUEST);
     }
 
     @Test
-    public void testPoolTypeNormalWithStack() {
+    void poolTypeNormalWithStack() {
         Pool pool = new Pool()
             .setSourceStack(new SourceStack(new Consumer(), "something"));
 
-        assertEquals(PoolType.NORMAL, pool.getType());
+        assertThat(pool.getType()).isEqualTo(PoolType.NORMAL);
     }
 
     @Test
-    public void testSetSourceSubIdFromNull() {
+    void setSourceSubIdFromNull() {
         Pool pool = new Pool();
 
-        assertNull(pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isNull();
 
         pool.setSubscriptionId("test_sub_id");
 
-        assertNotNull(pool.getSourceSubscription());
-        assertEquals("test_sub_id", pool.getSourceSubscription().getSubscriptionId());
-        assertNull(pool.getSourceSubscription().getSubscriptionSubKey());
+        assertThat(pool.getSourceSubscription()).isNotNull();
+        assertThat(pool.getSourceSubscription().getSubscriptionId()).isEqualTo("test_sub_id");
+        assertThat(pool.getSourceSubscription().getSubscriptionSubKey()).isNull();
     }
 
     @Test
-    public void testUpdateSourceSubIdFromValue() {
+    void updateSourceSubIdFromValue() {
         SourceSubscription srcsub = new SourceSubscription()
             .setSubscriptionId("test_sub_id")
             .setSubscriptionSubKey("test_sub_key");
@@ -202,13 +198,13 @@ public class PoolTest {
         Pool pool = new Pool()
             .setSourceSubscription(srcsub);
 
-        assertEquals(srcsub, pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isEqualTo(srcsub);
 
         pool.setSubscriptionId("updated_sub_id");
 
-        assertNotNull(pool.getSourceSubscription());
-        assertEquals("updated_sub_id", pool.getSourceSubscription().getSubscriptionId());
-        assertEquals("test_sub_key", pool.getSourceSubscription().getSubscriptionSubKey());
+        assertThat(pool.getSourceSubscription()).isNotNull();
+        assertThat(pool.getSourceSubscription().getSubscriptionId()).isEqualTo("updated_sub_id");
+        assertThat(pool.getSourceSubscription().getSubscriptionSubKey()).isEqualTo("test_sub_key");
     }
 
     /**
@@ -217,7 +213,7 @@ public class PoolTest {
      */
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testClearSourceSubIdClearsSourceSub(String value) {
+    void clearSourceSubIdClearsSourceSub(String value) {
         SourceSubscription srcsub = new SourceSubscription()
             .setSubscriptionId("test_sub_id")
             .setSubscriptionSubKey(null);
@@ -225,27 +221,27 @@ public class PoolTest {
         Pool pool = new Pool()
             .setSourceSubscription(srcsub);
 
-        assertNotNull(pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isNotNull();
 
         pool.setSubscriptionId(value);
-        assertNull(pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isNull();
     }
 
     @Test
-    public void testSetSourceSubKeyFromNull() {
+    void setSourceSubKeyFromNull() {
         Pool pool = new Pool();
 
-        assertNull(pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isNull();
 
         pool.setSubscriptionSubKey("test_sub_key");
 
-        assertNotNull(pool.getSourceSubscription());
-        assertEquals("test_sub_key", pool.getSourceSubscription().getSubscriptionSubKey());
-        assertNull(pool.getSourceSubscription().getSubscriptionId());
+        assertThat(pool.getSourceSubscription()).isNotNull();
+        assertThat(pool.getSourceSubscription().getSubscriptionSubKey()).isEqualTo("test_sub_key");
+        assertThat(pool.getSourceSubscription().getSubscriptionId()).isNull();
     }
 
     @Test
-    public void testUpdateSourceSubKeyFromValue() {
+    void updateSourceSubKeyFromValue() {
         SourceSubscription srcsub = new SourceSubscription()
             .setSubscriptionId("test_sub_id")
             .setSubscriptionSubKey("test_sub_key");
@@ -253,13 +249,13 @@ public class PoolTest {
         Pool pool = new Pool()
             .setSourceSubscription(srcsub);
 
-        assertEquals(srcsub, pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isEqualTo(srcsub);
 
         pool.setSubscriptionSubKey("updated_sub_key");
 
-        assertNotNull(pool.getSourceSubscription());
-        assertEquals("updated_sub_key", pool.getSourceSubscription().getSubscriptionSubKey());
-        assertEquals("test_sub_id", pool.getSourceSubscription().getSubscriptionId());
+        assertThat(pool.getSourceSubscription()).isNotNull();
+        assertThat(pool.getSourceSubscription().getSubscriptionSubKey()).isEqualTo("updated_sub_key");
+        assertThat(pool.getSourceSubscription().getSubscriptionId()).isEqualTo("test_sub_id");
     }
 
     /**
@@ -268,7 +264,7 @@ public class PoolTest {
      */
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testClearSourceSubKeyClearsSourceSub(String value) {
+    void clearSourceSubKeyClearsSourceSub(String value) {
         SourceSubscription srcsub = new SourceSubscription()
             .setSubscriptionId(null)
             .setSubscriptionSubKey("test_sub_key");
@@ -276,14 +272,14 @@ public class PoolTest {
         Pool pool = new Pool()
             .setSourceSubscription(srcsub);
 
-        assertNotNull(pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isNotNull();
 
         pool.setSubscriptionSubKey(value);
-        assertNull(pool.getSourceSubscription());
+        assertThat(pool.getSourceSubscription()).isNull();
     }
 
     @Test
-    public void testIsDerivedPool() {
+    void isDerivedPool() {
         Owner owner = new Owner();
         Product prod = new Product();
 
@@ -293,11 +289,11 @@ public class PoolTest {
             .setQuantity(1000L)
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true");
 
-        assertTrue(pool.isDerived());
+        assertThat(pool.isDerived()).isTrue();
     }
 
     @Test
-    public void testIsNotDerivedPool() {
+    void isNotDerivedPool() {
         Owner owner = new Owner();
         Product prod = new Product();
 
@@ -306,11 +302,11 @@ public class PoolTest {
             .setProduct(prod)
             .setQuantity(1000L);
 
-        assertFalse(pool.isDerived());
+        assertThat(pool.isDerived()).isFalse();
     }
 
     @Test
-    public void testPoolWithNullManagedFieldInDBIsNotFlaggedAsManaged() throws Exception {
+    void poolWithNullManagedFieldInDBIsNotFlaggedAsManaged() throws Exception {
         // This test verifies that if the Pool.managed flag somehow ends up null in the DB, we don't crash
         // out while trying to access it.
 
@@ -328,15 +324,15 @@ public class PoolTest {
         managedField.set(pool, null);
 
         // Assert default value of "false" when managed ends up as a null
-        assertFalse(pool.isManaged());
+        assertThat(pool.isManaged()).isFalse();
     }
 
     @Nested
     @DisplayName("Field Access Tests")
-    public class FieldAccessTest extends DatabaseTestFixture {
+    class FieldAccessTest extends DatabaseTestFixture {
 
         @Test
-        public void testGetProductUuidWithDesyncedProduct() throws Exception {
+        void getProductUuidWithDesyncedProduct() throws Exception {
             Owner owner = this.createOwner();
             Product product = this.createProduct();
             Pool pool = this.createPool(owner, product);
@@ -349,11 +345,11 @@ public class PoolTest {
             prodField.setAccessible(true);
             prodField.set(pool, null);
 
-            assertNull(pool.getProductUuid());
+            assertThat(pool.getProductUuid()).isNull();
         }
 
         @Test
-        public void testGetProductUuidWithNullProductUuidAndHydratedProduct() throws Exception {
+        void getProductUuidWithNullProductUuidAndHydratedProduct() throws Exception {
             Owner owner = this.createOwner();
             Product product1 = this.createProduct();
             Product product2 = this.createProduct();
@@ -365,22 +361,22 @@ public class PoolTest {
 
             Pool retrievedPool1 = this.poolCurator.get(pool1.getId());
             Pool retrievedPool2 = this.poolCurator.get(pool2.getId());
-            assertFalse(Hibernate.isInitialized(retrievedPool1.getProduct()));
-            assertFalse(Hibernate.isInitialized(retrievedPool2.getProduct()));
+            assertThat(Hibernate.isInitialized(retrievedPool1.getProduct())).isFalse();
+            assertThat(Hibernate.isInitialized(retrievedPool2.getProduct())).isFalse();
 
             // Hydrate pool2's product
             Hibernate.initialize(retrievedPool2.getProduct());
             Product prodSpy = spy(retrievedPool2.getProduct());
             retrievedPool1.setProduct(prodSpy);
-            assertTrue(Hibernate.isInitialized(retrievedPool1.getProduct()));
+            assertThat(Hibernate.isInitialized(retrievedPool1.getProduct())).isTrue();
 
             String actual = retrievedPool1.getProductUuid();
-            assertEquals(product2.getUuid(), actual);
+            assertThat(actual).isEqualTo(product2.getUuid());
             verify(prodSpy).getUuid();
         }
 
         @Test
-        public void testGetProductUuidWithNullProductUuidAndUnhydratedProduct() throws Exception {
+        void getProductUuidWithNullProductUuidAndUnhydratedProduct() throws Exception {
             Owner owner = this.createOwner();
             Product product1 = this.createProduct();
             Product product2 = this.createProduct();
@@ -392,30 +388,30 @@ public class PoolTest {
 
             Pool retrievedPool1 = this.poolCurator.get(pool1.getId());
             Pool retrievedPool2 = this.poolCurator.get(pool2.getId());
-            assertFalse(Hibernate.isInitialized(retrievedPool1.getProduct()));
-            assertFalse(Hibernate.isInitialized(retrievedPool2.getProduct()));
+            assertThat(Hibernate.isInitialized(retrievedPool1.getProduct())).isFalse();
+            assertThat(Hibernate.isInitialized(retrievedPool2.getProduct())).isFalse();
 
             // Should read the product uuid value from the productuuid field and not from the Product object
             String actual = retrievedPool1.getProductUuid();
-            assertEquals(product1.getUuid(), actual);
-            assertFalse(Hibernate.isInitialized(retrievedPool1.getProduct()));
+            assertThat(actual).isEqualTo(product1.getUuid());
+            assertThat(Hibernate.isInitialized(retrievedPool1.getProduct())).isFalse();
 
             // Set the product to another proxy object.
             Product prodSpy = spy(retrievedPool2.getProduct());
             retrievedPool1.setProduct(prodSpy);
-            assertFalse(Hibernate.isInitialized(retrievedPool1.getProduct()));
+            assertThat(Hibernate.isInitialized(retrievedPool1.getProduct())).isFalse();
 
             // Perform a lazy lookup on the Product object to retrieve the uuid
             actual = retrievedPool1.getProductUuid();
-            assertEquals(product2.getUuid(), actual);
+            assertThat(actual).isEqualTo(product2.getUuid());
             verify(prodSpy).getUuid();
             // The product's uuid is cached in the ByteBuddyInterceptor on the Proxy object and that is used
             // instead of a lazy lookup.
-            assertFalse(Hibernate.isInitialized(retrievedPool1.getProduct()));
+            assertThat(Hibernate.isInitialized(retrievedPool1.getProduct())).isFalse();
         }
 
         @Test
-        public void testGetProductUuidWithPopulatedProductUuidAndUnhydratedProduct() throws Exception {
+        void getProductUuidWithPopulatedProductUuidAndUnhydratedProduct() throws Exception {
             Owner owner = this.createOwner();
             Product product = this.createProduct();
             Pool pool = this.createPool(owner, product);
@@ -431,38 +427,38 @@ public class PoolTest {
 
             String actual = retrievedPool.getProductUuid();
 
-            assertEquals(product.getUuid(), actual);
+            assertThat(actual).isEqualTo(product.getUuid());
             verify(prodSpy, never()).getUuid();
-            assertFalse(Hibernate.isInitialized(retrievedPool.getProduct()));
+            assertThat(Hibernate.isInitialized(retrievedPool.getProduct())).isFalse();
         }
 
         @Test
-        public void testGetOwnerKey() {
+        void getOwnerKey() {
             Owner owner = this.createOwner();
             Product product = this.createProduct();
             Pool pool = this.createPool(owner, product);
 
-            assertEquals(owner.getKey(), pool.getOwnerKey());
+            assertThat(pool.getOwnerKey()).isEqualTo(owner.getKey());
         }
 
         @Test
-        public void testGetOwnerKeyWithNoOwner() {
+        void getOwnerKeyWithNoOwner() {
             Pool pool = new Pool();
 
-            assertNull(pool.getOwnerKey());
+            assertThat(pool.getOwnerKey()).isNull();
         }
 
         @Test
-        public void testIsOwnerAnonymousWithNullOwner() {
+        void isOwnerAnonymousWithNullOwner() {
             Pool pool = new Pool();
 
-            assertFalse(pool.isOwnerAnonymous());
+            assertThat(pool.isOwnerAnonymous()).isFalse();
         }
 
         @ParameterizedTest
         @NullSource
-        @ValueSource(booleans = {true, false})
-        public void testIsOwnerAnonymous(Boolean anonymous) {
+        @ValueSource(booleans = { true, false })
+        void isOwnerAnonymous(Boolean anonymous) {
             Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
                 .setId(null)
                 .setAnonymous(anonymous);
@@ -473,7 +469,7 @@ public class PoolTest {
             Pool pool = this.createPool(owner, product);
 
             boolean expected = anonymous == null ? false : anonymous;
-            assertEquals(expected, pool.isOwnerAnonymous());
+            assertThat(pool.isOwnerAnonymous()).isEqualTo(expected);
         }
     }
 }

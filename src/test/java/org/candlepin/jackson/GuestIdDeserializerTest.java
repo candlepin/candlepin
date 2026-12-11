@@ -14,11 +14,8 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.GuestIdDTO;
 import org.candlepin.exceptions.CandlepinJsonProcessingException;
@@ -30,8 +27,6 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
-import java.io.IOException;
-
 
 class GuestIdDeserializerTest {
 
@@ -40,7 +35,7 @@ class GuestIdDeserializerTest {
     private GuestIdDeserializer deserializer;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         // Create a default mapper WITHOUT the GuestIdDeserializer to avoid recursion
         this.defaultMapper = JsonMapper.builder().build();
         this.deserializer = new GuestIdDeserializer(defaultMapper);
@@ -54,92 +49,84 @@ class GuestIdDeserializerTest {
     }
 
     @Test
-    public void shouldThrowExceptionWhenDefaultMapperIsNull() {
-        IllegalArgumentException exception = assertThrows(
-            IllegalArgumentException.class,
-            () -> new GuestIdDeserializer(null));
-        assertEquals("defaultMapper is null", exception.getMessage());
+    void shouldThrowExceptionWhenDefaultMapperIsNull() {
+        IllegalArgumentException exception = assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new GuestIdDeserializer(null)).actual();
+        assertThat(exception.getMessage()).isEqualTo("defaultMapper is null");
     }
 
     @Test
-    public void shouldDeserializeSimpleStringValue() throws IOException {
+    void shouldDeserializeSimpleStringValue() throws Exception {
         String json = "\"guest-123-abc\"";
         GuestIdDTO guestId = deserialize(json);
 
-        assertNotNull(guestId);
-        assertEquals("guest-123-abc", guestId.getGuestId());
+        assertThat(guestId).isNotNull();
+        assertThat(guestId.getGuestId()).isEqualTo("guest-123-abc");
     }
 
     @Test
-    public void shouldDeserializeObjectWithGuestIdField() throws IOException {
+    void shouldDeserializeObjectWithGuestIdField() throws Exception {
         String json = "{\"guestId\":\"guest-123-abc\"}";
         GuestIdDTO guestId = deserialize(json);
 
-        assertNotNull(guestId);
-        assertEquals("guest-123-abc", guestId.getGuestId());
+        assertThat(guestId).isNotNull();
+        assertThat(guestId.getGuestId()).isEqualTo("guest-123-abc");
     }
 
     @Test
-    public void shouldDeserializeObjectWithAllFields() throws IOException {
+    void shouldDeserializeObjectWithAllFields() throws Exception {
         String json = "{\"id\":\"db-id-456\",\"guestId\":\"guest-123-abc\"," +
             "\"attributes\":{\"virtWhoType\":\"libvirt\",\"active\":\"1\"}}";
         GuestIdDTO guestId = deserialize(json);
 
-        assertNotNull(guestId);
-        assertEquals("db-id-456", guestId.getId());
-        assertEquals("guest-123-abc", guestId.getGuestId());
-        assertNotNull(guestId.getAttributes());
-        assertEquals(2, guestId.getAttributes().size());
-        assertEquals("libvirt", guestId.getAttributes().get("virtWhoType"));
-        assertEquals("1", guestId.getAttributes().get("active"));
+        assertThat(guestId).isNotNull();
+        assertThat(guestId.getId()).isEqualTo("db-id-456");
+        assertThat(guestId.getGuestId()).isEqualTo("guest-123-abc");
+        assertThat(guestId.getAttributes()).isNotNull();
+        assertThat(guestId.getAttributes()).hasSize(2);
+        assertThat(guestId.getAttributes()).containsEntry("virtWhoType", "libvirt");
+        assertThat(guestId.getAttributes()).containsEntry("active", "1");
     }
 
     @Test
-    public void shouldDeserializeObjectWithEmptyAttributes() throws IOException {
+    void shouldDeserializeObjectWithEmptyAttributes() throws Exception {
         String json = "{\"guestId\":\"guest-123-abc\",\"attributes\":{}}";
         GuestIdDTO guestId = deserialize(json);
 
-        assertNotNull(guestId);
-        assertEquals("guest-123-abc", guestId.getGuestId());
-        assertNotNull(guestId.getAttributes());
-        assertTrue(guestId.getAttributes().isEmpty());
+        assertThat(guestId).isNotNull();
+        assertThat(guestId.getGuestId()).isEqualTo("guest-123-abc");
+        assertThat(guestId.getAttributes()).isNotNull();
+        assertThat(guestId.getAttributes()).isEmpty();
     }
 
     @Test
-    public void shouldDeserializeObjectWithNullGuestId() throws IOException {
+    void shouldDeserializeObjectWithNullGuestId() throws Exception {
         String json = "{\"id\":\"db-id-789\",\"guestId\":null}";
         GuestIdDTO guestId = deserialize(json);
 
-        assertNotNull(guestId);
-        assertEquals("db-id-789", guestId.getId());
-        assertNull(guestId.getGuestId());
+        assertThat(guestId).isNotNull();
+        assertThat(guestId.getId()).isEqualTo("db-id-789");
+        assertThat(guestId.getGuestId()).isNull();
     }
 
     @Test
-    public void shouldThrowExceptionWhenValueIsArray() {
+    void shouldThrowExceptionWhenValueIsArray() {
         String json = "[\"guest1\",\"guest2\"]";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected guest ID value type:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected guest ID value type:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenValueIsNumber() {
+    void shouldThrowExceptionWhenValueIsNumber() {
         String json = "12345";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected guest ID value type:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected guest ID value type:");
     }
 
     @Test
-    public void shouldThrowExceptionWhenValueIsBoolean() {
+    void shouldThrowExceptionWhenValueIsBoolean() {
         String json = "true";
-        CandlepinJsonProcessingException exception = assertThrows(
-            CandlepinJsonProcessingException.class,
-            () -> deserialize(json));
-        assertTrue(exception.getMessage().startsWith("Unexpected guest ID value type:"));
+        CandlepinJsonProcessingException exception = assertThatExceptionOfType(CandlepinJsonProcessingException.class).isThrownBy(() -> deserialize(json)).actual();
+        assertThat(exception.getMessage()).startsWith("Unexpected guest ID value type:");
     }
 
     private GuestIdDTO deserialize(String json) {

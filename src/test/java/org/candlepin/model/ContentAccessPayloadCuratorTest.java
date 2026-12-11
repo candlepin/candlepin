@@ -15,7 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.test.DatabaseTestFixture;
 
@@ -25,28 +24,28 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 
 import java.util.Date;
 
-public class ContentAccessPayloadCuratorTest extends DatabaseTestFixture {
+class ContentAccessPayloadCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetContentAccessPayloadWithInvalidOwnerId(String ownerId) {
+    void getContentAccessPayloadWithInvalidOwnerId(String ownerId) {
         ContentAccessPayload actual = this.caPayloadCurator
             .getContentAccessPayload(ownerId, "payloadKey");
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetContentAccessPayloadWithInvalidPayloadKey(String payloadKey) {
+    void getContentAccessPayloadWithInvalidPayloadKey(String payloadKey) {
         ContentAccessPayload actual = this.caPayloadCurator
             .getContentAccessPayload("ownerId", payloadKey);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetContentAccessPayload() {
+    void getContentAccessPayload() {
         Owner owner = this.createOwner();
 
         ContentAccessPayload payload1 = new ContentAccessPayload()
@@ -73,7 +72,7 @@ public class ContentAccessPayloadCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentAccessPayloadWithUnknownOwnerId() {
+    void getContentAccessPayloadWithUnknownOwnerId() {
         Owner owner = this.createOwner();
 
         ContentAccessPayload payload = new ContentAccessPayload()
@@ -87,11 +86,11 @@ public class ContentAccessPayloadCuratorTest extends DatabaseTestFixture {
         ContentAccessPayload actual = this.caPayloadCurator
             .getContentAccessPayload("unknown", payload.getPayloadKey());
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetContentAccessPayloadWithUnknownPayloadKey() {
+    void getContentAccessPayloadWithUnknownPayloadKey() {
         Owner owner = this.createOwner();
 
         ContentAccessPayload payload = new ContentAccessPayload()
@@ -105,7 +104,7 @@ public class ContentAccessPayloadCuratorTest extends DatabaseTestFixture {
         ContentAccessPayload actual = this.caPayloadCurator
             .getContentAccessPayload(owner.getId(), "unknown-payload-key");
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
 }

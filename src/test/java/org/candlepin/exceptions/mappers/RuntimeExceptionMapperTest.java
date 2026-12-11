@@ -14,8 +14,7 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,7 +22,6 @@ import org.candlepin.exceptions.CandlepinException;
 import org.candlepin.exceptions.ConflictException;
 import org.candlepin.exceptions.ExceptionMessage;
 import org.candlepin.version.VersionUtil;
-
 import org.jboss.resteasy.spi.BadRequestException;
 import org.jboss.resteasy.spi.DefaultOptionsMethodException;
 import org.jboss.resteasy.util.HttpHeaderNames;
@@ -45,7 +43,7 @@ import jakarta.ws.rs.core.Response.Status;
 public class RuntimeExceptionMapperTest extends TestExceptionMapperBase {
 
     @BeforeEach
-    public void setUp() throws IOException, URISyntaxException {
+    void setUp() throws IOException, URISyntaxException {
         PrintStream ps = new PrintStream(new File(this.getClass()
             .getClassLoader().getResource("version.properties").toURI()));
         ps.println("version=${version}");
@@ -54,61 +52,59 @@ public class RuntimeExceptionMapperTest extends TestExceptionMapperBase {
     }
 
     @Test
-    public void toResponseBasicRuntimeException() {
+    void toResponseBasicRuntimeException() {
         when(req.getHeader(HttpHeaderNames.ACCEPT)).thenReturn("application/json");
 
         Response r = rem.toResponse(new RuntimeException("test exception"));
 
-        assertNotNull(r);
-        assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
+        assertThat(r).isNotNull();
+        assertThat(r.getStatus()).isEqualTo(Status.INTERNAL_SERVER_ERROR.getStatusCode());
         MultivaluedMap<String, Object> mm =  r.getMetadata();
-        assertNotNull(mm);
-        assertEquals(MediaType.APPLICATION_JSON_TYPE, mm.get("Content-Type").get(0));
-        assertEquals("${version}-${release}",
-            r.getMetadata().get(VersionUtil.VERSION_HEADER).get(0));
+        assertThat(mm).isNotNull();
+        assertThat(mm.get("Content-Type").get(0)).isEqualTo(MediaType.APPLICATION_JSON_TYPE);
+        assertThat(r.getMetadata().get(VersionUtil.VERSION_HEADER).get(0)).isEqualTo("${version}-${release}");
         verifyMessage(r, rtmsg("test exception"));
     }
 
     @Disabled
     @Test
-    public void defaultOptionsException() {
+    void defaultOptionsException() {
         Response forex = mock(Response.class);
         when(req.getHeader(HttpHeaderNames.ACCEPT)).thenReturn("application/json");
 
         Response r = rem.toResponse(new DefaultOptionsMethodException("", forex));
-        assertEquals(forex, r);
+        assertThat(r).isEqualTo(forex);
     }
 
     @Test
-    public void nullAcceptHeader() {
+    void nullAcceptHeader() {
         when(req.getHeader(HttpHeaderNames.ACCEPT)).thenReturn(null);
         Response r = rem.toResponse(new RuntimeException("null accept header"));
-        assertNotNull(r);
+        assertThat(r).isNotNull();
         MultivaluedMap<String, Object> mm = r.getMetadata();
-        assertNotNull(mm);
-        assertEquals(MediaType.APPLICATION_JSON_TYPE, mm.get("Content-Type").get(0));
-        assertEquals("${version}-${release}",
-            r.getMetadata().get(VersionUtil.VERSION_HEADER).get(0));
+        assertThat(mm).isNotNull();
+        assertThat(mm.get("Content-Type").get(0)).isEqualTo(MediaType.APPLICATION_JSON_TYPE);
+        assertThat(r.getMetadata().get(VersionUtil.VERSION_HEADER).get(0)).isEqualTo("${version}-${release}");
         verifyMessage(r, rtmsg("null accept header"));
     }
 
     @Test
-    public void candlepinException() {
+    void candlepinException() {
         CandlepinException ce = mock(CandlepinException.class);
         when(ce.httpReturnCode()).thenReturn(Status.CONFLICT);
         ExceptionMessage em = new ExceptionMessage().setDisplayMessage("you screwed up");
         when(ce.message()).thenReturn(em);
         when(req.getHeader(HttpHeaderNames.ACCEPT)).thenReturn("application/json");
 
-        assertEquals("you screwed up", em.toString());
+        assertThat(em).hasToString("you screwed up");
         Response r = rem.toResponse(ce);
-        assertNotNull(r);
-        assertEquals(Status.CONFLICT.getStatusCode(), r.getStatus());
+        assertThat(r).isNotNull();
+        assertThat(r.getStatus()).isEqualTo(Status.CONFLICT.getStatusCode());
         verifyMessage(r, "you screwed up");
     }
 
     @Test
-    public void candlepinExceptionWithChildNotCandleping() {
+    void candlepinExceptionWithChildNotCandleping() {
         CandlepinException ce = mock(CandlepinException.class);
         when(ce.httpReturnCode()).thenReturn(Status.CONFLICT);
         when(ce.message()).thenReturn(
@@ -116,30 +112,30 @@ public class RuntimeExceptionMapperTest extends TestExceptionMapperBase {
         when(req.getHeader(HttpHeaderNames.ACCEPT)).thenReturn("application/json");
         when(ce.getCause()).thenReturn(new ConflictException("you screwed up"));
         Response r = rem.toResponse(ce);
-        assertNotNull(r);
-        assertEquals(Status.CONFLICT.getStatusCode(), r.getStatus());
+        assertThat(r).isNotNull();
+        assertThat(r.getStatus()).isEqualTo(Status.CONFLICT.getStatusCode());
         verifyMessage(r, "you screwed up");
     }
 
     @Test
-    public void childException() {
+    void childException() {
         when(req.getHeader(HttpHeaderNames.ACCEPT)).thenReturn("application/json");
 
         RuntimeException child = new RuntimeException("child ex");
         RuntimeException re = new RuntimeException("foobar", child);
         Response r = rem.toResponse(re);
-        assertNotNull(r);
-        assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
+        assertThat(r).isNotNull();
+        assertThat(r.getStatus()).isEqualTo(Status.INTERNAL_SERVER_ERROR.getStatusCode());
         verifyMessage(r, rtmsg("child ex"));
     }
 
     @Test
-    public void jbossBadRequestException() {
+    void jbossBadRequestException() {
         String foo = "foo";
         BadRequestException bre = new BadRequestException(foo);
         Response r = rem.toResponse(bre);
 
-        assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(Status.INTERNAL_SERVER_ERROR.getStatusCode());
         verifyMessage(r, "Runtime Error");
     }
 

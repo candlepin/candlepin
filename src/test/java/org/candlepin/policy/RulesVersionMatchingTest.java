@@ -14,8 +14,8 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Rules;
 import org.candlepin.policy.js.RuleParseException;
@@ -31,9 +31,9 @@ public class RulesVersionMatchingTest {
 
     @ParameterizedTest
     @MethodSource("validVersions")
-    public void shouldParseValidVersion(String version, String expectedVersion) {
+    void shouldParseValidVersion(String version, String expectedVersion) {
         Rules rules = new Rules(version);
-        assertEquals(expectedVersion, rules.getVersion());
+        assertThat(rules.getVersion()).isEqualTo(expectedVersion);
     }
 
     public static Stream<Arguments> validVersions() {
@@ -53,8 +53,8 @@ public class RulesVersionMatchingTest {
 
     @ParameterizedTest
     @MethodSource("invalidVersions")
-    public void invalidVersionShouldThrow(String version) {
-        assertThrows(RuleParseException.class, () -> new Rules(version));
+    void invalidVersionShouldThrow(String version) {
+        assertThatExceptionOfType(RuleParseException.class).isThrownBy(() -> new Rules(version));
     }
 
     public static Stream<Arguments> invalidVersions() {

@@ -49,14 +49,14 @@ import java.util.List;
 
 @SpecTest
 @OnlyInStandalone
-public class DerivedProductImportSpecTest {
+class DerivedProductImportSpecTest {
     private static final String EXPECTED_CONTENT_URL = "/path/to/arch/specific/content";
 
     private static ApiClient adminClient;
     private static OwnerClient ownerApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -77,7 +77,7 @@ public class DerivedProductImportSpecTest {
     // a means to getting the initial pool into place. Move this to somewhere more meaningful.
 
     @Test
-    public void shouldRetrieveSubscriptonCertificateFromDerivedPoolEntitlement() throws Exception {
+    void shouldRetrieveSubscriptonCertificateFromDerivedPoolEntitlement() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ProductDTO derivedProduct = Products.random()
@@ -132,7 +132,6 @@ public class DerivedProductImportSpecTest {
             .bindPoolSync(hypervisorConsumer.getUuid(), sdcPool.getId(), 1);
 
         assertThat(hypervisorEnts)
-            .isNotNull()
             .hasSize(1);
 
         // Verify our bonus pool exists and fetch its ID for later binding
@@ -151,7 +150,6 @@ public class DerivedProductImportSpecTest {
             .bindPoolSync(guestConsumer.getUuid(), guestOnlyPool.getId(), 1);
 
         assertThat(guestEnts)
-            .isNotNull()
             .hasSize(1);
 
         assertThat(adminClient.entitlements().getUpstreamCert(guestEnts.get(0).getId()))

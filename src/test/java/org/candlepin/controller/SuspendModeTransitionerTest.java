@@ -14,7 +14,7 @@
  */
 package org.candlepin.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.audit.ActiveMQStatus;
 import org.candlepin.config.ConfigProperties;
@@ -32,14 +32,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-public class SuspendModeTransitionerTest {
+class SuspendModeTransitionerTest {
     private DevConfig config;
 
     private CandlepinModeManager modeManager;
     private SuspendModeTransitioner transitioner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
         this.config.setProperty(ConfigProperties.SUSPEND_MODE_ENABLED, "true");
 
@@ -48,7 +48,7 @@ public class SuspendModeTransitionerTest {
     }
 
     @Test
-    public void unchangedStatusUpdateDoesNotTransitionAtAll() {
+    void unchangedStatusUpdateDoesNotTransitionAtAll() {
         // Verify initial state.
         assertMode(Mode.NORMAL);
 
@@ -58,13 +58,13 @@ public class SuspendModeTransitionerTest {
     }
 
     @Test
-    public void transitionFromNormalModeToAMQDown() {
+    void transitionFromNormalModeToAMQDown() {
         transitioner.onStatusUpdate(ActiveMQStatus.CONNECTED, ActiveMQStatus.DOWN);
         assertMode(Mode.SUSPEND, ActiveMQStatus.DOWN);
     }
 
     @Test
-    public void transitionToNormalModeWhenAMQComesUp() {
+    void transitionToNormalModeWhenAMQComesUp() {
         this.suspendOperations(ActiveMQStatus.DOWN);
 
         transitioner.onStatusUpdate(ActiveMQStatus.DOWN, ActiveMQStatus.CONNECTED);
@@ -72,13 +72,13 @@ public class SuspendModeTransitionerTest {
     }
 
     @Test
-    public void transitionToSuspendModeWhenAMQGoesDown() {
+    void transitionToSuspendModeWhenAMQGoesDown() {
         transitioner.onStatusUpdate(ActiveMQStatus.CONNECTED, ActiveMQStatus.DOWN);
         assertMode(Mode.SUSPEND, ActiveMQStatus.DOWN);
     }
 
     @Test
-    public void transitionToNormalModeWhenAMQComesBackUp() {
+    void transitionToNormalModeWhenAMQComesBackUp() {
         this.suspendOperations(ActiveMQStatus.DOWN);
 
         transitioner.onStatusUpdate(ActiveMQStatus.DOWN, ActiveMQStatus.CONNECTED);
@@ -112,13 +112,13 @@ public class SuspendModeTransitionerTest {
     }
 
     private void assertMode(Mode expectedMode, Object... expectedReasons) {
-        assertEquals(expectedMode, this.modeManager.getCurrentMode());
+        assertThat(this.modeManager.getCurrentMode()).isEqualTo(expectedMode);
 
         if (expectedReasons != null) {
             Set<ModeChangeReason> reasons = this.modeManager.getModeChangeReasons();
             Set<ModeChangeReason> expected = this.translateReasons(expectedReasons);
 
-            assertEquals(expected, reasons);
+            assertThat(reasons).isEqualTo(expected);
         }
     }
 

@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -33,11 +30,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-
 /**
  * Test suite for the EntitlementTranslator class.
  */
-public class RoleTranslatorTest extends AbstractTranslatorTest<Role, RoleDTO, RoleTranslator> {
+class RoleTranslatorTest extends AbstractTranslatorTest<Role, RoleDTO, RoleTranslator> {
 
     protected RoleTranslator translator = new RoleTranslator();
 
@@ -95,31 +91,31 @@ public class RoleTranslatorTest extends AbstractTranslatorTest<Role, RoleDTO, Ro
     protected void verifyOutput(Role source, RoleDTO dest, boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getName(), dest.getName());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getName()).isEqualTo(source.getName());
 
             if (childrenGenerated) {
                 // Verify users
                 for (User user : source.getUsers()) {
                     boolean verified = false;
                     for (UserDTO userDto : dest.getUsers()) {
-                        assertNotNull(userDto);
-                        assertNotNull(userDto.getId());
+                        assertThat(userDto).isNotNull();
+                        assertThat(userDto.getId()).isNotNull();
 
                         if (userDto.getId().equals(user.getId())) {
                             this.userTranslatorTest.verifyOutput(user, userDto, childrenGenerated);
                             verified = true;
                         }
                     }
-                    assertTrue(verified);
+                    assertThat(verified).isTrue();
                 }
 
                 // Verify permissions
                 for (PermissionBlueprint permission : source.getPermissions()) {
                     boolean verified = false;
                     for (PermissionBlueprintDTO permissionDto : dest.getPermissions()) {
-                        assertNotNull(permission.getId());
-                        assertNotNull(permissionDto.getId());
+                        assertThat(permission.getId()).isNotNull();
+                        assertThat(permissionDto.getId()).isNotNull();
 
                         if (permission.getId().equals(permissionDto.getId())) {
                             this.permTranslatorTest.verifyOutput(permission, permissionDto,
@@ -127,19 +123,19 @@ public class RoleTranslatorTest extends AbstractTranslatorTest<Role, RoleDTO, Ro
                             verified = true;
                         }
                     }
-                    assertTrue(verified);
+                    assertThat(verified).isTrue();
                 }
             }
             else {
-                assertNotNull(dest.getUsers());
-                assertTrue(dest.getUsers().isEmpty());
+                assertThat(dest.getUsers()).isNotNull();
+                assertThat(dest.getUsers()).isEmpty();
 
-                assertNotNull(dest.getPermissions());
-                assertTrue(dest.getPermissions().isEmpty());
+                assertThat(dest.getPermissions()).isNotNull();
+                assertThat(dest.getPermissions()).isEmpty();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

@@ -14,8 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.manifest.v1.CertificateDTO;
 import org.candlepin.dto.manifest.v1.CertificateSerialDTO;
@@ -28,12 +27,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-public class ImporterUtilsTest {
+class ImporterUtilsTest {
 
     private CertificateDTO certDTO;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         certDTO = new CertificateDTO();
         certDTO.setCertificate("test-cert");
         certDTO.setKey("test-key");
@@ -42,7 +41,7 @@ public class ImporterUtilsTest {
     }
 
     @Test
-    public void populateFullyPopulatedCertificate()  {
+    void populateFullyPopulatedCertificate()  {
         RevocableCertificate certEntity = new CdnCertificate();
 
         CertificateSerialDTO serialDTO = new CertificateSerialDTO();
@@ -54,17 +53,17 @@ public class ImporterUtilsTest {
 
         ImporterUtils.populateEntity(certEntity, certDTO);
 
-        assertEquals(certDTO.getCertificate(), certEntity.getCert());
-        assertEquals(certDTO.getKey(), certEntity.getKey());
-        assertEquals(certDTO.getUpdated(), certEntity.getUpdated());
-        assertEquals(certDTO.getCreated(), certEntity.getCreated());
+        assertThat(certEntity.getCert()).isEqualTo(certDTO.getCertificate());
+        assertThat(certEntity.getKey()).isEqualTo(certDTO.getKey());
+        assertThat(certEntity.getUpdated()).isEqualTo(certDTO.getUpdated());
+        assertThat(certEntity.getCreated()).isEqualTo(certDTO.getCreated());
 
         CertificateSerial certSerialEntity = certEntity.getSerial();
-        assertNotNull(certSerialEntity);
+        assertThat(certSerialEntity).isNotNull();
         // No need to assert on CertificateSerial's id or serial fields since they aren't populated.
-        assertEquals(serialDTO.getExpiration(), certSerialEntity.getExpiration());
-        assertEquals(serialDTO.isRevoked(), certSerialEntity.isRevoked());
-        assertEquals(serialDTO.getCreated(), certSerialEntity.getCreated());
-        assertEquals(serialDTO.getUpdated(), certSerialEntity.getUpdated());
+        assertThat(certSerialEntity.getExpiration()).isEqualTo(serialDTO.getExpiration());
+        assertThat(certSerialEntity.isRevoked()).isEqualTo(serialDTO.isRevoked());
+        assertThat(certSerialEntity.getCreated()).isEqualTo(serialDTO.getCreated());
+        assertThat(certSerialEntity.getUpdated()).isEqualTo(serialDTO.getUpdated());
     }
 }

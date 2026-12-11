@@ -22,10 +22,6 @@ import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.asser
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertGone;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.dto.api.client.v1.CertificateDTO;
 import org.candlepin.dto.api.client.v1.ComplianceStatusDTO;
@@ -99,43 +95,41 @@ public class ConsumerResourceSpecTest {
         CryptographicCapabilitiesDTO actual) {
 
         if (expected == null) {
-            assertNull(actual);
+            assertThat(actual).isNull();
             return;
         }
 
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
 
         List<String> expKeyAlgorithms = expected.getKeyAlgorithms();
         List<String> actKeyAlgorithms = actual.getKeyAlgorithms();
         if (expKeyAlgorithms != null) {
             assertThat(actKeyAlgorithms)
-                .isNotNull()
                 .containsExactlyInAnyOrderElementsOf(expKeyAlgorithms);
         }
         else {
-            assertNull(actKeyAlgorithms);
+            assertThat(actKeyAlgorithms).isNull();
         }
 
         List<String> expSigAlgorithms = expected.getSignatureAlgorithms();
         List<String> actSigAlgorithms = actual.getSignatureAlgorithms();
         if (expSigAlgorithms != null) {
             assertThat(actSigAlgorithms)
-                .isNotNull()
                 .containsExactlyInAnyOrderElementsOf(expSigAlgorithms);
         }
         else {
-            assertNull(actSigAlgorithms);
+            assertThat(actSigAlgorithms).isNull();
         }
     }
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingConsumers() {
+    void shouldPopulateGeneratedFieldsWhenCreatingConsumers() {
         OffsetDateTime init = OffsetDateTime.now()
             .truncatedTo(ChronoUnit.SECONDS);
 
@@ -144,7 +138,6 @@ public class ConsumerResourceSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -160,7 +153,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void consumerShouldNotRegisterAnotherConsumerWithDifferentOwner() {
+    void consumerShouldNotRegisterAnotherConsumerWithDifferentOwner() {
         OwnerDTO otherOwner = this.adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = this.adminClient.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -169,7 +162,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void consumerShouldNotRegisterAnotherConsumerInDifferentOwnerEnvironment() {
+    void consumerShouldNotRegisterAnotherConsumerInDifferentOwnerEnvironment() {
         OwnerDTO otherOwner = this.adminClient.owners().createOwner(Owners.random());
         EnvironmentDTO environment = this.adminClient.owners()
             .createEnvironment(otherOwner.getKey(), Environments.random());
@@ -181,7 +174,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void consumerShouldNotRegisterAnotherConsumerWithSameOwner() {
+    void consumerShouldNotRegisterAnotherConsumerWithSameOwner() {
         ConsumerDTO consumer = this.adminClient.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -189,7 +182,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void consumerShouldNotRegisterAnotherConsumerInSameOwnerEnvironment() {
+    void consumerShouldNotRegisterAnotherConsumerInSameOwnerEnvironment() {
         EnvironmentDTO environment = this.adminClient.owners()
                 .createEnvironment(this.owner.getKey(), Environments.random());
         ConsumerDTO consumer = this.adminClient.consumers().createConsumer(Consumers.random(this.owner));
@@ -201,7 +194,7 @@ public class ConsumerResourceSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldCreateConsumerIdentityCertsAccordingToClientCapabilities(
+    void shouldCreateConsumerIdentityCertsAccordingToClientCapabilities(
         CryptographicCapabilitiesDTO capabilities) {
 
         OwnerDTO owner = this.adminClient.owners().createOwner(Owners.random());
@@ -212,7 +205,7 @@ public class ConsumerResourceSpecTest {
             .truncatedTo(ChronoUnit.SECONDS);
 
         ConsumerDTO output = this.adminClient.consumers().createConsumer(input);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         OffsetDateTime post = OffsetDateTime.now();
 
@@ -235,7 +228,6 @@ public class ConsumerResourceSpecTest {
             .usesAlgorithmMatchingCapabilities(capabilities);
 
         assertThat(cert.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(cert.getCreated())
@@ -290,24 +282,24 @@ public class ConsumerResourceSpecTest {
             .setBody(ApiClient.MAPPER.writeValueAsString(consumer))
             .execute();
 
-        assertEquals(200, response.getCode());
+        assertThat(response.getCode()).isEqualTo(200);
     }
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowRegistrationWithValidDataInCloudFacts(List<String> facts) throws Exception {
+    void shouldAllowRegistrationWithValidDataInCloudFacts(List<String> facts) throws Exception {
         this.registerWithCloudFacts(facts, "value");
     }
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowRegistrationWithNullDataInCloudFacts(List<String> facts) throws Exception {
+    void shouldAllowRegistrationWithNullDataInCloudFacts(List<String> facts) throws Exception {
         this.registerWithCloudFacts(facts, null);
     }
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowRegistrationWithEmptyDataInCloudFacts(List<String> facts) throws Exception {
+    void shouldAllowRegistrationWithEmptyDataInCloudFacts(List<String> facts) throws Exception {
         this.registerWithCloudFacts(facts, "");
     }
 
@@ -326,7 +318,7 @@ public class ConsumerResourceSpecTest {
             .setBody(ApiClient.MAPPER.writeValueAsString(consumer))
             .execute();
 
-        assertEquals(200, response.getCode());
+        assertThat(response.getCode()).isEqualTo(200);
 
         ConsumerDTO registeredConsumer = response.deserialize(ConsumerDTO.class);
         ApiClient consumerClient = ApiClients.ssl(registeredConsumer);
@@ -340,7 +332,7 @@ public class ConsumerResourceSpecTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowCheckinOpsAfterRegistrationWithValidDataInCloudFacts(List<String> facts)
+    void shouldAllowCheckinOpsAfterRegistrationWithValidDataInCloudFacts(List<String> facts)
         throws Exception {
 
         this.registerAndCheckinWithCloudFacts(facts, "value");
@@ -348,7 +340,7 @@ public class ConsumerResourceSpecTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowCheckinOpsAfterRegistrationWithNullDataInCloudFacts(List<String> facts)
+    void shouldAllowCheckinOpsAfterRegistrationWithNullDataInCloudFacts(List<String> facts)
         throws Exception {
 
         this.registerAndCheckinWithCloudFacts(facts, null);
@@ -356,14 +348,14 @@ public class ConsumerResourceSpecTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldAllowCheckinOpsAfterRegistrationWithEmptyDataInCloudFacts(List<String> facts)
+    void shouldAllowCheckinOpsAfterRegistrationWithEmptyDataInCloudFacts(List<String> facts)
         throws Exception {
 
         this.registerAndCheckinWithCloudFacts(facts, "");
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenUpdatingConsumers() throws Exception {
+    void shouldPopulateGeneratedFieldsWhenUpdatingConsumers() throws Exception {
         ConsumerDTO entity = this.adminClient.consumers().createConsumer(Consumers.random(this.owner));
 
         Thread.sleep(1100);
@@ -390,7 +382,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateGuestWhenUpdatingConsumerWithGuestIdObject() throws Exception {
+    void shouldCreateGuestWhenUpdatingConsumerWithGuestIdObject() throws Exception {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         String expectedGuestId = StringUtil.random("guestId-");
         Map<String, String> expectedAttributes = Map.of(StringUtil.random(5), StringUtil.random(5),
@@ -412,7 +404,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateGuestWhenUpdatingConsumerWithGuestIdString() throws Exception {
+    void shouldCreateGuestWhenUpdatingConsumerWithGuestIdString() throws Exception {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         ReleaseVerDTO releaseVer = new ReleaseVerDTO()
             .releaseVer("");
@@ -459,7 +451,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowChangingIdentityCertificateFormatWithCapabilitiesChange() {
+    void shouldAllowChangingIdentityCertificateFormatWithCapabilitiesChange() {
         OwnerDTO owner = this.adminClient.owners().createOwner(Owners.random());
 
         CryptographicCapabilitiesDTO rsaCaps = CryptoCapabilities.rsa();
@@ -469,7 +461,7 @@ public class ConsumerResourceSpecTest {
             .cryptographicCapabilities(rsaCaps);
 
         ConsumerDTO rsaConsumer = this.adminClient.consumers().createConsumer(input);
-        assertNotNull(rsaConsumer);
+        assertThat(rsaConsumer).isNotNull();
 
         verifyCapabilities(rsaCaps, rsaConsumer.getCryptographicCapabilities());
 
@@ -525,7 +517,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowSettingEntitlementCountOnRegister() {
+    void shouldNotAllowSettingEntitlementCountOnRegister() {
         ConsumerDTO consumer = adminClient.consumers()
             .createConsumer(Consumers.random(owner).entitlementCount(3L));
 
@@ -535,7 +527,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowCopyingIdCertToOtherConsumers() {
+    void shouldNotAllowCopyingIdCertToOtherConsumers() {
         ConsumerDTO initialConsumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         CertificateDTO expectedIdCert = initialConsumer.getIdCert();
 
@@ -548,7 +540,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReceivePagedConsumersBackWhenRequested() {
+    void shouldReceivePagedConsumersBackWhenRequested() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         ConsumerDTO consumer2 = adminClient.consumers().createConsumer(Consumers.random(owner));
         ConsumerDTO consumer3 = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -561,8 +553,8 @@ public class ConsumerResourceSpecTest {
             .addQueryParam("per_page", "1")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         assertThat(response.deserialize(new TypeReference<List<ConsumerDTOArrayElement>>() {}))
             .singleElement()
             .returns(consumer1.getId(), ConsumerDTOArrayElement::getId);
@@ -574,8 +566,8 @@ public class ConsumerResourceSpecTest {
             .addQueryParam("per_page", "1")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         assertThat(response.deserialize(new TypeReference<List<ConsumerDTOArrayElement>>() {}))
             .singleElement()
             .returns(consumer2.getId(), ConsumerDTOArrayElement::getId);
@@ -587,8 +579,8 @@ public class ConsumerResourceSpecTest {
             .addQueryParam("per_page", "1")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         assertThat(response.deserialize(new TypeReference<List<ConsumerDTOArrayElement>>() {}))
             .singleElement()
             .returns(consumer3.getId(), ConsumerDTOArrayElement::getId);
@@ -600,15 +592,15 @@ public class ConsumerResourceSpecTest {
             .addQueryParam("per_page", "1")
             .addQueryParam("order", "asc")
             .execute();
-        assertNotNull(response);
-        assertEquals(200, response.getCode());
+        assertThat(response).isNotNull();
+        assertThat(response.getCode()).isEqualTo(200);
         assertThat(response.deserialize(new TypeReference<List<ConsumerDTOArrayElement>>() {}))
             .singleElement()
             .returns(consumer4.getId(), ConsumerDTOArrayElement::getId);
     }
 
     @Test
-    public void shouldListCompliances() {
+    void shouldListCompliances() {
         UserDTO user1 = createUserTypeAllAccess(adminClient, owner);
         ApiClient user1Client = ApiClients.basic(user1);
         ConsumerDTO consumer1 = user1Client.consumers().createConsumer(Consumers.random(owner));
@@ -623,7 +615,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldFilterCompliancesTheUserDoesNotOwn() {
+    void shouldFilterCompliancesTheUserDoesNotOwn() {
         UserDTO user1 = createUserTypeAllAccess(adminClient, owner);
         ApiClient user1Client = ApiClients.basic(user1);
         ConsumerDTO consumer1 = user1Client.consumers().createConsumer(Consumers.random(owner));
@@ -640,7 +632,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotLeakForeignConsumerComplianceStatusToConsumerPrincipal() {
+    void shouldNotLeakForeignConsumerComplianceStatusToConsumerPrincipal() {
         OwnerDTO otherOwner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO foreign = adminClient.consumers().createConsumer(Consumers.random(otherOwner));
 
@@ -657,7 +649,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotLeakForeignConsumerComplianceStatusToOrgScopedUser() {
+    void shouldNotLeakForeignConsumerComplianceStatusToOrgScopedUser() {
         OwnerDTO otherOwner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO foreign = adminClient.consumers().createConsumer(Consumers.random(otherOwner));
 
@@ -674,7 +666,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnGoneStatusCodeForDeletedConsumers() {
+    void shouldReturnGoneStatusCodeForDeletedConsumers() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -686,7 +678,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnAGoneStatusForAConsumerWithAnInvalidIdentityCert() {
+    void shouldReturnAGoneStatusForAConsumerWithAnInvalidIdentityCert() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -698,7 +690,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowSuperAdminsToSeeAllConsumers() {
+    void shouldAllowSuperAdminsToSeeAllConsumers() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer2 = adminClient.consumers().createConsumer(Consumers.random(owner2));
@@ -714,7 +706,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowSuperAdminsToQueryConsumersById() {
+    void shouldAllowSuperAdminsToQueryConsumersById() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer2 = adminClient.consumers().createConsumer(Consumers.random(owner2));
@@ -731,7 +723,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetASuperAdminFilterConsumerByOwner() {
+    void shouldLetASuperAdminFilterConsumerByOwner() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
 
         List<ConsumerDTOArrayElement> consumers = adminClient.consumers().searchConsumers(null, null,
@@ -743,7 +735,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetASuperAdminSeeAPersonConsumerWithAGivenUsername() {
+    void shouldLetASuperAdminSeeAPersonConsumerWithAGivenUsername() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
         adminClient.roles().addUserToRole(role.getName(), user.getUsername());
@@ -761,7 +753,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetASuperAdminCreatePersonConsumerForAnotherUser() {
+    void shouldLetASuperAdminCreatePersonConsumerForAnotherUser() {
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(adminClient, owner2);
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner2));
@@ -780,7 +772,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowAnOwnerAdminCreatePersonConsumerForAnotherOwner() {
+    void shouldNotAllowAnOwnerAdminCreatePersonConsumerForAnotherOwner() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
         adminClient.roles().addUserToRole(role.getName(), user.getUsername());
@@ -800,14 +792,14 @@ public class ConsumerResourceSpecTest {
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"", "#something", "bar$%camp", "문자열이 아님"})
-    public void shouldNotAllowSuperAdminToCreateConsumerWithInvalidName(String name) {
+    @ValueSource(strings = { "", "#something", "bar$%camp", "문자열이 아님" })
+    void shouldNotAllowSuperAdminToCreateConsumerWithInvalidName(String name) {
         assertBadRequest(() -> adminClient.consumers()
             .createConsumer(Consumers.random(owner).name(name)));
     }
 
     @Test
-    public void shouldNotAllowUserToCreateConsumerInOrganizationWithoutPermission() {
+    void shouldNotAllowUserToCreateConsumerInOrganizationWithoutPermission() {
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
 
         // We need a user with the USERNAME_CONSUMERS - ALL permission, which allows for
@@ -822,7 +814,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowUserToViewUpdateOrDeleteConsumerInOrganizationWithoutPermission() {
+    void shouldNotAllowUserToViewUpdateOrDeleteConsumerInOrganizationWithoutPermission() {
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumerInOwner2 = adminClient.consumers().createConsumer(Consumers.random(owner2));
 
@@ -844,21 +836,21 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnNotFoundForANonExistentConsumer() {
+    void shouldReturnNotFoundForANonExistentConsumer() {
         adminClient.consumers().createConsumer(Consumers.random(owner));
 
         assertNotFound(() -> adminClient.consumers().getConsumer(StringUtil.random("unknown")));
     }
 
     @Test
-    public void shouldReturnNotFoundWhenCheckingIfANonExistentConsumerExists() {
+    void shouldReturnNotFoundWhenCheckingIfANonExistentConsumerExists() {
         adminClient.consumers().createConsumer(Consumers.random(owner));
 
         assertNotFound(() -> adminClient.consumers().consumerExists(StringUtil.random("unknown")));
     }
 
     @Test
-    public void shouldReturnA204WhenCheckingIfARealConsumerExists() {
+    void shouldReturnA204WhenCheckingIfARealConsumerExists() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         Response response = Request.from(adminClient)
             .setPath("/consumers/{consumer_uuid}/exists")
@@ -872,7 +864,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnA410WhenCheckingIfADeletedConsumerExists() {
+    void shouldReturnA410WhenCheckingIfADeletedConsumerExists() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         adminClient.consumers().deleteConsumer(consumer.getUuid());
         StatusCodeAssertions.assertThatStatus(() ->
@@ -881,14 +873,14 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToCheckForSelfExistence() {
+    void shouldAllowConsumerToCheckForSelfExistence() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         consumerClient.consumers().consumerExists(consumer.getUuid());
     }
 
     @Test
-    public void shouldNotAllowConsumerToCheckExistenceOfOtherConsumers() {
+    void shouldNotAllowConsumerToCheckExistenceOfOtherConsumers() {
         // This test should expect a 404 rather than a 503, as we're explicitly minimizing the amount
         //  of information provided in the no-permission case. Consumer 1 has no access to consumer 2,
         //  and should not be able to determine whether consumer 2 even exists.
@@ -899,7 +891,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAdminToCheckIfAnyConsumerExists() {
+    void shouldAllowAdminToCheckIfAnyConsumerExists() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         ConsumerDTO consumer2 = adminClient.consumers().createConsumer(Consumers.random(owner));
         adminClient.consumers().consumerExists(consumer1.getUuid());
@@ -907,12 +899,12 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowBulkCheckExistenceWhenNullInputIsProvided() {
+    void shouldNotAllowBulkCheckExistenceWhenNullInputIsProvided() {
         assertBadRequest(() -> adminClient.consumers().consumerExistsBulk(null));
     }
 
     @Test
-    public void shouldReturnEmptyBodyWhenAllConsumerUuidExistsForBulkConsumerExistenceCheck() {
+    void shouldReturnEmptyBodyWhenAllConsumerUuidExistsForBulkConsumerExistenceCheck() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         Response response = Request.from(adminClient)
             .setPath("/consumers/exists")
@@ -923,14 +915,14 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldRaiseResourceNotFoundWhenConsumerDoesNotExistForBulkConsumerExistenceCheck() {
+    void shouldRaiseResourceNotFoundWhenConsumerDoesNotExistForBulkConsumerExistenceCheck() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         Set consumerUuids = Set.of(consumer1.getUuid(), "test_uuid", "more_test_uuid");
         assertNotFound(() -> adminClient.consumers().consumerExistsBulk(consumerUuids));
     }
 
     @Test
-    public void shouldReturnNonExistingIdsForBulkConsumerExistenceCheck() {
+    void shouldReturnNonExistingIdsForBulkConsumerExistenceCheck() {
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner));
         Set<String> consumerUuids = Set.of(consumer1.getUuid(), "test_uuid_1", "test_uuid_2");
         assertNotFound(() -> adminClient.consumers().consumerExistsBulk(consumerUuids))
@@ -938,7 +930,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerViewTheirOwnInformation() {
+    void shouldLetAConsumerViewTheirOwnInformation() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -947,7 +939,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotLetAConsumerViewAnotherConsumersInformation() {
+    void shouldNotLetAConsumerViewAnotherConsumersInformation() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer1 = userClient.consumers().createConsumer(Consumers.random(owner));
         ConsumerDTO consumer2 = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -956,7 +948,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterWithContentTags() {
+    void shouldLetAConsumerRegisterWithContentTags() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -968,7 +960,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterWithAnnotations() {
+    void shouldLetAConsumerRegisterWithAnnotations() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -980,7 +972,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterAndSetCreatedAndLastCheckinDates() {
+    void shouldLetAConsumerRegisterAndSetCreatedAndLastCheckinDates() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -1000,7 +992,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterAndDisableAutoheal() {
+    void shouldLetAConsumerRegisterAndDisableAutoheal() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -1017,7 +1009,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToUpdateTheirAutohealFlag() {
+    void shouldAllowAConsumerToUpdateTheirAutohealFlag() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -1035,7 +1027,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotLetAnOwnerReregisterAnotherOwnersConsumer() {
+    void shouldNotLetAnOwnerReregisterAnotherOwnersConsumer() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO linuxNet = ownerClient.createOwner(Owners.random());
         OwnerDTO greenfield = ownerClient.createOwner(Owners.random());
@@ -1048,7 +1040,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToSpecifyTheirOwnUuid() {
+    void shouldAllowConsumerToSpecifyTheirOwnUuid() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         String uuid = UUID.randomUUID().toString();
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner).uuid(uuid));
@@ -1063,14 +1055,14 @@ public class ConsumerResourceSpecTest {
         "78d7e200-b7d6-4cfe-b7g9-5700e8094df3",
         "78d7e200-b7d6-4cfe-b7a9-5700e8094df3\n"
     })
-    public void shouldRejectConsumerWithInvalidUuid(String uuid) {
+    void shouldRejectConsumerWithInvalidUuid(String uuid) {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         assertBadRequest(() -> userClient.consumers().createConsumer(Consumers.random(owner).uuid(uuid)))
             .hasMessageContaining("Consumer UUID must be in UUID format.");
     }
 
     @Test
-    public void shouldGenerateUuidWhenNotProvided() {
+    void shouldGenerateUuidWhenNotProvided() {
         ConsumerDTO consumer = this.adminClient.consumers().createConsumer(Consumers.random(this.owner));
         String uuid = consumer.getUuid();
         assertThat(uuid).isNotNull();
@@ -1078,7 +1070,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowTheSameUuidToBeRegisteredTwice() {
+    void shouldNotAllowTheSameUuidToBeRegisteredTwice() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         String testUuid = UUID.randomUUID().toString();
         // Register the UUID initially
@@ -1089,7 +1081,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotLetAnOwnerRegisterWithUuidOfAnotherOwnersConsumer() {
+    void shouldNotLetAnOwnerRegisterWithUuidOfAnotherOwnersConsumer() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO linuxNet = ownerClient.createOwner(Owners.random());
         OwnerDTO greenfield = ownerClient.createOwner(Owners.random());
@@ -1103,7 +1095,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowTheSystemUuidToBeUsedToMatchAConsumerAcrossOrgs() {
+    void shouldNotAllowTheSystemUuidToBeUsedToMatchAConsumerAcrossOrgs() {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
         ApiClient userClient1 = ApiClients.basic(UserUtil.createUser(adminClient, owner1));
         OwnerDTO owner2 = adminClient.owners().createOwner(Owners.random());
@@ -1136,7 +1128,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterAndUpdateInstalledProducts() {
+    void shouldAllowAConsumerToRegisterAndUpdateInstalledProducts() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         String pid1 = "918237";
         String pid2 = "871234";
@@ -1173,7 +1165,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowAnRhsmClientToRegisterAManifestConsumer() {
+    void shouldNotAllowAnRhsmClientToRegisterAManifestConsumer() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         userClient.getApiClient().addDefaultHeader("user-agent", "RHSM/1.0 (cmd=subscription-manager)");
         ConsumerDTO consumer = Consumers.random(owner).type(ConsumerTypes.Candlepin.value());
@@ -1181,7 +1173,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAnRhsmApiClientToRegisterAManifestConsumer() {
+    void shouldAllowAnRhsmApiClientToRegisterAManifestConsumer() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         userClient.getApiClient().addDefaultHeader("user-agent", "RHSM-API/1.0 (cmd=subscription-manager)");
         ConsumerDTO consumer = userClient.consumers()
@@ -1190,7 +1182,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerFactToBeRemovedWhenUpdatedBadly() {
+    void shouldAllowAConsumerFactToBeRemovedWhenUpdatedBadly() {
         // typing for certain facts. violation means value for fact is entirely removed
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         // Set a single fact, so we can make sure it doesn't get clobbered:
@@ -1223,7 +1215,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnCorrectExceptionForConstraintViolations() {
+    void shouldReturnCorrectExceptionForConstraintViolations() {
         final ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         assertBadRequest(() ->
             userClient.consumers().createConsumer(Consumers.random(owner).name("a".repeat(256))));
@@ -1235,7 +1227,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturn404Or410WhenConcurrentRegisterIsDeletedByAnotherRequest() throws Exception {
+    void shouldReturn404Or410WhenConcurrentRegisterIsDeletedByAnotherRequest() throws Exception {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
 
@@ -1277,11 +1269,11 @@ public class ConsumerResourceSpecTest {
         //  With a large number of requests, we should expect 1 or more of each.
         assertThat(expectedExceptions)
             .filteredOn(x -> x.getCode() == 410 || x.getCode() == 404)
-            .hasSize(expectedExceptions.size());
+            .hasSameSizeAs(expectedExceptions);
     }
 
     @Test
-    public void shouldAllowSuperAdminsToSearchByConsumerLastCheckin() throws Exception {
+    void shouldAllowSuperAdminsToSearchByConsumerLastCheckin() throws Exception {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(Consumers.random(owner1));
         ConsumerDTO consumer2 = adminClient.consumers().createConsumer(Consumers.random(owner1));
@@ -1314,7 +1306,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldFetchConsumersWithFacts() {
+    void shouldFetchConsumersWithFacts() {
         this.adminClient.consumers().createConsumer(Consumers.random(this.owner));
 
         ConsumerDTO target = Consumers.random(this.owner)
@@ -1341,7 +1333,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldIgnoreDuplicateFacts() {
+    void shouldIgnoreDuplicateFacts() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         Map<String, String> facts = Map.of("system.machine", "x86_64",
             "System.machine", "x86_64",
@@ -1352,7 +1344,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldFilterConsumersByFactsAndNothingElse() {
+    void shouldFilterConsumersByFactsAndNothingElse() {
         UserDTO user = UserUtil.createUser(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         String valueRand = StringUtil.random("");
@@ -1372,7 +1364,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldFilterConsumersByFactsAndUuids() {
+    void shouldFilterConsumersByFactsAndUuids() {
         UserDTO user = UserUtil.createUser(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         String valueRand = StringUtil.random("");
@@ -1394,7 +1386,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldProperlyEscapeValuesToAvoidSqlInjection() {
+    void shouldProperlyEscapeValuesToAvoidSqlInjection() {
         UserDTO user = UserUtil.createUser(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         String valueRand = StringUtil.random("");
@@ -1411,23 +1403,22 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotListConsumersWhenJustEnvironmentIdIsSpecified() {
+    void shouldNotListConsumersWhenJustEnvironmentIdIsSpecified() {
         assertBadRequest(() -> adminClient.consumers().searchConsumers(null, null, null, null,
             null, null, null, null, "envId", null, null, null, null));
     }
 
     @Test
-    public void shouldNotFindAnyConsumerWithUnknownEnvironmentId() {
+    void shouldNotFindAnyConsumerWithUnknownEnvironmentId() {
         List<ConsumerDTOArrayElement> consumers = adminClient.consumers().searchConsumers(null, null,
             owner.getKey(), null, null, null, null, null, "envId", null, null, null, null);
 
         assertThat(consumers)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void shouldFindConsumersForGivenEnvironmentId() {
+    void shouldFindConsumersForGivenEnvironmentId() {
         EnvironmentDTO environment = adminClient.owners().createEnvironment(
             owner.getKey(), Environments.random());
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(
@@ -1439,14 +1430,13 @@ public class ConsumerResourceSpecTest {
             owner.getKey(), null, null, null, null, null, environment.getId(), null, null, null, null);
 
         assertThat(consumers)
-            .isNotNull()
             .hasSize(2)
             .extracting(ConsumerDTOArrayElement::getId)
             .containsOnly(consumer1.getId(), consumer2.getId());
     }
 
     @Test
-    public void shouldOnlyFindConsumerForGivenEnvironmentId() {
+    void shouldOnlyFindConsumerForGivenEnvironmentId() {
         EnvironmentDTO environment = adminClient.owners().createEnvironment(
             owner.getKey(), Environments.random());
         ConsumerDTO consumer1 = adminClient.consumers().createConsumer(
@@ -1457,7 +1447,6 @@ public class ConsumerResourceSpecTest {
             owner.getKey(), null, null, null, null, null, environment.getId(), null, null, null, null);
 
         assertThat(consumers)
-            .isNotNull()
             .hasSize(1)
             .extracting(ConsumerDTOArrayElement::getId)
             .containsOnly(consumer1.getId())
@@ -1465,7 +1454,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldOnlyFindConsumersForGivenEnvironmentIdAndOwner() {
+    void shouldOnlyFindConsumersForGivenEnvironmentIdAndOwner() {
         OwnerDTO anotherOwner = adminClient.owners().createOwner(Owners.random());
         EnvironmentDTO environment1 = adminClient.owners().createEnvironment(
             owner.getKey(), Environments.random());
@@ -1485,14 +1474,12 @@ public class ConsumerResourceSpecTest {
                 null, environment2.getId(), null, null, null, null);
 
         assertThat(ownerConsumers)
-            .isNotNull()
             .hasSize(2)
             .extracting(ConsumerDTOArrayElement::getId)
             .containsOnly(consumer1.getId(), consumer2.getId())
             .doesNotContain(consumer3.getId());
 
         assertThat(anotherOwnerConsumers)
-            .isNotNull()
             .hasSize(1)
             .extracting(ConsumerDTOArrayElement::getId)
             .containsOnly(consumer3.getId())
@@ -1500,7 +1487,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldProduceCheckInForCloudConsumer() {
+    void shouldProduceCheckInForCloudConsumer() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -1522,7 +1509,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldIndicateOwnerIsAnonymousWhenRetrievingConsumer() {
+    void shouldIndicateOwnerIsAnonymousWhenRetrievingConsumer() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO anonymousOwner = adminClient.owners().createOwner(Owners.randomSca()
@@ -1539,7 +1526,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldIndicateOwnerIsNotAnonymousWhenRetrievingConsumer() {
+    void shouldIndicateOwnerIsNotAnonymousWhenRetrievingConsumer() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
@@ -1555,7 +1542,7 @@ public class ConsumerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnDisabledStatusWhenRetrievingComplianceStatus() {
+    void shouldReturnDisabledStatusWhenRetrievingComplianceStatus() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -1572,11 +1559,11 @@ public class ConsumerResourceSpecTest {
             .returns(null, ComplianceStatusDTO::getDate)
             .returns(true, ComplianceStatusDTO::getCompliant)
             .returns(null, ComplianceStatusDTO::getCompliantUntil)
-            .satisfies(status -> assertTrue(status.getProductComplianceDateRanges().isEmpty()))
-            .satisfies(status -> assertTrue(status.getReasons().isEmpty()))
-            .satisfies(status -> assertTrue(status.getCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getNonCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getPartialStacks().isEmpty()));
+            .satisfies(status -> assertThat(status.getProductComplianceDateRanges()).isEmpty())
+            .satisfies(status -> assertThat(status.getReasons()).isEmpty())
+            .satisfies(status -> assertThat(status.getCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getNonCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getPartialStacks()).isEmpty());
 
         // We should get the same static response for unknown consumers
 
@@ -1587,11 +1574,11 @@ public class ConsumerResourceSpecTest {
             .returns(null, ComplianceStatusDTO::getDate)
             .returns(true, ComplianceStatusDTO::getCompliant)
             .returns(null, ComplianceStatusDTO::getCompliantUntil)
-            .satisfies(status -> assertTrue(status.getProductComplianceDateRanges().isEmpty()))
-            .satisfies(status -> assertTrue(status.getReasons().isEmpty()))
-            .satisfies(status -> assertTrue(status.getCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getNonCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getPartialStacks().isEmpty()));
+            .satisfies(status -> assertThat(status.getProductComplianceDateRanges()).isEmpty())
+            .satisfies(status -> assertThat(status.getReasons()).isEmpty())
+            .satisfies(status -> assertThat(status.getCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getNonCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getPartialStacks()).isEmpty());
     }
 
     /**

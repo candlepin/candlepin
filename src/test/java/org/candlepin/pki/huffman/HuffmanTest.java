@@ -15,10 +15,9 @@
 
 package org.candlepin.pki.huffman;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import org.candlepin.model.dto.Content;
@@ -38,52 +37,52 @@ public class HuffmanTest {
     private Huffman huffman;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.huffman = new Huffman();
     }
 
     @Test
-    public void compareToEquals() {
+    void compareToEquals() {
         PathNode pn = new PathNode(1);
         NodePair np = new NodePair("name", pn);
         NodePair np1 = new NodePair("name", pn);
-        assertEquals(0, np.compareTo(np1));
-        assertEquals(np, np1);
+        assertThat(np).isEqualByComparingTo(np1);
+        assertThat(np1).isEqualTo(np);
     }
 
     @Test
-    public void nullCompareTo() {
+    void nullCompareTo() {
         PathNode pn = new PathNode(1);
         NodePair np = new NodePair("name", pn);
 
-        assertThrows(NullPointerException.class, () -> np.compareTo(null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> np.compareTo(null));
     }
 
     @Test
-    public void nullEquals() {
+    void nullEquals() {
         PathNode pn = new PathNode(1);
         NodePair np = new NodePair("name", pn);
-        assertNotEquals(null, np);
+        assertThat(np).isNotEqualTo(null);
     }
 
     @Test
-    public void otherObjectEquals() {
+    void otherObjectEquals() {
         PathNode pn = new PathNode(1);
         NodePair np = new NodePair("name", pn);
-        assertNotEquals(np, pn);
+        assertThat(pn).isNotEqualTo(np);
     }
 
     @Test
-    public void notEqualNodes() {
+    void notEqualNodes() {
         PathNode pn = new PathNode(1);
         NodePair np = new NodePair("name", pn);
         NodePair np1 = new NodePair("diff", pn);
-        assertTrue(np.compareTo(np1) > 0);
-        assertNotEquals(np, np1);
+        assertThat(np.compareTo(np1)).isPositive();
+        assertThat(np1).isNotEqualTo(np);
     }
 
     @Test
-    public void testPathTreeCommonHeadAndTail() {
+    void pathTreeCommonHeadAndTail() {
         List<Content> contentList = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
             org.candlepin.model.dto.Content cont = new org.candlepin.model.dto.Content();
@@ -92,16 +91,16 @@ public class HuffmanTest {
         }
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1L));
         this.huffman.printTree(location, 0);
-        assertEquals(1, location.getChildren().size());
-        assertEquals("head", location.getChildren().get(0).getName());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("head");
         location = location.getChildren().get(0).getConnection();
-        assertEquals(1, location.getChildren().size());
-        assertEquals("neck", location.getChildren().get(0).getName());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("neck");
         location = location.getChildren().get(0).getConnection();
-        assertEquals(1, location.getChildren().size());
-        assertEquals("shoulders", location.getChildren().get(0).getName());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("shoulders");
         location = location.getChildren().get(0).getConnection();
-        assertEquals(20, location.getChildren().size());
+        assertThat(location.getChildren()).hasSize(20);
 
         // find the common footer nodes and make sure they are merged.
         long legId = -1;
@@ -109,12 +108,12 @@ public class HuffmanTest {
         long heelId = -1;
         for (NodePair np : location.getChildren()) {
             // np is a "heart" pair
-            assertTrue(np.getName().startsWith("heart"));
+            assertThat(np.getName()).startsWith("heart");
 
             // now waist node
             PathNode waist = np.getConnection();
-            assertEquals(1, waist.getChildren().size());
-            assertTrue(waist.getChildren().get(0).getName().startsWith("waist"));
+            assertThat(waist.getChildren()).hasSize(1);
+            assertThat(waist.getChildren().get(0).getName()).startsWith("waist");
 
             // go to "leg" node
             PathNode leg = waist.getChildren().get(0).getConnection();
@@ -122,10 +121,10 @@ public class HuffmanTest {
                 legId = leg.getId();
             }
             else {
-                assertEquals(leg.getId(), legId);
+                assertThat(legId).isEqualTo(leg.getId());
             }
-            assertEquals(1, leg.getChildren().size());
-            assertEquals("leg", leg.getChildren().get(0).getName());
+            assertThat(leg.getChildren()).hasSize(1);
+            assertThat(leg.getChildren().get(0).getName()).isEqualTo("leg");
 
             // go to "foot" node
             PathNode foot = leg.getChildren().get(0).getConnection();
@@ -133,10 +132,10 @@ public class HuffmanTest {
                 footId = foot.getId();
             }
             else {
-                assertEquals(foot.getId(), footId);
+                assertThat(footId).isEqualTo(foot.getId());
             }
-            assertEquals(1, foot.getChildren().size());
-            assertEquals("foot", foot.getChildren().get(0).getName());
+            assertThat(foot.getChildren()).hasSize(1);
+            assertThat(foot.getChildren().get(0).getName()).isEqualTo("foot");
 
             // go to "heel" node
             PathNode heel = foot.getChildren().get(0).getConnection();
@@ -144,16 +143,16 @@ public class HuffmanTest {
                 heelId = heel.getId();
             }
             else {
-                assertEquals(heel.getId(), heelId);
+                assertThat(heelId).isEqualTo(heel.getId());
             }
-            assertEquals(1, heel.getChildren().size());
-            assertEquals("heel", heel.getChildren().get(0).getName());
+            assertThat(heel.getChildren()).hasSize(1);
+            assertThat(heel.getChildren().get(0).getName()).isEqualTo("heel");
         }
     }
 
 
     @Test
-    public void testPathTreeSortsChildNodesAlphabetically() {
+    void pathTreeSortsChildNodesAlphabetically() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
 
         org.candlepin.model.dto.Content contentA = new org.candlepin.model.dto.Content();
@@ -169,14 +168,14 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
-        assertEquals(3, location.getChildren().size(), 3);
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals("BBB", location.getChildren().get(1).getName());
-        assertEquals("CCC", location.getChildren().get(2).getName());
+        assertThat((float) location.getChildren().size()).isCloseTo(3, within((float) 3));
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("AAA");
+        assertThat(location.getChildren().get(1).getName()).isEqualTo("BBB");
+        assertThat(location.getChildren().get(2).getName()).isEqualTo("CCC");
     }
 
     @Test
-    public void testPathTreeShouldNotContainSubPathIfBasePathIsPresentFirst() {
+    void pathTreeShouldNotContainSubPathIfBasePathIsPresentFirst() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
 
         org.candlepin.model.dto.Content contentA = new org.candlepin.model.dto.Content();
@@ -189,13 +188,13 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
-        assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(0, location.getChildren().get(0).getConnection().getChildren().size());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("AAA");
+        assertThat(location.getChildren().get(0).getConnection().getChildren()).hasSize(0);
     }
 
     @Test
-    public void testPathTreeShouldNotContainSubPathIfBasePathIsPresentAfterIt() {
+    void pathTreeShouldNotContainSubPathIfBasePathIsPresentAfterIt() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
 
         org.candlepin.model.dto.Content contentA = new org.candlepin.model.dto.Content();
@@ -208,13 +207,13 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
-        assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(0, location.getChildren().get(0).getConnection().getChildren().size());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("AAA");
+        assertThat(location.getChildren().get(0).getConnection().getChildren()).hasSize(0);
     }
 
     @Test
-    public void testPathTreeShouldContainBothSpecificPathsIfTheyShareABasePath() {
+    void pathTreeShouldContainBothSpecificPathsIfTheyShareABasePath() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
 
         org.candlepin.model.dto.Content contentA = new org.candlepin.model.dto.Content();
@@ -227,14 +226,14 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
-        assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals("111", location.getChildren().get(0).getConnection().getChildren().get(0).getName());
-        assertEquals("222", location.getChildren().get(0).getConnection().getChildren().get(1).getName());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("AAA");
+        assertThat(location.getChildren().get(0).getConnection().getChildren().get(0).getName()).isEqualTo("111");
+        assertThat(location.getChildren().get(0).getConnection().getChildren().get(1).getName()).isEqualTo("222");
     }
 
     @Test
-    public void testPathTreeShouldNotContainMultipleSpecificPathsIfBasePathIsPresent() {
+    void pathTreeShouldNotContainMultipleSpecificPathsIfBasePathIsPresent() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
 
         org.candlepin.model.dto.Content contentA = new org.candlepin.model.dto.Content();
@@ -250,13 +249,13 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
-        assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(0, location.getChildren().get(0).getConnection().getChildren().size());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("AAA");
+        assertThat(location.getChildren().get(0).getConnection().getChildren()).hasSize(0);
     }
 
     @Test
-    public void testPathTreeShouldIgnoreDuplicatePaths() {
+    void pathTreeShouldIgnoreDuplicatePaths() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
 
         org.candlepin.model.dto.Content contentA = new org.candlepin.model.dto.Content();
@@ -269,14 +268,14 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
 
-        assertEquals(1, location.getChildren().size());
-        assertEquals("AAA", location.getChildren().get(0).getName());
-        assertEquals(1, location.getChildren().get(0).getConnection().getChildren().size());
-        assertEquals("111", location.getChildren().get(0).getConnection().getChildren().get(0).getName());
+        assertThat(location.getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getName()).isEqualTo("AAA");
+        assertThat(location.getChildren().get(0).getConnection().getChildren()).hasSize(1);
+        assertThat(location.getChildren().get(0).getConnection().getChildren().get(0).getName()).isEqualTo("111");
     }
 
     @Test
-    public void testPathDictionary() {
+    void pathDictionary() {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
         org.candlepin.model.dto.Content cont;
 
@@ -298,15 +297,15 @@ public class HuffmanTest {
 
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
         List<String> nodeStrings = this.huffman.orderStrings(location);
-        assertEquals(48, nodeStrings.size());
+        assertThat(nodeStrings).hasSize(48);
 
         // frequency sorted
-        assertEquals("foot", nodeStrings.get(46));
-        assertEquals("leg", nodeStrings.get(47));
+        assertThat(nodeStrings.get(46)).isEqualTo("foot");
+        assertThat(nodeStrings.get(47)).isEqualTo("leg");
     }
 
     @Test
-    public void testHuffNodeTrieCreationAndTreeSearch() {
+    void huffNodeTrieCreationAndTreeSearch() {
         String[] paths = {"01110", "01111", "0110", "1110", "1111", "010", "100", "101", "110", "00"};
         List<HuffNode> huffNodes = new ArrayList<>();
         List<Object> members = new ArrayList<>();
@@ -317,21 +316,21 @@ public class HuffmanTest {
         }
         HuffNode trieParent = this.huffman.makeTrie(huffNodes);
         this.huffman.printTrie(trieParent, 0);
-        assertEquals(55, trieParent.getWeight());
-        assertEquals(22, trieParent.getLeft().getWeight());
-        assertEquals(33, trieParent.getRight().getWeight());
+        assertThat(trieParent.getWeight()).isEqualTo(55);
+        assertThat(trieParent.getLeft().getWeight()).isEqualTo(22);
+        assertThat(trieParent.getRight().getWeight()).isEqualTo(33);
 
         int idx = 0;
         for (Object o : members) {
-            assertEquals(paths[idx], this.huffman.findHuffPath(trieParent, o));
+            assertThat(this.huffman.findHuffPath(trieParent, o)).isEqualTo(paths[idx]);
             Object found = this.huffman.findHuffNodeValueByBits(trieParent, paths[idx++]);
-            assertEquals(o, found);
+            assertThat(found).isEqualTo(o);
         }
     }
 
     @ParameterizedTest
     @MethodSource("pathTreeCondensationProvider")
-    public void testPathTreeCondensation(List<String> paths) {
+    void pathTreeCondensation(List<String> paths) {
         List<org.candlepin.model.dto.Content> contentList = new ArrayList<>();
         for (String path : paths) {
             org.candlepin.model.dto.Content content = new org.candlepin.model.dto.Content();
@@ -342,7 +341,7 @@ public class HuffmanTest {
         PathNode location = this.huffman.makePathTree(contentList, new PathNode(1));
         for (org.candlepin.model.dto.Content c : contentList) {
             List<String> path = Arrays.asList(c.getPath().split("/"));
-            assertTrue(checkPath(location, path.subList(1, path.size())), "failed path " + c.getPath());
+            assertThat(checkPath(location, path.subList(1, path.size()))).as("failed path " + c.getPath()).isTrue();
         }
     }
 

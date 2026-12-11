@@ -39,7 +39,7 @@ import java.util.List;
 @SpecTest
 class RoleResourceSpecTest {
     @Test
-    public void shouldCreateRoles() throws Exception {
+    void shouldCreateRoles() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
@@ -52,7 +52,7 @@ class RoleResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowOrgAdminsToListAllRoles() throws Exception {
+    void shouldNotAllowOrgAdminsToListAllRoles() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner);
@@ -62,7 +62,7 @@ class RoleResourceSpecTest {
     }
 
     @Test
-    public void shouldUpdateJustTheName() throws Exception {
+    void shouldUpdateJustTheName() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
@@ -78,7 +78,7 @@ class RoleResourceSpecTest {
     }
 
     @Test
-    public void shouldDeleteRoles() throws Exception {
+    void shouldDeleteRoles() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
@@ -94,7 +94,7 @@ class RoleResourceSpecTest {
     }
 
     @Test
-    public void shouldAddUsersToARoleThenDeleteUserFromTheRole() throws Exception {
+    void shouldAddUsersToARoleThenDeleteUserFromTheRole() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));
@@ -113,7 +113,7 @@ class RoleResourceSpecTest {
     }
 
     @Test
-    public void shouldAddANewPermissionToARoleThenDeleteTheOriginalPermission() throws Exception {
+    void shouldAddANewPermissionToARoleThenDeleteTheOriginalPermission() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         RoleDTO role = adminClient.roles().createRole(Roles.ownerAll(owner));

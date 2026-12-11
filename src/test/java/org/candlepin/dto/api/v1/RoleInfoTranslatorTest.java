@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -38,11 +35,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-
 /**
  * Test suite for the EntitlementTranslator class.
  */
-public class RoleInfoTranslatorTest extends AbstractTranslatorTest<RoleInfo, RoleDTO, RoleInfoTranslator> {
+class RoleInfoTranslatorTest extends AbstractTranslatorTest<RoleInfo, RoleDTO, RoleInfoTranslator> {
 
     protected RoleInfoTranslator translator = new RoleInfoTranslator();
 
@@ -103,16 +99,16 @@ public class RoleInfoTranslatorTest extends AbstractTranslatorTest<RoleInfo, Rol
     protected void verifyOutput(RoleInfo source, RoleDTO dest, boolean childrenGenerated) {
         if (source != null) {
             // Service model objects don't provide IDs
-            assertNull(dest.getId());
+            assertThat(dest.getId()).isNull();
 
-            assertEquals(source.getName(), dest.getName());
+            assertThat(dest.getName()).isEqualTo(source.getName());
 
             if (childrenGenerated) {
                 // Verify users
                 for (UserInfo user : source.getUsers()) {
                     for (UserDTO userDto : dest.getUsers()) {
-                        assertNotNull(user.getUsername());
-                        assertNotNull(userDto.getUsername());
+                        assertThat(user.getUsername()).isNotNull();
+                        assertThat(userDto.getUsername()).isNotNull();
 
                         if (user.getUsername().equals(userDto.getUsername())) {
                             this.userTranslatorTest.verifyOutput(user, userDto, childrenGenerated);
@@ -142,18 +138,18 @@ public class RoleInfoTranslatorTest extends AbstractTranslatorTest<RoleInfo, Rol
                     }
                 }
 
-                assertEquals(matches, source.getPermissions().size(), "Permission object mismatch");
+                assertThat(source.getPermissions().size()).as("Permission object mismatch").isEqualTo(matches);
             }
             else {
-                assertNotNull(dest.getUsers());
-                assertTrue(dest.getUsers().isEmpty());
+                assertThat(dest.getUsers()).isNotNull();
+                assertThat(dest.getUsers()).isEmpty();
 
-                assertNotNull(dest.getPermissions());
-                assertTrue(dest.getPermissions().isEmpty());
+                assertThat(dest.getPermissions()).isNotNull();
+                assertThat(dest.getPermissions()).isEmpty();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

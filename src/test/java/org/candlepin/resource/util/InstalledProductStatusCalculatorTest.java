@@ -14,9 +14,7 @@
  */
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyCollection;
 import static org.mockito.Mockito.anyString;
@@ -86,11 +84,10 @@ import java.util.stream.Collectors;
 import jakarta.persistence.LockModeType;
 
 
-
 @Execution(ExecutionMode.CONCURRENT)
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class InstalledProductStatusCalculatorTest {
+class InstalledProductStatusCalculatorTest {
 
     @Mock
     private ConsumerCurator consumerCurator;
@@ -120,7 +117,7 @@ public class InstalledProductStatusCalculatorTest {
     private ConsumerEnricher consumerEnricher;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         translator = new StandardTranslator(this.consumerTypeCurator,
             this.environmentCurator,
             this.ownerCurator);
@@ -145,7 +142,7 @@ public class InstalledProductStatusCalculatorTest {
     }
 
     @Test
-    public void validRangeForSingleValidEnitlement() {
+    void validRangeForSingleValidEnitlement() {
         Owner owner = TestUtil.createOwner();
         owner.setContentAccessMode("entitlement");
         Product product = TestUtil.createProduct("p1", "product1");
@@ -161,12 +158,12 @@ public class InstalledProductStatusCalculatorTest {
         this.consumerEnricher.enrich(consumer);
 
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range.getEndDate()));
     }
 
     @Test
-    public void validRangeForUnmappedGuestEntitlement() {
+    void validRangeForUnmappedGuestEntitlement() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -187,12 +184,12 @@ public class InstalledProductStatusCalculatorTest {
         Date expectedEnd = new Date(now.getTime() + (24 * 60 * 60 * 1000));
 
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range.getStartDate()), cip.getStartDate());
-        assertEquals(expectedEnd, cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(expectedEnd);
     }
 
     @Test
-    public void validRangeIgnoresExpiredWithNoOverlap() {
+    void validRangeIgnoresExpiredWithNoOverlap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -212,12 +209,12 @@ public class InstalledProductStatusCalculatorTest {
         this.consumerEnricher.enrich(consumer);
 
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void validRangeIgnoresFutureWithNoOverlap() {
+    void validRangeIgnoresFutureWithNoOverlap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -236,12 +233,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void enricherSetsArchVersion() {
+    void enricherSetsArchVersion() {
         //test that the enricher sets the arch and version when they are null in the CIP
 
         Owner owner = TestUtil.createOwner();
@@ -264,12 +261,12 @@ public class InstalledProductStatusCalculatorTest {
         product.setAttribute(Product.Attributes.VERSION, "candlepin version");
 
         this.consumerEnricher.enrich(consumer);
-        assertEquals("candlepin arch", cip.getArch());
-        assertEquals("candlepin version", cip.getVersion());
+        assertThat(cip.getArch()).isEqualTo("candlepin arch");
+        assertThat(cip.getVersion()).isEqualTo("candlepin version");
     }
 
     @Test
-    public void enricherDoesntSetArchVersion() {
+    void enricherDoesntSetArchVersion() {
         //test that the enricher does not set the arch and version when they are populated
         // in the CIP
         Owner owner = TestUtil.createOwner();
@@ -298,12 +295,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
 
-        assertEquals("original arch", cip.getArch());
-        assertEquals("original version", cip.getVersion());
+        assertThat(cip.getArch()).isEqualTo("original arch");
+        assertThat(cip.getVersion()).isEqualTo("original version");
     }
 
     @Test
-    public void validRangeIgnoresFutureWithOverlap() {
+    void validRangeIgnoresFutureWithOverlap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -323,12 +320,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void validRangeIgnoresFutureBackToBack() {
+    void validRangeIgnoresFutureBackToBack() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -348,12 +345,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void validRangeWithMultipleEntsWithOverlap() {
+    void validRangeWithMultipleEntsWithOverlap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -372,12 +369,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void validRangeWithMultipleWhereOneConsumesTheOthersSpan() {
+    void validRangeWithMultipleWhereOneConsumesTheOthersSpan() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -396,12 +393,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void validRangeWithMultipleWhereFutureEntitlementOverlaps() {
+    void validRangeWithMultipleWhereFutureEntitlementOverlaps() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -420,12 +417,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void validRangeWithMultipleWhereExpiredEntitlementOverlaps() {
+    void validRangeWithMultipleWhereExpiredEntitlementOverlaps() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -444,12 +441,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void validRangeIsNullWhenOnlyFutureEntitlementExists() {
+    void validRangeIsNullWhenOnlyFutureEntitlementExists() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -465,12 +462,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertNull(cip.getStartDate());
-        assertNull(cip.getEndDate());
+        assertThat(cip.getStartDate()).isNull();
+        assertThat(cip.getEndDate()).isNull();
     }
 
     @Test
-    public void validRangeIsNullWhenOnlyExpiredEntitlementExists() {
+    void validRangeIsNullWhenOnlyExpiredEntitlementExists() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -486,13 +483,13 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertNull(cip.getStartDate());
-        assertNull(cip.getEndDate());
+        assertThat(cip.getStartDate()).isNull();
+        assertThat(cip.getEndDate()).isNull();
     }
 
     // Stacking becomes involved here.
     @Test
-    public void validRangeNotNullWhenOnlyPartialEntitlement() {
+    void validRangeNotNullWhenOnlyPartialEntitlement() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -510,12 +507,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void validRangeCorrectPartialEntitlementNoGap() {
+    void validRangeCorrectPartialEntitlementNoGap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -537,12 +534,12 @@ public class InstalledProductStatusCalculatorTest {
         this.consumerEnricher.enrich(consumer);
 
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void validRangeCorrectPartialEntitlementGap() {
+    void validRangeCorrectPartialEntitlementGap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -563,12 +560,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void multiEntGreenNowYellowFutureWithOverlap() {
+    void multiEntGreenNowYellowFutureWithOverlap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -591,12 +588,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void multiEntGreenNowInnerDatesYellowFutureWithOverlap() {
+    void multiEntGreenNowInnerDatesYellowFutureWithOverlap() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -620,13 +617,13 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     // Test valid range with a full stack where one stacked entitlement provides the product
     @Test
-    public void validRangeWhenStackedButOneProvides() {
+    void validRangeWhenStackedButOneProvides() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -648,12 +645,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range1.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range1.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range1.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range1.getEndDate()));
     }
 
     @Test
-    public void validRangeEndDateSetToFirstDateOfLosingValidStatus() {
+    void validRangeEndDateSetToFirstDateOfLosingValidStatus() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -681,12 +678,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range3.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range3.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void cannotStackFutureSubs() {
+    void cannotStackFutureSubs() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -707,12 +704,12 @@ public class InstalledProductStatusCalculatorTest {
         this.mockOwnerProducts(owner, List.of(product));
 
         ComplianceStatus status = complianceRules.getStatus(consumer, now);
-        assertEquals("partial", status.getStatus());
-        assertTrue(status.getPartialStacks().containsKey("stack_id_1"));
+        assertThat(status.getStatus()).isEqualTo("partial");
+        assertThat(status.getPartialStacks()).containsKey("stack_id_1");
     }
 
     @Test
-    public void validRangeConsidersInvalidGapBetweenNonStackedAndPartialEntitlement() {
+    void validRangeConsidersInvalidGapBetweenNonStackedAndPartialEntitlement() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -736,12 +733,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range3.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range3.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void validRangeConsidersInvalidGapBetweenNonStackedEntitlement() {
+    void validRangeConsidersInvalidGapBetweenNonStackedEntitlement() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -765,12 +762,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range3.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range3.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range3.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range3.getEndDate()));
     }
 
     @Test
-    public void validRangeConsidersNonStackingEntNotCoveringMachineSocketsInvalid() {
+    void validRangeConsidersNonStackingEntNotCoveringMachineSocketsInvalid() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -792,12 +789,12 @@ public class InstalledProductStatusCalculatorTest {
 
         this.consumerEnricher.enrich(consumer);
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     @Test
-    public void validRangeWhenGuestLimitOverridden() {
+    void validRangeWhenGuestLimitOverridden() {
         Date now = new Date();
 
         Owner owner = TestUtil.createOwner();
@@ -829,8 +826,8 @@ public class InstalledProductStatusCalculatorTest {
         this.consumerEnricher.enrich(consumer);
 
         ConsumerInstalledProduct cip = this.getInstalledProduct(consumer, product);
-        assertEquals(Util.toDate(range2.getStartDate()), cip.getStartDate());
-        assertEquals(Util.toDate(range2.getEndDate()), cip.getEndDate());
+        assertThat(cip.getStartDate()).isEqualTo(Util.toDate(range2.getStartDate()));
+        assertThat(cip.getEndDate()).isEqualTo(Util.toDate(range2.getEndDate()));
     }
 
     private static int lastPoolId = 0;

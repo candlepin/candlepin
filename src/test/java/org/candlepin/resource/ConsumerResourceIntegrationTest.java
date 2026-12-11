@@ -15,12 +15,8 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.candlepin.test.TestUtil.createConsumerDTO;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -67,7 +63,6 @@ import org.candlepin.test.CryptoUtil;
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.Util;
-
 import org.jboss.resteasy.core.ResteasyContext;
 import org.jboss.resteasy.mock.MockHttpRequest;
 import org.jboss.resteasy.spi.HttpRequest;
@@ -95,7 +90,6 @@ import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.core.Response;
-
 
 
 public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
@@ -267,7 +261,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetCerts() throws Exception {
+    void getCerts() throws Exception {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -288,7 +282,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSerialFiltering() throws Exception {
+    void getSerialFiltering() throws Exception {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -326,31 +320,31 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         assertThat(certificates)
             .hasSize(2);
 
-        assertEquals(serial1, certificates.get(0).getSerial().getId());
-        assertEquals(serial2, certificates.get(1).getSerial().getId());
+        assertThat(certificates.get(0).getSerial().getId()).isEqualTo(serial1);
+        assertThat(certificates.get(1).getSerial().getId()).isEqualTo(serial2);
     }
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testCreateConsumer() {
+    void createConsumer() {
         ConsumerDTO toSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, null,
             standardSystemTypeDTO);
-        assertNull(toSubmit.getUuid());
+        assertThat(toSubmit.getUuid()).isNull();
         toSubmit.putFactsItem(METADATA_NAME, METADATA_VALUE);
         ConsumerDTO submitted = consumerResource.createConsumer(
             toSubmit,
             someuser.getUsername(),
             owner.getKey(), null, true);
 
-        assertNotNull(submitted);
+        assertThat(submitted).isNotNull();
         assertThat(Util.isUuid(submitted.getUuid())).isTrue();
-        assertNotNull(consumerCurator.get(submitted.getId()));
-        assertEquals(standardSystemType.getLabel(), submitted.getType().getLabel());
-        assertEquals(METADATA_VALUE, consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME));
+        assertThat(consumerCurator.get(submitted.getId())).isNotNull();
+        assertThat(submitted.getType().getLabel()).isEqualTo(standardSystemType.getLabel());
+        assertThat(consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME)).isEqualTo(METADATA_VALUE);
     }
 
     @Test
-    public void testCreateConsumerForClaimedOwner() {
+    void createConsumerForClaimedOwner() {
         Owner claimedOwner = this.ownerCurator.saveOrUpdate(createOwner()
             .setClaimed(true).setClaimantOwner(owner.getKey()));
         ConsumerDTO toSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, toDto(claimedOwner),
@@ -361,11 +355,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             someuser.getUsername(),
             owner.getKey(), null, true);
 
-        assertNotNull(submitted);
-        assertNotNull(consumerCurator.get(submitted.getId()));
-        assertEquals(standardSystemType.getLabel(), submitted.getType().getLabel());
-        assertEquals(METADATA_VALUE, consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME));
-        assertEquals(owner.getKey(), submitted.getOwner().getKey());
+        assertThat(submitted).isNotNull();
+        assertThat(consumerCurator.get(submitted.getId())).isNotNull();
+        assertThat(submitted.getType().getLabel()).isEqualTo(standardSystemType.getLabel());
+        assertThat(consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME)).isEqualTo(METADATA_VALUE);
+        assertThat(submitted.getOwner().getKey()).isEqualTo(owner.getKey());
     }
 
     private static OwnerDTO toDto(Owner owner) {
@@ -378,14 +372,14 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testCreateConsumerVsDefaultServiceLevelForOwner() {
+    void createConsumerVsDefaultServiceLevelForOwner() {
         ConsumerDTO toSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         ConsumerDTO submitted = consumerResource.createConsumer(
             toSubmit,
             someuser.getUsername(),
             owner.getKey(), null, true);
 
-        assertEquals(DEFAULT_SERVICE_LEVEL, submitted.getServiceLevel());
+        assertThat(submitted.getServiceLevel()).isEqualTo(DEFAULT_SERVICE_LEVEL);
 
     }
 
@@ -397,21 +391,21 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         "00000000-0000-0000-0000-000000000000",
         "ffffffff-ffff-ffff-ffff-ffffffffffff"
     })
-    public void testCreateConsumerWithUUID(String uuid) {
+    void createConsumerWithUUID(String uuid) {
         ConsumerDTO toSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
-        assertNull(toSubmit.getId());
+        assertThat(toSubmit.getId()).isNull();
         toSubmit.setUuid(uuid);
         toSubmit.putFactsItem(METADATA_NAME, METADATA_VALUE);
 
         ConsumerDTO submitted = consumerResource.createConsumer(toSubmit, null, owner.getKey(), null,
             true);
-        assertNotNull(submitted);
-        assertNotNull(submitted.getId());
-        assertNotNull(consumerCurator.get(submitted.getId()));
-        assertNotNull(consumerCurator.findByUuid(uuid));
-        assertEquals(standardSystemType.getLabel(), submitted.getType().getLabel());
-        assertEquals(METADATA_VALUE, consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME));
-        assertEquals(uuid, submitted.getUuid());
+        assertThat(submitted).isNotNull();
+        assertThat(submitted.getId()).isNotNull();
+        assertThat(consumerCurator.get(submitted.getId())).isNotNull();
+        assertThat(consumerCurator.findByUuid(uuid)).isNotNull();
+        assertThat(submitted.getType().getLabel()).isEqualTo(standardSystemType.getLabel());
+        assertThat(consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME)).isEqualTo(METADATA_VALUE);
+        assertThat(submitted.getUuid()).isEqualTo(uuid);
 
         // The second post should fail because of constraint failures
         ConsumerDTO anotherToSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, null,
@@ -419,8 +413,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         anotherToSubmit.setUuid(uuid);
         anotherToSubmit.putFactsItem(METADATA_NAME, METADATA_VALUE);
         anotherToSubmit.setId(null);
-        assertThrows(BadRequestException.class,
-            () -> consumerResource.createConsumer(anotherToSubmit, null, owner.getKey(), null, true));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.createConsumer(anotherToSubmit, null, owner.getKey(), null, true));
     }
 
     @ParameterizedTest
@@ -436,22 +429,21 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         "{78d7e200-b7d6-4cfe-b7a9-5700e8094df3}",
         "７8d7e200-b7d6-4cfe-b7a9-5700e8094df3"
     })
-    public void testCreateConsumerWithInvalidUUID(String uuid) {
+    void createConsumerWithInvalidUUID(String uuid) {
         ConsumerDTO toSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, this.standardSystemTypeDTO)
             .uuid(uuid);
         String ownerKey = this.owner.getKey();
 
-        BadRequestException exception = assertThrows(BadRequestException.class,
-            () -> this.consumerResource.createConsumer(toSubmit, null, ownerKey, null, true));
+        BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.createConsumer(toSubmit, null, ownerKey, null, true)).actual();
 
-        assertEquals(Response.Status.BAD_REQUEST, exception.httpReturnCode());
-        assertEquals("Consumer UUID must be in UUID format.", exception.getMessage());
-        assertNull(this.consumerCurator.findByUuid(uuid));
+        assertThat(exception.httpReturnCode()).isEqualTo(Response.Status.BAD_REQUEST);
+        assertThat(exception.getMessage()).isEqualTo("Consumer UUID must be in UUID format.");
+        assertThat(this.consumerCurator.findByUuid(uuid)).isNull();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1} {2} {3}")
     @MethodSource("manifestConsumerContentAccessModeInputSource")
-    public void testManifestConsumerCreationContentAccessMode(String ownerModeList, String ownerMode,
+    void manifestConsumerCreationContentAccessMode(String ownerModeList, String ownerMode,
         String providedContentAccessMode, String expectedConsumerMode, boolean validInputs) {
 
         this.owner.setContentAccessModeList(ownerModeList);
@@ -469,18 +461,17 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             ConsumerDTO output = this.consumerResource
                 .createConsumer(dto, null, this.owner.getKey(), null, false);
 
-            assertNotNull(output);
-            assertEquals(expectedConsumerMode, output.getContentAccessMode());
+            assertThat(output).isNotNull();
+            assertThat(output.getContentAccessMode()).isEqualTo(expectedConsumerMode);
         }
         else {
-            assertThrows(BadRequestException.class,
-                () -> this.consumerResource.createConsumer(dto, null, this.owner.getKey(), null, false));
+            assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.createConsumer(dto, null, this.owner.getKey(), null, false));
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("systemConsumerContentAccessModeInputSource")
-    public void testSystemConsumerCreationContentAccessMode(String providedConsumerMode,
+    void systemConsumerCreationContentAccessMode(String providedConsumerMode,
         String expectedConsumerMode, boolean validInputs) {
 
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, this.standardSystemTypeDTO);
@@ -490,18 +481,17 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             ConsumerDTO output = this.consumerResource
                 .createConsumer(dto, null, this.owner.getKey(), null, false);
 
-            assertNotNull(output);
-            assertNull(output.getContentAccessMode());
+            assertThat(output).isNotNull();
+            assertThat(output.getContentAccessMode()).isNull();
         }
         else {
-            assertThrows(BadRequestException.class,
-                () -> this.consumerResource.createConsumer(dto, null, this.owner.getKey(), null, false));
+            assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.createConsumer(dto, null, this.owner.getKey(), null, false));
         }
     }
 
     @Test
     @Disabled
-    public void testDeleteResource() {
+    void deleteResource() {
         Consumer created = consumerCurator.create(new Consumer()
             .setName(CONSUMER_NAME)
             .setUsername(USER_NAME)
@@ -509,21 +499,21 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .setType(standardSystemType));
         consumerResource.deleteConsumer(consumer.getUuid());
 
-        assertNull(consumerCurator.get(created.getId()));
+        assertThat(consumerCurator.get(created.getId())).isNull();
     }
 
     @Test
-    public void testUsername() {
+    void username() {
         // not setting the username here - this should be set by
         // examining the user principal
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
 
-        assertEquals(USER_NAME, consumer.getUsername());
+        assertThat(consumer.getUsername()).isEqualTo(USER_NAME);
     }
 
     @Test
-    public void testReadOnlyUsersCanGenerateExports() {
+    void readOnlyUsersCanGenerateExports() {
         // add an identity certificate for the export
         IdentityCertificate idCert = TestUtil.createIdCert();
         idCert.setId(null); // needs to be null to persist
@@ -542,7 +532,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
     @SuppressWarnings("unchecked")
     @Test
-    public void testBindByPool() {
+    void bindByPool() {
         Response rsp = consumerResource.bind(
             consumer.getUuid(), pool.getId(), null, 1, null,
             null, false, null, null);
@@ -550,49 +540,49 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         List<EntitlementDTO> resultList = (List<EntitlementDTO>) rsp.getEntity();
 
         consumer = consumerCurator.findByUuid(consumer.getUuid());
-        assertEquals(1, consumer.getEntitlements().size());
+        assertThat(consumer.getEntitlements()).hasSize(1);
 
         pool = poolService.get(pool.getId());
-        assertEquals(Long.valueOf(1), pool.getConsumed());
-        assertEquals(1, resultList.size());
-        assertEquals(pool.getId(), resultList.get(0).getPool().getId());
+        assertThat(pool.getConsumed()).isEqualTo(Long.valueOf(1));
+        assertThat(resultList).hasSize(1);
+        assertThat(resultList.get(0).getPool().getId()).isEqualTo(pool.getId());
 
         Entitlement ent = new Entitlement();
         ent.setId(resultList.get(0).getId());
 
-        assertEquals(1, entitlementCertificateCurator.listForEntitlement(ent).size());
+        assertThat(entitlementCertificateCurator.listForEntitlement(ent)).hasSize(1);
     }
 
     @Test
-    public void testRegisterWithConsumerId() {
+    void registerWithConsumerId() {
         ConsumerDTO toSubmit = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         toSubmit.setUuid(Util.generateUUID());
         toSubmit.putFactsItem(METADATA_NAME, METADATA_VALUE);
 
         ConsumerDTO submitted = consumerResource.createConsumer(toSubmit, null, null, null, true);
 
-        assertNotNull(submitted);
-        assertEquals(toSubmit.getUuid(), submitted.getUuid());
-        assertNotNull(consumerCurator.get(submitted.getId()));
-        assertEquals(standardSystemType.getLabel(), submitted.getType().getLabel());
-        assertEquals(METADATA_VALUE, consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME));
+        assertThat(submitted).isNotNull();
+        assertThat(submitted.getUuid()).isEqualTo(toSubmit.getUuid());
+        assertThat(consumerCurator.get(submitted.getId())).isNotNull();
+        assertThat(submitted.getType().getLabel()).isEqualTo(standardSystemType.getLabel());
+        assertThat(consumerResource.getFactValue(submitted.getFacts(), METADATA_NAME)).isEqualTo(METADATA_VALUE);
 
         // now pass in consumer type with null id just like the client would
         ConsumerTypeDTO type = new ConsumerTypeDTO()
             .label(standardSystemType.getLabel());
 
-        assertNull(type.getId());
+        assertThat(type.getId()).isNull();
         ConsumerDTO nulltypeid = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, type);
         submitted = consumerResource.createConsumer(
             nulltypeid,
             null, null, null, true);
-        assertNotNull(submitted);
-        assertNotNull(submitted.getUuid());
-        assertNotNull(submitted.getType().getId());
+        assertThat(submitted).isNotNull();
+        assertThat(submitted.getUuid()).isNotNull();
+        assertThat(submitted.getType().getId()).isNotNull();
     }
 
     @Test
-    public void unbindBySerialWithExistingCertificateShouldPass() throws Exception {
+    void unbindBySerialWithExistingCertificateShouldPass() throws Exception {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -610,16 +600,16 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .isInstanceOf(Stream.class);
 
         List<CertificateDTO> certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(1, certificates.size());
+        assertThat(certificates).hasSize(1);
 
         this.consumerResource.unbindBySerial(consumer.getUuid(),
             Long.valueOf(certificates.get(0).getSerial().getId()));
-        assertEquals(0, consumerResource.listEntitlements(
-            consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null).size());
+        assertThat(consumerResource.listEntitlements(
+            consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null)).hasSize(0);
     }
 
     @Test
-    public void testCannotGetAnotherConsumersCerts() {
+    void cannotGetAnotherConsumersCerts() {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         consumerResource.bind(consumer.getUuid(), pool.getId(),
@@ -635,12 +625,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
         securityInterceptor.enable();
 
-        assertThrows(NotFoundException.class,
-            () -> consumerResource.exportCertificates(consumer.getUuid(), null));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.exportCertificates(consumer.getUuid(), null));
     }
 
     @Test
-    public void testCanGetOwnedConsumersCerts() throws Exception {
+    void canGetOwnedConsumersCerts() throws Exception {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -663,22 +652,22 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .isInstanceOf(Stream.class);
 
         List<CertificateDTO> certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(3, certificates.size());
+        assertThat(certificates).hasSize(3);
     }
 
     @Test
-    public void canNotDeleteConsumerOtherThanSelf() {
+    void canNotDeleteConsumerOtherThanSelf() {
         Consumer evilConsumer = TestUtil.createConsumer(standardSystemType, owner);
         consumerCurator.create(evilConsumer);
         Principal p = setupPrincipal(new ConsumerPrincipal(evilConsumer, owner));
 
         securityInterceptor.enable();
         when(this.principalProvider.get()).thenReturn(p);
-        assertThrows(NotFoundException.class, () -> consumerResource.deleteConsumer(consumer.getUuid()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.deleteConsumer(consumer.getUuid()));
     }
 
     @Test
-    public void consumerCanDeleteSelf() throws Exception {
+    void consumerCanDeleteSelf() throws Exception {
         Consumer toSubmit = new Consumer()
             .setName(CONSUMER_NAME)
             .setUsername(USER_NAME)
@@ -695,7 +684,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void getConsumersCerts() throws Exception {
+    void getConsumersCerts() throws Exception {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -713,11 +702,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .isInstanceOf(Stream.class);
 
         List<CertificateDTO> certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(0, certificates.size());
+        assertThat(certificates).hasSize(0);
     }
 
     @Test
-    public void testCannotGetAnotherOwnersConsumersCerts() {
+    void cannotGetAnotherOwnersConsumersCerts() {
         Consumer evilConsumer = TestUtil.createConsumer(standardSystemType, owner);
         consumerCurator.create(evilConsumer);
 
@@ -726,21 +715,20 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         setupPrincipal(evilOwner, Access.ALL);
         securityInterceptor.enable();
 
-        assertThrows(NotFoundException.class,
-            () -> consumerResource.exportCertificates(consumer.getUuid(), null));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.exportCertificates(consumer.getUuid(), null));
     }
 
     @Test
-    public void testConsumerCannotListAllConsumers() {
+    void consumerCannotListAllConsumers() {
         setupPrincipal(new ConsumerPrincipal(consumer, owner));
         securityInterceptor.enable();
 
-        assertThrows(ForbiddenException.class, () -> consumerResource.searchConsumers(null, null, null,
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> consumerResource.searchConsumers(null, null, null,
             new ArrayList<>(), null, null, null, null, null, null, null, null, null));
     }
 
     @Test
-    public void consumerShouldSeeOwnEntitlements() {
+    void consumerShouldSeeOwnEntitlements() {
         consumerResource.bind(consumer.getUuid(), pool.getId(),
             null, 1, null, null, false, null, null);
         consumerResource.bind(consumer.getUuid(), pool.getId(),
@@ -751,12 +739,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         setupPrincipal(new ConsumerPrincipal(consumer, owner));
         securityInterceptor.enable();
 
-        assertEquals(3, consumerResource.listEntitlements(
-            consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null).size());
+        assertThat(consumerResource.listEntitlements(
+            consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null)).hasSize(3);
     }
 
     @Test
-    public void consumerShouldNotSeeAnotherConsumersEntitlements() {
+    void consumerShouldNotSeeAnotherConsumersEntitlements() {
         Consumer evilConsumer = TestUtil.createConsumer(standardSystemType, owner);
         consumerCurator.create(evilConsumer);
 
@@ -770,12 +758,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         setupPrincipal(new ConsumerPrincipal(evilConsumer, owner));
         securityInterceptor.enable();
 
-        assertThrows(NotFoundException.class, () -> consumerResource.listEntitlements(consumer.getUuid(),
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.listEntitlements(consumer.getUuid(),
             null, true, new ArrayList<>(), null, null, null, null));
     }
 
     @Test
-    public void ownerShouldNotSeeOtherOwnerEntitlements() {
+    void ownerShouldNotSeeOtherOwnerEntitlements() {
         consumerResource.bind(consumer.getUuid(), pool.getId(),
             null, 1, null, null, false, null, null);
         consumerResource.bind(consumer.getUuid(), pool.getId(),
@@ -788,12 +776,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         securityInterceptor.enable();
         setupPrincipal(evilOwner, Access.ALL);
 
-        assertThrows(NotFoundException.class, () -> consumerResource.listEntitlements(consumer.getUuid(),
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.listEntitlements(consumer.getUuid(),
             null, true, new ArrayList<>(), null, null, null, null));
     }
 
     @Test
-    public void ownerShouldSeeOwnEntitlements() {
+    void ownerShouldSeeOwnEntitlements() {
         consumerResource.bind(consumer.getUuid(), pool.getId(),
             null, 1, null, null, false, null, null);
         consumerResource.bind(consumer.getUuid(), pool.getId(),
@@ -802,22 +790,22 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             null, 1, null, null, false, null, null);
         securityInterceptor.enable();
 
-        assertEquals(3, consumerResource.listEntitlements(
-            consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null).size());
+        assertThat(consumerResource.listEntitlements(
+            consumer.getUuid(), null, true, new ArrayList<>(), null, null, null, null)).hasSize(3);
     }
 
     @Test
-    public void personalNameOverride() {
+    void personalNameOverride() {
         ConsumerDTO personal = createConsumerDTO(personTypeDTO, ownerDTO);
 
         personal = consumerResource.createConsumer(personal, null, null, null, true);
 
         // Not sure if this should be hard-coded to default
-        assertEquals(USER_NAME, personal.getName());
+        assertThat(personal.getName()).isEqualTo(USER_NAME);
     }
 
     @Test
-    public void userWithEmail() {
+    void userWithEmail() {
         String username = "(foo)@{baz}.[com]&?";
         User u = userCurator.create(new User(username, "dontcare"));
         ownerAdminRole.addUser(u);
@@ -832,18 +820,17 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         personal = consumerResource.createConsumer(personal, username, null, null, true);
 
         // Not sure if this should be hard-coded to default
-        assertEquals(username, personal.getName());
+        assertThat(personal.getName()).isEqualTo(username);
     }
 
     @Test
-    public void onlyOnePersonalConsumer() {
+    void onlyOnePersonalConsumer() {
         ConsumerDTO personal = createConsumerDTO(personTypeDTO, ownerDTO);
         consumerResource.createConsumer(personal, null, null, null, true);
 
         personal = createConsumerDTO(personTypeDTO, ownerDTO);
         ConsumerDTO finalPersonal = personal;
-        assertThrows(BadRequestException.class,
-            () -> consumerResource.createConsumer(finalPersonal, null, null, null, true));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.createConsumer(finalPersonal, null, null, null, true));
     }
 
     /**
@@ -851,7 +838,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
      */
     @SuppressWarnings("unchecked")
     @Test
-    public void testRegenerateEntitlementCertificateWithValidConsumerByEntitlement() {
+    void regenerateEntitlementCertificateWithValidConsumerByEntitlement() {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         Response rsp = consumerResource.bind(consumer.getUuid(), pool.getId(), null, 1, null,
@@ -859,7 +846,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
         List<EntitlementDTO> resultList = (List<EntitlementDTO>) rsp.getEntity();
         EntitlementDTO ent = resultList.get(0);
-        assertEquals(1, ent.getCertificates().size());
+        assertThat(ent.getCertificates()).hasSize(1);
         CertificateDTO entCertBefore = ent.getCertificates().iterator().next();
 
         consumerResource.regenerateEntitlementCertificates(this.consumer.getUuid(), ent.getId(), false,
@@ -867,15 +854,15 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
         Entitlement entWithRefreshedCerts = entitlementCurator.get(ent.getId());
         ent = this.modelTranslator.translate(entWithRefreshedCerts, EntitlementDTO.class);
-        assertEquals(1, ent.getCertificates().size());
+        assertThat(ent.getCertificates()).hasSize(1);
         CertificateDTO entCertAfter = ent.getCertificates().iterator().next();
 
-        assertNotEquals(entCertBefore, entCertAfter);
+        assertThat(entCertAfter).isNotEqualTo(entCertBefore);
     }
 
     @SuppressWarnings("unchecked")
     @Test
-    public void testRegenerateEntitlementCertificateOfAnotherConsumerWithValidConsumerByEntitlement() {
+    void regenerateEntitlementCertificateOfAnotherConsumerWithValidConsumerByEntitlement() {
         // Create owner2/product2/pool2 and manifestConsumer in owner2.
         Owner owner2 = new Owner()
             .setKey("test-owner-2")
@@ -905,28 +892,27 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             null, false, null, null);
 
         List<EntitlementDTO> resultList = (List<EntitlementDTO>) rsp.getEntity();
-        assertEquals(1, resultList.size());
+        assertThat(resultList).hasSize(1);
         EntitlementDTO ent = resultList.getFirst();
-        assertEquals(1, ent.getCertificates().size());
+        assertThat(ent.getCertificates()).hasSize(1);
 
         // consumer1 in a different org (owner), tries to regenerate manifestConsumer's entitlement by DB id
         ConsumerPrincipal principal1 = new ConsumerPrincipal(this.consumer, this.owner);
         ResteasyContext.pushContext(Principal.class, principal1);
         setupPrincipal(principal1);
 
-        assertThrows(NotFoundException.class,
-            () -> consumerResource.regenerateEntitlementCertificates(this.consumer.getUuid(), ent.getId(),
-                false, false));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.regenerateEntitlementCertificates(this.consumer.getUuid(), ent.getId(),
+            false, false));
     }
 
     @Test
-    public void testInvalidProductId() {
-        assertThrows(BadRequestException.class, () -> consumerResource.bind(consumer.getUuid(), "JarjarBinks",
+    void invalidProductId() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.bind(consumer.getUuid(), "JarjarBinks",
             null, null, null, null, false, null, null));
     }
 
     @Test
-    public void testContentAccessExpireRegen() throws Exception {
+    void contentAccessExpireRegen() throws Exception {
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
         ResteasyContext.pushContext(Principal.class, principal);
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -949,7 +935,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .isInstanceOf(Stream.class);
 
         List<CertificateDTO> certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(1, certificates.size());
+        assertThat(certificates).hasSize(1);
 
         CertificateDTO original = certificates.get(0);
         CertificateSerialDTO serialDTO = original.getSerial();
@@ -971,7 +957,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .isInstanceOf(Stream.class);
 
         certificates = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(1, certificates.size());
+        assertThat(certificates).hasSize(1);
 
         assertThat(certificates.get(0))
             .isInstanceOf(CertificateDTO.class)
@@ -981,7 +967,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCloudProfileUpdatedOnConsumerSysRoleUpdate() {
+    void cloudProfileUpdatedOnConsumerSysRoleUpdate() {
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
 
@@ -989,18 +975,18 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         consumerResource.updateConsumer(consumer.getUuid(), consumer);
         Date profileModified = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
 
-        assertNotNull(consumerCurator.get(consumer.getId()).getRHCloudProfileModified());
+        assertThat(consumerCurator.get(consumer.getId()).getRHCloudProfileModified()).isNotNull();
 
         consumer.setRole("update-role");
         consumerResource.updateConsumer(consumer.getUuid(), consumer);
         Date updatedProfileModified = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
 
-        assertNotNull(consumerCurator.get(consumer.getId()).getRHCloudProfileModified());
-        assertNotEquals(profileModified, updatedProfileModified);
+        assertThat(consumerCurator.get(consumer.getId()).getRHCloudProfileModified()).isNotNull();
+        assertThat(updatedProfileModified).isNotEqualTo(profileModified);
     }
 
     @Test
-    public void testCloudProfileUpdatedOnInstalledProductsUpdate() {
+    void cloudProfileUpdatedOnInstalledProductsUpdate() {
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
 
@@ -1020,12 +1006,13 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         Date afterUpdateTimestamp = consumerCurator.findByUuid(consumer.getUuid())
             .getRHCloudProfileModified();
 
-        assertNotNull(afterUpdateTimestamp);
-        assertNotEquals(beforeUpdateTimestamp, afterUpdateTimestamp);
+        assertThat(afterUpdateTimestamp)
+                .isNotNull()
+                .isNotEqualTo(beforeUpdateTimestamp);
     }
 
     @Test
-    public void testCloudProfileUpdatedOnHypervisorUpdate() {
+    void cloudProfileUpdatedOnHypervisorUpdate() {
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
 
@@ -1039,12 +1026,13 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         Date afterUpdateTimestamp = consumerCurator.findByUuid(consumer.getUuid())
             .getRHCloudProfileModified();
 
-        assertNotNull(afterUpdateTimestamp);
-        assertNotEquals(beforeUpdateTimestamp, afterUpdateTimestamp);
+        assertThat(afterUpdateTimestamp)
+                .isNotNull()
+                .isNotEqualTo(beforeUpdateTimestamp);
     }
 
     @Test
-    public void testCloudProfileUpdatedOnSpecificConsumerFactsUpdate() {
+    void cloudProfileUpdatedOnSpecificConsumerFactsUpdate() {
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
         Date modifiedDateOnCreate = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
@@ -1055,7 +1043,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         Date modifiedTSOnUnnecessaryFactUpdate = consumerCurator.get(consumer.getId())
             .getRHCloudProfileModified();
 
-        assertEquals(modifiedDateOnCreate, modifiedTSOnUnnecessaryFactUpdate);
+        assertThat(modifiedTSOnUnnecessaryFactUpdate).isEqualTo(modifiedDateOnCreate);
 
         updatedConsumerDTO = new ConsumerDTO();
         updatedConsumerDTO.putFactsItem(CloudProfileFacts.CPU_CORES_PER_SOCKET.getFact(), "1");
@@ -1063,12 +1051,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         Date modifiedTSOnNecessaryFactUpdate = consumerCurator.get(consumer.getId())
             .getRHCloudProfileModified();
 
-        assertNotNull(consumerCurator.get(consumer.getId()).getRHCloudProfileModified());
-        assertNotEquals(modifiedTSOnUnnecessaryFactUpdate, modifiedTSOnNecessaryFactUpdate);
+        assertThat(consumerCurator.get(consumer.getId()).getRHCloudProfileModified()).isNotNull();
+        assertThat(modifiedTSOnNecessaryFactUpdate).isNotEqualTo(modifiedTSOnUnnecessaryFactUpdate);
     }
 
     @Test
-    public void testCloudProfileNotUpdatedOnConsumerUpdates() {
+    void cloudProfileNotUpdatedOnConsumerUpdates() {
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
         Date profileCreated = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
@@ -1087,11 +1075,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         consumerResource.updateConsumer(consumer.getUuid(), consumer);
         Date profileModified = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
 
-        assertEquals(profileCreated, profileModified);
+        assertThat(profileModified).isEqualTo(profileCreated);
     }
 
     @Test
-    public void testCloudProfileNotUpdatedOnNonCloudFactUpdates() {
+    void cloudProfileNotUpdatedOnNonCloudFactUpdates() {
         ConsumerDTO consumer = createConsumerDTO("random-consumer", null, null, standardSystemTypeDTO);
         consumer = consumerResource.createConsumer(consumer, null, null, null, true);
         Date profileCreated = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
@@ -1108,11 +1096,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         consumerResource.updateConsumer(consumer.getUuid(), consumer);
         Date profileModified = consumerCurator.get(consumer.getId()).getRHCloudProfileModified();
 
-        assertEquals(profileCreated, profileModified);
+        assertThat(profileModified).isEqualTo(profileCreated);
     }
 
     @Test
-    public void testCreateConsumerWithCloudData() {
+    void createConsumerWithCloudData() {
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         dto.putFactsItem(CloudIdentifierFacts.AWS_ACCOUNT_ID.getValue(), "account-1");
         dto.putFactsItem(CloudIdentifierFacts.AWS_INSTANCE_ID.getValue(), "instance-1");
@@ -1120,74 +1108,74 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         ConsumerDTO submitted = consumerResource.createConsumer(
             dto, someuser.getUsername(), owner.getKey(), null, false);
 
-        assertNotNull(submitted);
+        assertThat(submitted).isNotNull();
         Consumer result = consumerCurator.get(submitted.getId());
-        assertNotNull(result);
-        assertNotNull(result.getConsumerCloudData());
+        assertThat(result).isNotNull();
+        assertThat(result.getConsumerCloudData()).isNotNull();
     }
 
     @Test
-    public void testCreateConsumerWithCloudDataWithoutFacts() {
+    void createConsumerWithCloudDataWithoutFacts() {
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         ConsumerDTO submitted = consumerResource.createConsumer(
             dto, someuser.getUsername(), owner.getKey(), null, false);
 
-        assertNotNull(submitted);
+        assertThat(submitted).isNotNull();
         Consumer result = consumerCurator.get(submitted.getId());
-        assertNull(result.getConsumerCloudData());
+        assertThat(result.getConsumerCloudData()).isNull();
     }
 
     @Test
-    public void testCreateConsumerWithCloudDataJustOneFactSpecifiedAccount() {
+    void createConsumerWithCloudDataJustOneFactSpecifiedAccount() {
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         dto.putFactsItem(CloudIdentifierFacts.AWS_ACCOUNT_ID.getValue(), "account-1");
         ConsumerDTO submitted = consumerResource.createConsumer(
             dto, someuser.getUsername(), owner.getKey(), null, false);
 
-        assertNotNull(submitted);
+        assertThat(submitted).isNotNull();
         Consumer result = consumerCurator.get(submitted.getId());
-        assertNotNull(result);
-        assertNotNull(result.getConsumerCloudData());
+        assertThat(result).isNotNull();
+        assertThat(result.getConsumerCloudData()).isNotNull();
     }
 
     @Test
-    public void testCreateConsumerWithCloudDataJustOneFactSpecifiedInstance() {
+    void createConsumerWithCloudDataJustOneFactSpecifiedInstance() {
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         dto.putFactsItem(CloudIdentifierFacts.AWS_INSTANCE_ID.getValue(), "instance-1");
         ConsumerDTO submitted = consumerResource.createConsumer(
             dto, someuser.getUsername(), owner.getKey(), null, false);
 
-        assertNotNull(submitted);
+        assertThat(submitted).isNotNull();
         Consumer result = consumerCurator.get(submitted.getId());
-        assertNotNull(result);
-        assertNotNull(result.getConsumerCloudData());
+        assertThat(result).isNotNull();
+        assertThat(result.getConsumerCloudData()).isNotNull();
     }
 
     @Test
-    public void testCreateConsumerWithCloudDataJustOneFactSpecifiedOffering() {
+    void createConsumerWithCloudDataJustOneFactSpecifiedOffering() {
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         dto.putFactsItem(CloudIdentifierFacts.AWS_MARKETPLACE_PRODUCT_CODES.getValue(), "product-1");
         ConsumerDTO submitted = consumerResource.createConsumer(
             dto, someuser.getUsername(), owner.getKey(), null, false);
 
-        assertNotNull(submitted);
+        assertThat(submitted).isNotNull();
         Consumer result = consumerCurator.get(submitted.getId());
-        assertNotNull(result);
-        assertNotNull(result.getConsumerCloudData());
+        assertThat(result).isNotNull();
+        assertThat(result.getConsumerCloudData()).isNotNull();
     }
 
     @Test
-    public void testCreateConsumerWithCloudDataFailDueToMultipleFacts() {
+    void createConsumerWithCloudDataFailDueToMultipleFacts() {
         ConsumerDTO dto = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO);
         dto.putFactsItem(CloudIdentifierFacts.AZURE_INSTANCE_ID.getValue(), "instance-1");
         dto.putFactsItem(CloudIdentifierFacts.AWS_ACCOUNT_ID.getValue(), "account-1");
 
-        assertThrows(BadRequestException.class, () ->
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             consumerResource.createConsumer(dto, someuser.getUsername(), owner.getKey(), null, false));
     }
 
     @Test
-    public void testCreateConsumerWithoutCryptoCapabilities() {
+    void createConsumerWithoutCryptoCapabilities() {
         ConsumerDTO input = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO)
             .cryptographicCapabilities(null);
 
@@ -1200,7 +1188,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateConsumerWithCryptoCapabilities() {
+    void createConsumerWithCryptoCapabilities() {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(List.of("1.2", "2.3", "3.4"))
             .signatureAlgorithms(List.of("5.6", "6.7", "7.8"));
@@ -1217,17 +1205,13 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
         Consumer consumer = this.consumerCurator.get(output.getId());
 
-        assertThat(consumer.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getKeyAlgorithms());
+        assertThat(consumer.getSupportedKeyAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getKeyAlgorithms());
 
-        assertThat(consumer.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getSignatureAlgorithms());
+        assertThat(consumer.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getSignatureAlgorithms());
     }
 
     @Test
-    public void testCreateConsumerWithPartialCryptoCapabilitiesKeyAlgorithms() {
+    void createConsumerWithPartialCryptoCapabilitiesKeyAlgorithms() {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(List.of("1.2", "2.3", "3.4"))
             .signatureAlgorithms(null);
@@ -1244,16 +1228,14 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
         Consumer consumer = this.consumerCurator.get(output.getId());
 
-        assertThat(consumer.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getKeyAlgorithms());
+        assertThat(consumer.getSupportedKeyAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getKeyAlgorithms());
 
         assertThat(consumer.getSupportedSignatureAlgorithmOids())
             .isNull();
     }
 
     @Test
-    public void testCreateConsumerWithPartialCryptoCapabilitiesSignatureAlgorithms() {
+    void createConsumerWithPartialCryptoCapabilitiesSignatureAlgorithms() {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(null)
             .signatureAlgorithms(List.of("5.6", "6.7", "7.8"));
@@ -1273,14 +1255,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         assertThat(consumer.getSupportedKeyAlgorithmOids())
             .isNull();
 
-        assertThat(consumer.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getSignatureAlgorithms());
+        assertThat(consumer.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getSignatureAlgorithms());
     }
 
     @ParameterizedTest(name = "{displayName} {index}")
     @MethodSource("largeAlgorithmOidsSource")
-    public void testCreateConsumerWithExcessivelyLargeKeyAlgorithmsThrowsException(List<String> oids) {
+    void createConsumerWithExcessivelyLargeKeyAlgorithmsThrowsException(List<String> oids) {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(oids)
             .signatureAlgorithms(null);
@@ -1288,13 +1268,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         ConsumerDTO input = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO)
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(BadRequestException.class,
-            () -> this.consumerResource.createConsumer(input, USER_NAME, this.owner.getKey(), null, false));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.createConsumer(input, USER_NAME, this.owner.getKey(), null, false));
     }
 
     @ParameterizedTest(name = "{displayName} {index}")
     @MethodSource("largeAlgorithmOidsSource")
-    public void testCreateConsumerWithExcessivelyLargeSignatureAlgorithmsThrowsException(List<String> oids) {
+    void createConsumerWithExcessivelyLargeSignatureAlgorithmsThrowsException(List<String> oids) {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(null)
             .signatureAlgorithms(oids);
@@ -1302,12 +1281,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         ConsumerDTO input = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO)
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(BadRequestException.class,
-            () -> this.consumerResource.createConsumer(input, USER_NAME, this.owner.getKey(), null, false));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.createConsumer(input, USER_NAME, this.owner.getKey(), null, false));
     }
 
     @Test
-    public void testCreateConsumerWithUnmappableCryptoCapabilitiesPreventsIdentityCertificateGeneration() {
+    void createConsumerWithUnmappableCryptoCapabilitiesPreventsIdentityCertificateGeneration() {
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
             .keyAlgorithms(List.of("1", "2", "3"))
             .signatureAlgorithms(List.of("4", "5", "6"));
@@ -1315,13 +1293,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         ConsumerDTO input = createConsumerDTO(CONSUMER_NAME, USER_NAME, null, standardSystemTypeDTO)
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(ConflictException.class,
-            () -> this.consumerResource.createConsumer(input, USER_NAME, this.owner.getKey(), null, true));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> this.consumerResource.createConsumer(input, USER_NAME, this.owner.getKey(), null, true));
     }
 
     @ParameterizedTest
     @MethodSource("supportedSignatureAlgorithmsSource")
-    public void testCreateConsumerWithCryptoCapsSigAlgosGeneratesCorrectIDCertificate(String algorithm)
+    void createConsumerWithCryptoCapsSigAlgosGeneratesCorrectIDCertificate(String algorithm)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -1344,12 +1321,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
             .doesNotReturn(null, ConsumerDTO::getIdCert);
 
         X509Certificate certificate = CryptoUtil.extractCertificateFromContainer(output.getIdCert());
-        assertEquals(algorithmOid, certificate.getSigAlgOID());
+        assertThat(certificate.getSigAlgOID()).isEqualTo(algorithmOid);
     }
 
     @ParameterizedTest
     @MethodSource("supportedKeyAlgorithmsSource")
-    public void testCreateConsumerWithCryptoCapsKeyAlgosGeneratesCorrectIDCertificate(String algorithm)
+    void createConsumerWithCryptoCapsKeyAlgosGeneratesCorrectIDCertificate(String algorithm)
         throws Exception {
 
         OidUtil oidUtil = CryptoUtil.getOidUtil();
@@ -1375,11 +1352,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         String receivedAlgorithmOid = oidUtil.getKeyAlgorithmOid(pkey.getAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert received algorithm name to an OID"));
 
-        assertEquals(algorithmOid, receivedAlgorithmOid);
+        assertThat(receivedAlgorithmOid).isEqualTo(algorithmOid);
     }
 
     @Test
-    public void testUpdateConsumerWithoutCryptoCapabilities() {
+    void updateConsumerWithoutCryptoCapabilities() {
         Consumer consumer = this.createConsumer(this.owner);
 
         ConsumerDTO input = new ConsumerDTO()
@@ -1399,7 +1376,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateConsumerWithCryptoCapabilities() {
+    void updateConsumerWithCryptoCapabilities() {
         Consumer consumer = this.createConsumer(this.owner);
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -1412,17 +1389,13 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         this.consumerResource.updateConsumer(consumer.getUuid(), input);
         Consumer result = this.consumerCurator.get(consumer.getId());
 
-        assertThat(result.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getKeyAlgorithms());
+        assertThat(result.getSupportedKeyAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getKeyAlgorithms());
 
-        assertThat(result.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getSignatureAlgorithms());
+        assertThat(result.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getSignatureAlgorithms());
     }
 
     @Test
-    public void testUpdateConsumerWithPartialCryptoCapabilitiesKeyAlgorithms() {
+    void updateConsumerWithPartialCryptoCapabilitiesKeyAlgorithms() {
         Consumer consumer = this.createConsumer(this.owner);
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -1435,16 +1408,14 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         this.consumerResource.updateConsumer(consumer.getUuid(), input);
         Consumer result = this.consumerCurator.get(consumer.getId());
 
-        assertThat(result.getSupportedKeyAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getKeyAlgorithms());
+        assertThat(result.getSupportedKeyAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getKeyAlgorithms());
 
         assertThat(result.getSupportedSignatureAlgorithmOids())
             .isNull();
     }
 
     @Test
-    public void testUpdateConsumerWithPartialCryptoCapabilitiesSignatureAlgorithms() {
+    void updateConsumerWithPartialCryptoCapabilitiesSignatureAlgorithms() {
         Consumer consumer = this.createConsumer(this.owner);
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -1460,13 +1431,11 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         assertThat(result.getSupportedKeyAlgorithmOids())
             .isNull();
 
-        assertThat(result.getSupportedSignatureAlgorithmOids())
-            .isNotNull()
-            .containsExactlyInAnyOrderElementsOf(cryptoCapabilities.getSignatureAlgorithms());
+        assertThat(result.getSupportedSignatureAlgorithmOids()).hasSameElementsAs(cryptoCapabilities.getSignatureAlgorithms());
     }
 
     @Test
-    public void testUpdateConsumerCanClearExistingCryptoCapabilities() {
+    void updateConsumerCanClearExistingCryptoCapabilities() {
         Consumer consumer = this.createConsumer(this.owner)
             .setSupportedKeyAlgorithmOids(List.of("1.2", "2.3", "3.4"))
             .setSupportedSignatureAlgorithmOids(List.of("5.6", "6.7", "7.8"));
@@ -1489,7 +1458,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateConsumerCanClearExistingKeyAlgorithms() {
+    void updateConsumerCanClearExistingKeyAlgorithms() {
         Consumer consumer = this.createConsumer(this.owner)
             .setSupportedKeyAlgorithmOids(List.of("1.2", "2.3", "3.4"));
 
@@ -1511,7 +1480,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateConsumerCanClearExistingSignatureAlgorithms() {
+    void updateConsumerCanClearExistingSignatureAlgorithms() {
         Consumer consumer = this.createConsumer(this.owner)
             .setSupportedSignatureAlgorithmOids(List.of("5.6", "6.7", "7.8"));
 
@@ -1534,7 +1503,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}")
     @MethodSource("largeAlgorithmOidsSource")
-    public void testUpdateConsumerWithExcessivelyLargeKeyAlgorithmsThrowsException(List<String> oids) {
+    void updateConsumerWithExcessivelyLargeKeyAlgorithmsThrowsException(List<String> oids) {
         Consumer consumer = this.createConsumer(this.owner);
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -1544,13 +1513,12 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         ConsumerDTO input = new ConsumerDTO()
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(BadRequestException.class,
-            () -> this.consumerResource.updateConsumer(consumer.getUuid(), input));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.updateConsumer(consumer.getUuid(), input));
     }
 
     @ParameterizedTest(name = "{displayName} {index}")
     @MethodSource("largeAlgorithmOidsSource")
-    public void testUpdateConsumerWithExcessivelyLargeSignatureAlgorithmsThrowsException(List<String> oids) {
+    void updateConsumerWithExcessivelyLargeSignatureAlgorithmsThrowsException(List<String> oids) {
         Consumer consumer = this.createConsumer(this.owner);
 
         CryptographicCapabilitiesDTO cryptoCapabilities = new CryptographicCapabilitiesDTO()
@@ -1560,8 +1528,7 @@ public class ConsumerResourceIntegrationTest extends DatabaseTestFixture {
         ConsumerDTO input = new ConsumerDTO()
             .cryptographicCapabilities(cryptoCapabilities);
 
-        assertThrows(BadRequestException.class,
-            () -> this.consumerResource.updateConsumer(consumer.getUuid(), input));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.updateConsumer(consumer.getUuid(), input));
     }
 
 }

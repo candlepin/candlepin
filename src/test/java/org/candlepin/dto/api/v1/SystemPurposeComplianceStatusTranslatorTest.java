@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -39,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 
-public class SystemPurposeComplianceStatusTranslatorTest extends
+class SystemPurposeComplianceStatusTranslatorTest extends
     AbstractTranslatorTest<SystemPurposeComplianceStatus, SystemPurposeComplianceStatusDTO,
     SystemPurposeComplianceStatusTranslator> {
 
@@ -109,13 +106,13 @@ public class SystemPurposeComplianceStatusTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getStatus(), dest.getStatus());
-            assertEquals(source.getDate(), Util.toDate(dest.getDate()));
-            assertEquals(source.getNonCompliantRole(), dest.getNonCompliantRole());
-            assertEquals(source.getNonCompliantUsage(), dest.getNonCompliantUsage());
-            assertEquals(source.getNonCompliantSLA(), dest.getNonCompliantSLA());
-            assertEquals(source.getNonCompliantAddOns(), dest.getNonCompliantAddOns());
-            assertEquals(source.getReasons(), dest.getReasons());
+            assertThat(dest.getStatus()).isEqualTo(source.getStatus());
+            assertThat(Util.toDate(dest.getDate())).isEqualTo(source.getDate());
+            assertThat(dest.getNonCompliantRole()).isEqualTo(source.getNonCompliantRole());
+            assertThat(dest.getNonCompliantUsage()).isEqualTo(source.getNonCompliantUsage());
+            assertThat(dest.getNonCompliantSLA()).isEqualTo(source.getNonCompliantSLA());
+            assertThat(dest.getNonCompliantAddOns()).hasSameElementsAs(source.getNonCompliantAddOns());
+            assertThat(dest.getReasons()).hasSameElementsAs(source.getReasons());
 
             if (childrenGenerated) {
                 this.compareEntitlementMaps(source.getCompliantRole(), dest.getCompliantRole());
@@ -124,14 +121,14 @@ public class SystemPurposeComplianceStatusTranslatorTest extends
                 this.compareEntitlementMaps(source.getCompliantSLA(), dest.getCompliantSLA());
             }
             else {
-                assertNull(dest.getCompliantRole());
-                assertNull(dest.getCompliantAddOns());
-                assertNull(dest.getCompliantUsage());
-                assertNull(dest.getCompliantSLA());
+                assertThat(dest.getCompliantRole()).isNull();
+                assertThat(dest.getCompliantAddOns()).isNull();
+                assertThat(dest.getCompliantUsage()).isNull();
+                assertThat(dest.getCompliantSLA()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 
@@ -139,17 +136,17 @@ public class SystemPurposeComplianceStatusTranslatorTest extends
         Map<String, Set<EntitlementDTO>> dest) {
 
         if (src != null) {
-            assertNotNull(dest);
+            assertThat(dest).isNotNull();
 
             for (Map.Entry<String, Set<Entitlement>> entry : src.entrySet()) {
-                assertTrue(dest.containsKey(entry.getKey()));
+                assertThat(dest).containsKey(entry.getKey());
 
                 Set<Entitlement> srcEnts = entry.getValue();
                 Set<EntitlementDTO> destEnts = dest.get(entry.getKey());
 
                 if (srcEnts != null) {
-                    assertNotNull(destEnts);
-                    assertEquals(srcEnts.size(), destEnts.size());
+                    assertThat(destEnts).isNotNull();
+                    assertThat(destEnts).hasSize(srcEnts.size());
 
                     for (Entitlement entitlement : srcEnts) {
                         if (entitlement != null) {
@@ -160,21 +157,20 @@ public class SystemPurposeComplianceStatusTranslatorTest extends
                             // collections to empty collections manually
                             expected.setCertificates(Collections.emptySet());
 
-                            assertTrue(destEnts.contains(expected),
-                                expected + " is not contained in collection: " + destEnts);
+                            assertThat(destEnts).as(expected + " is not contained in collection: " + destEnts).contains(expected);
                         }
                         else {
-                            assertTrue(destEnts.contains(null));
+                            assertThat(destEnts).contains(null);
                         }
                     }
                 }
                 else {
-                    assertNull(destEnts);
+                    assertThat(destEnts).isNull();
                 }
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

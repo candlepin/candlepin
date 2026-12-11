@@ -32,7 +32,7 @@ import java.util.Set;
 
 import jakarta.ws.rs.core.MediaType;
 
-public class RestEasyOAuthMessageTest {
+class RestEasyOAuthMessageTest {
 
     private static final String AUTHORIZATION_HEADER = "Authorization";
     private static final String URL = "http://localhost/candlepin/status";
@@ -43,7 +43,7 @@ public class RestEasyOAuthMessageTest {
 
     @ParameterizedTest
     @MethodSource("httpMethods")
-    public void testGetParametersWithNullHTTPMethod(String verb) throws Exception {
+    void getParametersWithNullHTTPMethod(String verb) throws Exception {
         MockHttpRequest request = MockHttpRequest.create(verb, URL);
         request.contentType(MediaType.valueOf(MediaType.APPLICATION_FORM_URLENCODED));
         request.header(AUTHORIZATION_HEADER, "OAuth oauth_consumer_key=\"testing\", oauth_version=\"1.0\"");
@@ -57,7 +57,6 @@ public class RestEasyOAuthMessageTest {
         List<Parameter> actual = RestEasyOAuthMessage.getParameters(request);
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(2)
             .contains(new Parameter("oauth_consumer_key", "testing"))
             .contains(new Parameter("oauth_version", "1.0"));
@@ -65,7 +64,7 @@ public class RestEasyOAuthMessageTest {
 
     @ParameterizedTest
     @MethodSource("httpMethods")
-    public void testGetParametersWithNullContentType(String verb) throws Exception {
+    void getParametersWithNullContentType(String verb) throws Exception {
         MockHttpRequest request = MockHttpRequest.create(verb, URL);
         request.header(AUTHORIZATION_HEADER, "OAuth oauth_consumer_key=\"testing\", oauth_version=\"1.0\"");
 
@@ -78,7 +77,6 @@ public class RestEasyOAuthMessageTest {
         List<Parameter> actual = RestEasyOAuthMessage.getParameters(request);
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(2)
             .contains(new Parameter("oauth_consumer_key", "testing"))
             .contains(new Parameter("oauth_version", "1.0"));
@@ -86,7 +84,7 @@ public class RestEasyOAuthMessageTest {
 
     @ParameterizedTest
     @MethodSource("httpMethods")
-    public void testGetParameters(String verb) throws Exception {
+    void getParameters(String verb) throws Exception {
         MockHttpRequest request = MockHttpRequest.create(verb, URL);
         request.contentType(MediaType.valueOf(MediaType.APPLICATION_FORM_URLENCODED));
 
@@ -109,13 +107,12 @@ public class RestEasyOAuthMessageTest {
         List<Parameter> actual = RestEasyOAuthMessage.getParameters(request);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expectedParams);
     }
 
     @ParameterizedTest
     @MethodSource("httpMethods")
-    public void testGetParametersWithIncompatibleMediaType(String verb) throws Exception {
+    void getParametersWithIncompatibleMediaType(String verb) throws Exception {
         MockHttpRequest request = MockHttpRequest.create(verb, URL);
 
         // Set the Incompatible content type
@@ -131,7 +128,6 @@ public class RestEasyOAuthMessageTest {
         List<Parameter> actual = RestEasyOAuthMessage.getParameters(request);
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(2)
             .contains(new Parameter("oauth_consumer_key", "testing"))
             .contains(new Parameter("oauth_version", "1.0"));
@@ -139,7 +135,7 @@ public class RestEasyOAuthMessageTest {
 
     @ParameterizedTest
     @MethodSource("httpMethods")
-    public void testPreservesEncodedFormParameters(String method) throws Exception {
+    void preservesEncodedFormParameters(String method) throws Exception {
         MockHttpRequest request = MockHttpRequest.create(method, URL);
         request.contentType("application/x-www-form-urlencoded; charset=UTF-8");
         request.content("name=hello+world&name=a%2Bb&empty=&symbols=%26%3D%25&unicode=%C4%8D"
@@ -152,7 +148,7 @@ public class RestEasyOAuthMessageTest {
 
     @ParameterizedTest
     @MethodSource("httpMethods")
-    public void testPreservesQueryParametersInMessageUrl(String method) throws Exception {
+    void preservesQueryParametersInMessageUrl(String method) throws Exception {
         String url = URL + "?oauth_consumer_key=test&name=hello+world&name=a%2Bb&empty=";
         MockHttpRequest request = MockHttpRequest.create(method, url);
         RestEasyOAuthMessage message = new RestEasyOAuthMessage(request);
@@ -163,7 +159,7 @@ public class RestEasyOAuthMessageTest {
     }
 
     @Test
-    public void testPreservesMethodAndRepeatedHeaders() throws Exception {
+    void preservesMethodAndRepeatedHeaders() throws Exception {
         MockHttpRequest request = MockHttpRequest.create("PATCH", URL);
         request.header("X-Test", "first");
         request.header("X-Test", "second");

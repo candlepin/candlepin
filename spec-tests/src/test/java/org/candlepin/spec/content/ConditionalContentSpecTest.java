@@ -53,10 +53,10 @@ import java.util.Set;
 
 
 @SpecTest
-public class ConditionalContentSpecTest {
+class ConditionalContentSpecTest {
 
     @Test
-    public void shouldIncludeConditionalContentSets() {
+    void shouldIncludeConditionalContentSets() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -116,7 +116,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldIncludeConditionalContentSetsSelectively() {
+    void shouldIncludeConditionalContentSetsSelectively() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -179,7 +179,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldNotIncludeConditionalContentWithoutTheRequiredProducts() {
+    void shouldNotIncludeConditionalContentWithoutTheRequiredProducts() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -224,7 +224,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldRegenerateCertificateWhenConsumerReceivesAccessToARequiredProduct() throws Exception {
+    void shouldRegenerateCertificateWhenConsumerReceivesAccessToARequiredProduct() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -307,7 +307,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldRegenerateWhenTheConsumerLosesAccessToRequiredProducts() {
+    void shouldRegenerateWhenTheConsumerLosesAccessToRequiredProducts() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -428,7 +428,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldRegenerateWhenTheRequiredProductSubscriptionDisappears() {
+    void shouldRegenerateWhenTheRequiredProductSubscriptionDisappears() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -550,7 +550,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldIncludeConditionalContentInV3CertAfterAutoAttachThatEntitlesTheRequiredProduct() {
+    void shouldIncludeConditionalContentInV3CertAfterAutoAttachThatEntitlesTheRequiredProduct() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -600,7 +600,7 @@ public class ConditionalContentSpecTest {
 
         // Auto-attach the system
         JsonNode ents = consumerClient.consumers().autoBind(consumer.getUuid());
-        assertThat(ents).isNotNull().hasSize(2);
+        assertThat(ents).hasSize(2);
 
         // Verify each entitlement cert contains the appropriate content set
         String firstEntPoolId = ents.get(0).get("pool").get("id").asText();
@@ -626,7 +626,7 @@ public class ConditionalContentSpecTest {
     }
 
     @Test
-    public void shouldIncludeConditionalContentInV1CertAfterAutoAttachThatEntitlesTheRequiredProduct() {
+    void shouldIncludeConditionalContentInV1CertAfterAutoAttachThatEntitlesTheRequiredProduct() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -685,7 +685,7 @@ public class ConditionalContentSpecTest {
 
         // Auto-attach the system
         JsonNode ents = consumerClient.consumers().autoBind(consumer.getUuid());
-        assertThat(ents).isNotNull().hasSize(2);
+        assertThat(ents).hasSize(2);
 
         // Verify each entitlement cert contains the appropriate content set
         String firstPoolId = ents.get(0).get("pool").get("id").asText();
@@ -721,7 +721,7 @@ public class ConditionalContentSpecTest {
 
     private String getCertFromEnt(JsonNode ent) {
         JsonNode certs = ent.get("certificates");
-        assertThat(certs).isNotNull().isNotEmpty();
+        assertThat(certs).isNotEmpty();
 
         return certs.get(0).get("cert").asText();
     }

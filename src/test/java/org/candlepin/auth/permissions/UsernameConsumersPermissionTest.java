@@ -14,9 +14,7 @@
  */
 package org.candlepin.auth.permissions;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.auth.Access;
@@ -34,14 +32,14 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.From;
 
 
-public class UsernameConsumersPermissionTest {
+class UsernameConsumersPermissionTest {
 
     private UsernameConsumersPermission perm;
     private Owner owner;
     private final String username = "bill";
 
     @BeforeEach
-    public void init() {
+    void init() {
         User u = new User(username, "dontcare");
         owner = new Owner()
             .setId(TestUtil.randomString())
@@ -52,63 +50,63 @@ public class UsernameConsumersPermissionTest {
     }
 
     @Test
-    public void allowsUsernameConsumersModification() {
+    void allowsUsernameConsumersModification() {
         Consumer c = new Consumer()
             .setName("consumer")
             .setUsername(username)
             .setOwner(owner);
 
-        assertTrue(perm.canAccess(c, SubResource.NONE, Access.ALL));
-        assertTrue(perm.canAccess(c, SubResource.NONE, Access.CREATE));
-        assertTrue(perm.canAccess(c, SubResource.NONE, Access.READ_ONLY));
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.ALL)).isTrue();
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.CREATE)).isTrue();
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.READ_ONLY)).isTrue();
     }
 
     @Test
-    public void allowsRegisterOrgConsumers() {
+    void allowsRegisterOrgConsumers() {
         Consumer c = new Consumer()
             .setName("consumer")
             .setUsername(username)
             .setOwner(owner);
 
-        assertTrue(perm.canAccess(owner, SubResource.CONSUMERS, Access.CREATE));
+        assertThat(perm.canAccess(owner, SubResource.CONSUMERS, Access.CREATE)).isTrue();
     }
 
     @Test
-    public void disallowsRegistrationToOrgWithoutCreatePermission() {
+    void disallowsRegistrationToOrgWithoutCreatePermission() {
         Owner owner2 = new Owner()
             .setId(TestUtil.randomString())
             .setKey("ownerkey2")
             .setDisplayName("My Org 2");
 
-        assertFalse(perm.canAccess(owner2, SubResource.CONSUMERS, Access.CREATE));
+        assertThat(perm.canAccess(owner2, SubResource.CONSUMERS, Access.CREATE)).isFalse();
     }
 
     @Test
-    public void allowsListOrgConsumers() {
+    void allowsListOrgConsumers() {
         Consumer c = new Consumer()
             .setName("consumer")
             .setUsername(username)
             .setOwner(owner);
 
-        assertTrue(perm.canAccess(owner, SubResource.CONSUMERS, Access.READ_ONLY));
+        assertThat(perm.canAccess(owner, SubResource.CONSUMERS, Access.READ_ONLY)).isTrue();
     }
 
     @Test
-    public void blocksAccessToOrgPools() {
+    void blocksAccessToOrgPools() {
         // Such a user probably has an owner permission which allows this, but this
         // permission should not grant it itself:
-        assertFalse(perm.canAccess(owner, SubResource.POOLS, Access.READ_ONLY));
+        assertThat(perm.canAccess(owner, SubResource.POOLS, Access.READ_ONLY)).isFalse();
     }
 
     @Test
-    public void blocksAccessToOrg() {
-        assertFalse(perm.canAccess(owner, SubResource.NONE, Access.READ_ONLY));
-        assertFalse(perm.canAccess(owner, SubResource.NONE, Access.ALL));
-        assertFalse(perm.canAccess(owner, SubResource.NONE, Access.CREATE));
+    void blocksAccessToOrg() {
+        assertThat(perm.canAccess(owner, SubResource.NONE, Access.READ_ONLY)).isFalse();
+        assertThat(perm.canAccess(owner, SubResource.NONE, Access.ALL)).isFalse();
+        assertThat(perm.canAccess(owner, SubResource.NONE, Access.CREATE)).isFalse();
     }
 
     @Test
-    public void blocksConsumersInOtherOrgDespiteSameUsername() {
+    void blocksConsumersInOtherOrgDespiteSameUsername() {
         Owner other = new Owner()
             .setId(TestUtil.randomString())
             .setKey("ownerkey2")
@@ -119,23 +117,23 @@ public class UsernameConsumersPermissionTest {
             .setUsername(username)
             .setOwner(other);
 
-        assertFalse(perm.canAccess(c, SubResource.NONE, Access.READ_ONLY));
-        assertFalse(perm.canAccess(c, SubResource.NONE, Access.ALL));
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.READ_ONLY)).isFalse();
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.ALL)).isFalse();
     }
 
     @Test
-    public void blocksOtherUsernameConsumers() {
+    void blocksOtherUsernameConsumers() {
         Consumer c = new Consumer()
             .setName("consumer")
             .setUsername("somebodyelse")
             .setOwner(owner);
 
-        assertFalse(perm.canAccess(c, SubResource.NONE, Access.READ_ONLY));
-        assertFalse(perm.canAccess(c, SubResource.NONE, Access.ALL));
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.READ_ONLY)).isFalse();
+        assertThat(perm.canAccess(c, SubResource.NONE, Access.ALL)).isFalse();
     }
 
     @Test
-    public void allowsUsernameConsumersUnbind() {
+    void allowsUsernameConsumersUnbind() {
         Consumer c = new Consumer()
             .setName("consumer")
             .setUsername(username)
@@ -144,11 +142,11 @@ public class UsernameConsumersPermissionTest {
         Entitlement e = new Entitlement();
         e.setOwner(owner);
         e.setConsumer(c);
-        assertTrue(perm.canAccess(e, SubResource.NONE, Access.ALL));
+        assertThat(perm.canAccess(e, SubResource.NONE, Access.ALL)).isTrue();
     }
 
     @Test
-    public void blocksOtherUsernameConsumersUnbind() {
+    void blocksOtherUsernameConsumersUnbind() {
         Consumer c = new Consumer()
             .setName("consumer")
             .setUsername("somebodyelse")
@@ -157,11 +155,11 @@ public class UsernameConsumersPermissionTest {
         Entitlement e = new Entitlement();
         e.setOwner(owner);
         e.setConsumer(c);
-        assertFalse(perm.canAccess(e, SubResource.NONE, Access.ALL));
+        assertThat(perm.canAccess(e, SubResource.NONE, Access.ALL)).isFalse();
     }
 
     @Test
-    public void shouldNotReturnQueryRestrictionsWhenEntityIsNotConsumer() {
-        assertNull(perm.getQueryRestriction(Owner.class, mock(CriteriaBuilder.class), mock(From.class)));
+    void shouldNotReturnQueryRestrictionsWhenEntityIsNotConsumer() {
+        assertThat(perm.getQueryRestriction(Owner.class, mock(CriteriaBuilder.class), mock(From.class))).isNull();
     }
 }

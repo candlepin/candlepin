@@ -14,7 +14,7 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.resteasy.filter.AuthUtil;
 
@@ -22,22 +22,22 @@ import org.jboss.resteasy.mock.MockHttpRequest;
 import org.junit.jupiter.api.Test;
 
 
-public class AuthUtilTest {
+class AuthUtilTest {
     @Test
-    public void testGetHeaderExists() throws Exception {
+    void getHeaderExists() throws Exception {
         MockHttpRequest req = MockHttpRequest.create("GET", "http://localhost/candlepin/status");
         req.header("test_header", "value");
 
         String result = AuthUtil.getHeader(req, "test_header");
-        assertEquals("value", result);
+        assertThat(result).isEqualTo("value");
     }
 
     @Test
-    public void testGetHeaderDoesNotExist() throws Exception {
+    void getHeaderDoesNotExist() throws Exception {
         MockHttpRequest req = MockHttpRequest.create("GET", "http://localhost/candlepin/status");
         req.header("test_header", "value");
 
         String result = AuthUtil.getHeader(req, "not_found");
-        assertEquals("", result);
+        assertThat(result).isEmpty();
     }
 }

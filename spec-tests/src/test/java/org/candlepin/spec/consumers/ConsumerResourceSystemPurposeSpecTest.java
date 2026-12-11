@@ -40,19 +40,19 @@ import java.util.Set;
 
 
 @SpecTest
-public class ConsumerResourceSystemPurposeSpecTest {
+class ConsumerResourceSystemPurposeSpecTest {
 
     private ApiClient adminClient;
     private OwnerDTO owner;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
     }
 
     @Test
-    public void shouldLetAConsumerAndSetServiceLevel() {
+    void shouldLetAConsumerAndSetServiceLevel() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -69,7 +69,7 @@ public class ConsumerResourceSystemPurposeSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerAndSetServiceType() {
+    void shouldLetAConsumerAndSetServiceType() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -86,7 +86,7 @@ public class ConsumerResourceSystemPurposeSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterAndSetSystemPurposeRole() {
+    void shouldLetAConsumerRegisterAndSetSystemPurposeRole() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -103,7 +103,7 @@ public class ConsumerResourceSystemPurposeSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterAndSetSystemPurposeUsage() {
+    void shouldLetAConsumerRegisterAndSetSystemPurposeUsage() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -120,7 +120,7 @@ public class ConsumerResourceSystemPurposeSpecTest {
     }
 
     @Test
-    public void shouldLetAConsumerRegisterAndSetSystemPurposeAddons() {
+    void shouldLetAConsumerRegisterAndSetSystemPurposeAddons() {
         OwnerClient ownerClient = adminClient.owners();
         OwnerDTO someOwner = ownerClient.createOwner(Owners.random());
         ApiClient someUser = ApiClients.basic(UserUtil.createUser(adminClient, someOwner));
@@ -129,17 +129,17 @@ public class ConsumerResourceSystemPurposeSpecTest {
         ConsumerDTO consumer = someUser.consumers().createConsumer(
             Consumers.random(someOwner).addOns(testAddons));
         assertThat(consumer.getAddOns())
-            .hasSize(testAddons.size())
+            .hasSameSizeAs(testAddons)
             .containsAll(testAddons);
         // reload to be sure it was persisted
         consumer = someUser.consumers().getConsumer(consumer.getUuid());
         assertThat(consumer.getAddOns())
-            .hasSize(testAddons.size())
+            .hasSameSizeAs(testAddons)
             .containsAll(testAddons);
     }
 
     @Test
-    public void shouldAllowAConsumerToUpdateTheirServiceLevel() {
+    void shouldAllowAConsumerToUpdateTheirServiceLevel() {
         String serviceLevel = StringUtil.random("vIp");
         ProductDTO product1 = Products.random()
             .addAttributesItem(ProductAttributes.SupportLevel.withValue(serviceLevel));
@@ -173,7 +173,7 @@ public class ConsumerResourceSystemPurposeSpecTest {
         assertThat(consumer.getServiceLevel()).isEmpty();
 
         // The service level should be case-insensitive
-        assertThat(serviceLevel.equals(serviceLevel.toLowerCase())).isFalse();
+        assertThat(serviceLevel).isNotEqualTo(serviceLevel.toLowerCase());
         userClient.consumers().updateConsumer(consumer.getUuid(),
             new ConsumerDTO().serviceLevel(serviceLevel.toLowerCase()));
         consumer = consumerClient.consumers().getConsumer(consumer.getUuid());
@@ -181,7 +181,7 @@ public class ConsumerResourceSystemPurposeSpecTest {
     }
 
     @Test
-    public void shouldNotListServiceLevelsFromExpiredPools() {
+    void shouldNotListServiceLevelsFromExpiredPools() {
         String serviceLevel = "Expired";
         ProductDTO product = Products.random()
             .addAttributesItem(ProductAttributes.SupportLevel.withValue(serviceLevel));

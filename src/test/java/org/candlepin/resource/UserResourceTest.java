@@ -15,9 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -65,7 +63,7 @@ import jakarta.ws.rs.core.Response.Status;
 /**
  * UserResourceTest
  */
-public class UserResourceTest {
+class UserResourceTest {
 
     private ModelTranslator modelTranslator;
     private OwnerCurator mockOwnerCurator;
@@ -74,7 +72,7 @@ public class UserResourceTest {
     private UserResource userResource;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
 
         ConsumerTypeCurator mockConsumerTypeCurator = mock(ConsumerTypeCurator.class);
         EnvironmentCurator mockEnvironmentCurator = mock(EnvironmentCurator.class);
@@ -90,7 +88,7 @@ public class UserResourceTest {
     }
 
     @Test
-    public void testCreateUser() {
+    void createUser() {
         UserDTO dto = new UserDTO()
             .username("test-user")
             .password("banana")
@@ -101,25 +99,25 @@ public class UserResourceTest {
 
         UserDTO output = this.userResource.createUser(dto);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @Test
-    public void testCreateUserNoUsername() {
+    void createUserNoUsername() {
         UserDTO dto = new UserDTO()
             .password("banana")
             .superAdmin(true);
 
-        assertThrows(BadRequestException.class, () -> this.userResource.createUser(dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.userResource.createUser(dto));
     }
 
     @Test
-    public void testCreateUserWithNull() {
-        assertThrows(BadRequestException.class, () -> this.userResource.createUser(null));
+    void createUserWithNull() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.userResource.createUser(null));
     }
 
     @Test
-    public void testCreateUserWithExistingUser() {
+    void createUserWithExistingUser() {
         UserDTO dto = new UserDTO()
             .username("test-user")
             .password("banana")
@@ -128,11 +126,11 @@ public class UserResourceTest {
         when(this.mockUserServiceAdapter.findByLogin(dto.getUsername())).thenReturn(
             InfoAdapter.userInfoAdapter(dto));
 
-        assertThrows(ConflictException.class, () -> this.userResource.createUser(dto));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> this.userResource.createUser(dto));
     }
 
     @Test
-    public void testLookupUser() {
+    void lookupUser() {
         User user = new User()
             .setUsername("test-user")
             .setHashedPassword("banana")
@@ -142,18 +140,18 @@ public class UserResourceTest {
 
         UserDTO output = this.userResource.getUserInfo(user.getUsername());
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @Test
-    public void testLookupUserDoesntExist() {
+    void lookupUserDoesntExist() {
         when(this.mockUserServiceAdapter.findByLogin(anyString())).thenReturn(null);
 
-        assertThrows(NotFoundException.class, () -> this.userResource.getUserInfo("no such user"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.userResource.getUserInfo("no such user"));
     }
 
     @Test
-    public void testListAllUsers() {
+    void listAllUsers() {
         int userCount = 5;
         List<User> listOfUsers = new ArrayList<>();
         for (int i = 0; i < userCount; ++i) {
@@ -169,9 +167,8 @@ public class UserResourceTest {
 
         Stream<UserDTO> response = this.userResource.listUsers();
 
-        assertNotNull(response);
+        assertThat(response).isNotNull();
         assertThat(response.toList())
-            .isNotNull()
             .hasSize(5)
             .extracting(UserDTO::getUsername)
             .allSatisfy(username -> {
@@ -183,7 +180,7 @@ public class UserResourceTest {
     }
 
     @Test
-    public void testListAllOwners() {
+    void listAllOwners() {
         User user = new User()
             .setUsername("dummyuser" + TestUtil.randomInt())
             .setHashedPassword("password");
@@ -195,15 +192,15 @@ public class UserResourceTest {
 
         Stream<OwnerDTO> response = this.userResource.listUserOwners(user.getUsername());
 
-        assertNotNull(response);
+        assertThat(response).isNotNull();
 
         List<OwnerDTO> owners = response.toList();
 
-        assertEquals(1, owners.size());
+        assertThat(owners).hasSize(1);
     }
 
     @Test
-    public void testDeleteUser() {
+    void deleteUser() {
         User user = new User()
             .setUsername("test-user")
             .setHashedPassword("banana")
@@ -217,14 +214,14 @@ public class UserResourceTest {
     }
 
     @Test
-    public void testDeleteUserNotFound() {
+    void deleteUserNotFound() {
         when(this.mockUserServiceAdapter.findByLogin(anyString())).thenReturn(null);
 
-        assertThrows(NotFoundException.class, () -> this.userResource.deleteUser("no such user"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.userResource.deleteUser("no such user"));
     }
 
     @Test
-    public void testUpdateUser() {
+    void updateUser() {
         User user = new User()
             .setUsername("test-user")
             .setHashedPassword("banana")
@@ -239,20 +236,20 @@ public class UserResourceTest {
 
         UserDTO result = this.userResource.updateUser("test-user", update);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
     }
 
     @Test
-    public void testUpdateUsersNoLogin() {
+    void updateUsersNoLogin() {
         UserDTO dto = new UserDTO()
             .username("henri")
             .password("password");
 
-        assertThrows(NotFoundException.class, () -> this.userResource.updateUser("JarJarIsMyCopilot", dto));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.userResource.updateUser("JarJarIsMyCopilot", dto));
     }
 
     @Test
-    public void testGetRolesForUser() {
+    void getRolesForUser() {
         User user = new User()
             .setUsername("henri")
             .setHashedPassword("password");
@@ -264,18 +261,17 @@ public class UserResourceTest {
 
         Stream<RoleDTO> userRoles = this.userResource.getUserRoles(user.getUsername());
 
-        assertNotNull(userRoles);
-        assertEquals(1, userRoles.toList().size());
+        assertThat(userRoles).isNotNull();
+        assertThat(userRoles.toList()).hasSize(1);
     }
 
     @Test
-    public void testUnexpectedUserLookupFailureReturnsUnauthorized() {
+    void unexpectedUserLookupFailureReturnsUnauthorized() {
         UserServiceException failure = new UserServiceException("unavailable");
         when(this.mockUserServiceAdapter.findByLogin("test_user")).thenThrow(failure);
         when(this.mockI18n.tr("Error contacting user service")).thenReturn("Error contacting user service");
 
-        CandlepinException result = assertThrows(CandlepinException.class,
-            () -> this.userResource.getUserInfo("test_user"));
+        CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.userResource.getUserInfo("test_user")).actual();
 
         assertThat(result)
             .returns(Status.UNAUTHORIZED, CandlepinException::httpReturnCode)
@@ -284,29 +280,29 @@ public class UserResourceTest {
     }
 
     @Test
-    public void testFetchByUsernameUserServiceException() {
+    void fetchByUsernameUserServiceException() {
         UserServiceAdapter adapter = mock(UserServiceAdapter.class);
         UserResource resource = new UserResource(adapter, this.mockI18n, this.mockOwnerCurator,
             this.modelTranslator);
         doThrow(new UserInvalidException("test_user")).when(adapter).findByLogin("test_user");
-        assertThrows(NotAuthorizedException.class, () -> resource.getUserInfo("test_user"));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> resource.getUserInfo("test_user"));
     }
 
     @Test
-    public void testCreateUserServiceException() {
+    void createUserServiceException() {
         UserServiceAdapter adapter = mock(UserServiceAdapter.class);
         UserResource resource = new UserResource(adapter, this.mockI18n, this.mockOwnerCurator,
             this.modelTranslator);
         doThrow(new UserDisabledException("test_user")).when(adapter).findByLogin("test_user");
-        assertThrows(NotAuthorizedException.class, () -> resource.getUserInfo("test_user"));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> resource.getUserInfo("test_user"));
     }
 
     @Test
-    public void testListUserOwnersUserServiceException() {
+    void listUserOwnersUserServiceException() {
         UserServiceAdapter adapter = mock(UserServiceAdapter.class);
         UserResource resource = new UserResource(adapter, this.mockI18n, this.mockOwnerCurator,
             this.modelTranslator);
         doThrow(new UserInvalidException("test_user")).when(adapter).getAccessibleOwners("test_user");
-        assertThrows(CandlepinException.class, () -> resource.getUserInfo("test_user"));
+        assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> resource.getUserInfo("test_user"));
     }
 }

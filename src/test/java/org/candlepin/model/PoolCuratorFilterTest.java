@@ -14,8 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.paging.Page;
 import org.candlepin.paging.PageRequest;
@@ -29,14 +28,14 @@ import java.util.Arrays;
 import java.util.List;
 
 
-public class PoolCuratorFilterTest extends DatabaseTestFixture {
+class PoolCuratorFilterTest extends DatabaseTestFixture {
     private Owner owner;
     private PageRequest req = new PageRequest();
     private Pool searchPool;
     private Pool hidePool;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         owner = createOwner();
         ownerCurator.create(owner);
 
@@ -97,7 +96,7 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
 
-        assertEquals(expectedResults, results.size());
+        assertThat(results).hasSize(expectedResults);
         for (String id : expectedIds) {
             boolean found = false;
             for (Pool p : results) {
@@ -106,7 +105,7 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
                     break;
                 }
             }
-            assertTrue(found, "Missing expected pool: " + id);
+            assertThat(found).as("Missing expected pool: " + id).isTrue();
         }
     }
 
@@ -118,12 +117,12 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void availablePoolsCanBeFilteredBySkuNameExactMatch() {
+    void availablePoolsCanBeFilteredBySkuNameExactMatch() {
         searchTest("Awesome OS Server Premium", 1, searchPool.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredForLiteralWildcardCharacters() {
+    void availablePoolsCanBeFilteredForLiteralWildcardCharacters() {
         searchPool.setContractNumber("got_con%tract_");
         poolCurator.merge(searchPool);
         searchTest("got_con%tract_", 1, searchPool.getId());
@@ -133,18 +132,18 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void availablePoolsObscureFiltering() {
+    void availablePoolsObscureFiltering() {
         searchTest("*", 2, searchPool.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredBySkuName() {
+    void availablePoolsCanBeFilteredBySkuName() {
         searchTest("Awesome OS Server Premium", 1, searchPool.getId());
         searchTest("Server", 0);
     }
 
     @Test
-    public void availablePoolsCanBeFilteredBySkuNameWildcard() {
+    void availablePoolsCanBeFilteredBySkuNameWildcard() {
         searchTest("*Ser*emium", 1, searchPool.getId());
         searchTest("*sER*emIum", 1, searchPool.getId()); // ignore case
         searchTest("*Ser*emium?", 0);
@@ -155,7 +154,7 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void negationOfAKeyValueFilter() {
+    void negationOfAKeyValueFilter() {
         PoolQualifier qualifier = new PoolQualifier();
         qualifier.addAttribute("hello", "true");
         searchTest(qualifier, 1, searchPool.getId());
@@ -166,18 +165,18 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void availablePoolsCanBeFilteredBySkuNameSingleCharWildcard() {
+    void availablePoolsCanBeFilteredBySkuNameSingleCharWildcard() {
         searchTest("Awesome OS Ser?er P?emium", 1, searchPool.getId());
         searchTest("*Ser??? P?emium", 1, searchPool.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredBySku() {
+    void availablePoolsCanBeFilteredBySku() {
         searchTest("*os-ser*", 1, searchPool.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByProvidedProducts() {
+    void availablePoolsCanBeFilteredByProvidedProducts() {
         searchTest("Server Bits", 1, searchPool.getId());
         searchTest("*erv???Bi?s", 1, searchPool.getId());
         searchTest("202222", 1, searchPool.getId());
@@ -186,19 +185,19 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByContractNumber() {
+    void availablePoolsCanBeFilteredByContractNumber() {
         searchTest("mycontract", 1, searchPool.getId());
         searchTest("my*cont??ct", 1, searchPool.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByOrderNumber() {
+    void availablePoolsCanBeFilteredByOrderNumber() {
         searchTest("myorder", 1, searchPool.getId());
         searchTest("my*ord??", 1, searchPool.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredBySupportLevel() {
+    void availablePoolsCanBeFilteredBySupportLevel() {
         searchTest("CustomSupportLevel", 1, searchPool.getId());
         searchTest("*Cus*port*", 1, searchPool.getId());
         searchTest("*Cus???Su??ortLevel*", 1, searchPool.getId());
@@ -206,7 +205,7 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByContentName() {
+    void availablePoolsCanBeFilteredByContentName() {
         searchTest("Content One", 1, searchPool.getId());
         searchTest("*on*nt* one", 1, searchPool.getId());
         searchTest("*con???t??n*", 1, searchPool.getId());
@@ -214,7 +213,7 @@ public class PoolCuratorFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByContentLabel() {
+    void availablePoolsCanBeFilteredByContentLabel() {
         searchTest("C-Label One", 1, searchPool.getId());
         searchTest("*-l*l*one", 1, searchPool.getId());
         searchTest("*c-l???l??n*", 1, searchPool.getId());

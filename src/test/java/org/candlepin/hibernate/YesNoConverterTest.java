@@ -15,8 +15,7 @@
 package org.candlepin.hibernate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,7 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
 
-public class YesNoConverterTest {
+class YesNoConverterTest {
 
     private static final String[] VALUES = {"n", "y"};
 
@@ -39,15 +38,15 @@ public class YesNoConverterTest {
     }
 
     @Test
-    public void testToDomainValueWithNullCharacter() {
+    void toDomainValueWithNullCharacter() {
         YesNoConverter converter = new YesNoConverter();
 
-        assertNull(converter.toDomainValue(null));
+        assertThat(converter.toDomainValue(null)).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("caseInsensitiveYesNoMapping")
-    public void testToDomainValue(char character, boolean expected) {
+    void toDomainValue(char character, boolean expected) {
         YesNoConverter converter = new YesNoConverter();
 
         assertThat(converter.toDomainValue(character))
@@ -55,22 +54,22 @@ public class YesNoConverterTest {
     }
 
     @Test
-    public void testToDomainValueWithUnknownCharacter() {
+    void toDomainValueWithUnknownCharacter() {
         YesNoConverter converter = new YesNoConverter();
 
-        assertThrows(IllegalArgumentException.class, () -> converter.toDomainValue('k'));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> converter.toDomainValue('k'));
     }
 
     @Test
-    public void testToRelationalValueWithNullDomainForm() {
+    void toRelationalValueWithNullDomainForm() {
         YesNoConverter converter = new YesNoConverter();
 
-        assertNull(converter.toRelationalValue(null));
+        assertThat(converter.toRelationalValue(null)).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("caseInsensitiveYesNoMapping")
-    public void testToRelationalValue(char expected, boolean domainForm) {
+    void toRelationalValue(char expected, boolean domainForm) {
         YesNoConverter converter = new YesNoConverter();
 
         assertThat(converter.toRelationalValue(domainForm))
@@ -78,7 +77,7 @@ public class YesNoConverterTest {
     }
 
     @Test
-    public void testGetValues() {
+    void getValues() {
         YesNoConverter converter = new YesNoConverter();
 
         assertThat(converter.getValues())

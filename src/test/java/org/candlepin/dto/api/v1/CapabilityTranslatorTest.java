@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -25,7 +24,7 @@ import org.candlepin.model.ConsumerCapability;
 /**
  * Test suite for the CapabilityTranslator class
  */
-public class CapabilityTranslatorTest extends
+class CapabilityTranslatorTest extends
     AbstractTranslatorTest<ConsumerCapability, CapabilityDTO, CapabilityTranslator> {
 
     protected CapabilityTranslator capabilityTranslator = new CapabilityTranslator();
@@ -58,11 +57,11 @@ public class CapabilityTranslatorTest extends
     @Override
     protected void verifyOutput(ConsumerCapability source, CapabilityDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getName(), dto.getName());
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getName()).isEqualTo(source.getName());
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

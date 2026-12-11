@@ -14,21 +14,21 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
 
-public class DateSourceImplTest {
+class DateSourceImplTest {
 
     protected DateSourceImpl impl = new DateSourceImpl();
 
     @Test
-    public void testGetDate() {
+    void getDate() {
         long milis = System.currentTimeMillis() - 1000;
         Date dt = new Date(milis);
-        assertTrue(dt.before(impl.currentDate()));
+        assertThat(dt.before(impl.currentDate())).isTrue();
     }
 }

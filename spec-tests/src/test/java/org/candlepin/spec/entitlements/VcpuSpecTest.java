@@ -41,21 +41,21 @@ import java.util.Set;
 
 
 @SpecTest
-public class VcpuSpecTest {
+class VcpuSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldHealSingleEntitlementWhenVcpuLimited() {
+    void shouldHealSingleEntitlementWhenVcpuLimited() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO vcpuProduct = createVcpuProuductAndPool(owner);
@@ -75,7 +75,7 @@ public class VcpuSpecTest {
     }
 
     @Test
-    public void shouldHealCorrectQuantityWhenVcpuLimited() {
+    void shouldHealCorrectQuantityWhenVcpuLimited() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO vcpuStackableProduct = createVcpuStackableProductAndPool(owner);
@@ -98,7 +98,7 @@ public class VcpuSpecTest {
 
 
     @Test
-    public void shouldNotHealWhenSystemVcpuIsNotCoveredByAnyEntitlements() {
+    void shouldNotHealWhenSystemVcpuIsNotCoveredByAnyEntitlements() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO vcpuProduct = createVcpuProuductAndPool(owner);
@@ -113,7 +113,7 @@ public class VcpuSpecTest {
             .installedProducts(Set.of(new ConsumerInstalledProductDTO()
             .productId(vcpuProduct.getId()).productName(vcpuProduct.getName()))));
         ApiClient systemClient = ApiClients.ssl(system);
-        assertThat(systemClient.consumers().autoBind(system.getUuid())).hasSize(0);
+        assertThat(systemClient.consumers().autoBind(system.getUuid())).isEmpty();
     }
 
     private ProductDTO createVcpuProuductAndPool(OwnerDTO owner) {

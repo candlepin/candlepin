@@ -14,9 +14,8 @@
  */
 package org.candlepin.pki.impl.jca;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.pki.Scheme;
 import org.candlepin.pki.SignatureValidator;
@@ -32,11 +31,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 
-
 /**
  * Test suite for the JcaSignatureValidator when constructed without a scheme
  */
-public class JcaSignatureValidatorSchemelessTest extends SignatureValidatorTest {
+class JcaSignatureValidatorSchemelessTest extends SignatureValidatorTest {
 
     @Override
     protected SignatureValidator buildSignatureValidator(Scheme scheme) {
@@ -46,18 +44,17 @@ public class JcaSignatureValidatorSchemelessTest extends SignatureValidatorTest 
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testConstructionRequiresSecurityProvider(Scheme scheme) throws Exception {
+    void constructionRequiresSecurityProvider(Scheme scheme) throws Exception {
         // Impl note: This could be a NPE or IllegalArgumentException depending on the underlying
         // implementation.
-        assertThrows(NullPointerException.class, () -> new JcaSignatureValidator(null, scheme));
-        assertThrows(NullPointerException.class,
-            () -> new JcaSignatureValidator(null, scheme.signatureAlgorithm()));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new JcaSignatureValidator(null, scheme));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new JcaSignatureValidator(null, scheme.signatureAlgorithm()));
     }
 
     @Test
-    public void testConstructionRequiresAlgorithm() throws Exception {
+    void constructionRequiresAlgorithm() throws Exception {
         java.security.Provider provider = CryptoUtil.getSecurityProvider();
-        assertThrows(NullPointerException.class, () -> new JcaSignatureValidator(provider, (String) null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new JcaSignatureValidator(provider, (String) null));
     }
 
     @Override
@@ -69,12 +66,12 @@ public class JcaSignatureValidatorSchemelessTest extends SignatureValidatorTest 
         // violation of the spec.
         SignatureValidator validator = this.buildSignatureValidator(scheme);
 
-        assertNull(validator.getCryptoScheme());
+        assertThat(validator.getCryptoScheme()).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testSchemelessValidationWithBytesFailsValidationWithoutCert(Scheme scheme) throws Exception {
+    void schemelessValidationWithBytesFailsValidationWithoutCert(Scheme scheme) throws Exception {
         // This test verifies that the expected behavior is non-validation rather than an exception when no
         // certs are provided.
 
@@ -86,12 +83,12 @@ public class JcaSignatureValidatorSchemelessTest extends SignatureValidatorTest 
             scheme.signatureAlgorithm())
             .forSignature(signature);
 
-        assertFalse(validator.validate(bytes));
+        assertThat(validator.validate(bytes)).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testSchemelessValidationWithFileFailsValidationWithoutCert(Scheme scheme) throws Exception {
+    void schemelessValidationWithFileFailsValidationWithoutCert(Scheme scheme) throws Exception {
         // This test verifies that the expected behavior is non-validation rather than an exception when no
         // certs are provided.
 
@@ -104,7 +101,7 @@ public class JcaSignatureValidatorSchemelessTest extends SignatureValidatorTest 
             scheme.signatureAlgorithm())
             .forSignature(signature);
 
-        assertFalse(validator.validate(file));
+        assertThat(validator.validate(file)).isFalse();
     }
 
 }

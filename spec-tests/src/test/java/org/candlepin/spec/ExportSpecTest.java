@@ -17,11 +17,6 @@ package org.candlepin.spec;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -166,16 +161,16 @@ class ExportSpecTest {
 
         ConsumerDTO actualConsumer = ExportUtil
             .deserializeJsonFile(readOnlyExport, path, ConsumerDTO.class);
-        assertEquals(readOnlyConsumer.getUuid(), actualConsumer.getUuid());
-        assertEquals(readOnlyConsumer.getName(), actualConsumer.getName());
+        assertThat(actualConsumer.getUuid()).isEqualTo(readOnlyConsumer.getUuid());
+        assertThat(actualConsumer.getName()).isEqualTo(readOnlyConsumer.getName());
 
-        assertEquals(owner.getId(), actualConsumer.getOwner().getId());
-        assertEquals(owner.getKey(), actualConsumer.getOwner().getKey());
-        assertEquals(owner.getDisplayName(), actualConsumer.getOwner().getDisplayName());
+        assertThat(actualConsumer.getOwner().getId()).isEqualTo(owner.getId());
+        assertThat(actualConsumer.getOwner().getKey()).isEqualTo(owner.getKey());
+        assertThat(actualConsumer.getOwner().getDisplayName()).isEqualTo(owner.getDisplayName());
     }
 
     @Test
-    public void shouldShowContentAccessModeChangeInExportForTheDistributorConsumer() throws Exception {
+    void shouldShowContentAccessModeChangeInExportForTheDistributorConsumer() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -207,7 +202,7 @@ class ExportSpecTest {
     }
 
     @Test
-    public void shouldExportContentAccessCertsForAConsumerBelongingToOwnerInSCAMode() throws Exception {
+    void shouldExportContentAccessCertsForAConsumerBelongingToOwnerInSCAMode() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -261,7 +256,7 @@ class ExportSpecTest {
     }
 
     @Test
-    public void shouldExportEntitlementCertsForAConsumerBelongingToOwnerInEntitlementMode() throws Exception {
+    void shouldExportEntitlementCertsForAConsumerBelongingToOwnerInEntitlementMode() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -298,7 +293,7 @@ class ExportSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldExportSignature(CryptographicCapabilitiesDTO capabilities) throws Exception {
+    void shouldExportSignature(CryptographicCapabilitiesDTO capabilities) throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -318,7 +313,7 @@ class ExportSpecTest {
         ZipFile export = ExportUtil.getExportArchive(manifest);
 
         ZipEntry entry = export.getEntry("export/" + ExportUtil.SCHEME_FILENAME);
-        assertNotNull(entry, ExportUtil.SCHEME_FILENAME + " is not found in archive");
+        assertThat(entry).as(ExportUtil.SCHEME_FILENAME + " is not found in archive").isNotNull();
 
         JsonNode scheme = null;
         try (InputStream istream = export.getInputStream(entry)) {
@@ -326,10 +321,10 @@ class ExportSpecTest {
         }
 
         // Verify the scheme content
-        assertNotNull(scheme.get("name"), "signature file is missing the scheme name");
-        assertNotNull(scheme.get("signature_algorithm"), "signature file is missing the signature algorithm");
-        assertNotNull(scheme.get("key_algorithm"), "signature file is missing the key algorithm");
-        assertNotNull(scheme.get("certificate"), "signature file is missing the scheme certificate");
+        assertThat(scheme.get("name")).as("signature file is missing the scheme name").isNotNull();
+        assertThat(scheme.get("signature_algorithm")).as("signature file is missing the signature algorithm").isNotNull();
+        assertThat(scheme.get("key_algorithm")).as("signature file is missing the key algorithm").isNotNull();
+        assertThat(scheme.get("certificate")).as("signature file is missing the scheme certificate").isNotNull();
 
         String certB64 = scheme.get("certificate").asText();
         X509Certificate x509Certificate = X509Cert.parseCertificate(Base64.decodeBase64(certB64));
@@ -340,12 +335,12 @@ class ExportSpecTest {
         assertSignature(manifest, x509Certificate, scheme.get("signature_algorithm").asText());
 
         int actualNumberOfCerts = assertEntCerts(export, capabilities);
-        assertEquals(1, actualNumberOfCerts);
+        assertThat(actualNumberOfCerts).isOne();
         CertificateDTO idCert = assertUpstreamIDCert(export, capabilities);
 
         // Verify that the upstream consumer ID certificate can establish a mTLS connection
         ConsumerDTO actual = ApiClients.ssl(idCert).consumers().getConsumer(consumer.getUuid());
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
     }
 
     private static Stream<Arguments> capabilityToAlgorithmSource() {
@@ -359,7 +354,7 @@ class ExportSpecTest {
 
     @ParameterizedTest(name = "[{index}] algorithm={0}, CryptographicCapabilitiesDTO")
     @MethodSource("capabilityToAlgorithmSource")
-    public void shouldExportCdnUrlAndApiUrlInConsumerJson(String expectedAlgorithm,
+    void shouldExportCdnUrlAndApiUrlInConsumerJson(String expectedAlgorithm,
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -381,7 +376,7 @@ class ExportSpecTest {
         ZipFile export = ExportUtil.getExportArchive(manifest);
 
         ZipEntry entry = export.getEntry(EXPORT_PATH + "consumer.json");
-        assertNotNull(entry, "consumer.json is not found in archive");
+        assertThat(entry).as("consumer.json is not found in archive").isNotNull();
 
         JsonNode consumerJson = null;
         try (InputStream istream = export.getInputStream(entry)) {
@@ -391,12 +386,12 @@ class ExportSpecTest {
         String expectedApiUrl = SCHEME_API_URLS.get(expectedAlgorithm);
         String expectedCdnUrl = SCHEME_CDN_URLS.get(expectedAlgorithm);
         JsonNode apiUrlNode = consumerJson.get("urlApi");
-        assertNotNull(apiUrlNode, "urlApi field does not exist");
+        assertThat(apiUrlNode).as("urlApi field does not exist").isNotNull();
         assertThat(apiUrlNode.asString())
             .isEqualTo(expectedApiUrl);
 
         JsonNode cdnUrlNode = consumerJson.get("urlCdn");
-        assertNotNull(cdnUrlNode, "urlCdn field does not exist");
+        assertThat(cdnUrlNode).as("urlCdn field does not exist").isNotNull();
         assertThat(cdnUrlNode.asString())
             .isEqualTo(expectedCdnUrl);
     }
@@ -405,7 +400,7 @@ class ExportSpecTest {
         throws InvalidKeyException, NoSuchAlgorithmException, SignatureException, IOException {
 
         byte[] signatureContent = ExportUtil.getSignature(manifest);
-        assertNotNull(signatureContent);
+        assertThat(signatureContent).isNotNull();
 
         // Verify the signature
         Signature signature = Signature.getInstance(sigAlgo);
@@ -423,7 +418,7 @@ class ExportSpecTest {
             }
         }
 
-        assertTrue(signature.verify(signatureContent));
+        assertThat(signature.verify(signatureContent)).isTrue();
     }
 
     private CertificateDTO assertUpstreamIDCert(ZipFile export, CryptographicCapabilitiesDTO capabilities)
@@ -478,7 +473,7 @@ class ExportSpecTest {
     @Test
     @OnlyInHosted
     @OnlyWithCapability("cloud_registration")
-    public void shouldNotExportAnonymousManifestWithAnonymousToken() {
+    void shouldNotExportAnonymousManifestWithAnonymousToken() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         adminClient.hosted().createOwner(owner);
@@ -509,7 +504,7 @@ class ExportSpecTest {
             .addHeader("accept", "application/zip")
             .execute();
 
-        assertEquals(400, response.getCode());
+        assertThat(response.getCode()).isEqualTo(400);
     }
 
     @Nested
@@ -565,9 +560,9 @@ class ExportSpecTest {
             for (ConsumerTypeDTO expected : expectedConsumerTypes) {
                 String path = CONSUMER_TYPE_PATH + expected.getLabel() + ".json";
                 ConsumerTypeDTO actual = ExportUtil.deserializeJsonFile(export, path, ConsumerTypeDTO.class);
-                assertNotNull(actual);
-                assertEquals(expected.getId(), actual.getId());
-                assertEquals(expected.getLabel(), actual.getLabel());
+                assertThat(actual).isNotNull();
+                assertThat(actual.getId()).isEqualTo(expected.getId());
+                assertThat(actual.getLabel()).isEqualTo(expected.getLabel());
             }
         }
 
@@ -575,19 +570,19 @@ class ExportSpecTest {
         void shouldExportConsumers() throws Exception {
             String path = EXPORT_PATH + "consumer.json";
             ConsumerDTO actual = ExportUtil.deserializeJsonFile(export, path, ConsumerDTO.class);
-            assertNotNull(actual);
-            assertEquals(consumer.getUuid(), actual.getUuid());
-            assertEquals(consumer.getName(), actual.getName());
+            assertThat(actual).isNotNull();
+            assertThat(actual.getUuid()).isEqualTo(consumer.getUuid());
+            assertThat(actual.getName()).isEqualTo(consumer.getName());
         }
 
         @Test
         void shouldExportCdnUrl() throws Exception {
             ZipEntry metaFile = export.getEntry(EXPORT_PATH + "meta.json");
-            assertNotNull(metaFile);
+            assertThat(metaFile).isNotNull();
             try (InputStream istream = export.getInputStream(metaFile)) {
                 JsonNode root = ApiClient.MAPPER.readTree(istream);
                 String actualCdnLabel = root.get("cdnLabel").asText();
-                assertEquals(cdn.getLabel(), actualCdnLabel);
+                assertThat(actualCdnLabel).isEqualTo(cdn.getLabel());
             }
         }
 
@@ -600,14 +595,14 @@ class ExportSpecTest {
                 .peek(entry -> {
                     try (InputStream istream = export.getInputStream(entry)) {
                         JsonNode root = ApiClient.MAPPER.readTree(istream);
-                        assertNull(root.get("consumer"));
+                        assertThat(root.get("consumer")).isNull();
                     }
                     catch (Exception e) {
                         throw new RuntimeException(e);
                     }
                 })
                 .count();
-            assertEquals(6, count);
+            assertThat(count).isEqualTo(6);
         }
 
         @Test
@@ -623,16 +618,16 @@ class ExportSpecTest {
                         Iterator<JsonNode> providedProducts = pool.get("providedProducts").iterator();
                         while (providedProducts.hasNext()) {
                             JsonNode providedProduct = providedProducts.next();
-                            assertNotNull(providedProduct.get("productId"));
-                            assertNotNull(providedProduct.get("productName"));
+                            assertThat(providedProduct.get("productId")).isNotNull();
+                            assertThat(providedProduct.get("productName")).isNotNull();
                         }
 
                         Iterator<JsonNode> derivedProvidedProducts = pool.get("derivedProvidedProducts")
                             .iterator();
                         while (derivedProvidedProducts.hasNext()) {
                             JsonNode derivedProvidedProduct = derivedProvidedProducts.next();
-                            assertNotNull(derivedProvidedProduct.get("productId"));
-                            assertNotNull(derivedProvidedProduct.get("productName"));
+                            assertThat(derivedProvidedProduct.get("productId")).isNotNull();
+                            assertThat(derivedProvidedProduct.get("productName")).isNotNull();
                         }
                     }
                     catch (Exception e) {
@@ -641,7 +636,7 @@ class ExportSpecTest {
                 })
                 .count();
 
-            assertEquals(6, entitlementCount);
+            assertThat(entitlementCount).isEqualTo(6);
         }
 
         @Test
@@ -653,7 +648,7 @@ class ExportSpecTest {
                 .forEach(entry -> {
                     try (InputStream istream = export.getInputStream(entry)) {
                         String cert = new String(istream.readAllBytes());
-                        assertEquals("-----BEGIN CERTIFICATE-----", cert.substring(0, 27));
+                        assertThat(cert.substring(0, 27)).isEqualTo("-----BEGIN CERTIFICATE-----");
                     }
                     catch (Exception e) {
                         throw new RuntimeException(e);
@@ -679,24 +674,24 @@ class ExportSpecTest {
                 .filter(entry -> entry.getName().lastIndexOf('/') == target)
                 .peek(entry -> {
                     // Cert filenames should be completely different now
-                    assertFalse(entitlementCerts.contains(entry));
+                    assertThat(entitlementCerts).doesNotContain(entry);
                 })
                 .count();
 
-            assertEquals(entitlementCerts.size(), newEntitlementsSize);
+            assertThat(newEntitlementsSize).isEqualTo(entitlementCerts.size());
         }
 
         @Test
         void shouldExportRules() throws Exception {
             ZipEntry rulesFile = export.getEntry(RULES_PATH + "rules.js");
-            assertNotNull(rulesFile);
+            assertThat(rulesFile).isNotNull();
             String expectedRules = rulesApi.getRules();
             Base64 base64 = new Base64();
             expectedRules = new String(base64.decode(expectedRules.getBytes()));
 
             try (InputStream istream = export.getInputStream(rulesFile)) {
                 String actualRules = new String(istream.readAllBytes());
-                assertEquals(expectedRules, actualRules);
+                assertThat(actualRules).isEqualTo(expectedRules);
             }
         }
 
@@ -711,12 +706,12 @@ class ExportSpecTest {
                     try {
                         String name = new File(entry.getName()).getName().replace(".json", "");
                         ProductDTO expected = productIdToProduct.get(name);
-                        assertNotNull(expected);
+                        assertThat(expected).isNotNull();
                         ProductDTO actual = ExportUtil
                             .deserializeJsonFile(export, entry.getName(), ProductDTO.class);
-                        assertNotNull(actual);
-                        assertEquals(expected.getId(), actual.getId());
-                        assertEquals(expected.getName(), actual.getName());
+                        assertThat(actual).isNotNull();
+                        assertThat(actual.getId()).isEqualTo(expected.getId());
+                        assertThat(actual.getName()).isEqualTo(expected.getName());
                     }
                     catch (Exception e) {
                         throw new RuntimeException(e);
@@ -724,7 +719,7 @@ class ExportSpecTest {
                 })
                 .count();
 
-            assertEquals(productIdToProduct.size(), productCount);
+            assertThat(productCount).isEqualTo(productIdToProduct.size());
         }
 
         @Test
@@ -741,12 +736,12 @@ class ExportSpecTest {
                     try {
                         String name = new File(entry.getName()).getName().replace(".json", "");
                         ProductDTO expected = productIdToProduct.get(name);
-                        assertNotNull(expected);
+                        assertThat(expected).isNotNull();
                         ProductDTO actual = ExportUtil
                             .deserializeJsonFile(export, entry.getName(), ProductDTO.class);
-                        assertNotNull(actual);
-                        assertEquals(expected.getId(), actual.getId());
-                        assertEquals(expected.getName(), actual.getName());
+                        assertThat(actual).isNotNull();
+                        assertThat(actual.getId()).isEqualTo(expected.getId());
+                        assertThat(actual.getName()).isEqualTo(expected.getName());
                     }
                     catch (Exception e) {
                         throw new RuntimeException(e);
@@ -754,7 +749,7 @@ class ExportSpecTest {
                 })
                 .count();
 
-            assertEquals(productIdToProduct.size(), productCount);
+            assertThat(productCount).isEqualTo(productIdToProduct.size());
         }
 
         // This test is legacy, maybe? This test's behavior is a function of internal knowledge of
@@ -801,7 +796,7 @@ class ExportSpecTest {
         // }
 
         @Test
-        public void shouldNotScheduleNonCronTasks() throws Exception {
+        void shouldNotScheduleNonCronTasks() throws Exception {
             assertForbidden(() -> jobsApi.scheduleJob(UNDO_IMPORTS_JOB_KEY));
         }
 
@@ -821,10 +816,10 @@ class ExportSpecTest {
 
         private AsyncJobStatusDTO refreshPools(String ownerKey) {
             AsyncJobStatusDTO job = this.ownerApi.refreshPools(ownerKey, false);
-            assertNotNull(job);
+            assertThat(job).isNotNull();
 
             job = this.jobsApi.waitForJob(job);
-            assertEquals("FINISHED", job.getState());
+            assertThat(job.getState()).isEqualTo("FINISHED");
 
             return job;
         }
@@ -952,8 +947,8 @@ class ExportSpecTest {
 
         ExportResultDTO result = ApiClient.MAPPER
             .convertValue(jobStatus.getResultData(), ExportResultDTO.class);
-        assertNotNull(result);
-        assertNotNull(result.getExportId());
+        assertThat(result).isNotNull();
+        assertThat(result.getExportId()).isNotNull();
 
         File export = apiClient.consumers().downloadExistingExport(consumerUuid, result.getExportId());
         export.deleteOnExit();

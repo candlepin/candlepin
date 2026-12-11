@@ -14,18 +14,15 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-
 
 
 /**
  * Test suite for the EnvironmentContentOverride class
  */
-public class EnvironmentContentOverrideTest extends ContentOverrideTest<EnvironmentContentOverride> {
+class EnvironmentContentOverrideTest extends ContentOverrideTest<EnvironmentContentOverride> {
 
     /**
      * {@inheritDoc}
@@ -36,34 +33,34 @@ public class EnvironmentContentOverrideTest extends ContentOverrideTest<Environm
     }
 
     @Test
-    public void testGetSetEnvironment() {
+    void getSetEnvironment() {
         Environment environment = new Environment();
         EnvironmentContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the environment for EnvContentOverrides
-        assertNull(override.getEnvironment());
-        assertNull(override.getParent());
+        assertThat(override.getEnvironment()).isNull();
+        assertThat(override.getParent()).isNull();
 
         EnvironmentContentOverride output = override.setEnvironment(environment);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(environment, output.getEnvironment());
-        assertEquals(environment, output.getParent());
+        assertThat(output.getEnvironment()).isEqualTo(environment);
+        assertThat(output.getParent()).isEqualTo(environment);
     }
 
     @Test
-    public void testGetSetNullEnvironment() {
+    void getSetNullEnvironment() {
         EnvironmentContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the environment for EnvContentOverrides
-        assertNull(override.getEnvironment());
-        assertNull(override.getParent());
+        assertThat(override.getEnvironment()).isNull();
+        assertThat(override.getParent()).isNull();
 
         EnvironmentContentOverride output = override.setEnvironment(null);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertNull(output.getEnvironment());
-        assertNull(output.getParent());
+        assertThat(output.getEnvironment()).isNull();
+        assertThat(output.getParent()).isNull();
     }
 
 }

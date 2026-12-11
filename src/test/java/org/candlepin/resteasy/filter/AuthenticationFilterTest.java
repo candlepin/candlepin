@@ -14,8 +14,8 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -67,7 +67,7 @@ import jakarta.ws.rs.container.ResourceInfo;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class AuthenticationFilterTest extends DatabaseTestFixture {
+class AuthenticationFilterTest extends DatabaseTestFixture {
 
     @Mock
     private HttpServletRequest mockHttpServletRequest;
@@ -89,7 +89,7 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         Class clazz = FakeResource.class;
         when(mockInfo.getResourceClass()).thenReturn(clazz);
 
@@ -132,7 +132,7 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void noSecurityHoleNoPrincipalNoSsl() throws Exception {
+    void noSecurityHoleNoPrincipalNoSsl() throws Exception {
         noSecurityHoleNoPrincipalNoSslForResource(FakeResource.class);
     }
 
@@ -148,11 +148,11 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         mockResourceMethod(method);
 
         AuthenticationFilter interceptor = this.buildInterceptor();
-        assertThrows(BadRequestException.class, () -> interceptor.filter(getContext()));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> interceptor.filter(getContext()));
     }
 
     @Test
-    public void noSecurityHoleNoPrincipalNoSslButOverridenByConfig() throws Exception {
+    void noSecurityHoleNoPrincipalNoSslButOverridenByConfig() throws Exception {
         noSecurityHoleNoPrincipalNoSslButOverridenByConfigForResource(FakeResource.class);
     }
 
@@ -170,13 +170,13 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         mockResourceMethod(method);
 
         AuthenticationFilter interceptor = this.buildInterceptor();
-        assertThrows(NotAuthorizedException.class, () -> interceptor.filter(getContext()));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> interceptor.filter(getContext()));
         // Revert default settings
         config.setProperty(ConfigProperties.AUTH_OVER_HTTP, "false");
     }
 
     @Test
-    public void noSecurityHoleNoPrincipal() throws Exception {
+    void noSecurityHoleNoPrincipal() throws Exception {
         noSecurityHoleNoPrincipalForResource(FakeResource.class);
     }
 
@@ -192,11 +192,11 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         mockResourceMethod(method);
 
         AuthenticationFilter interceptor = this.buildInterceptor();
-        assertThrows(NotAuthorizedException.class, () -> interceptor.filter(getContext()));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> interceptor.filter(getContext()));
     }
 
     @Test
-    public void noSecurityHole() throws Exception {
+    void noSecurityHole() throws Exception {
         noSecurityHoleForResource(FakeResource.class);
     }
 
@@ -220,11 +220,11 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         interceptor.filter(getContext());
 
         Principal p = ResteasyContext.getContextData(Principal.class);
-        assertTrue(p instanceof UserPrincipal);
+        assertThat(p).isInstanceOf(UserPrincipal.class);
     }
 
     @Test
-    public void securityHoleWithNoAuth() throws Exception {
+    void securityHoleWithNoAuth() throws Exception {
         securityHoleWithNoAuthForResource(FakeResource.class);
     }
 
@@ -242,11 +242,11 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         interceptor.filter(getContext());
 
         Principal p = ResteasyContext.getContextData(Principal.class);
-        assertTrue(p instanceof NoAuthPrincipal);
+        assertThat(p).isInstanceOf(NoAuthPrincipal.class);
     }
 
     @Test
-    public void securityHoleWithAuth() throws Exception {
+    void securityHoleWithAuth() throws Exception {
         securityHoleWithAuthForResource(FakeResource.class);
     }
 
@@ -269,11 +269,11 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         interceptor.filter(getContext());
 
         Principal p = ResteasyContext.getContextData(Principal.class);
-        assertTrue(p instanceof UserPrincipal);
+        assertThat(p).isInstanceOf(UserPrincipal.class);
     }
 
     @Test
-    public void securityHoleWithAnonAndNoPrincipal() throws Exception {
+    void securityHoleWithAnonAndNoPrincipal() throws Exception {
         securityHoleWithAnonAndNoPrincipalForResource(FakeResource.class);
     }
 
@@ -291,13 +291,13 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         interceptor.filter(getContext());
 
         Principal p = ResteasyContext.getContextData(Principal.class);
-        assertTrue(p instanceof NoAuthPrincipal);
+        assertThat(p).isInstanceOf(NoAuthPrincipal.class);
         // Anon should not even bother attempting to create a real principal
         verify(usa, times(0)).validateUser(anyString(), anyString());
     }
 
     @Test
-    public void securityHoleWithAnonAndPrincipalProvided() throws Exception {
+    void securityHoleWithAnonAndPrincipalProvided() throws Exception {
         securityHoleWithAnonAndPrincipalProvidedForResource(FakeResource.class);
     }
 
@@ -317,7 +317,7 @@ public class AuthenticationFilterTest extends DatabaseTestFixture {
         interceptor.filter(getContext());
 
         Principal p = ResteasyContext.getContextData(Principal.class);
-        assertTrue(p instanceof NoAuthPrincipal);
+        assertThat(p).isInstanceOf(NoAuthPrincipal.class);
         // Anon should not even bother attempting to create a real principal
         verify(usa, times(0)).validateUser(anyString(), anyString());
     }

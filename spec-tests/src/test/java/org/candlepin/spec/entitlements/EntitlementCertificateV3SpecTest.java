@@ -18,11 +18,6 @@ package org.candlepin.spec.entitlements;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.CertificateAssert.assertThatCert;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.BrandingDTO;
@@ -81,7 +76,7 @@ import java.util.Set;
 
 @SpecTest
 @SuppressWarnings("indentation")
-public class EntitlementCertificateV3SpecTest {
+class EntitlementCertificateV3SpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -101,7 +96,7 @@ public class EntitlementCertificateV3SpecTest {
     private SubscriptionDTO subscription;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerContentApi = client.ownerContent();
@@ -111,7 +106,7 @@ public class EntitlementCertificateV3SpecTest {
     }
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         product = Products.randomEng()
             .attributes(List.of(
                 ProductAttributes.Version.withValue("6.4"),
@@ -211,7 +206,7 @@ public class EntitlementCertificateV3SpecTest {
      * supported by 3.0.
      */
     @Test
-    public void shouldGenerateThreeFourCertRequestThreeZero() {
+    void shouldGenerateThreeFourCertRequestThreeZero() {
         ConsumerDTO v3System = consumerApi.createConsumer(Consumers.random(owner, ConsumerTypes.System)
             .facts(Map.of("system.certificate_version", "3.0", "uname.machine", "i386")));
         ApiClient v3SystemClient = ApiClients.ssl(v3System);
@@ -229,7 +224,7 @@ public class EntitlementCertificateV3SpecTest {
     }
 
     @Test
-    public void shouldGenerateThreeFourCert() {
+    void shouldGenerateThreeFourCert() {
         consumerApi.bindProduct(system.getUuid(), product.getId());
         EntitlementDTO ent = consumerApi.listEntitlements(system.getUuid()).get(0);
         CertificateDTO certificate = firstCertOf(ent);
@@ -239,7 +234,7 @@ public class EntitlementCertificateV3SpecTest {
     }
 
     @Test
-    public void shouldGenerateThreeFourCertForCapableDistributor() {
+    void shouldGenerateThreeFourCertForCapableDistributor() {
         String distName = StringUtil.random("SAMvBillion");
         DistributorVersionDTO version = new DistributorVersionDTO()
             .name(distName)
@@ -263,42 +258,42 @@ public class EntitlementCertificateV3SpecTest {
     }
 
     @Test
-    public void shouldGenerateCorrectBodyInTheBlob() {
+    void shouldGenerateCorrectBodyInTheBlob() {
         consumerApi.bindProduct(system.getUuid(), product.getId());
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(system.getUuid(), null);
-        assertEquals(1, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(1);
         JsonNode jsonBody = jsonNodes.get(0);
-        assertEquals(system.getUuid(), jsonBody.get("consumer").asText());
-        assertEquals(1, jsonBody.get("quantity").asInt());
-        assertNotNull(jsonBody.get("pool").get("id"));
+        assertThat(jsonBody.get("consumer").asText()).isEqualTo(system.getUuid());
+        assertThat(jsonBody.get("quantity").asInt()).isOne();
+        assertThat(jsonBody.get("pool").get("id")).isNotNull();
         JsonNode subscription = jsonBody.get("subscription");
-        assertEquals(product.getId(), subscription.get("sku").asText());
-        assertEquals(product.getName(), subscription.get("name").asText());
-        assertEquals(15, subscription.get("warning").asInt());
-        assertEquals(4, subscription.get("sockets").asInt());
-        assertEquals(8, subscription.get("cores").asInt());
-        assertEquals(16, subscription.get("ram").asInt());
-        assertEquals("Disaster Recovery", subscription.get("usage").asText());
+        assertThat(subscription.get("sku").asText()).isEqualTo(product.getId());
+        assertThat(subscription.get("name").asText()).isEqualTo(product.getName());
+        assertThat(subscription.get("warning").asInt()).isEqualTo(15);
+        assertThat(subscription.get("sockets").asInt()).isEqualTo(4);
+        assertThat(subscription.get("cores").asInt()).isEqualTo(8);
+        assertThat(subscription.get("ram").asInt()).isEqualTo(16);
+        assertThat(subscription.get("usage").asText()).isEqualTo("Disaster Recovery");
         String roles = subscription.get("roles").toString();
         assert roles.contains("Red Hat Enterprise Linux Server");
         assert roles.contains("Red Hat Enterprise Linux Workstation");
         String addons = subscription.get("addons").toString();
         assert addons.contains("my_server_addon");
         assert addons.contains("my_workstation_addon");
-        assertTrue(subscription.get("management").asBoolean());
-        assertEquals("8888", subscription.get("stacking_id").asText());
-        assertNull(subscription.get("virt_only"));
-        assertEquals("standard", subscription.get("service").get("level").asText());
-        assertEquals("excellent", subscription.get("service").get("type").asText());
+        assertThat(subscription.get("management").asBoolean()).isTrue();
+        assertThat(subscription.get("stacking_id").asText()).isEqualTo("8888");
+        assertThat(subscription.get("virt_only")).isNull();
+        assertThat(subscription.get("service").get("level").asText()).isEqualTo("standard");
+        assertThat(subscription.get("service").get("type").asText()).isEqualTo("excellent");
 
 
         JsonNode blobProduct = jsonBody.get("products").get(0);
-        assertEquals(product.getId(), blobProduct.get("id").asText());
-        assertEquals(product.getName(), blobProduct.get("name").asText());
-        assertEquals("6.4", blobProduct.get("version").asText());
+        assertThat(blobProduct.get("id").asText()).isEqualTo(product.getId());
+        assertThat(blobProduct.get("name").asText()).isEqualTo(product.getName());
+        assertThat(blobProduct.get("version").asText()).isEqualTo("6.4");
         assertThat(blobProduct.get("architectures")).hasSize(2);
-        assertNull(blobProduct.get("brandName"));
-        assertNull(blobProduct.get("brandType"));
+        assertThat(blobProduct.get("brandName")).isNull();
+        assertThat(blobProduct.get("brandType")).isNull();
 
         JsonNode regRetContent = null;
         JsonNode archRetContent = null;
@@ -312,26 +307,24 @@ public class EntitlementCertificateV3SpecTest {
             }
         }
 
-        assertEquals("yum", regRetContent.get("type").asText());
-        assertEquals(content.getName(), regRetContent.get("name").asText());
-        assertEquals(content.getLabel(), regRetContent.get("label").asText());
-        assertEquals(content.getVendor(), regRetContent.get("vendor").asText());
-        assertEquals(content.getGpgUrl(), regRetContent.get("gpg_url").asText());
-        assertEquals("/content/dist/rhel/$releasever/$basearch/os",
-            regRetContent.get("path").asText());
-        assertFalse(regRetContent.get("enabled").asBoolean());
-        assertEquals(6400, regRetContent.get("metadata_expire").asInt());
+        assertThat(regRetContent.get("type").asText()).isEqualTo("yum");
+        assertThat(regRetContent.get("name").asText()).isEqualTo(content.getName());
+        assertThat(regRetContent.get("label").asText()).isEqualTo(content.getLabel());
+        assertThat(regRetContent.get("vendor").asText()).isEqualTo(content.getVendor());
+        assertThat(regRetContent.get("gpg_url").asText()).isEqualTo(content.getGpgUrl());
+        assertThat(regRetContent.get("path").asText()).isEqualTo("/content/dist/rhel/$releasever/$basearch/os");
+        assertThat(regRetContent.get("enabled").asBoolean()).isFalse();
+        assertThat(regRetContent.get("metadata_expire").asInt()).isEqualTo(6400);
         assertThat(regRetContent.get("required_tags")).hasSize(2);
 
-        assertEquals("yum", archRetContent.get("type").asText());
-        assertEquals(archContent.getName(), archRetContent.get("name").asText());
-        assertEquals(archContent.getLabel(), archRetContent.get("label").asText());
-        assertEquals(archContent.getVendor(), archRetContent.get("vendor").asText());
-        assertEquals(archContent.getGpgUrl(), archRetContent.get("gpg_url").asText());
-        assertEquals("/content/dist/rhel/arch/specific/$releasever/$basearch/os",
-            archRetContent.get("path").asText());
-        assertFalse(archRetContent.get("enabled").asBoolean());
-        assertEquals(6400, archRetContent.get("metadata_expire").asInt());
+        assertThat(archRetContent.get("type").asText()).isEqualTo("yum");
+        assertThat(archRetContent.get("name").asText()).isEqualTo(archContent.getName());
+        assertThat(archRetContent.get("label").asText()).isEqualTo(archContent.getLabel());
+        assertThat(archRetContent.get("vendor").asText()).isEqualTo(archContent.getVendor());
+        assertThat(archRetContent.get("gpg_url").asText()).isEqualTo(archContent.getGpgUrl());
+        assertThat(archRetContent.get("path").asText()).isEqualTo("/content/dist/rhel/arch/specific/$releasever/$basearch/os");
+        assertThat(archRetContent.get("enabled").asBoolean()).isFalse();
+        assertThat(archRetContent.get("metadata_expire").asInt()).isEqualTo(6400);
         assertThat(archRetContent.get("required_tags")).hasSize(2);
         assertThat(archRetContent.get("arches")).hasSize(2);
         String arches = archRetContent.get("arches").toString();
@@ -340,7 +333,7 @@ public class EntitlementCertificateV3SpecTest {
     }
 
     @Test
-    public void shouldHaveCorrectBrandingInTheBlob() {
+    void shouldHaveCorrectBrandingInTheBlob() {
         ProductDTO engProduct = Products.randomEng()
             .name("engineering_product_name");
         engProduct = ownerProductApi.createProduct(owner.getKey(), engProduct);
@@ -365,17 +358,17 @@ public class EntitlementCertificateV3SpecTest {
         assertThat(pool.getBranding()).hasSize(1);
         consumerApi.bindProduct(system.getUuid(), engProduct.getId());
         List<JsonNode> jsonNodes = consumerApi.exportCertificatePayloads(system.getUuid(), null);
-        assertEquals(1, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(1);
         JsonNode jsonBody = jsonNodes.get(0);
-        assertEquals(mktProduct.getName(), jsonBody.get("subscription").get("name").asText());
-        assertEquals(system.getUuid(), jsonBody.get("consumer").asText());
+        assertThat(jsonBody.get("subscription").get("name").asText()).isEqualTo(mktProduct.getName());
+        assertThat(jsonBody.get("consumer").asText()).isEqualTo(system.getUuid());
         // Verify branding info
-        assertEquals(branding.getName(), jsonBody.get("products").get(0).get("brand_name").asText());
-        assertEquals(branding.getType(), jsonBody.get("products").get(0).get("brand_type").asText());
+        assertThat(jsonBody.get("products").get(0).get("brand_name").asText()).isEqualTo(branding.getName());
+        assertThat(jsonBody.get("products").get(0).get("brand_type").asText()).isEqualTo(branding.getType());
     }
 
     @Test
-    public void shouldEncodeTheContentUrls() {
+    void shouldEncodeTheContentUrls() {
         String ownerKey = this.owner.getKey();
 
         ContentDTO content1 = Contents.random();
@@ -410,7 +403,7 @@ public class EntitlementCertificateV3SpecTest {
         JsonNode bindResult = consumers.bindProduct(system.getUuid(), product.getId());
 
         List<JsonNode> jsonNodes = consumers.exportCertificatePayloads(system.getUuid(), null);
-        assertEquals(1, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(1);
         JsonNode jsonBody = jsonNodes.get(0);
         assertThat(jsonBody.get("products").get(0).get("content")).hasSize(4);
 
@@ -424,7 +417,7 @@ public class EntitlementCertificateV3SpecTest {
     }
 
     @Test
-    public void shouldEncodeManyContentUrls() {
+    void shouldEncodeManyContentUrls() {
         for (int i = 0; i < 100; i++) {
             ContentDTO content = Contents.random();
             content.setContentUrl(
@@ -460,7 +453,7 @@ public class EntitlementCertificateV3SpecTest {
 
         // confirm content count to cross-check
         List<JsonNode> jsonNodes = consumers.exportCertificatePayloads(system.getUuid(), null);
-        assertEquals(1, jsonNodes.size());
+        assertThat(jsonNodes).hasSize(1);
         JsonNode jsonBody = jsonNodes.get(0);
         assertThat(jsonBody.get("products")).hasSize(1);
         assertThat(jsonBody.get("products").get(0).get("content")).hasSize(102);
@@ -480,14 +473,13 @@ public class EntitlementCertificateV3SpecTest {
 
     @Test
     @OnlyInStandalone
-    public void shouldIncludeEntitlementNamespaceForNamespacedProducts() {
+    void shouldIncludeEntitlementNamespaceForNamespacedProducts() {
         ProductDTO product = ownerProductApi.createProduct(this.owner.getKey(), Products.randomEng());
         PoolDTO pool = ownerApi.createPool(this.owner.getKey(), Pools.random(product));
 
         List<EntitlementDTO> entitlements = consumerApi.bindPoolSync(system.getUuid(), pool.getId(), 1);
 
         assertThat(entitlements)
-            .isNotNull()
             .hasSize(1);
 
         assertThatCert(X509Cert.fromEnt(entitlements.get(0)))
@@ -496,7 +488,7 @@ public class EntitlementCertificateV3SpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldNotIncludeEntitlementNamespaceForGlobalProducts() {
+    void shouldNotIncludeEntitlementNamespaceForGlobalProducts() {
         // Create upstream data
         ProductDTO product = hostedTestApi.createProduct(Products.randomEng());
         String productId = product.getId();
@@ -512,9 +504,7 @@ public class EntitlementCertificateV3SpecTest {
 
         // Find the pool in the org so we can bind it
         List<PoolDTO> pools = ownerApi.listOwnerPools(this.owner.getKey());
-        assertThat(pools)
-            .isNotNull()
-            .hasSizeGreaterThanOrEqualTo(1);
+        assertThat(pools).isNotEmpty();
 
         PoolDTO pool = pools.stream()
             .filter(elem -> productId.equals(elem.getProductId()))
@@ -524,7 +514,6 @@ public class EntitlementCertificateV3SpecTest {
         List<EntitlementDTO> entitlements = consumerApi.bindPoolSync(system.getUuid(), pool.getId(), 1);
 
         assertThat(entitlements)
-            .isNotNull()
             .hasSize(1);
 
         assertThatCert(X509Cert.fromEnt(entitlements.get(0)))

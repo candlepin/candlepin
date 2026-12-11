@@ -16,8 +16,6 @@ package org.candlepin.spec.pools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.AttributeDTO;
@@ -165,7 +163,7 @@ class PostBindBonusPoolSpecTest {
         systemClient.consumers().bindPool(systemUser.getUuid(), hostLimitedPrimaryPool.getId(), 1);
         systemClient.consumers().bindPool(systemUser.getUuid(), hostLimitedPrimaryPool.getId(), 1);
 
-        assertEquals(beforeSize + 3, adminClient.owners().listOwnerPools(ownerKey).size());
+        assertThat(adminClient.owners().listOwnerPools(ownerKey)).hasSize(beforeSize + 3);
     }
 
     @Test
@@ -190,12 +188,12 @@ class PostBindBonusPoolSpecTest {
             .bindPool(cpUser.getUuid(), limitedPrimaryPool.getId(), consumptionQuantity);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
         int expectedQuantity = initialBonusPoolQuantity - (virtLimit * consumptionQuantity);
-        assertEquals(expectedQuantity, limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(expectedQuantity);
 
         // now set to 0 when fully exported
         candlepinClient.consumers().bindPool(cpUser.getUuid(), limitedPrimaryPool.getId(), 8);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(0, limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isZero();
     }
 
     @Test
@@ -219,7 +217,7 @@ class PostBindBonusPoolSpecTest {
             .bindPool(cpUser.getUuid(), limitedPrimaryPool.getId(), consumptionQuantity).get(0);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
         int expectedQuantity = initialBonusPoolQuantity - (virtLimit * consumptionQuantity);
-        assertEquals(expectedQuantity, limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(expectedQuantity);
 
         // bonus pool quantity updated after updating entitlement quantity
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
@@ -227,13 +225,13 @@ class PostBindBonusPoolSpecTest {
         entitlement.setQuantity(newEntQuant);
         adminClient.entitlements().updateEntitlement(entitlement.getId(), entitlement);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(initialBonusPoolQuantity - (virtLimit * newEntQuant), limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(initialBonusPoolQuantity - (virtLimit * newEntQuant));
 
         newEntQuant = 3;
         entitlement.setQuantity(newEntQuant);
         adminClient.entitlements().updateEntitlement(entitlement.getId(), entitlement);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(initialBonusPoolQuantity - (virtLimit * newEntQuant), limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(initialBonusPoolQuantity - (virtLimit * newEntQuant));
     }
 
     @Test
@@ -252,12 +250,12 @@ class PostBindBonusPoolSpecTest {
 
         candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 9);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
 
         // once it is fully consumed, set to 0
         candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 1);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(0, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isZero();
     }
 
     @Test
@@ -279,14 +277,14 @@ class PostBindBonusPoolSpecTest {
         JsonNode ent = candlepinClient.consumers()
             .bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), primaryPoolQuantity).get(0);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(0, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isZero();
 
         // reduce the entitlement quantity and the bonus pool should update to unlimited quantity. BZ 2078029
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(primaryPoolQuantity - 1);
         adminClient.entitlements().updateEntitlement(entitlement.getId(), entitlement);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -312,18 +310,18 @@ class PostBindBonusPoolSpecTest {
 
         guestClient.consumers().bindPool(guest.getUuid(), unlimitedPrimaryPool.getId(), 1);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
         unlimitedPrimaryPool = adminClient.pools().getPool(unlimitedPrimaryPool.getId(), null, null);
-        assertEquals(1, unlimitedPrimaryPool.getConsumed());
-        assertEquals(0, unlimitedPrimaryPool.getExported());
+        assertThat(unlimitedPrimaryPool.getConsumed()).isOne();
+        assertThat(unlimitedPrimaryPool.getExported()).isZero();
 
         // even if one quantity was consumed but not exported, do not update quantity of the bonus pool
         systemClient.consumers().bindPool(systemUser.getUuid(), unlimitedPrimaryPool.getId(), 9);
         unlimitedPrimaryPool = adminClient.pools().getPool(unlimitedPrimaryPool.getId(), null, null);
-        assertEquals(unlimitedPrimaryPool.getConsumed(), unlimitedPrimaryPool.getQuantity());
-        assertNotEquals(unlimitedPrimaryPool.getExported(), unlimitedPrimaryPool.getConsumed());
+        assertThat(unlimitedPrimaryPool.getQuantity()).isEqualTo(unlimitedPrimaryPool.getConsumed());
+        assertThat(unlimitedPrimaryPool.getConsumed()).isNotEqualTo(unlimitedPrimaryPool.getExported());
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -343,27 +341,27 @@ class PostBindBonusPoolSpecTest {
         JsonNode ent = systemClient.consumers()
             .bindPool(systemUser.getUuid(), hostLimitedPrimaryPool.getId(), 4).get(0);
         List<PoolDTO> pools = adminClient.owners().listOwnerPools(ownerKey);
-        assertEquals(initialPoolSize + 1, pools.size());
+        assertThat(pools).hasSize(initialPoolSize + 1);
 
         List<PoolDTO> entDerivedPools = pools.stream()
             .filter(pool -> "ENTITLEMENT_DERIVED".equals(pool.getType()))
             .collect(Collectors.toList());
-        assertEquals(1, entDerivedPools.size());
+        assertThat(entDerivedPools).hasSize(1);
         PoolDTO entDerivedPool = entDerivedPools.get(0);
-        assertEquals(-1, entDerivedPool.getQuantity());
-        assertEquals(entDerivedPool.getSourceEntitlement().getId(), ent.get("id").asText());
+        assertThat(entDerivedPool.getQuantity()).isEqualTo(-1);
+        assertThat(ent.get("id").asText()).isEqualTo(entDerivedPool.getSourceEntitlement().getId());
 
         List<AttributeDTO> atts = entDerivedPool.getAttributes().stream()
             .filter(att -> att.getName().equals("requires_host"))
             .collect(Collectors.toList());
-        assertEquals(1, atts.size());
-        assertEquals(systemUser.getUuid(), atts.get(0).getValue());
+        assertThat(atts).hasSize(1);
+        assertThat(atts.get(0).getValue()).isEqualTo(systemUser.getUuid());
 
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(1);
         adminClient.entitlements().updateEntitlement(entitlement.getId(), entitlement);
         entDerivedPool = adminClient.pools().getPool(entDerivedPool.getId(), null, null);
-        assertEquals(-1, entDerivedPool.getQuantity());
+        assertThat(entDerivedPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -384,27 +382,27 @@ class PostBindBonusPoolSpecTest {
         JsonNode ent = systemClient.consumers()
             .bindPool(systemUser.getUuid(), unlimitedPrimaryPool.getId(), 4).get(0);
         List<PoolDTO> pools = adminClient.owners().listOwnerPools(ownerKey);
-        assertEquals(initialPoolSize + 1, pools.size());
+        assertThat(pools).hasSize(initialPoolSize + 1);
 
         List<PoolDTO> entDerivedPools = pools.stream()
             .filter(pool -> "ENTITLEMENT_DERIVED".equals(pool.getType()))
             .collect(Collectors.toList());
-        assertEquals(1, entDerivedPools.size());
+        assertThat(entDerivedPools).hasSize(1);
         PoolDTO entDerivedPool = entDerivedPools.get(0);
-        assertEquals(-1, entDerivedPool.getQuantity());
-        assertEquals(entDerivedPool.getSourceEntitlement().getId(), ent.get("id").asText());
+        assertThat(entDerivedPool.getQuantity()).isEqualTo(-1);
+        assertThat(ent.get("id").asText()).isEqualTo(entDerivedPool.getSourceEntitlement().getId());
 
         List<AttributeDTO> atts = entDerivedPool.getAttributes().stream()
             .filter(att -> att.getName().equals("requires_host"))
             .collect(Collectors.toList());
-        assertEquals(1, atts.size());
-        assertEquals(systemUser.getUuid(), atts.get(0).getValue());
+        assertThat(atts).hasSize(1);
+        assertThat(atts.get(0).getValue()).isEqualTo(systemUser.getUuid());
 
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(1);
         adminClient.entitlements().updateEntitlement(entitlement.getId(), entitlement);
         entDerivedPool = adminClient.pools().getPool(entDerivedPool.getId(), null, null);
-        assertEquals(-1, entDerivedPool.getQuantity());
+        assertThat(entDerivedPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -426,27 +424,27 @@ class PostBindBonusPoolSpecTest {
         JsonNode ent = systemClient.consumers()
             .bindPool(systemUser.getUuid(), limitedPrimaryPool.getId(), virtLimit).get(0);
         List<PoolDTO> pools = adminClient.owners().listOwnerPools(ownerKey);
-        assertEquals(initialPoolSize + 1, pools.size());
+        assertThat(pools).hasSize(initialPoolSize + 1);
 
         List<PoolDTO> entDerivedPools = pools.stream()
             .filter(pool -> "ENTITLEMENT_DERIVED".equals(pool.getType()))
             .collect(Collectors.toList());
-        assertEquals(1, entDerivedPools.size());
+        assertThat(entDerivedPools).hasSize(1);
         PoolDTO entDerivedPool = entDerivedPools.get(0);
-        assertEquals(virtLimit, entDerivedPool.getQuantity());
-        assertEquals(entDerivedPool.getSourceEntitlement().getId(), ent.get("id").asText());
+        assertThat(entDerivedPool.getQuantity()).isEqualTo(virtLimit);
+        assertThat(ent.get("id").asText()).isEqualTo(entDerivedPool.getSourceEntitlement().getId());
 
         List<AttributeDTO> atts = entDerivedPool.getAttributes().stream()
             .filter(att -> att.getName().equals("requires_host"))
             .collect(Collectors.toList());
-        assertEquals(1, atts.size());
-        assertEquals(systemUser.getUuid(), atts.get(0).getValue());
+        assertThat(atts).hasSize(1);
+        assertThat(atts.get(0).getValue()).isEqualTo(systemUser.getUuid());
 
         EntitlementDTO entitlement  = ApiClient.MAPPER.convertValue(ent, EntitlementDTO.class);
         entitlement.setQuantity(1);
         adminClient.entitlements().updateEntitlement(entitlement.getId(), entitlement);
         entDerivedPool = adminClient.pools().getPool(entDerivedPool.getId(), null, null);
-        assertEquals(virtLimit, entDerivedPool.getQuantity());
+        assertThat(entDerivedPool.getQuantity()).isEqualTo(virtLimit);
     }
 
     @Test
@@ -471,21 +469,21 @@ class PostBindBonusPoolSpecTest {
         int initialBonusPoolQuantity = limitedBonusPool.getQuantity().intValue();
 
         JsonNode ent = guestClient.consumers().bindPool(guest.getUuid(), limitedBonusPool.getId(), 1).get(0);
-        assertEquals(1, ent.get("quantity").asInt());
+        assertThat(ent.get("quantity").asInt()).isOne();
 
         // reduce by quantity * virt_limit
         int bindQuantity = 2;
         int expectedRemainingBonusPoolQuant = initialBonusPoolQuantity - (virtLimit * bindQuantity);
         candlepinClient.consumers().bindPool(cpUser.getUuid(), limitedPrimaryPool.getId(), bindQuantity);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(expectedRemainingBonusPoolQuant, limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(expectedRemainingBonusPoolQuant);
 
         // if fully exported, bonus pool is set to 0 quantity
         int remainingBindQuant = expectedRemainingBonusPoolQuant / virtLimit;
         candlepinClient.consumers().bindPool(
             cpUser.getUuid(), limitedPrimaryPool.getId(), remainingBindQuant);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(0, limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isZero();
 
         // and it's entitlement is revoked
         assertNotFound(() -> adminClient.entitlements().getEntitlement(ent.get("id").asText()));
@@ -518,34 +516,34 @@ class PostBindBonusPoolSpecTest {
         limitedPrimaryPool = adminClient.owners().createPool(ownerKey, limitedPrimaryPool);
         PoolDTO limitedBonusPool =
             getBonusPool(adminClient, ownerKey, limitedPrimaryPool.getSubscriptionId());
-        assertEquals(virtLimit * primaryPoolQuant, limitedBonusPool.getQuantity());
-        assertEquals(0, limitedBonusPool.getConsumed());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(virtLimit * primaryPoolQuant);
+        assertThat(limitedBonusPool.getConsumed()).isZero();
 
         int initialBonusPoolQuantity = limitedBonusPool.getQuantity().intValue();
 
         // create two ents of qty 4 each
         JsonNode ent1 = guestClient.consumers()
             .bindPool(guest.getUuid(), limitedBonusPool.getId(), 4).get(0);
-        assertEquals(4, ent1.get("quantity").asInt());
+        assertThat(ent1.get("quantity").asInt()).isEqualTo(4);
 
         JsonNode ent2 = guestClient2.consumers()
             .bindPool(guest2.getUuid(), limitedBonusPool.getId(), 4).get(0);
-        assertEquals(4, ent2.get("quantity").asInt());
+        assertThat(ent2.get("quantity").asInt()).isEqualTo(4);
 
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(8, limitedBonusPool.getConsumed());
+        assertThat(limitedBonusPool.getConsumed()).isEqualTo(8);
 
         // reduce by quantity * virt_limit
         int bindQuantity = 9;
         candlepinClient.consumers().bindPool(cpUser.getUuid(), limitedPrimaryPool.getId(), bindQuantity);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(initialBonusPoolQuantity - (virtLimit * bindQuantity), limitedBonusPool.getConsumed());
+        assertThat(limitedBonusPool.getConsumed()).isEqualTo(initialBonusPoolQuantity - (virtLimit * bindQuantity));
 
         // verify only one of the ents was revoked, and quantity is still 4
         boolean ent1Revoked = false;
         try {
             EntitlementDTO ent = adminClient.entitlements().getEntitlement(ent1.get("id").asText());
-            assertEquals(4, ent.getQuantity());
+            assertThat(ent.getQuantity()).isEqualTo(4);
         }
         catch (ApiException e) {
             assertThat(e).hasFieldOrPropertyWithValue("code", 404);
@@ -554,7 +552,7 @@ class PostBindBonusPoolSpecTest {
 
         if (ent1Revoked) {
             EntitlementDTO ent = adminClient.entitlements().getEntitlement(ent2.get("id").asText());
-            assertEquals(4, ent.getQuantity());
+            assertThat(ent.getQuantity()).isEqualTo(4);
         }
         else {
             assertNotFound(() -> adminClient.entitlements().getEntitlement(ent2.get("id").asText()));
@@ -583,22 +581,22 @@ class PostBindBonusPoolSpecTest {
         PoolDTO limitedBonusPool =
             getBonusPool(adminClient, ownerKey, limitedPrimaryPool.getSubscriptionId());
         int initialBonusPoolQuantity = limitedBonusPool.getQuantity().intValue();
-        assertEquals(virtLimit * primaryPoolQuant, initialBonusPoolQuantity);
-        assertEquals(0, limitedBonusPool.getConsumed());
+        assertThat(initialBonusPoolQuantity).isEqualTo(virtLimit * primaryPoolQuant);
+        assertThat(limitedBonusPool.getConsumed()).isZero();
 
         // create a bonus pool ent
         JsonNode bonusEnt = guestClient.consumers()
             .bindPool(guest.getUuid(), limitedBonusPool.getId(), 4).get(0);
-        assertEquals(4, bonusEnt.get("quantity").asInt());
+        assertThat(bonusEnt.get("quantity").asInt()).isEqualTo(4);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(4, limitedBonusPool.getConsumed());
+        assertThat(limitedBonusPool.getConsumed()).isEqualTo(4);
 
         // reduce by quantity * virt_limit
         int bindQuantity = 9;
         JsonNode primaryEnt = candlepinClient.consumers()
             .bindPool(cpUser.getUuid(), limitedPrimaryPool.getId(), bindQuantity).get(0);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(initialBonusPoolQuantity - (virtLimit * bindQuantity), limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(initialBonusPoolQuantity - (virtLimit * bindQuantity));
 
         // verify ent still exists
         adminClient.entitlements().getEntitlement(bonusEnt.get("id").asText());
@@ -611,7 +609,7 @@ class PostBindBonusPoolSpecTest {
         // verify bonus pool quantity was updated
         int expectedBonusPoolQuant = initialBonusPoolQuantity - (newEntitlementQuant * virtLimit);
         limitedBonusPool = adminClient.pools().getPool(limitedBonusPool.getId(), null, null);
-        assertEquals(expectedBonusPoolQuant, limitedBonusPool.getQuantity());
+        assertThat(limitedBonusPool.getQuantity()).isEqualTo(expectedBonusPoolQuant);
 
         // verify the ent was revoked
         assertNotFound(() -> adminClient.entitlements().getEntitlement(bonusEnt.get("id").asText()));
@@ -639,19 +637,19 @@ class PostBindBonusPoolSpecTest {
 
         JsonNode ent = guestClient.consumers()
             .bindPool(guest.getUuid(), unlimitedBonusPool.getId(), 10).get(0);
-        assertEquals(10, ent.get("quantity").asInt());
+        assertThat(ent.get("quantity").asInt()).isEqualTo(10);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
 
         // not revoked until primary is completely consumed
         candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 9);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
         adminClient.entitlements().getEntitlement(ent.get("id").asText());
 
         candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 1);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(0, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isZero();
         assertNotFound(() -> adminClient.entitlements().getEntitlement(ent.get("id").asText()));
     }
 
@@ -684,23 +682,23 @@ class PostBindBonusPoolSpecTest {
         int entBindQuant = 10;
         JsonNode ent = guestClient.consumers()
             .bindPool(guest.getUuid(), unlimitedBonusPool.getId(), entBindQuant).get(0);
-        assertEquals(10, ent.get("quantity").asInt());
+        assertThat(ent.get("quantity").asInt()).isEqualTo(10);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
 
         // consumer primary pool from non candlepin type consumer
         guestClient2.consumers().bindPool(guest2.getUuid(), unlimitedPrimaryPool.getId(), 1);
         unlimitedPrimaryPool = adminClient.pools().getPool(unlimitedPrimaryPool.getId(), null, null);
-        assertEquals(1, unlimitedPrimaryPool.getConsumed());
-        assertEquals(0, unlimitedPrimaryPool.getExported());
+        assertThat(unlimitedPrimaryPool.getConsumed()).isOne();
+        assertThat(unlimitedPrimaryPool.getExported()).isZero();
 
         // even if 1 qty is consumed but not exported, do not set bonus pool to qty 0
         candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 9);
         unlimitedBonusPool = adminClient.pools().getPool(unlimitedBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedBonusPool.getQuantity());
+        assertThat(unlimitedBonusPool.getQuantity()).isEqualTo(-1);
 
         EntitlementDTO entitlement = adminClient.entitlements().getEntitlement(ent.get("id").asText());
-        assertEquals(entBindQuant, entitlement.getQuantity());
+        assertThat(entitlement.getQuantity()).isEqualTo(entBindQuant);
     }
 
     @Test
@@ -722,18 +720,18 @@ class PostBindBonusPoolSpecTest {
         // Consume bonus pool
         JsonNode ents = guestClient.consumers().bindPool(guest.getUuid(), unlimitedProdBonusPool.getId(), 1);
         unlimitedProdBonusPool = adminClient.pools().getPool(unlimitedProdBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedProdBonusPool.getQuantity());
+        assertThat(unlimitedProdBonusPool.getQuantity()).isEqualTo(-1);
 
         // primary pool quantity remains unchanged
         unlimitedProdPrimaryPool = adminClient.pools().getPool(unlimitedProdPrimaryPool.getId(), null, null);
-        assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+        assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
 
         // unbind & refresh
         guestClient.consumers().unbindByEntitlementId(guest.getUuid(), ents.get(0).get("id").asText());
         unlimitedProdBonusPool = adminClient.pools().getPool(unlimitedProdBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedProdBonusPool.getQuantity());
+        assertThat(unlimitedProdBonusPool.getQuantity()).isEqualTo(-1);
         unlimitedProdPrimaryPool = adminClient.pools().getPool(unlimitedProdPrimaryPool.getId(), null, null);
-        assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+        assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -747,28 +745,28 @@ class PostBindBonusPoolSpecTest {
         ProductDTO unlimitedProd = createUnlimitedProduct(adminClient, ownerKey, 4);
         PoolDTO unlimitedProdPrimaryPool = Pools.randomUpstream(unlimitedProd).quantity(-1L);
         unlimitedProdPrimaryPool = adminClient.owners().createPool(ownerKey, unlimitedProdPrimaryPool);
-        assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+        assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
 
         PoolDTO unlimitedProductBonusPool =
             getBonusPool(adminClient, ownerKey, unlimitedProdPrimaryPool.getSubscriptionId());
-        assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+        assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
 
         // consume primary pool in any quantity
         JsonNode ents = candlepinClient.consumers()
             .bindPool(cpUser.getUuid(), unlimitedProdPrimaryPool.getId(), 1000);
         unlimitedProdPrimaryPool = adminClient.pools().getPool(unlimitedProdPrimaryPool.getId(), null, null);
-        assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+        assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
         unlimitedProductBonusPool = adminClient.pools()
             .getPool(unlimitedProductBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+        assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
 
         // entitlement unbind
         candlepinClient.consumers().unbindByEntitlementId(cpUser.getUuid(), ents.get(0).get("id").asText());
         unlimitedProdPrimaryPool = adminClient.pools().getPool(unlimitedProdPrimaryPool.getId(), null, null);
-        assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+        assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
         unlimitedProductBonusPool = adminClient.pools()
             .getPool(unlimitedProductBonusPool.getId(), null, null);
-        assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+        assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -783,17 +781,17 @@ class PostBindBonusPoolSpecTest {
             createHostLimitedUnlimitedVirtProduct(adminClient, ownerKey);
         PoolDTO hostLimitedUnlimitedVirtPrimaryPool = adminClient.owners()
             .createPool(ownerKey, Pools.randomUpstream(hostLimitedUnlimitedVirtProduct));
-        assertEquals(10, hostLimitedUnlimitedVirtPrimaryPool.getQuantity());
+        assertThat(hostLimitedUnlimitedVirtPrimaryPool.getQuantity()).isEqualTo(10);
 
         // unmapped_guest pool quantity is expected to be unlimited
         PoolDTO hostLimitedUnlimitedVirtBonusPool =
             getBonusPool(adminClient, ownerKey, hostLimitedUnlimitedVirtPrimaryPool.getSubscriptionId());
-        assertEquals(-1, hostLimitedUnlimitedVirtBonusPool.getQuantity());
+        assertThat(hostLimitedUnlimitedVirtBonusPool.getQuantity()).isEqualTo(-1);
 
         guestClient.consumers().bindPool(guest.getUuid(), hostLimitedUnlimitedVirtBonusPool.getId(), 500);
         hostLimitedUnlimitedVirtBonusPool = adminClient.pools()
             .getPool(hostLimitedUnlimitedVirtBonusPool.getId(), null, null);
-        assertEquals(-1, hostLimitedUnlimitedVirtBonusPool.getQuantity());
+        assertThat(hostLimitedUnlimitedVirtBonusPool.getQuantity()).isEqualTo(-1);
     }
 
     @Test
@@ -820,7 +818,7 @@ class PostBindBonusPoolSpecTest {
             getBonusPool(adminClient, ownerKey, hostAndVirtLimitedProdPrimaryPool.getSubscriptionId());
         hostAndVirtLimitedProdPrimaryPool = adminClient.pools()
             .getPool(hostAndVirtLimitedProdPrimaryPool.getId(), null, null);
-        assertEquals(-1, hostAndVirtLimitedProdPrimaryPool.getQuantity());
+        assertThat(hostAndVirtLimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
 
         ProductDTO unlimitedProd = createUnlimitedProduct(adminClient, ownerKey, 4);
         PoolDTO unlimitedPrimaryPool = adminClient.owners()
@@ -829,23 +827,23 @@ class PostBindBonusPoolSpecTest {
         // consume primary pool in any quantity
         candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 1000);
         unlimitedPrimaryPool = adminClient.pools().getPool(unlimitedPrimaryPool.getId(), null, null);
-        assertEquals(-1, unlimitedPrimaryPool.getQuantity());
+        assertThat(unlimitedPrimaryPool.getQuantity()).isEqualTo(-1);
 
         // unmapped_guest pool quantity is expected to be unlimited
         hostLimitedUnlimitedVirtBonusPool = adminClient.pools()
             .getPool(hostLimitedUnlimitedVirtBonusPool.getId(), null, null);
-        assertEquals(-1, hostLimitedUnlimitedVirtBonusPool.getQuantity());
+        assertThat(hostLimitedUnlimitedVirtBonusPool.getQuantity()).isEqualTo(-1);
 
         guestClient.consumers().bindPool(guest.getUuid(), hostLimitedUnlimitedVirtBonusPool.getId(), 500);
 
         hostLimitedUnlimitedVirtBonusPool = adminClient.pools()
             .getPool(hostLimitedUnlimitedVirtBonusPool.getId(), null, null);
-        assertEquals(-1, hostLimitedUnlimitedVirtBonusPool.getQuantity());
+        assertThat(hostLimitedUnlimitedVirtBonusPool.getQuantity()).isEqualTo(-1);
     }
 
     @Nested
     @OnlyInHosted
-    public class LockedEntityTests {
+    class LockedEntityTests {
         private PoolDTO unlimitedProdPrimaryPool;
         private PoolDTO hostAndVirtLimitedProdPrimaryPool;
 
@@ -856,13 +854,13 @@ class PostBindBonusPoolSpecTest {
 
             AsyncJobStatusDTO job = adminClient.owners().refreshPools(ownerKey, false);
             AsyncJobStatusDTO status = adminClient.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
 
             unlimitedProdPrimaryPool = getPoolBySubId(unlimitedProdSub.getId());
-            assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+            assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
 
             hostAndVirtLimitedProdPrimaryPool = getPoolBySubId(limitedHostVirtSub.getId());
-            assertEquals(-1, hostAndVirtLimitedProdPrimaryPool.getQuantity());
+            assertThat(hostAndVirtLimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
         }
 
         @Test
@@ -875,7 +873,7 @@ class PostBindBonusPoolSpecTest {
 
             PoolDTO unlimitedProdBonusPool =
                 getBonusPool(adminClient, ownerKey, unlimitedProdPrimaryPool.getSubscriptionId());
-            assertEquals(-1, unlimitedProdBonusPool.getQuantity());
+            assertThat(unlimitedProdBonusPool.getQuantity()).isEqualTo(-1);
 
             // Consume bonus pool
             JsonNode ents = guestClient.consumers()
@@ -883,28 +881,28 @@ class PostBindBonusPoolSpecTest {
 
             AsyncJobStatusDTO job = adminClient.owners().refreshPools(ownerKey, false);
             AsyncJobStatusDTO status = adminClient.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
 
             unlimitedProdBonusPool = adminClient.pools().getPool(unlimitedProdBonusPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdBonusPool.getQuantity());
+            assertThat(unlimitedProdBonusPool.getQuantity()).isEqualTo(-1);
 
             // primary pool quantity remains unchanged
             unlimitedProdPrimaryPool = adminClient.pools()
                 .getPool(unlimitedProdPrimaryPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+            assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
 
             // unbind & refresh
             guestClient.consumers().unbindByEntitlementId(guest.getUuid(), ents.get(0).get("id").asText());
 
             job = adminClient.owners().refreshPools(ownerKey, false);
             status = adminClient.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
 
             unlimitedProdBonusPool = adminClient.pools().getPool(unlimitedProdBonusPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdBonusPool.getQuantity());
+            assertThat(unlimitedProdBonusPool.getQuantity()).isEqualTo(-1);
             unlimitedProdPrimaryPool = adminClient.pools()
                 .getPool(unlimitedProdPrimaryPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+            assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
         }
 
         @Test
@@ -916,38 +914,38 @@ class PostBindBonusPoolSpecTest {
 
             PoolDTO unlimitedProductBonusPool =
                 getBonusPool(adminClient, ownerKey, unlimitedProdPrimaryPool.getSubscriptionId());
-            assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+            assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
 
             // consume primary pool in any quantity
             JsonNode ents = candlepinClient.consumers()
                 .bindPool(cpUser.getUuid(), unlimitedProdPrimaryPool.getId(), 1000);
             unlimitedProdPrimaryPool = adminClient.pools()
                 .getPool(unlimitedProdPrimaryPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+            assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
             unlimitedProductBonusPool = adminClient.pools()
                 .getPool(unlimitedProductBonusPool.getId(), null, null);
-            assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+            assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
 
             AsyncJobStatusDTO job = adminClient.owners().refreshPools(ownerKey, false);
             AsyncJobStatusDTO status = adminClient.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
 
             unlimitedProdPrimaryPool = adminClient.pools()
                 .getPool(unlimitedProdPrimaryPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+            assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
             unlimitedProductBonusPool = adminClient.pools()
                 .getPool(unlimitedProductBonusPool.getId(), null, null);
-            assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+            assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
 
             // entitlement unbind
             candlepinClient.consumers()
                 .unbindByEntitlementId(cpUser.getUuid(), ents.get(0).get("id").asText());
             unlimitedProdPrimaryPool = adminClient.pools()
                 .getPool(unlimitedProdPrimaryPool.getId(), null, null);
-            assertEquals(-1, unlimitedProdPrimaryPool.getQuantity());
+            assertThat(unlimitedProdPrimaryPool.getQuantity()).isEqualTo(-1);
             unlimitedProductBonusPool = adminClient.pools()
                 .getPool(unlimitedProductBonusPool.getId(), null, null);
-            assertEquals(-1, unlimitedProductBonusPool.getQuantity());
+            assertThat(unlimitedProductBonusPool.getQuantity()).isEqualTo(-1);
         }
 
         @Test
@@ -975,22 +973,22 @@ class PostBindBonusPoolSpecTest {
             // consume primary pool in any quantity
             candlepinClient.consumers().bindPool(cpUser.getUuid(), unlimitedPrimaryPool.getId(), 1000);
             unlimitedPrimaryPool = adminClient.pools().getPool(unlimitedPrimaryPool.getId(), null, null);
-            assertEquals(-1, unlimitedPrimaryPool.getQuantity());
+            assertThat(unlimitedPrimaryPool.getQuantity()).isEqualTo(-1);
 
             // unmapped_guest pool quantity is expected to be unlimited
             hostLimitedUnlimitedVirtBonusPool = adminClient.pools()
                 .getPool(hostLimitedUnlimitedVirtBonusPool.getId(), null, null);
-            assertEquals(-1, hostLimitedUnlimitedVirtBonusPool.getQuantity());
+            assertThat(hostLimitedUnlimitedVirtBonusPool.getQuantity()).isEqualTo(-1);
 
             guestClient.consumers().bindPool(guest.getUuid(), hostLimitedUnlimitedVirtBonusPool.getId(), 500);
 
             AsyncJobStatusDTO job = adminClient.owners().refreshPools(ownerKey, false);
             AsyncJobStatusDTO status = adminClient.jobs().waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
 
             hostLimitedUnlimitedVirtBonusPool = adminClient.pools()
                 .getPool(hostLimitedUnlimitedVirtBonusPool.getId(), null, null);
-            assertEquals(-1, hostLimitedUnlimitedVirtBonusPool.getQuantity());
+            assertThat(hostLimitedUnlimitedVirtBonusPool.getQuantity()).isEqualTo(-1);
         }
 
         private PoolDTO getPoolBySubId(String subscriptionId) throws ApiException {
@@ -998,7 +996,7 @@ class PostBindBonusPoolSpecTest {
                 .filter(pool -> pool.getSubscriptionId().equals(subscriptionId) &&
                 pool.getType().equals("NORMAL"))
                 .collect(Collectors.toList());
-            assertEquals(1, foundPools.size());
+            assertThat(foundPools).hasSize(1);
 
             return foundPools.get(0);
         }
@@ -1012,7 +1010,7 @@ class PostBindBonusPoolSpecTest {
             !pool.getType().equals("NORMAL"))
             .collect(Collectors.toList());
 
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
 
         return pools.get(0);
     }
@@ -1029,10 +1027,10 @@ class PostBindBonusPoolSpecTest {
             .collect(Collectors.toList());
 
         if (shouldCreate) {
-            assertEquals(poolIdsBefore.size() + 1, poolIdsAfter.size());
+            assertThat(poolIdsAfter).hasSize(poolIdsBefore.size() + 1);
         }
         else {
-            assertEquals(poolIdsBefore.size(), poolIdsAfter.size());
+            assertThat(poolIdsAfter).hasSameSizeAs(poolIdsBefore);
         }
 
         long newlyAddedPoolCount = poolIdsAfter.stream()
@@ -1040,10 +1038,10 @@ class PostBindBonusPoolSpecTest {
             .count();
 
         if (shouldCreate) {
-            assertEquals(1, newlyAddedPoolCount);
+            assertThat(newlyAddedPoolCount).isOne();
         }
         else {
-            assertEquals(0, newlyAddedPoolCount);
+            assertThat(newlyAddedPoolCount).isZero();
         }
     }
 

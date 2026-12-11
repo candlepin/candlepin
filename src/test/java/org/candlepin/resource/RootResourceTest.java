@@ -15,7 +15,6 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -33,7 +32,7 @@ import jakarta.ws.rs.Path;
 /**
  * RootResourceTest
  */
-public class RootResourceTest {
+class RootResourceTest {
 
     @Path("/foo")
     public static class FooResource {
@@ -59,50 +58,50 @@ public class RootResourceTest {
     private RootResource rootResource;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         rootResource = new RootResource(TestConfig.defaults());
     }
 
     @Test
-    public void getMethodEntryWithSlash() throws NoSuchMethodException {
+    void getMethodEntryWithSlash() throws Exception {
         Method m = FooResource.class.getMethod("methodWithSlash");
         Link result = rootResource.methodLink("hello_world", m);
-        assertEquals("hello_world", result.getRel());
-        assertEquals("/foo/slash", result.getHref());
+        assertThat(result.getRel()).isEqualTo("hello_world");
+        assertThat(result.getHref()).isEqualTo("/foo/slash");
     }
 
     @Test
-    public void getMethodEntryWithOutSlash() throws NoSuchMethodException {
+    void getMethodEntryWithOutSlash() throws Exception {
         Method m = FooResource.class.getMethod("methodWithoutSlash");
         Link result = rootResource.methodLink("hello_world", m);
-        assertEquals("hello_world", result.getRel());
-        assertEquals("/foo/noslash", result.getHref());
+        assertThat(result.getRel()).isEqualTo("hello_world");
+        assertThat(result.getHref()).isEqualTo("/foo/noslash");
     }
 
     @Test
-    public void getMethodEntryWithTrailingSlash() throws NoSuchMethodException {
+    void getMethodEntryWithTrailingSlash() throws Exception {
         Method m = FooResource.class.getMethod("methodWithTrailingSlash");
         Link result = rootResource.methodLink("hello_world", m);
-        assertEquals("hello_world", result.getRel());
-        assertEquals("/foo/trailingslash", result.getHref());
+        assertThat(result.getRel()).isEqualTo("hello_world");
+        assertThat(result.getHref()).isEqualTo("/foo/trailingslash");
     }
 
     @Test
-    public void getResourceEntry() {
+    void getResourceEntry() {
         Link result = rootResource.resourceLink(FooResource.class, null);
-        assertEquals("foo", result.getRel());
-        assertEquals("/foo", result.getHref());
+        assertThat(result.getRel()).isEqualTo("foo");
+        assertThat(result.getHref()).isEqualTo("/foo");
     }
 
-    @Test void testLinkedAnnotation() throws NoSuchMethodException {
+    @Test void linkedAnnotation() throws Exception {
         Method m = FooResource.class.getMethod("methodWithLinkedAnnotation");
         Link result = rootResource.methodLink("annotated_method", m);
-        assertEquals("annotated_method", result.getRel());
-        assertEquals("/foo/linked", result.getHref());
+        assertThat(result.getRel()).isEqualTo("annotated_method");
+        assertThat(result.getHref()).isEqualTo("/foo/linked");
     }
 
     @Test
-    public void testIncludePackagesLinkWhenCombinedReportingEnabled() {
+    void includePackagesLinkWhenCombinedReportingEnabled() {
         DevConfig config = TestConfig.defaults();
         config.setProperty(ConfigProperties.COMBINED_REPORTING_ENABLED, "true");
 
@@ -114,7 +113,7 @@ public class RootResourceTest {
     }
 
     @Test
-    public void testExcludePackagesLinkWhenCombinedReportingDisabled() {
+    void excludePackagesLinkWhenCombinedReportingDisabled() {
         DevConfig config = TestConfig.defaults();
         config.setProperty(ConfigProperties.COMBINED_REPORTING_ENABLED, "false");
 

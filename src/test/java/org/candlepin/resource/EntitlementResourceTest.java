@@ -14,8 +14,8 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.doAnswer;
@@ -70,13 +70,12 @@ import java.util.List;
 import java.util.Locale;
 
 
-
 /**
  * EntitlementResourceTest
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EntitlementResourceTest {
+class EntitlementResourceTest {
 
     private I18n i18n;
     private Consumer consumer;
@@ -105,7 +104,7 @@ public class EntitlementResourceTest {
     private EntitlementResource entResource;
 
     @BeforeEach
-    public void before() {
+    void before() {
         i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
         entResource = new EntitlementResource(entitlementCurator, consumerCurator, consumerTypeCurator,
             poolManager, i18n, entitler, entRules, messageTranslator, jobManager, poolService,
@@ -165,7 +164,7 @@ public class EntitlementResourceTest {
     }
 
     @Test
-    public void getUpstreamCertSimple() {
+    void getUpstreamCertSimple() {
         Entitlement e = TestUtil.createEntitlement();
         e.setId("entitlementID");
 
@@ -180,21 +179,21 @@ public class EntitlementResourceTest {
         String expected = "HELLOCERT";
         String result = entResource.getUpstreamCert(e.getId());
 
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
-    public void getUpstreamCertSimpleNothingFound() {
+    void getUpstreamCertSimpleNothingFound() {
         // Entitlement from stack sub-pool:
         Entitlement e = TestUtil.createEntitlement();
         e.setId("entitlementID");
         e.getPool().setSourceSubscription(null);
         when(entitlementCurator.get(eq(e.getId()))).thenReturn(e);
-        assertThrows(NotFoundException.class, () -> entResource.getUpstreamCert(e.getId()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> entResource.getUpstreamCert(e.getId()));
     }
 
     @Test
-    public void getUpstreamCertStackSubPool() {
+    void getUpstreamCertStackSubPool() {
         Entitlement parentEnt = TestUtil.createEntitlement();
         parentEnt.setId("parentEnt");
 
@@ -217,11 +216,11 @@ public class EntitlementResourceTest {
         when(entitlementCurator.get(eq(e.getId()))).thenReturn(e);
 
         String result = entResource.getUpstreamCert(e.getId());
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
-    public void getUpstreamCertStackSubPoolNothingFound() {
+    void getUpstreamCertStackSubPoolNothingFound() {
         when(entitlementCurator.findUpstreamEntitlementForStack(consumer, "mystack"))
             .thenReturn(null);
 
@@ -231,11 +230,11 @@ public class EntitlementResourceTest {
         e.getPool().setSourceStack(new SourceStack(consumer, "mystack"));
         when(entitlementCurator.get(eq(e.getId()))).thenReturn(e);
 
-        assertThrows(NotFoundException.class, () -> entResource.getUpstreamCert(e.getId()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> entResource.getUpstreamCert(e.getId()));
     }
 
     @Test
-    public void migrateEntitlementQuantityFail() {
+    void migrateEntitlementQuantityFail() {
         ConsumerType ct = TestUtil.createConsumerType();
         ct.setManifest(true);
         this.mockConsumerType(ct);
@@ -262,12 +261,11 @@ public class EntitlementResourceTest {
         when(consumerCurator.verifyAndLookupConsumer(eq(destConsumer.getUuid())))
             .thenReturn(destConsumer);
 
-        assertThrows(BadRequestException.class,
-            () -> entResource.migrateEntitlement(e.getId(), destConsumer.getUuid(), 30));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entResource.migrateEntitlement(e.getId(), destConsumer.getUuid(), 30));
     }
 
     @Test
-    public void migrateEntitlementSourceConsumerFail() {
+    void migrateEntitlementSourceConsumerFail() {
         ConsumerType ct = TestUtil.createConsumerType();
         ct.setManifest(true);
         this.mockConsumerType(ct);
@@ -286,12 +284,11 @@ public class EntitlementResourceTest {
         when(entitlementCurator.get(eq(e.getId()))).thenReturn(e);
         when(consumerCurator.verifyAndLookupConsumer(eq(destConsumer.getUuid()))).thenReturn(destConsumer);
 
-        assertThrows(BadRequestException.class,
-            () -> entResource.migrateEntitlement(e.getId(), destConsumer.getUuid(), 15));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entResource.migrateEntitlement(e.getId(), destConsumer.getUuid(), 15));
     }
 
     @Test
-    public void migrateEntitlementDestinationConsumerFail() {
+    void migrateEntitlementDestinationConsumerFail() {
         ConsumerType ct = TestUtil.createConsumerType();
         ct.setManifest(true);
         this.mockConsumerType(ct);
@@ -310,12 +307,11 @@ public class EntitlementResourceTest {
         when(entitlementCurator.get(eq(e.getId()))).thenReturn(e);
         when(consumerCurator.verifyAndLookupConsumer(eq(consumer.getUuid()))).thenReturn(consumer);
 
-        assertThrows(BadRequestException.class,
-            () -> entResource.migrateEntitlement(e.getId(), consumer.getUuid(), 15));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entResource.migrateEntitlement(e.getId(), consumer.getUuid(), 15));
     }
 
     @Test
-    public void migrateEntitlementSameOwnerFail() {
+    void migrateEntitlementSameOwnerFail() {
         ConsumerType ct = TestUtil.createConsumerType();
         ct.setManifest(true);
         this.mockConsumerType(ct);
@@ -349,12 +345,11 @@ public class EntitlementResourceTest {
         when(consumerCurator.verifyAndLookupConsumer(eq(destConsumer.getUuid())))
             .thenReturn(destConsumer);
 
-        assertThrows(BadRequestException.class,
-            () -> entResource.migrateEntitlement(e.getId(), destConsumer.getUuid(), 15));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entResource.migrateEntitlement(e.getId(), destConsumer.getUuid(), 15));
     }
 
     @Test
-    public void getAllEntitlements() {
+    void getAllEntitlements() {
         Entitlement e = TestUtil.createEntitlement();
         e.setId("getEntitlementList");
         List<Entitlement> entitlements = new ArrayList<>();
@@ -373,12 +368,12 @@ public class EntitlementResourceTest {
         List<EntitlementDTO> result = entResource
             .listAllForConsumer(null, null, null, null, null, null, null);
 
-        assertEquals(1, result.size());
-        assertEquals("getEntitlementList", result.get(0).getId());
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getId()).isEqualTo("getEntitlementList");
     }
 
     @Test
-    public void getAllEntitlementsForConsumer() {
+    void getAllEntitlementsForConsumer() {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = TestUtil.createConsumer(owner);
         Pool pool = TestUtil.createPool(owner, TestUtil.createProduct());
@@ -402,12 +397,12 @@ public class EntitlementResourceTest {
         List<EntitlementDTO> result = entResource
             .listAllForConsumer(consumer.getUuid(), null, null, null, null, null, null);
 
-        assertEquals(1, result.size());
-        assertEquals("getAllEntitlementsForConsumer", result.get(0).getId());
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getId()).isEqualTo("getAllEntitlementsForConsumer");
     }
 
     @Test
-    public void testUpdateEntitlementWithNullQuantity() {
+    void updateEntitlementWithNullQuantity() {
         String entitlementId = "uniqueId";
         Entitlement entitlement = new Entitlement();
         entitlement.setId(entitlementId);
@@ -426,7 +421,7 @@ public class EntitlementResourceTest {
     }
 
     @Test
-    public void testUpdateEntitlementWith0Quantity() {
+    void updateEntitlementWith0Quantity() {
         String entitlementId = "uniqueId";
         Entitlement entitlement = new Entitlement();
         entitlement.setId(entitlementId);
@@ -438,15 +433,14 @@ public class EntitlementResourceTest {
 
         doReturn(entitlement).when(entitlementCurator).get(eq(entitlementId));
 
-        assertThrows(BadRequestException.class,
-            () -> entResource.updateEntitlement(entitlementId, entitlementDTO));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entResource.updateEntitlement(entitlementId, entitlementDTO));
 
         verify(entitler, never())
             .adjustEntitlementQuantity(any(Consumer.class), any(Entitlement.class), any(Integer.class));
     }
 
     @Test
-    public void testUpdateEntitlementWithNegativeQuantity() {
+    void updateEntitlementWithNegativeQuantity() {
         String entitlementId = "uniqueId";
         Entitlement entitlement = new Entitlement();
         entitlement.setId(entitlementId);
@@ -458,15 +452,14 @@ public class EntitlementResourceTest {
 
         doReturn(entitlement).when(entitlementCurator).get(eq(entitlementId));
 
-        assertThrows(BadRequestException.class,
-            () -> entResource.updateEntitlement(entitlementId, entitlementDTO));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> entResource.updateEntitlement(entitlementId, entitlementDTO));
 
         verify(entitler, never())
             .adjustEntitlementQuantity(any(Consumer.class), any(Entitlement.class), any(Integer.class));
     }
 
     @Test
-    public void testUpdateEntitlementWithUnchangedQuantity() {
+    void updateEntitlementWithUnchangedQuantity() {
         String entitlementId = "uniqueId";
         int quantity = 3;
         Entitlement entitlement = new Entitlement();
@@ -486,7 +479,7 @@ public class EntitlementResourceTest {
     }
 
     @Test
-    public void testUpdateEntitlementWithValidQuantityUpdate() {
+    void updateEntitlementWithValidQuantityUpdate() {
         String entitlementId = "uniqueId";
         Entitlement entitlement = new Entitlement();
         entitlement.setId(entitlementId);
@@ -504,13 +497,12 @@ public class EntitlementResourceTest {
     }
 
     @Test
-    public void testUpdateEntitlementWithInvalidEntitlementId() {
+    void updateEntitlementWithInvalidEntitlementId() {
         String entitlementId = "uniqueId";
         EntitlementDTO entitlementDTO = new EntitlementDTO();
         entitlementDTO.setId(entitlementId);
         entitlementDTO.setQuantity(4);
 
-        assertThrows(NotFoundException.class,
-            () -> entResource.updateEntitlement(entitlementId, entitlementDTO));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> entResource.updateEntitlement(entitlementId, entitlementDTO));
     }
 }

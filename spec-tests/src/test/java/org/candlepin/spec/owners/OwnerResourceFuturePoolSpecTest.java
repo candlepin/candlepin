@@ -42,7 +42,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 @SpecTest
-public class OwnerResourceFuturePoolSpecTest {
+class OwnerResourceFuturePoolSpecTest {
 
 
     private static final OffsetDateTime NOW = OffsetDateTime.now();
@@ -53,7 +53,7 @@ public class OwnerResourceFuturePoolSpecTest {
     private static final OffsetDateTime TWO_YEAR_IN_FUTURE = NOW.plusYears(2);
 
     @Test
-    public void shouldAllowConsumeFuturePools() throws ApiException {
+    void shouldAllowConsumeFuturePools() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -69,7 +69,7 @@ public class OwnerResourceFuturePoolSpecTest {
     }
 
     @Test
-    public void shouldAllowFetchConsumerFuturePoolsWithEntitlements() throws ApiException {
+    void shouldAllowFetchConsumerFuturePoolsWithEntitlements() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -94,7 +94,7 @@ public class OwnerResourceFuturePoolSpecTest {
 
     @Nested
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-    public class PoolFiltering {
+    class PoolFiltering {
 
         private ApiClient adminClient;
         private OwnerDTO owner;
@@ -103,7 +103,7 @@ public class OwnerResourceFuturePoolSpecTest {
         private PoolDTO futurePool2;
 
         @BeforeAll
-        public void setup() throws ApiException {
+        void setup() throws ApiException {
             adminClient = ApiClients.admin();
             owner = createOwner(adminClient);
 
@@ -119,34 +119,33 @@ public class OwnerResourceFuturePoolSpecTest {
         }
 
         @Test
-        public void shouldFetchCurrentPools() throws ApiException {
+        void shouldFetchCurrentPools() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(owner.getKey());
             assertPoolIds(pools, currentPool.getId());
         }
 
         @Test
-        public void shouldFetchCurrentAndFuturePools() throws ApiException {
+        void shouldFetchCurrentAndFuturePools() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(owner.getKey(), true, false, null);
             assertThat(pools)
-                .isNotNull()
                 .hasSize(3);
         }
 
         @Test
-        public void shouldAllowFetchFuturePools() throws ApiException {
+        void shouldAllowFetchFuturePools() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(owner.getKey(), false, true, null);
             assertPoolIds(pools, futurePool2.getId(), futurePool1.getId());
         }
 
         @Test
-        public void shouldAllowFetchFuturePoolsBasedOnActivationDate() throws ApiException {
+        void shouldAllowFetchFuturePoolsBasedOnActivationDate() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(
                 owner.getKey(), false, false, YEAR_AND_HALF_IN_FUTURE);
             assertPoolIds(pools, futurePool2.getId());
         }
 
         @Test
-        public void shouldAllowFetchPoolsThatStartAfterSpecifiedDate() throws ApiException {
+        void shouldAllowFetchPoolsThatStartAfterSpecifiedDate() throws Exception {
             List<PoolDTO> pools = adminClient.owners().listOwnerPools(
                 owner.getKey(), false, false, HALF_YEAR_IN_FUTURE);
             assertPoolIds(pools, futurePool1.getId(), futurePool2.getId());
@@ -156,12 +155,12 @@ public class OwnerResourceFuturePoolSpecTest {
         }
 
         @Test
-        public void shouldNotAllowUseBothAddFutureAndOnlyFutureFlags() {
+        void shouldNotAllowUseBothAddFutureAndOnlyFutureFlags() {
             assertBadRequest(() -> adminClient.owners().listOwnerPools(owner.getKey(), true, true, null));
         }
 
         @Test
-        public void shouldNotAllowUseAfterAndEitherAddFutureOrOnlyFutureFlags() {
+        void shouldNotAllowUseAfterAndEitherAddFutureOrOnlyFutureFlags() {
             assertBadRequest(() -> {
                 adminClient.owners().listOwnerPools(owner.getKey(), true, false, YEAR_AND_HALF_IN_FUTURE);
             });

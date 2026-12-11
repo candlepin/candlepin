@@ -49,7 +49,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     private OwnerDTO owner;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
@@ -72,7 +72,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowAddingContentOverridesToConsumers() throws Exception {
+    void shouldAllowAddingContentOverridesToConsumers() throws Exception {
         ConsumerDTO consumer = this.admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
 
@@ -89,7 +89,6 @@ public class ConsumerResourceContentOverrideSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertConsumerOverrides(consumerClient, consumer)
-            .hasSize(2)
             .containsExactlyInAnyOrderElementsOf(createdOverrides);
 
         // Verify that the last update time has changed as a result
@@ -105,7 +104,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingConsumerContentOverrides() throws Exception {
+    void shouldPopulateGeneratedFieldsWhenCreatingConsumerContentOverrides() throws Exception {
         ConsumerDTO consumer = this.admin.consumers()
             .createConsumer(Consumers.random(this.owner));
 
@@ -134,7 +133,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowContentValueOverridesUpdates() throws Exception {
+    void shouldAllowContentValueOverridesUpdates() throws Exception {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ContentOverrideDTO override1 = ContentOverrides.random();
@@ -166,7 +165,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldKeepContentOverridesSeparateAcrossConsumers() {
+    void shouldKeepContentOverridesSeparateAcrossConsumers() {
         ConsumerDTO consumer1 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ConsumerDTO consumer2 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
@@ -196,7 +195,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldAllowContentValueOverrideDeletion() throws Exception {
+    void shouldAllowContentValueOverrideDeletion() throws Exception {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ContentOverrideDTO override = ContentOverrides.withValue(consumer);
@@ -233,7 +232,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldKeepContentOverrideDeletesSeparateAcrossConsumers() {
+    void shouldKeepContentOverrideDeletesSeparateAcrossConsumers() {
         ConsumerDTO consumer1 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ConsumerDTO consumer2 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
@@ -262,7 +261,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldRejectChangesForBlocklistedAttributes() {
+    void shouldRejectChangesForBlocklistedAttributes() {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<ContentOverrideDTO> overrides = List.of(ContentOverrides.random().name("label"));
@@ -272,7 +271,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldRejectChangesForBlocklistedAttributesRegardlessOfCase() {
+    void shouldRejectChangesForBlocklistedAttributesRegardlessOfCase() {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<ContentOverrideDTO> overrides = List.of(ContentOverrides.random().name("LABEL"));
@@ -282,7 +281,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldRejectAllChangesIfAnyBlocklistedAttributesExist() {
+    void shouldRejectAllChangesIfAnyBlocklistedAttributesExist() {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         List<ContentOverrideDTO> overrides = List.of(
@@ -297,7 +296,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldNotCreateNewOverrideForPropertyWithSameNameButDifferentCase() {
+    void shouldNotCreateNewOverrideForPropertyWithSameNameButDifferentCase() {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         consumerClient.consumers().addConsumerContentOverrides(consumer.getUuid(),
@@ -314,7 +313,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldUseLastPropertyWhenOverridesWithDuplicateNamesAreSpecified() {
+    void shouldUseLastPropertyWhenOverridesWithDuplicateNamesAreSpecified() {
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ContentOverrideDTO override1 = createOverride("my-field", "some_value");
@@ -328,7 +327,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldResultInNotFoundIfDifferentConsumerAttemptsToGetOverrides() {
+    void shouldResultInNotFoundIfDifferentConsumerAttemptsToGetOverrides() {
         ConsumerDTO consumer1 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ConsumerDTO consumer2 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
@@ -344,7 +343,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldResultInNotFoundIfDifferentConsumerAttemptsToAddOverrides() {
+    void shouldResultInNotFoundIfDifferentConsumerAttemptsToAddOverrides() {
         ConsumerDTO consumer1 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ConsumerDTO consumer2 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
@@ -359,7 +358,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldResultInNotFoundIfDifferentConsumerAttemptsToDeleteOverrides() {
+    void shouldResultInNotFoundIfDifferentConsumerAttemptsToDeleteOverrides() {
         ConsumerDTO consumer1 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ConsumerDTO consumer2 = admin.consumers().createConsumer(Consumers.random(this.owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
@@ -375,7 +374,7 @@ public class ConsumerResourceContentOverrideSpecTest {
     }
 
     @Test
-    public void shouldLayerContentOverridesForConsumer() {
+    void shouldLayerContentOverridesForConsumer() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
@@ -471,7 +470,7 @@ public class ConsumerResourceContentOverrideSpecTest {
             .listConsumerContentOverrides(consumer.getUuid());
 
         assertThat(output)
-            .hasSize(expected.size())
+            .hasSameSizeAs(expected)
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("created", "updated")
             .containsExactlyInAnyOrderElementsOf(expected);
     }

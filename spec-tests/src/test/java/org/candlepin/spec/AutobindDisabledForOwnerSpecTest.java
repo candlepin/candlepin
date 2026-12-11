@@ -44,10 +44,10 @@ import java.util.Map;
 import java.util.Set;
 
 @SpecTest
-public class AutobindDisabledForOwnerSpecTest {
+class AutobindDisabledForOwnerSpecTest {
 
     @Test
-    public void shouldFailWhenAutobindIsDisabledOnOwner() {
+    void shouldFailWhenAutobindIsDisabledOnOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random().autobindDisabled(true));
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -57,7 +57,7 @@ public class AutobindDisabledForOwnerSpecTest {
     }
 
     @Test
-    public void shouldNotAttachEntitlementsWhenOwnerIsInSCAMode() {
+    void shouldNotAttachEntitlementsWhenOwnerIsInSCAMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -69,7 +69,7 @@ public class AutobindDisabledForOwnerSpecTest {
     }
 
     @Test
-    public void shouldFailWhenHypervisorAutobindIsDisabledOnOwner() {
+    void shouldFailWhenHypervisorAutobindIsDisabledOnOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random()
             .autobindDisabled(false)
@@ -86,7 +86,7 @@ public class AutobindDisabledForOwnerSpecTest {
     }
 
     @Test
-    public void shouldRegisterWhenActivationKeyHasAutobindEnabled() {
+    void shouldRegisterWhenActivationKeyHasAutobindEnabled() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ActivationKeyDTO activationKey = adminClient.owners()
@@ -102,7 +102,7 @@ public class AutobindDisabledForOwnerSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldRegisterWhenContentAccessSettingAndAutobindAreEnabledOnActivationKey() {
+    void shouldRegisterWhenContentAccessSettingAndAutobindAreEnabledOnActivationKey() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
         ActivationKeyDTO activationKey = adminClient.owners()
@@ -117,7 +117,7 @@ public class AutobindDisabledForOwnerSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldFailToHealEntireOrg() {
+    void shouldFailToHealEntireOrg() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random()
             .autobindDisabled(true));
@@ -132,7 +132,7 @@ public class AutobindDisabledForOwnerSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldFailToHealEntireOrgIfSimpleContentAccessIsUsed() {
+    void shouldFailToHealEntireOrgIfSimpleContentAccessIsUsed() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca());
 
@@ -147,7 +147,7 @@ public class AutobindDisabledForOwnerSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldReturnSuccessForDryRunAutoAttachOnSCAMode() {
+    void shouldReturnSuccessForDryRunAutoAttachOnSCAMode() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.randomSca()
             .autobindDisabled(true));

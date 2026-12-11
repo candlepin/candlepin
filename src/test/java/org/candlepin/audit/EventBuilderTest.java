@@ -16,9 +16,8 @@ package org.candlepin.audit;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.InstanceOfAssertFactories.map;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -46,7 +45,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.Map;
 
 
-public class EventBuilderTest {
+class EventBuilderTest {
     private ConsumerTypeCurator mockConsumerTypeCurator;
     private EnvironmentCurator mockEnvironmentCurator;
     private OwnerCurator mockOwnerCurator;
@@ -57,7 +56,7 @@ public class EventBuilderTest {
     private PrincipalProvider principalProvider;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.mockConsumerTypeCurator = mock(ConsumerTypeCurator.class);
         this.mockEnvironmentCurator = mock(EnvironmentCurator.class);
         this.mockOwnerCurator = mock(OwnerCurator.class);
@@ -73,7 +72,7 @@ public class EventBuilderTest {
     }
 
     @Test
-    public void testSetEventDataForPoolSetsEventDataJson() {
+    void setEventDataForPoolSetsEventDataJson() {
         Pool pool = mock(Pool.class);
         eventBuilder = new EventBuilder(factory, Event.Target.POOL, Event.Type.CREATED);
 
@@ -84,12 +83,12 @@ public class EventBuilderTest {
 
         Map<String, Object> expectedEventData = Map.of("subscriptionId", expectedSubId);
         Event event = eventBuilder.setEventData(pool).buildEvent();
-        assertEquals(expectedEventData, event.getEventData());
-        assertEquals(expectedOwnerKey, event.getOwnerKey());
+        assertThat(event.getEventData()).containsExactlyInAnyOrderEntriesOf(expectedEventData);
+        assertThat(event.getOwnerKey()).isEqualTo(expectedOwnerKey);
     }
 
     @Test
-    public void testSetEventDataWithContentAccessModeModification() {
+    void setEventDataWithContentAccessModeModification() {
         String expectedOwnerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setKey(expectedOwnerKey);
@@ -103,7 +102,7 @@ public class EventBuilderTest {
             .setEventData(owner)
             .buildEvent();
 
-        assertEquals(expectedOwnerKey, event.getOwnerKey());
+        assertThat(event.getOwnerKey()).isEqualTo(expectedOwnerKey);
         assertThat(event)
             .returns(expectedOwnerKey, Event::getOwnerKey)
             .extracting(Event::getEventData, as(map(String.class, Object.class)))
@@ -111,17 +110,17 @@ public class EventBuilderTest {
     }
 
     @Test
-    public void testSetEventDataForNonModifiedEventsThrowsIesException() {
+    void setEventDataForNonModifiedEventsThrowsIesException() {
         Pool pool = mock(Pool.class);
         eventBuilder = new EventBuilder(factory, Event.Target.POOL, Event.Type.CREATED);
 
-        IseException e = assertThrows(IseException.class, () -> eventBuilder.setEventData(pool, pool));
-        assertEquals("This method is only for type MODIFIED Events.", e.getMessage());
+        IseException e = assertThatExceptionOfType(IseException.class).isThrownBy(() -> eventBuilder.setEventData(pool, pool)).actual();
+        assertThat(e.getMessage()).isEqualTo("This method is only for type MODIFIED Events.");
     }
 
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
-    public void testSetEventDataShouldSetAnonymousOwnerFieldForOwnedEntities(boolean anonymous) {
+    void setEventDataShouldSetAnonymousOwnerFieldForOwnedEntities(boolean anonymous) {
         Owner owner = new Owner()
             .setId(TestUtil.randomString("id-"))
             .setAnonymous(anonymous);
@@ -141,7 +140,7 @@ public class EventBuilderTest {
     }
 
     @Test
-    public void testSetEventDataShouldSetAnonymousOwnerFieldToNullForNonOwnedEntities() {
+    void setEventDataShouldSetAnonymousOwnerFieldToNullForNonOwnedEntities() {
         EventBuilder eventBuilder = new EventBuilder(factory, Event.Target.CONSUMER, Event.Type.CREATED);
 
         Event actual = eventBuilder.setEventData(new Product())

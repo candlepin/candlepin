@@ -14,9 +14,7 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.anyString;
@@ -29,7 +27,6 @@ import static org.mockito.Mockito.verify;
 import org.candlepin.async.JobArguments;
 import org.candlepin.async.JobConfig;
 import org.candlepin.async.JobExecutionContext;
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.controller.EntitlementCertificateService;
 import org.candlepin.model.Owner;
 import org.candlepin.model.OwnerCurator;
@@ -48,7 +45,7 @@ public class RegenProductEntitlementCertsJobTest {
     private OwnerCurator ownerCurator;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.ecService = mock(EntitlementCertificateService.class);
         this.ownerCurator = mock(OwnerCurator.class);
     }
@@ -58,15 +55,15 @@ public class RegenProductEntitlementCertsJobTest {
     }
 
     @Test
-    public void testBasicConfig() {
+    void basicConfig() {
         JobConfig config = RegenProductEntitlementCertsJob.createJobConfig();
 
-        assertEquals(RegenProductEntitlementCertsJob.JOB_KEY, config.getJobKey());
-        assertEquals(RegenProductEntitlementCertsJob.JOB_NAME, config.getJobName());
+        assertThat(config.getJobKey()).isEqualTo(RegenProductEntitlementCertsJob.JOB_KEY);
+        assertThat(config.getJobName()).isEqualTo(RegenProductEntitlementCertsJob.JOB_NAME);
     }
 
     @Test
-    public void testConfigSetProductId() {
+    void configSetProductId() {
         String productId = "test_prod_id";
 
         JobConfig config = RegenProductEntitlementCertsJob.createJobConfig()
@@ -75,20 +72,20 @@ public class RegenProductEntitlementCertsJobTest {
         // Verify the owner key was set
         JobArguments args = config.getJobArguments();
 
-        assertNotNull(args);
-        assertEquals(1, args.size());
+        assertThat(args).isNotNull();
+        assertThat(args.size()).isOne();
 
         // We aren't concerned with the key it's stored under, just that it's stored. As such, we
         // need to get the key from the key set so we can reference it for use with getAsString.
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(productId, args.getAsString(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsString(argKey)).isEqualTo(productId);
     }
 
     @Test
-    public void testConfigSetLazyRegen() {
+    void configSetLazyRegen() {
         boolean lazyRegen = true;
 
         JobConfig config = RegenProductEntitlementCertsJob.createJobConfig()
@@ -97,20 +94,20 @@ public class RegenProductEntitlementCertsJobTest {
         // Verify the owner key was set
         JobArguments args = config.getJobArguments();
 
-        assertNotNull(args);
-        assertEquals(1, args.size());
+        assertThat(args).isNotNull();
+        assertThat(args.size()).isOne();
 
         // We aren't concerned with the key it's stored under, just that it's stored. As such, we
         // need to get the key from the key set so we can reference it for use with getAsBoolean.
         String argKey = args.keySet().iterator().next();
 
-        assertNotNull(argKey);
-        assertFalse(argKey.isEmpty());
-        assertEquals(lazyRegen, args.getAsBoolean(argKey));
+        assertThat(argKey)
+                .isNotEmpty();
+        assertThat(args.getAsBoolean(argKey)).isEqualTo(lazyRegen);
     }
 
     @Test
-    public void testExecution() throws JobExecutionException {
+    void execution() throws Exception {
         String productId = "test_prod_id";
         boolean lazyRegen = true;
 
@@ -150,7 +147,7 @@ public class RegenProductEntitlementCertsJobTest {
     }
 
     @Test
-    public void testExecutionWithNoMatchingOwners() throws JobExecutionException {
+    void executionWithNoMatchingOwners() throws Exception {
         String productId = "test_prod_id";
         boolean lazyRegen = true;
 

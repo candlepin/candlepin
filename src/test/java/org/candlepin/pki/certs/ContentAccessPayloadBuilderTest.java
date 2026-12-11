@@ -15,9 +15,7 @@
 package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Consumer;
 import org.candlepin.model.Content;
@@ -37,7 +35,6 @@ import org.candlepin.test.TestUtil;
 import org.candlepin.util.X509V3ExtensionUtil;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -61,15 +58,14 @@ import java.util.stream.Stream;
 import java.util.zip.InflaterInputStream;
 
 
-
-public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
+class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     private CryptoManager cryptoManager;
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.cryptoManager = this.injector.getInstance(CryptoManager.class);
     }
 
@@ -187,13 +183,14 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
     }
 
     private byte[] parsePayloadSection(String payload, String header, String footer) {
-        assertTrue(payload.contains(header));
-        assertTrue(payload.contains(footer));
+        assertThat(payload)
+                .contains(header)
+                .contains(footer);
 
         int offset = payload.indexOf(header) + header.length();
         int endIndex = payload.indexOf(footer);
 
-        assertTrue(endIndex > offset);
+        assertThat(endIndex).isGreaterThan(offset);
 
         String b64data = payload.substring(offset, endIndex);
 
@@ -237,7 +234,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
             .forSignature(signature)
             .validate(content);
 
-        assertTrue(valid);
+        assertThat(valid).isTrue();
     }
 
     private java.util.function.Consumer<org.candlepin.model.dto.Content> hasPath(Owner owner, Content content,
@@ -252,7 +249,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
                 .append(content.getContentUrl())
                 .toString();
 
-            assertEquals(expectedPath, entry.getPath());
+            assertThat(entry.getPath()).isEqualTo(expectedPath);
         };
     }
 
@@ -267,33 +264,33 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
                 .append(content.getContentUrl())
                 .toString();
 
-            assertEquals(expectedPath, entry.getPath());
+            assertThat(entry.getPath()).isEqualTo(expectedPath);
         };
     }
 
     @Test
-    public void testSetSchemeRejectsNulls() throws Exception {
+    void setSchemeRejectsNulls() throws Exception {
         ContentAccessPayloadBuilder builder = this.buildContentAccessPayloadBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> builder.setCryptoScheme(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> builder.setCryptoScheme(null));
     }
 
     @Test
-    public void testSetOwnerRejectsNulls() throws Exception {
+    void setOwnerRejectsNulls() throws Exception {
         ContentAccessPayloadBuilder builder = this.buildContentAccessPayloadBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> builder.setOwner(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> builder.setOwner(null));
     }
 
     @Test
-    public void testSetConsumerRejectsNulls() throws Exception {
+    void setConsumerRejectsNulls() throws Exception {
         ContentAccessPayloadBuilder builder = this.buildContentAccessPayloadBuilder();
 
-        assertThrows(IllegalArgumentException.class, () -> builder.setConsumer(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> builder.setConsumer(null));
     }
 
     @Test
-    public void testSetEnvironmentsAllowsNulls() throws Exception {
+    void setEnvironmentsAllowsNulls() throws Exception {
         ContentAccessPayloadBuilder builder = this.buildContentAccessPayloadBuilder();
 
         // Nothing should happen when we
@@ -301,7 +298,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testBuildRequiresScheme() throws Exception {
+    void buildRequiresScheme() throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         Environment environment = this.buildEnvironment(owner, "env1");
@@ -311,11 +308,11 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
             .setConsumer(consumer)
             .setEnvironments(List.of(environment));
 
-        assertThrows(IllegalStateException.class, () -> builder.build());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> builder.build());
     }
 
     @Test
-    public void testBuildRequiresOwner() throws Exception {
+    void buildRequiresOwner() throws Exception {
         Scheme scheme = CryptoUtil.SUPPORTED_SCHEMES.values().stream().findAny().get();
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
@@ -326,11 +323,11 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
             .setConsumer(consumer)
             .setEnvironments(List.of(environment));
 
-        assertThrows(IllegalStateException.class, () -> builder.build());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> builder.build());
     }
 
     @Test
-    public void testBuildRequiresConsumer() throws Exception {
+    void buildRequiresConsumer() throws Exception {
         Scheme scheme = CryptoUtil.SUPPORTED_SCHEMES.values().stream().findAny().get();
         Owner owner = this.createOwner();
         Environment environment = this.buildEnvironment(owner, "env1");
@@ -340,11 +337,11 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
             .setOwner(owner)
             .setEnvironments(List.of(environment));
 
-        assertThrows(IllegalStateException.class, () -> builder.build());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> builder.build());
     }
 
     @Test
-    public void testBuildDoesNotRequiresEnvironments() throws Exception {
+    void buildDoesNotRequiresEnvironments() throws Exception {
         Scheme scheme = CryptoUtil.SUPPORTED_SCHEMES.values().stream().findAny().get();
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
@@ -359,7 +356,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayload(Scheme scheme) throws Exception {
+    void buildPayload(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
 
@@ -400,7 +397,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadWithEnvironment(Scheme scheme) throws Exception {
+    void buildPayloadWithEnvironment(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         Environment environment = this.buildEnvironment(owner, "env");
@@ -446,7 +443,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIsDeterministic(Scheme scheme) throws Exception {
+    void buildPayloadIsDeterministic(Scheme scheme) throws Exception {
         // This test verifies that we'll get the same payload and key every time we generate with the same
         // org+consumer state
 
@@ -518,7 +515,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testPayloadGenerationUsesCachedPayloadIfExists(Scheme scheme) throws Exception {
+    void payloadGenerationUsesCachedPayloadIfExists(Scheme scheme) throws Exception {
         // Test verifies that an existing payload will be used if it already exists within the org
 
         Owner owner = this.createOwner();
@@ -576,7 +573,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testPayloadGenerationExpiresCacheWhenOwnerContentChanges(Scheme scheme) throws Exception {
+    void payloadGenerationExpiresCacheWhenOwnerContentChanges(Scheme scheme) throws Exception {
         // Test verifies that an cached payload will not be used if the org's content has changed
 
         Owner owner = this.createOwner();
@@ -646,7 +643,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testPayloadGenerationExpiresCacheWhenEnvironmentContentChanges(Scheme scheme)
+    void payloadGenerationExpiresCacheWhenEnvironmentContentChanges(Scheme scheme)
         throws Exception {
         // Test verifies that an cached payload will not be used if the org's content has changed
 
@@ -722,7 +719,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testPayloadGenerationDoesNotReusePayloadsAcrossOrgs(Scheme scheme) throws Exception {
+    void payloadGenerationDoesNotReusePayloadsAcrossOrgs(Scheme scheme) throws Exception {
         // Test verifies that an existing payload cache will *not* be used if it's owned by another org
 
         Owner owner1 = this.createOwner();
@@ -797,7 +794,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIgnoresExpiredPools(Scheme scheme) throws Exception {
+    void buildPayloadIgnoresExpiredPools(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         Environment environment = this.buildEnvironment(owner, "env");
@@ -833,7 +830,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIgnoresFuturedPools(Scheme scheme) throws Exception {
+    void buildPayloadIgnoresFuturedPools(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         Environment environment = this.buildEnvironment(owner, "env");
@@ -869,7 +866,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIgnoresExpiredPoolsWithPromotedContent(Scheme scheme) throws Exception {
+    void buildPayloadIgnoresExpiredPoolsWithPromotedContent(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         Environment environment = this.buildEnvironment(owner, "env");
@@ -909,7 +906,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIgnoresFuturedPoolsWithPromotedContent(Scheme scheme) throws Exception {
+    void buildPayloadIgnoresFuturedPoolsWithPromotedContent(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner);
         Environment environment = this.buildEnvironment(owner, "env");
@@ -949,7 +946,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadUsesConsumerArchitecture(Scheme scheme) throws Exception {
+    void buildPayloadUsesConsumerArchitecture(Scheme scheme) throws Exception {
         // This test verifies that the consumer ARCHITECTURE fact is a component of the payload key and
         // generation
 
@@ -1009,7 +1006,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadUsesConsumerSupportedArchitectures(Scheme scheme) throws Exception {
+    void buildPayloadUsesConsumerSupportedArchitectures(Scheme scheme) throws Exception {
         // This test verifies that the consumer SUPPORTED_ARCHITECTURES fact is a component of the payload
         // key and generation
 
@@ -1070,7 +1067,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIgnoresConsumerSupportedArchitecturesOrder(Scheme scheme) throws Exception {
+    void buildPayloadIgnoresConsumerSupportedArchitecturesOrder(Scheme scheme) throws Exception {
         // This test verifies that the order of the environments is a critical component of the key or
         // payload. Even with identical inputs, the order of the environments changing should result in
         // different payloads.
@@ -1127,7 +1124,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadUsesEnvironments(Scheme scheme) throws Exception {
+    void buildPayloadUsesEnvironments(Scheme scheme) throws Exception {
         // This test verifies that environments will change the output of the key and payload generation
 
         Owner owner = this.createOwner();
@@ -1189,7 +1186,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadConsidersEnvironmentsOrder(Scheme scheme) throws Exception {
+    void buildPayloadConsidersEnvironmentsOrder(Scheme scheme) throws Exception {
         // This test verifies that the order of the environments is not a component of the key or payload.
         // Even with identical inputs, the order of the environments changing should not result in different
         // payloads.
@@ -1257,7 +1254,7 @@ public class ContentAccessPayloadBuilderTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testBuildPayloadIgnoresDuplicateEnvironments(Scheme scheme) throws Exception {
+    void buildPayloadIgnoresDuplicateEnvironments(Scheme scheme) throws Exception {
         // This test verifies that the duplicate environments are not considered when generating the payload
         // or key
 

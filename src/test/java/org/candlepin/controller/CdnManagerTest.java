@@ -14,11 +14,7 @@
  */
 package org.candlepin.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Cdn;
 import org.candlepin.model.CdnCertificate;
@@ -34,8 +30,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Date;
 
 
-
-public class CdnManagerTest extends DatabaseTestFixture {
+class CdnManagerTest extends DatabaseTestFixture {
     private CdnManager manager;
 
     @BeforeEach
@@ -46,35 +41,35 @@ public class CdnManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateCdn() throws Exception {
+    void testCreateCdn() throws Exception {
         Cdn cdn = createCdn("test_cdn");
         Cdn fetched = cdnCurator.getByLabel(cdn.getLabel());
-        assertNotNull(fetched);
-        assertEquals("test_cdn", fetched.getLabel());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.getLabel()).isEqualTo("test_cdn");
     }
 
     @Test
-    public void updateCdn() throws Exception {
+    void updateCdn() throws Exception {
         Cdn cdn = createCdn("test_cdn");
-        assertEquals("Test CDN", cdn.getName());
+        assertThat(cdn.getName()).isEqualTo("Test CDN");
         cdn.setName("Updated CDN");
         manager.updateCdn(cdn);
 
         Cdn fetched = cdnCurator.getByLabel(cdn.getLabel());
-        assertNotNull(fetched);
-        assertEquals(cdn.getLabel(), fetched.getLabel());
-        assertEquals("Updated CDN", fetched.getName());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.getLabel()).isEqualTo(cdn.getLabel());
+        assertThat(fetched.getName()).isEqualTo("Updated CDN");
     }
 
     @Test
-    public void deleteCdn() throws Exception {
+    void deleteCdn() throws Exception {
         Cdn cdn = createCdn("test_cdn");
         manager.deleteCdn(cdn);
-        assertNull(cdnCurator.getByLabel(cdn.getLabel()));
+        assertThat(cdnCurator.getByLabel(cdn.getLabel())).isNull();
     }
 
     @Test
-    public void deleteCdnUpdatesPoolAssociation() {
+    void deleteCdnUpdatesPoolAssociation() {
         Cdn cdn = createCdn("MyTestCdn");
         String cdnLabel = cdn.getLabel();
 
@@ -83,26 +78,26 @@ public class CdnManagerTest extends DatabaseTestFixture {
         Product product = this.createProduct();
         Pool pool = this.createPool(owner, product)
             .setCdn(cdn);
-        assertNotNull(pool.getCdn());
+        assertThat(pool.getCdn()).isNotNull();
 
         this.manager.deleteCdn(cdn);
 
-        assertNull(this.cdnCurator.getByLabel(cdnLabel));
+        assertThat(this.cdnCurator.getByLabel(cdnLabel)).isNull();
 
         Pool updatedPool = this.poolCurator.get(pool.getId());
-        assertNull(updatedPool.getCdn());
+        assertThat(updatedPool.getCdn()).isNull();
     }
 
     @Test
-    public void cdnCertSerialIsRevokedOnCdnDeletion() throws Exception {
+    void cdnCertSerialIsRevokedOnCdnDeletion() throws Exception {
         Cdn cdn = createCdn("test_cdn");
         CertificateSerial serial = cdn.getCertificate().getSerial();
-        assertNotNull(serial);
-        assertFalse(serial.isRevoked());
+        assertThat(serial).isNotNull();
+        assertThat(serial.isRevoked()).isFalse();
         manager.deleteCdn(cdn);
         CertificateSerial fetched = certSerialCurator.get(serial.getId());
-        assertNotNull(fetched);
-        assertTrue(fetched.isRevoked());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.isRevoked()).isTrue();
     }
 
     private Cdn createCdn(String label) {

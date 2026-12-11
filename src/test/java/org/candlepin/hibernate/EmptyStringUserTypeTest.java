@@ -14,10 +14,7 @@
  */
 package org.candlepin.hibernate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.junit.LightweightDatabaseTestExtension;
 
@@ -33,8 +30,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 
-
-public class EmptyStringUserTypeTest {
+class EmptyStringUserTypeTest {
 
     @RegisterExtension
     private static LightweightDatabaseTestExtension db =
@@ -81,12 +77,12 @@ public class EmptyStringUserTypeTest {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.em = db.getEntityManager();
     }
 
     @Test
-    public void testUserType() {
+    void userType() {
         Thing t = new Thing();
         t.setTyped(null);
         t.setNotTyped(null);
@@ -100,32 +96,32 @@ public class EmptyStringUserTypeTest {
 
         t = em.find(Thing.class, 1);
 
-        assertNull(t.getNotTyped());
-        assertEquals("", t.getTyped());
+        assertThat(t.getNotTyped()).isNull();
+        assertThat(t.getTyped()).isEmpty();
     }
 
     @Test
-    public void testEqualsNullAndEmptyString() {
+    void equalsNullAndEmptyString() {
         String x = null;
         String y = "";
 
         EmptyStringUserType ut = new EmptyStringUserType();
-        assertTrue(ut.equals(x, y));
+        assertThat(ut.equals(x, y)).isTrue();
 
         x = "";
         y = null;
 
-        assertTrue(ut.equals(x, y));
+        assertThat(ut.equals(x, y)).isTrue();
     }
 
     @Test
-    public void testEqualsNormal() {
+    void equalsNormal() {
         String x = "Hello";
         String y = "Hello";
         EmptyStringUserType ut = new EmptyStringUserType();
-        assertTrue(ut.equals(x, y));
+        assertThat(ut.equals(x, y)).isTrue();
 
         y = "World";
-        assertFalse(ut.equals(x, y));
+        assertThat(ut.equals(x, y)).isFalse();
     }
 }

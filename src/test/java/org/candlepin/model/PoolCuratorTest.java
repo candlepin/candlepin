@@ -15,20 +15,10 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.candlepin.model.SourceSubscription.DERIVED_POOL_SUB_KEY;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasItems;
-import static org.hamcrest.Matchers.not;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.candlepin.util.Util.asSet;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.NoAuthPrincipal;
@@ -50,7 +40,6 @@ import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.Util;
 
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -80,7 +69,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-
 /**
  * Test suite for the PoolCurator object
  */
@@ -101,7 +89,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     private ConsumerType systemConsumerType;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         poolManager = injector.getInstance(PoolManager.class);
         poolService = injector.getInstance(PoolService.class);
 
@@ -159,7 +147,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testPoolNotYetActive() {
+    void poolNotYetActive() {
         Pool pool = createPool(owner, product, 100L,
             TestUtil.createDate(2050, 3, 2), TestUtil.createDate(2055, 3, 2));
         poolCurator.create(pool);
@@ -172,11 +160,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData();
 
-        assertEquals(0, results.size());
+        assertThat(results).hasSize(0);
     }
 
     @Test
-    public void testPoolExpired() {
+    void poolExpired() {
         Owner owner = this.createOwner();
         Product product = this.createProduct();
 
@@ -196,7 +184,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData();
 
-        assertEquals(0, results.size());
+        assertThat(results).hasSize(0);
 
         qualifier = new PoolQualifier()
             .setConsumer(consumer)
@@ -206,12 +194,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         results = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData();
 
-        assertEquals(1, results.size());
+        assertThat(results).hasSize(1);
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testAvailablePoolsDoesNotIncludeUeberPool(Scheme scheme) throws Exception {
+    void availablePoolsDoesNotIncludeUeberPool(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         Product product = this.createProduct();
 
@@ -233,11 +221,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData();
 
-        assertEquals(1, results.size());
+        assertThat(results).hasSize(1);
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByProductPoolAttribute() {
+    void availablePoolsCanBeFilteredByProductPoolAttribute() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
@@ -265,12 +253,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(pool2.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByPoolAttribute() {
+    void availablePoolsCanBeFilteredByPoolAttribute() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
@@ -293,12 +281,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
 
-        assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(pool2.getId());
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByPoolId() {
+    void availablePoolsCanBeFilteredByPoolId() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
@@ -320,18 +308,18 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(pool2.getId());
 
         qualifier.addId(pool1.getId());
 
         page = poolCurator.listAvailableEntitlementPools(qualifier);
         results = page.getPageData();
-        assertEquals(2, results.size());
+        assertThat(results).hasSize(2);
     }
 
     @Test
-    public void availablePoolsCanNotBeFilteredByOverriddenAttribute() {
+    void availablePoolsCanNotBeFilteredByOverriddenAttribute() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Product product = TestUtil.createProduct();
@@ -359,12 +347,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
 
-        assertEquals(1, results.size());
-        assertEquals(pool1, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(pool1);
     }
 
     @Test
-    public void availablePoolsCanBeFilteredByBothPoolAndProductPoolAttribute() {
+    void availablePoolsCanBeFilteredByBothPoolAndProductPoolAttribute() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
@@ -391,12 +379,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(pool2.getId());
     }
 
     @Test
-    public void availablePoolsCanFilterByEmptyValueAttribute() {
+    void availablePoolsCanFilterByEmptyValueAttribute() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
@@ -421,12 +409,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(1, results.size());
-        assertEquals(pool2.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(pool2.getId());
     }
 
     @Test
-    public void attributeFilterValuesAreNotCaseSensitive() {
+    void attributeFilterValuesAreNotCaseSensitive() {
         Product product1 = TestUtil.createProduct();
         product1.setAttribute("A", "foo");
         product1.setAttribute("B", "bar");
@@ -449,31 +437,29 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(1, results.size());
-        assertEquals(pool, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(pool);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testListEntitledConsumerUuidsWithInvalidPoolId(String poolId) {
+    void listEntitledConsumerUuidsWithInvalidPoolId(String poolId) {
         List<String> actual = poolCurator.listEntitledConsumerUuids(poolId);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListEntitledConsumerUuidsWithNoConsumers() {
+    void listEntitledConsumerUuidsWithNoConsumers() {
         List<String> actual = poolCurator.listEntitledConsumerUuids(pool.getId());
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListEntitledConsumerUuidsWithPrincipal() {
+    void listEntitledConsumerUuidsWithPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Set<Permission> perms = new HashSet<>();
         perms.add(new OwnerPermission(owner, Access.ALL));
@@ -518,12 +504,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<String> actual = poolCurator.listEntitledConsumerUuids(pool2.getId());
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListEntitledConsumerUuids() {
+    void listEntitledConsumerUuids() {
         Consumer c1 = createMockConsumer(owner, false);
         Entitlement e1 = new Entitlement(pool, c1, owner, 1);
         String id1 = Util.generateDbUUID();
@@ -540,11 +525,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Set<String> expected = new HashSet<>();
         expected.add(c1.getUuid());
         expected.add(c2.getUuid());
-        assertEquals(expected, actual);
+        assertThat(actual).hasSameElementsAs(expected);
     }
 
     @Test
-    public void requiresHostIsCaseInsensitive() {
+    void requiresHostIsCaseInsensitive() {
         Product product1 = TestUtil.createProduct();
 
         String gid = "AAABBB";
@@ -582,8 +567,8 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(1, results.size());
-        assertEquals(pool, results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(pool);
     }
 
     /**
@@ -600,7 +585,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
      * attribute specified.
      */
     @Test
-    public void testAttributeFilterLogic() {
+    void attributeFilterLogic() {
         Product product1 = TestUtil.createProduct();
         product1.setAttribute("A", "foo");
         product1.setAttribute("B", "bar");
@@ -642,14 +627,14 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
         List<Pool> results = page.getPageData();
-        assertEquals(2, results.size());
+        assertThat(results).hasSize(2);
 
         Pool[] expected = new Pool[] { pool2, pool3 };
-        assertTrue(results.containsAll(Arrays.asList(expected)));
+        assertThat(results).containsAll(Arrays.asList(expected));
     }
 
     @Test
-    public void testProductName() {
+    void productName() {
         Product p = this.createProduct("someProduct", "An Extremely Great Product");
 
         Pool pool = createPool(owner, p, 100L,
@@ -659,7 +644,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = listPoolsByOwnerAndProduct(p, owner);
         Pool onlyPool = results.get(0);
 
-        assertEquals("An Extremely Great Product", onlyPool.getProductName());
+        assertThat(onlyPool.getProductName()).isEqualTo("An Extremely Great Product");
     }
 
     private List<Pool> listPoolsByOwnerAndProduct(Product product, Owner owner) {
@@ -671,7 +656,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testProductNameViaFind() {
+    void productNameViaFind() {
         Product p = this.createProduct("another", "A Great Operating System");
 
         Pool pool = createPool(owner, p, 25L,
@@ -679,11 +664,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool);
         pool = poolCurator.get(pool.getId());
 
-        assertEquals("A Great Operating System", pool.getProductName());
+        assertThat(pool.getProductName()).isEqualTo("A Great Operating System");
     }
 
     @Test
-    public void testProductNameViaFindAll() {
+    void productNameViaFindAll() {
         Product p = this.createProduct("another", "A Great Operating System");
 
         Pool pool = createPool(owner, p, 25L, TestUtil.createDate(1999, 1, 10),
@@ -698,11 +683,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             }
         }
 
-        assertTrue(found);
+        assertThat(found).isTrue();
     }
 
     @Test
-    public void testFuzzyProductMatchingWithoutSubscription() {
+    void fuzzyProductMatchingWithoutSubscription() {
         Product product = this.createProduct();
         Product parentProduct = TestUtil.createProduct("productId", "testProductName");
         parentProduct.setProvidedProducts(Collections.singletonList(product));
@@ -712,23 +697,23 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(p);
 
         List<Pool> results = listPoolsByOwnerAndProduct(product, owner);
-        assertEquals(1, results.size());
+        assertThat(results).hasSize(1);
     }
 
     @Test
-    public void testPoolProducts() {
+    void poolProducts() {
         Product another = this.createProduct();
         Pool pool = TestUtil.createPool(owner, product, 5);
         poolCurator.create(pool);
         pool = poolCurator.get(pool.getId());
-        assertNotNull(pool.getProduct());
-        assertTrue(pool.getProduct().getProvidedProducts().size() > 0);
+        assertThat(pool.getProduct()).isNotNull();
+        assertThat(pool.getProduct().getProvidedProducts().size()).isPositive();
     }
 
     // Note: This simply tests that the multiplier is read and used in pool creation.
     // All of the null/negative multiplier test cases are in ProductTest
     @Test
-    public void testMultiplierCreation() {
+    void multiplierCreation() {
         Product product = new Product("someProduct", "An Extremely Great Product", 10L);
         product = this.createProduct(product);
 
@@ -742,40 +727,37 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Pool newPool = poolManager.createAndEnrichPools(sub).get(0);
         List<Pool> pools = poolCurator.getBySubscriptionId(owner, sub.getId());
 
-        assertEquals(160L, pools.get(0).getQuantity().longValue());
-        assertEquals(newPool.getQuantity(), pools.get(0).getQuantity());
+        assertThat(pools.get(0).getQuantity().longValue()).isEqualTo(160L);
+        assertThat(pools.get(0).getQuantity()).isEqualTo(newPool.getQuantity());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetBySubscriptionIdsWithInvalidOwnerId(String ownerId) {
+    void getBySubscriptionIdsWithInvalidOwnerId(String ownerId) {
         List<Pool> pools = poolCurator.getBySubscriptionIds(ownerId, List.of(TestUtil.randomString()));
 
         assertThat(pools)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetBySubscriptionIdsWithEmptySubscriptionIds() {
+    void getBySubscriptionIdsWithEmptySubscriptionIds() {
         List<Pool> pools = poolCurator.getBySubscriptionIds(owner.getId(), List.of());
 
         assertThat(pools)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetBySubscriptionIdsWithNullSubscriptionIds() {
+    void getBySubscriptionIdsWithNullSubscriptionIds() {
         List<Pool> pools = poolCurator.getBySubscriptionIds(owner.getId(), null);
 
         assertThat(pools)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetBySubscriptionIds() {
+    void getBySubscriptionIds() {
         Product product = new Product("someProduct", "An Extremely Great Product", 10L);
         product = this.createProduct(product);
 
@@ -822,13 +804,14 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool3);
 
         List<Pool> pools = poolCurator.getBySubscriptionIds(owner, Arrays.asList(subId1, subId2));
-        assertEquals(2, pools.size());
-        assertThat(pools, hasItems(pool1, pool2));
-        assertThat(pools, not(hasItem(pool3)));
+        assertThat(pools).hasSize(2);
+        assertThat(pools)
+                .contains(pool1, pool2)
+                .doesNotContain(pool3);
     }
 
     @Test
-    public void testGetBySubscriptionIdsWithManySubscriptions() {
+    void getBySubscriptionIdsWithManySubscriptions() {
         List<Pool> expectedPools = new ArrayList<>();
         List<String> subIds = new ArrayList<>();
         for (int i = 0; i < 100; i++) {
@@ -855,12 +838,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Pool> pools = poolCurator.getBySubscriptionIds(owner, subIds);
         assertThat(pools)
-            .hasSize(expectedPools.size())
+            .hasSameSizeAs(expectedPools)
             .containsAll(expectedPools);
     }
 
     @Test
-    public void testGetBySubscriptionIdsWithPrincipal() {
+    void getBySubscriptionIdsWithPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Set<Permission> perms = new HashSet<>();
         perms.add(new OwnerPermission(owner, Access.ALL));
@@ -908,7 +891,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void buildInCriteriaTestBulk() {
+    void buildInCriteriaTestBulk() {
         List<String> subIds = new ArrayList<>();
         Product product = new Product("someProduct", "An Extremely Great Product", 10L);
         product = this.createProduct(product);
@@ -918,10 +901,10 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         }
 
         List<Pool> pools = poolCurator.getBySubscriptionIds(owner, subIds);
-        assertEquals(30, pools.size());
+        assertThat(pools).hasSize(30);
 
         for (Pool pool : pools) {
-            assertThat(subIds, hasItem(pool.getSubscriptionId()));
+            assertThat(subIds).contains(pool.getSubscriptionId());
         }
     }
 
@@ -945,7 +928,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListBySourceEntitlement() {
+    void listBySourceEntitlement() {
         Pool sourcePool = TestUtil.createPool(owner, product);
         poolCurator.create(sourcePool);
         Entitlement e = new Entitlement(sourcePool, consumer, owner, 1);
@@ -960,11 +943,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool2);
         poolCurator.create(pool3);
 
-        assertEquals(2, poolCurator.listBySourceEntitlement(e).size());
+        assertThat(poolCurator.listBySourceEntitlement(e)).hasSize(2);
     }
 
     @Test
-    public void testListBySourceEntitlements() {
+    void listBySourceEntitlements() {
         Pool sourcePool = TestUtil.createPool(owner, product);
         Pool sourcePool2 = TestUtil.createPool(owner, product);
         Pool sourcePool3 = TestUtil.createPool(owner, product);
@@ -996,11 +979,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool5);
 
         Set<Pool> pools = poolCurator.listBySourceEntitlements(Arrays.asList(e, e2));
-        assertEquals(3, pools.size());
+        assertThat(pools).hasSize(3);
     }
 
     @Test
-    public void retrieveFreeEntitlementsOfPools() {
+    void retrieveFreeEntitlementsOfPools() {
         Pool pool1 = TestUtil.createPool(owner, product);
         poolCurator.create(pool1);
         Entitlement ent11 = new Entitlement(pool1, consumer, owner, 1);
@@ -1027,34 +1010,33 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Entitlement> ents = poolCurator.retrieveOrderedEntitlementsOf(
             Arrays.asList(pool1, pool2));
-        assertEquals(4, ents.size());
-        assertThat(ents, hasItems(ent11, ent12, ent13, ent21));
-        assertThat(ents, not(hasItems(ent31)));
+        assertThat(ents).hasSize(4);
+        assertThat(ents)
+                .contains(ent11, ent12, ent13, ent21)
+                .doesNotContain(ent31);
     }
 
     @Test
-    public void testGetBySubscriptionIdWithNullOwner() {
+    void getBySubscriptionIdWithNullOwner() {
         Owner nullOwner = null;
 
         List<Pool> actual = poolCurator.getBySubscriptionId(nullOwner, TestUtil.randomString());
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetBySubscriptionIdWithInvalidSubId(String id) {
+    void getBySubscriptionIdWithInvalidSubId(String id) {
         List<Pool> actual = poolCurator.getBySubscriptionId(owner, id);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetBySubscriptionIdWithPrincipal() {
+    void getBySubscriptionIdWithPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Set<Permission> perms = new HashSet<>();
         perms.add(new OwnerPermission(owner, Access.ALL));
@@ -1110,17 +1092,16 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> actual = poolCurator.getBySubscriptionId(owner2, subId2);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testLookupOverconsumedBySubscriptionId() {
+    void lookupOverconsumedBySubscriptionId() {
         Pool pool = createPool(owner, product, 1L,
             TestUtil.createDate(2050, 3, 2), TestUtil.createDate(2055, 3, 2));
         poolCurator.create(pool);
         String subid = pool.getSubscriptionId();
-        assertEquals(1, poolCurator.getBySubscriptionId(owner, subid).size());
+        assertThat(poolCurator.getBySubscriptionId(owner, subid)).hasSize(1);
 
         Entitlement e = new Entitlement(pool, consumer, owner, 1);
         e.setId(Util.generateDbUUID());
@@ -1130,18 +1111,18 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Map<String, Entitlement> subMap = new HashMap<>();
         subMap.put(subid, e);
-        assertEquals(0, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(0);
 
         e = new Entitlement(pool, consumer, owner, 1);
         e.setId(Util.generateDbUUID());
         entitlementCurator.create(e);
         pool.setConsumed(pool.getConsumed() + 1);
         poolCurator.merge(pool);
-        assertEquals(1, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(1);
     }
 
     @Test
-    public void testBatchLookupOverconsumedBySubscriptionId() {
+    void batchLookupOverconsumedBySubscriptionId() {
         Map<String, Entitlement> subIdMap = new HashMap<>();
         List<Pool> expectedPools = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
@@ -1182,16 +1163,17 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.merge(overConsumedPool);
 
         List<Pool> gotPools = poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subIdMap);
-        assertEquals(5, gotPools.size());
+        assertThat(gotPools).hasSize(5);
 
-        assertThat(expectedPools, hasItems(gotPools.toArray(new Pool[0])));
-        assertThat(gotPools, not(hasItem(unconsumedPool)));
-        assertThat(gotPools, not(hasItem(notOverConsumedPool)));
-        assertThat(gotPools, not(hasItem(overConsumedPool)));
+        assertThat(expectedPools).contains(gotPools.toArray(new Pool[0]));
+        assertThat(gotPools)
+                .doesNotContain(unconsumedPool)
+                .doesNotContain(notOverConsumedPool)
+                .doesNotContain(overConsumedPool);
     }
 
     @Test
-    public void testLookupOverconsumedIgnoresOtherSourceEntitlementPools() {
+    void lookupOverconsumedIgnoresOtherSourceEntitlementPools() {
 
         Pool pool = createPool(owner, product, 1L,
             TestUtil.createDate(2011, 3, 2), TestUtil.createDate(2055, 3, 2));
@@ -1219,7 +1201,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Map<String, Entitlement> subMap = new HashMap<>();
         subMap.put(subid, sourceEnt);
-        assertEquals(0, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(0);
 
         // Oversubscribe to the derived pool:
         Entitlement derivedEnt = new Entitlement(derivedPool, consumer, owner, 3);
@@ -1229,21 +1211,21 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.merge(derivedPool);
 
         // Passing the source entitlement should find the oversubscribed derived pool:
-        assertEquals(1, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(1);
 
         subMap.clear();
         subMap.put(subid, derivedEnt);
         // Passing the derived entitlement should not see any oversubscribed pool:
-        assertEquals(0, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(0);
     }
 
     @Test
-    public void testLookupOverconsumedBySubscriptionIdIgnoresUnlimited() {
+    void lookupOverconsumedBySubscriptionIdIgnoresUnlimited() {
         Pool pool = createPool(owner, product, -1L,
             TestUtil.createDate(2050, 3, 2), TestUtil.createDate(2055, 3, 2));
         poolCurator.create(pool);
         String subid = pool.getSubscriptionId();
-        assertEquals(1, poolCurator.getBySubscriptionId(owner, subid).size());
+        assertThat(poolCurator.getBySubscriptionId(owner, subid)).hasSize(1);
 
         Entitlement e = new Entitlement(pool, consumer, owner, 1);
         e.setId(Util.generateDbUUID());
@@ -1251,16 +1233,16 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Map<String, Entitlement> subMap = new HashMap<>();
         subMap.put(subid, e);
-        assertEquals(0, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(0);
 
         e = new Entitlement(pool, consumer, owner, 1);
         e.setId(Util.generateDbUUID());
         entitlementCurator.create(e);
-        assertEquals(0, poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap).size());
+        assertThat(poolCurator.getOversubscribedBySubscriptionIds(owner.getId(), subMap)).hasSize(0);
     }
 
     @Test
-    public void testListByActiveOnIncludesSameStartDay() {
+    void listByActiveOnIncludesSameStartDay() {
         Date setActiveOn = TestUtil.createDate(2011, 2, 2);
 
         Pool pool = TestUtil.createPool(owner, product);
@@ -1271,13 +1253,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .setOwnerId(owner.getId())
             .setActiveOn(setActiveOn);
 
-        assertEquals(1, poolCurator.listAvailableEntitlementPools(qualifier)
-            .getPageData()
-            .size());
+        assertThat(poolCurator.listAvailableEntitlementPools(qualifier)
+            .getPageData()).hasSize(1);
     }
 
     @Test
-    public void testListByActiveOnIncludesSameEndDay() {
+    void listByActiveOnIncludesSameEndDay() {
         Date startDate = TestUtil.createDate(2010, 1, 2);
         Date endDate = TestUtil.createDate(2010, 1, 3);
 
@@ -1291,13 +1272,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .setOwnerId(owner.getId())
             .setActiveOn(endDate);
 
-        assertEquals(1, poolCurator.listAvailableEntitlementPools(qualifier)
-            .getPageData()
-            .size());
+        assertThat(poolCurator.listAvailableEntitlementPools(qualifier)
+            .getPageData()).hasSize(1);
     }
 
     @Test
-    public void testListByActiveOnInTheMiddle() {
+    void listByActiveOnInTheMiddle() {
         Date setActiveOn = TestUtil.createDate(2011, 2, 2);
 
         Pool pool = TestUtil.createPool(owner, product)
@@ -1310,13 +1290,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .setOwnerId(owner.getId())
             .setActiveOn(setActiveOn);
 
-        assertEquals(1, poolCurator.listAvailableEntitlementPools(qualifier)
-            .getPageData()
-            .size());
+        assertThat(poolCurator.listAvailableEntitlementPools(qualifier)
+            .getPageData()).hasSize(1);
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithPageOrdering() {
+    void listAvailableEntitlementPoolsWithPageOrdering() {
         List<String> expectedIds = new ArrayList<>();
 
         for (int i = 0; i < 10; i++) {
@@ -1339,16 +1318,16 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .addOrder("id", false);
 
         Page<List<Pool>> page = poolCurator.listAvailableEntitlementPools(qualifier);
-        assertEquals(expectedIds.size(), page.getMaxRecords());
+        assertThat(page.getMaxRecords()).isEqualTo(expectedIds.size());
         assertThat(page.getPageData())
             .isNotNull()
-            .hasSize(expectedIds.size())
+            .hasSameSizeAs(expectedIds)
             .extracting(Pool::getId)
             .containsExactlyElementsOf(expectedIds);
     }
 
     @Test
-    public void testActivationKeyList() {
+    void activationKeyList() {
         Date setActiveOn = TestUtil.createDate(2011, 2, 2);
 
         Pool pool = TestUtil.createPool(owner, product);
@@ -1357,18 +1336,18 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> pools = new ArrayList<>();
         pools.add(pool);
 
-        assertEquals(0, poolCurator.getActivationKeysForPool(pool).size());
+        assertThat(poolCurator.getActivationKeysForPool(pool)).hasSize(0);
 
         ActivationKey ak = TestUtil.createActivationKey(owner, pools);
         activationKeyCurator.create(ak);
 
         // test the pool and its inverse
-        assertEquals(1, ak.getPools().size());
-        assertEquals(1, poolCurator.getActivationKeysForPool(pool).size());
+        assertThat(ak.getPools()).hasSize(1);
+        assertThat(poolCurator.getActivationKeysForPool(pool)).hasSize(1);
     }
 
     @Test
-    public void testListServiceLevelForOwnersWithExpiredPool() {
+    void listServiceLevelForOwnersWithExpiredPool() {
         Product product1 = TestUtil.createProduct();
         product1.setAttribute(Product.Attributes.SUPPORT_LEVEL, "expired");
         product1 = this.createProduct(product1);
@@ -1389,11 +1368,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Set<String> levels = poolCurator.retrieveServiceLevelsForOwner(owner, false);
         // list should only include levels from pools that are not expired
-        assertEquals(1, levels.size());
+        assertThat(levels).hasSize(1);
     }
 
     @Test
-    public void testListServiceLevelForOwnersWithExpiredPoolAndEndDateOverride() {
+    void listServiceLevelForOwnersWithExpiredPoolAndEndDateOverride() {
         Product product1 = TestUtil.createProduct();
         product1.setAttribute(Product.Attributes.SUPPORT_LEVEL, "expired");
         product1 = this.createProduct(product1);
@@ -1420,11 +1399,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Set<String> levels = poolCurator.retrieveServiceLevelsForOwner(owner, false);
         // list should only include levels from pools that are not expired
         // (except when the pool has entitlement with valid endDateOverride)
-        assertEquals(2, levels.size());
+        assertThat(levels).hasSize(2);
     }
 
     @Test
-    public void testExempt() {
+    void exempt() {
         Product product1 = TestUtil.createProduct();
         product1.setAttribute(Product.Attributes.SUPPORT_LEVEL, "premium");
         product1.setAttribute(Product.Attributes.SUPPORT_LEVEL_EXEMPT, "true");
@@ -1466,19 +1445,19 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         // list includes levels that are exempt false or not specified.
         // different casings will all appear on available list.
         Set<String> levels = poolCurator.retrieveServiceLevelsForOwner(owner, false);
-        assertEquals(2, levels.size());
+        assertThat(levels).hasSize(2);
         // list includes on only those levels that have exempt attribute set.
         // The others that have that level but not the attribute do not appear on
         // the available level list but also do not appear on the exempt list. Pool
         // selection will use the exempt list to ensure that equivalent levels will
         // be treated as exempt.
         levels = poolCurator.retrieveServiceLevelsForOwner(owner, true);
-        assertEquals(1, levels.size());
-        assertEquals("premium", levels.toArray()[0]);
+        assertThat(levels).hasSize(1);
+        assertThat(levels.toArray()[0]).isEqualTo("premium");
     }
 
     @Test
-    public void testSupportCasing() {
+    void supportCasing() {
         Product product1 = TestUtil.createProduct();
         product1.setAttribute(Product.Attributes.SUPPORT_LEVEL, "premium");
         product1 = this.createProduct(product1);
@@ -1502,7 +1481,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool3);
 
         Set<String> levels = poolCurator.retrieveServiceLevelsForOwner(owner, false);
-        assertEquals(2, levels.size());
+        assertThat(levels).hasSize(2);
     }
 
     private Pool setupHostLimitedVirtPoolStack(Owner owner, Consumer consumer, String stackId) {
@@ -1526,7 +1505,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsSingleConsumerSingleStack() {
+    void getSubPoolsForStackIdsSingleConsumerSingleStack() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1545,13 +1524,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Collection<Pool> pools = this.poolCurator.getSubPoolsForStackIds(consumer1, List.of(stackId1));
 
-        assertNotNull(pools);
-        assertEquals(1, pools.size());
-        assertThat(pools, hasItems(dpool1));
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(1);
+        assertThat(pools).contains(dpool1);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsSingleConsumerMultiStack() {
+    void getSubPoolsForStackIdsSingleConsumerMultiStack() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1571,13 +1550,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator
             .getSubPoolsForStackIds(consumer1, Arrays.asList(stackId1, stackId2, stackId4));
 
-        assertNotNull(pools);
-        assertEquals(2, pools.size());
-        assertThat(pools, hasItems(dpool1, dpool2));
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(2);
+        assertThat(pools).contains(dpool1, dpool2);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsMultiConsumerSingleStack() {
+    void getSubPoolsForStackIdsMultiConsumerSingleStack() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1602,13 +1581,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator
             .getSubPoolsForStackIds(Arrays.asList(consumer1, consumer2, consumer4), List.of(stackId1));
 
-        assertNotNull(pools);
-        assertEquals(2, pools.size());
-        assertThat(pools, hasItems(dpool1, dpool4));
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(2);
+        assertThat(pools).contains(dpool1, dpool4);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsNullConsumer() {
+    void getSubPoolsForStackIdsNullConsumer() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1628,12 +1607,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator
             .getSubPoolsForStackIds((Consumer) null, Arrays.asList(stackId1, stackId2, stackId4));
 
-        assertNotNull(pools);
-        assertEquals(0, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsNullConsumerCollection() {
+    void getSubPoolsForStackIdsNullConsumerCollection() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1658,12 +1637,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator.getSubPoolsForStackIds((Collection<Consumer>) null,
             Arrays.asList(stackId1, stackId2, stackId4));
 
-        assertNotNull(pools);
-        assertEquals(0, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsEmptyConsumerCollection() {
+    void getSubPoolsForStackIdsEmptyConsumerCollection() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1688,12 +1667,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator.getSubPoolsForStackIds(Collections.emptyList(),
             Arrays.asList(stackId1, stackId2, stackId4));
 
-        assertNotNull(pools);
-        assertEquals(0, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsIgnoresNullsInCollection() {
+    void getSubPoolsForStackIdsIgnoresNullsInCollection() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1718,13 +1697,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator.getSubPoolsForStackIds(Arrays.asList(consumer1, null),
             Arrays.asList(stackId1, stackId2, stackId4));
 
-        assertNotNull(pools);
-        assertEquals(2, pools.size());
-        assertThat(pools, hasItems(dpool1, dpool2));
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(2);
+        assertThat(pools).contains(dpool1, dpool2);
     }
 
     @Test
-    public void testGetSubPoolsForStackIdsWithConsumerCollectionOfNulls() {
+    void getSubPoolsForStackIdsWithConsumerCollectionOfNulls() {
         Owner owner = this.createOwner();
         Consumer consumer1 = this.createConsumer(owner, this.systemConsumerType);
         Consumer consumer2 = this.createConsumer(owner, this.systemConsumerType);
@@ -1749,12 +1728,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Collection<Pool> pools = this.poolCurator.getSubPoolsForStackIds(Arrays.asList(null, null, null),
             Arrays.asList(stackId1, stackId2, stackId4));
 
-        assertNotNull(pools);
-        assertEquals(0, pools.size());
+        assertThat(pools).isNotNull();
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void confirmBonusPoolDeleted() {
+    void confirmBonusPoolDeleted() {
         Subscription sub = TestUtil.createSubscription(owner, product);
         sub.setId(Util.generateDbUUID());
         sub.setQuantity(16L);
@@ -1774,17 +1753,17 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             new SourceSubscription(sourcePool.getSubscriptionId(), DERIVED_POOL_SUB_KEY));
         poolCurator.create(pool2);
 
-        assertEquals(2, poolCurator.getBySubscriptionId(owner, sub.getId()).size());
+        assertThat(poolCurator.getBySubscriptionId(owner, sub.getId())).hasSize(2);
         poolService.deletePool(sourcePool);
 
         // because we check for null now, we want to verify the
         // subpool gets deleted when the original pool is deleted.
         Pool gone = poolCurator.get(pool2.getId());
-        assertNull(gone);
+        assertThat(gone).isNull();
     }
 
     @Test
-    public void batchDeleteTest() {
+    void batchDeleteTest() {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new ArrayList<>();
@@ -1793,17 +1772,17 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         }
 
         for (Pool pool : pools) {
-            assertNotNull(poolCurator.get(pool.getId()));
+            assertThat(poolCurator.get(pool.getId())).isNotNull();
         }
 
         poolCurator.batchDelete(pools, null);
         for (Pool pool : pools) {
-            assertNull(poolCurator.get(pool.getId()));
+            assertThat(poolCurator.get(pool.getId())).isNull();
         }
     }
 
     @Test
-    public void batchDeleteAlreadyDeletedTest() {
+    void batchDeleteAlreadyDeletedTest() {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new ArrayList<>();
@@ -1815,17 +1794,17 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         }
 
         for (Pool pool : pools) {
-            assertNotNull(poolCurator.get(pool.getId()));
+            assertThat(poolCurator.get(pool.getId())).isNotNull();
         }
 
         poolCurator.batchDelete(pools, ids);
         for (Pool pool : pools) {
-            assertNotNull(poolCurator.get(pool.getId()));
+            assertThat(poolCurator.get(pool.getId())).isNotNull();
         }
     }
 
     @Test
-    public void testBatchDeleteAcceptsNullForAlreadyDeletedPools() {
+    void batchDeleteAcceptsNullForAlreadyDeletedPools() {
         Owner owner = this.createOwner();
 
         List<Pool> existing = List.of(
@@ -1840,13 +1819,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.flush();
 
         for (Pool pool : existing) {
-            assertNull(this.poolCurator.get(pool.getId()));
+            assertThat(this.poolCurator.get(pool.getId())).isNull();
         }
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testBatchDeleteSilentlyIgnoresNullOrEmptyPoolCollection(Collection<Pool> pools) {
+    void batchDeleteSilentlyIgnoresNullOrEmptyPoolCollection(Collection<Pool> pools) {
         Owner owner = this.createOwner();
 
         List<Pool> existing = List.of(
@@ -1861,12 +1840,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.flush();
 
         for (Pool pool : existing) {
-            assertNotNull(this.poolCurator.get(pool.getId()));
+            assertThat(this.poolCurator.get(pool.getId())).isNotNull();
         }
     }
 
     @Test
-    public void testBatchDeleteSilentlyIgnoresNullPoolsInCollection() {
+    void batchDeleteSilentlyIgnoresNullPoolsInCollection() {
         Owner owner = this.createOwner();
 
         List<Pool> existing = List.of(
@@ -1887,16 +1866,16 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         for (Pool pool : existing) {
             if (pools.contains(pool)) {
-                assertNull(this.poolCurator.get(pool.getId()));
+                assertThat(this.poolCurator.get(pool.getId())).isNull();
             }
             else {
-                assertNotNull(this.poolCurator.get(pool.getId()));
+                assertThat(this.poolCurator.get(pool.getId())).isNotNull();
             }
         }
     }
 
     @Test
-    public void handleNull() {
+    void handleNull() {
         Pool noexist = new Pool()
             .setId("betternotexist")
             .setOwner(owner)
@@ -1909,30 +1888,30 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetPoolsBySubId() {
+    void getPoolsBySubId() {
         Owner owner2 = createOwner();
         ownerCurator.create(owner2);
 
         Pool pool = createPool(owner2, "id123");
 
         List<Pool> result = poolCurator.getPoolsBySubscriptionId(pool.getSubscriptionId());
-        assertEquals(1, result.size());
-        assertEquals(pool, result.get(0));
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0)).isEqualTo(pool);
     }
 
     @Test
-    public void testGetPoolsBySubIdNull() {
+    void getPoolsBySubIdNull() {
         Owner owner2 = createOwner();
         ownerCurator.create(owner2);
 
         createPool(owner2, "id123");
 
         List<Pool> result = poolCurator.getPoolsBySubscriptionId(null);
-        assertTrue(result.isEmpty());
+        assertThat(result).isEmpty();
     }
 
     @Test
-    public void testGetPoolsByFilter() {
+    void getPoolsByFilter() {
         Owner owner1 = createOwner();
         ownerCurator.create(owner1);
 
@@ -1962,11 +1941,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData();
 
-        assertThat(results, Matchers.hasItems(p1Attributes, p2Attributes));
+        assertThat(results).contains(p1Attributes, p2Attributes);
     }
 
     @Test
-    public void testGetPoolBySubscriptionId() {
+    void getPoolBySubscriptionId() {
         Owner owner1 = this.createOwner();
         this.ownerCurator.create(owner1);
 
@@ -1985,12 +1964,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .setActiveOn(new Date());
 
         Page<List<Pool>> result = this.poolCurator.listAvailableEntitlementPools(qualifier);
-        assertEquals(1, result.getPageData().size());
-        assertEquals("subscriptionId-phil", result.getPageData().get(0).getSubscriptionId());
+        assertThat(result.getPageData()).hasSize(1);
+        assertThat(result.getPageData().get(0).getSubscriptionId()).isEqualTo("subscriptionId-phil");
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithOnlyFuture() {
+    void listAvailableEntitlementPoolsWithOnlyFuture() {
         Owner owner1 = this.createOwner();
 
         Product prod1 = this.generateProduct(owner1, TestUtil.randomString(), TestUtil.randomString());
@@ -2021,7 +2000,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithAddFuture() {
+    void listAvailableEntitlementPoolsWithAddFuture() {
         Owner owner1 = this.createOwner();
 
         Product prod1 = this.generateProduct(owner1, TestUtil.randomString(), TestUtil.randomString());
@@ -2052,7 +2031,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithAfter() {
+    void listAvailableEntitlementPoolsWithAfter() {
         Owner owner1 = this.createOwner();
 
         Product prod1 = this.generateProduct(owner1, TestUtil.randomString(), TestUtil.randomString());
@@ -2160,20 +2139,20 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetPrimaryPoolBySubscriptionId() {
+    void testGetPrimaryPoolBySubscriptionId() {
         List<Pool> pools = this.setupPrimaryPoolsTests();
 
         Pool actual = getPrimaryPoolBySubscriptionId("sub1");
-        assertEquals(pools.get(0), actual);
+        assertThat(actual).isEqualTo(pools.get(0));
 
         actual = getPrimaryPoolBySubscriptionId("sub2");
-        assertEquals(pools.get(1), actual);
+        assertThat(actual).isEqualTo(pools.get(1));
         actual = getPrimaryPoolBySubscriptionId("sub5");
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetPrimaryPools() {
+    void getPrimaryPools() {
         List<Pool> pools = this.setupPrimaryPoolsTests();
         List<Pool> expected = new LinkedList<>();
 
@@ -2182,29 +2161,29 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         expected.add(pools.get(4));
 
         List<Pool> actual = this.poolCurator.getPrimaryPools();
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testHasActiveEntitlementPoolsWithInvalidOwnerId(String ownerId) {
+    void hasActiveEntitlementPoolsWithInvalidOwnerId(String ownerId) {
         assertThat(poolCurator.hasActiveEntitlementPools(ownerId, new Date()))
             .isFalse();
     }
 
     @Test
-    public void testHasAvailablePoolsWithNullDate() {
+    void hasAvailablePoolsWithNullDate() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
             activeDate, TestUtil.createDateOffset(1, 0, 0));
         poolCurator.create(pool1);
 
-        assertTrue(poolCurator.hasActiveEntitlementPools(owner.getId(), null));
+        assertThat(poolCurator.hasActiveEntitlementPools(owner.getId(), null)).isTrue();
     }
 
     @Test
-    public void testHasAvailablePoolsWithPrincipal() {
+    void hasAvailablePoolsWithPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Set<Permission> perms = new HashSet<>();
         perms.add(new OwnerPermission(owner, Access.ALL));
@@ -2222,28 +2201,28 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             activeDate, TestUtil.createDate(2005, 3, 2));
         poolCurator.create(pool2);
 
-        assertFalse(poolCurator.hasActiveEntitlementPools(owner2.getId(), activeDate));
+        assertThat(poolCurator.hasActiveEntitlementPools(owner2.getId(), activeDate)).isFalse();
     }
 
     @Test
-    public void testHasAvailablePools() {
+    void hasAvailablePools() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
 
         Pool pool1 = createPool(owner, product, 100L,
             activeDate, TestUtil.createDate(2005, 3, 2));
         poolCurator.create(pool1);
 
-        assertTrue(poolCurator.hasActiveEntitlementPools(owner.getId(), activeDate));
+        assertThat(poolCurator.hasActiveEntitlementPools(owner.getId(), activeDate)).isTrue();
     }
 
     @Test
-    public void testHasAvailablePoolsNoPools() {
+    void hasAvailablePoolsNoPools() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
-        assertFalse(poolCurator.hasActiveEntitlementPools(owner.getId(), activeDate));
+        assertThat(poolCurator.hasActiveEntitlementPools(owner.getId(), activeDate)).isFalse();
     }
 
     @Test
-    public void testHasAvailablePoolsNotCurrent() {
+    void hasAvailablePoolsNotCurrent() {
         Date activeDate = TestUtil.createDate(2000, 3, 2);
         Date startDate = TestUtil.createDate(2001, 3, 2);
 
@@ -2251,11 +2230,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             startDate, TestUtil.createDate(2005, 3, 2));
         poolCurator.create(pool1);
 
-        assertFalse(poolCurator.hasActiveEntitlementPools(owner.getId(), activeDate));
+        assertThat(poolCurator.hasActiveEntitlementPools(owner.getId(), activeDate)).isFalse();
     }
 
     @Test
-    public void testUpdateQuantityColumnsOnPool() {
+    void updateQuantityColumnsOnPool() {
         Consumer consumer = createMockConsumer(owner, true);
 
         Pool pool = createPool(owner, product)
@@ -2266,19 +2245,19 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Entitlement e = new Entitlement(pool, consumer, owner, 5);
         e.setId(Util.generateDbUUID());
         entitlementCurator.create(e);
-        assertEquals(0, pool.getConsumed().longValue());
-        assertEquals(0, pool.getExported().longValue());
+        assertThat(pool.getConsumed().longValue()).isZero();
+        assertThat(pool.getExported().longValue()).isZero();
 
         poolCurator.calculateConsumedForOwnersPools(owner);
         poolCurator.calculateExportedForOwnersPools(owner);
         poolCurator.refresh(pool);
 
-        assertEquals(5, pool.getConsumed().longValue());
-        assertEquals(5, pool.getExported().longValue());
+        assertThat(pool.getConsumed().longValue()).isEqualTo(5);
+        assertThat(pool.getExported().longValue()).isEqualTo(5);
     }
 
     @Test
-    public void testUpdateQuantityColumnsOnPoolNotManifest() {
+    void updateQuantityColumnsOnPoolNotManifest() {
         Consumer consumer = this.createConsumer(owner);
 
         Pool pool = createPool(owner, product)
@@ -2289,19 +2268,19 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Entitlement e = new Entitlement(pool, consumer, owner, 5);
         e.setId(Util.generateDbUUID());
         entitlementCurator.create(e);
-        assertEquals(0, pool.getConsumed().longValue());
-        assertEquals(0, pool.getExported().longValue());
+        assertThat(pool.getConsumed().longValue()).isZero();
+        assertThat(pool.getExported().longValue()).isZero();
 
         poolCurator.calculateConsumedForOwnersPools(owner);
         poolCurator.calculateExportedForOwnersPools(owner);
         poolCurator.refresh(pool);
 
-        assertEquals(5, pool.getConsumed().longValue());
-        assertEquals(0, pool.getExported().longValue());
+        assertThat(pool.getConsumed().longValue()).isEqualTo(5);
+        assertThat(pool.getExported().longValue()).isZero();
     }
 
     @Test
-    public void testMarkCertificatesDirtyForPoolsWithNormalProduct() {
+    void markCertificatesDirtyForPoolsWithNormalProduct() {
         Consumer consumer = this.createConsumer(owner);
 
         Pool pool = createPool(owner, product, -1L, TestUtil.createDate(2017, 3, 27),
@@ -2310,7 +2289,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool);
         EntitlementCertificate cert = createEntitlementCertificate("fake", "fake");
         Entitlement entitlement = createEntitlement(owner, consumer, pool, cert);
-        assertFalse(entitlement.isDirty(), "entitlement should not be dirty initially");
+        assertThat(entitlement.isDirty()).as("entitlement should not be dirty initially").isFalse();
 
         poolCurator.create(pool);
         entitlementCurator.create(entitlement);
@@ -2318,11 +2297,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         entitlementCurator.refresh(entitlement);
 
-        assertTrue(entitlement.isDirty(), "entitlement should be be marked dirty");
+        assertThat(entitlement.isDirty()).as("entitlement should be be marked dirty").isTrue();
     }
 
     @Test
-    public void testMarkCertificatesDirtyForPoolsWithNormalProductHavingLargeNumberOfProducts() {
+    void markCertificatesDirtyForPoolsWithNormalProductHavingLargeNumberOfProducts() {
         List<String> productIds = new ArrayList<>();
         for (int i = 0; i < config.getInt(DatabaseConfigFactory.IN_OPERATOR_BLOCK_SIZE); i++) {
             productIds.add("productId" + i);
@@ -2337,7 +2316,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         poolCurator.create(pool);
         EntitlementCertificate cert = createEntitlementCertificate("fake", "fake");
         Entitlement entitlement = createEntitlement(owner, consumer, pool, cert);
-        assertFalse(entitlement.isDirty(), "entitlement should not be dirty initially");
+        assertThat(entitlement.isDirty()).as("entitlement should not be dirty initially").isFalse();
 
         poolCurator.create(pool);
         entitlementCurator.create(entitlement);
@@ -2345,11 +2324,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         entitlementCurator.refresh(entitlement);
 
-        assertTrue(entitlement.isDirty(), "entitlement should be be marked dirty");
+        assertThat(entitlement.isDirty()).as("entitlement should be be marked dirty").isTrue();
     }
 
     @Test
-    public void testMarkCertificatesDirtyForPoolsWithProvidedProduct() {
+    void markCertificatesDirtyForPoolsWithProvidedProduct() {
         Consumer consumer = this.createConsumer(owner);
 
         Product providedProduct = new Product("prov_prod-1", "Test Provided Product");
@@ -2364,17 +2343,17 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         EntitlementCertificate cert = createEntitlementCertificate("fake", "fake");
         Entitlement entitlement = createEntitlement(owner, consumer, pool, cert);
-        assertFalse(entitlement.isDirty(), "entitlement should not be dirty initially");
+        assertThat(entitlement.isDirty()).as("entitlement should not be dirty initially").isFalse();
 
         entitlementCurator.create(entitlement);
 
         poolCurator.markCertificatesDirtyForPoolsWithProducts(owner, List.of(providedProduct.getId()));
         entitlementCurator.refresh(entitlement);
-        assertTrue(entitlement.isDirty(), "entitlement should be marked dirty");
+        assertThat(entitlement.isDirty()).as("entitlement should be marked dirty").isTrue();
     }
 
     @Test
-    public void testFetchingPoolProvidedProductIds() {
+    void fetchingPoolProvidedProductIds() {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new ArrayList<>();
@@ -2417,12 +2396,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> actualPoolProductMap = this.poolCurator
             .getProvidedProductIdsByPools(targetPools);
 
-        assertNotNull(actualPoolProductMap);
-        assertEquals(expectedPoolProductMap, actualPoolProductMap);
+        assertThat(actualPoolProductMap).isNotNull();
+        assertThat(actualPoolProductMap).containsExactlyInAnyOrderEntriesOf(expectedPoolProductMap);
     }
 
     @Test
-    public void testFetchingPoolProvidedProductIdsByPoolIds() {
+    void fetchingPoolProvidedProductIdsByPoolIds() {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new ArrayList<>();
@@ -2463,12 +2442,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> actualPoolProductMap = this.poolCurator
             .getProvidedProductIdsByPoolIds(expectedPoolProductMap.keySet());
 
-        assertNotNull(actualPoolProductMap);
-        assertEquals(expectedPoolProductMap, actualPoolProductMap);
+        assertThat(actualPoolProductMap).isNotNull();
+        assertThat(actualPoolProductMap).containsExactlyInAnyOrderEntriesOf(expectedPoolProductMap);
     }
 
     @Test
-    public void testFetchingPoolDerivedProvidedProductIdsByPoolIds() {
+    void fetchingPoolDerivedProvidedProductIdsByPoolIds() {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new ArrayList<>();
@@ -2514,12 +2493,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> actualPoolProductMap = this.poolCurator
             .getDerivedProvidedProductIdsByPoolIds(expectedPoolProductMap.keySet());
 
-        assertNotNull(actualPoolProductMap);
-        assertEquals(expectedPoolProductMap, actualPoolProductMap);
+        assertThat(actualPoolProductMap).isNotNull();
+        assertThat(actualPoolProductMap).containsExactlyInAnyOrderEntriesOf(expectedPoolProductMap);
     }
 
     @Test
-    public void testFetchingPoolDerivedProvidedProductIdsByPools() {
+    void fetchingPoolDerivedProvidedProductIdsByPools() {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new ArrayList<>();
@@ -2569,8 +2548,8 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> actualPoolProductMap = this.poolCurator
             .getDerivedProvidedProductIdsByPools(targetPools);
 
-        assertNotNull(actualPoolProductMap);
-        assertEquals(expectedPoolProductMap, actualPoolProductMap);
+        assertThat(actualPoolProductMap).isNotNull();
+        assertThat(actualPoolProductMap).containsExactlyInAnyOrderEntriesOf(expectedPoolProductMap);
     }
 
     protected Stream<Object[]> getPoolSetSizes() {
@@ -2602,7 +2581,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("getPoolSetSizes")
-    public void testFetchingPoolProvidedProductIdsWithVaryingPoolSetSizes(int poolsToCreate) {
+    void fetchingPoolProvidedProductIdsWithVaryingPoolSetSizes(int poolsToCreate) {
         Owner owner = this.createOwner();
 
         List<Pool> pools = new LinkedList<>();
@@ -2627,12 +2606,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Map<String, Set<String>> actualPoolProductMap = this.poolCurator.getProvidedProductIdsByPools(pools);
 
-        assertNotNull(actualPoolProductMap);
-        assertEquals(expectedPoolProductMap, actualPoolProductMap);
+        assertThat(actualPoolProductMap).isNotNull();
+        assertThat(actualPoolProductMap).containsExactlyInAnyOrderEntriesOf(expectedPoolProductMap);
     }
 
     @Test
-    public void testRemoveCDN() {
+    void removeCDN() {
         Owner owner = this.createOwner();
 
         Cdn cdn = this.createCdn();
@@ -2647,12 +2626,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.removeCdn(cdn);
         Pool fetched = this.poolCurator.get(pool.getId());
 
-        assertNotNull(fetched);
-        assertNull(fetched.getCdn());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched.getCdn()).isNull();
     }
 
     @Test
-    public void testClearPoolSourceEntitlementRefs() {
+    void clearPoolSourceEntitlementRefs() {
         Date startDate = TestUtil.createDate(2010, 3, 2);
         Date endDate = TestUtil.createDate(Calendar.getInstance().get(Calendar.YEAR) + 1, 3, 2);
 
@@ -2670,11 +2649,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.clearPoolSourceEntitlementRefs(Collections.singletonList(pool2.getId()));
 
         this.poolCurator.refresh(pool2);
-        assertNull(pool2.getSourceEntitlement());
+        assertThat(pool2.getSourceEntitlement()).isNull();
     }
 
     @Test
-    public void testClearPoolSourceEntitlementRefsDoesntAffectUnspecifiedPools() {
+    void clearPoolSourceEntitlementRefsDoesntAffectUnspecifiedPools() {
         Date startDate = TestUtil.createDate(2010, 3, 2);
         Date endDate = TestUtil.createDate(Calendar.getInstance().get(Calendar.YEAR) + 1, 3, 2);
 
@@ -2692,11 +2671,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.clearPoolSourceEntitlementRefs(Collections.singletonList(pool1.getId()));
 
         this.poolCurator.refresh(pool2);
-        assertSame(e, pool2.getSourceEntitlement());
+        assertThat(pool2.getSourceEntitlement()).isSameAs(e);
     }
 
     @Test
-    public void testClearPoolSourceEntitlementRefsWorksOnMultiplePools() {
+    void clearPoolSourceEntitlementRefsWorksOnMultiplePools() {
         Date startDate = TestUtil.createDate(2010, 3, 2);
         Date endDate = TestUtil.createDate(Calendar.getInstance().get(Calendar.YEAR) + 1, 3, 2);
 
@@ -2725,13 +2704,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.refresh(pool3);
         this.poolCurator.refresh(pool4);
 
-        assertNull(pool2.getSourceEntitlement());
-        assertNull(pool3.getSourceEntitlement());
-        assertSame(e, pool4.getSourceEntitlement());
+        assertThat(pool2.getSourceEntitlement()).isNull();
+        assertThat(pool3.getSourceEntitlement()).isNull();
+        assertThat(pool4.getSourceEntitlement()).isSameAs(e);
     }
 
     @Test
-    public void testGetExistingPoolIdsByIds() {
+    void getExistingPoolIdsByIds() {
         Date startDate = TestUtil.createDate(2010, 3, 2);
         Date endDate = TestUtil.createDate(Calendar.getInstance().get(Calendar.YEAR) + 1, 3, 2);
 
@@ -2750,24 +2729,26 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Set<String> output;
         output = this.poolCurator.getExistingPoolIdsByIds(Arrays.asList(pool2.getId(), pool3.getId()));
 
-        assertFalse(output.contains(pool1.getId()));
-        assertTrue(output.contains(pool2.getId()));
-        assertTrue(output.contains(pool3.getId()));
-        assertFalse(output.contains(pool4.getId()));
-        assertFalse(output.contains("banana"));
+        assertThat(output)
+                .doesNotContain(pool1.getId())
+                .contains(pool2.getId())
+                .contains(pool3.getId())
+                .doesNotContain(pool4.getId())
+                .doesNotContain("banana");
 
         output = this.poolCurator.getExistingPoolIdsByIds(
             Arrays.asList(pool1.getId(), pool3.getId(), "banana"));
 
-        assertTrue(output.contains(pool1.getId()));
-        assertFalse(output.contains(pool2.getId()));
-        assertTrue(output.contains(pool3.getId()));
-        assertFalse(output.contains(pool4.getId()));
-        assertFalse(output.contains("banana"));
+        assertThat(output)
+                .contains(pool1.getId())
+                .doesNotContain(pool2.getId())
+                .contains(pool3.getId())
+                .doesNotContain(pool4.getId())
+                .doesNotContain("banana");
     }
 
     @Test
-    public void testGetConsumerStackDerivedPoolIdMap() {
+    void getConsumerStackDerivedPoolIdMap() {
         Owner owner1 = this.createOwner("owner-1");
         Owner owner2 = this.createOwner("owner-2");
 
@@ -2831,49 +2812,49 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         output = this.poolCurator.getConsumerStackDerivedPoolIdMap(
             Arrays.asList(stackId1, stackId2, stackId3));
 
-        assertNotNull(output);
-        assertEquals(3, output.size());
-        assertTrue(output.containsKey(consumer1.getId()));
-        assertTrue(output.containsKey(consumer2.getId()));
-        assertTrue(output.containsKey(consumer3.getId()));
-        assertEquals(output.get(consumer1.getId()), Util.asSet(pool1.getId(), pool2.getId()));
-        assertEquals(output.get(consumer2.getId()), Util.asSet(pool3.getId(), pool4.getId(), pool5.getId()));
-        assertEquals(output.get(consumer3.getId()), Util.asSet(pool6.getId()));
+        assertThat(output)
+                .hasSize(3)
+                .containsKey(consumer1.getId())
+                .containsKey(consumer2.getId())
+                .containsKey(consumer3.getId());
+        assertThat(asSet(pool1.getId(), pool2.getId())).hasSameElementsAs(output.get(consumer1.getId()));
+        assertThat(asSet(pool3.getId(), pool4.getId(), pool5.getId())).hasSameElementsAs(output.get(consumer2.getId()));
+        assertThat(asSet(pool6.getId())).hasSameElementsAs(output.get(consumer3.getId()));
 
         output = this.poolCurator.getConsumerStackDerivedPoolIdMap(Arrays.asList(stackId1, stackId2));
 
-        assertNotNull(output);
-        assertEquals(2, output.size());
-        assertTrue(output.containsKey(consumer1.getId()));
-        assertTrue(output.containsKey(consumer2.getId()));
-        assertFalse(output.containsKey(consumer3.getId()));
-        assertEquals(output.get(consumer1.getId()), Util.asSet(pool1.getId(), pool2.getId()));
-        assertEquals(output.get(consumer2.getId()), Util.asSet(pool4.getId(), pool5.getId()));
+        assertThat(output)
+                .hasSize(2)
+                .containsKey(consumer1.getId())
+                .containsKey(consumer2.getId())
+                .doesNotContainKey(consumer3.getId());
+        assertThat(asSet(pool1.getId(), pool2.getId())).hasSameElementsAs(output.get(consumer1.getId()));
+        assertThat(asSet(pool4.getId(), pool5.getId())).hasSameElementsAs(output.get(consumer2.getId()));
 
         output = this.poolCurator.getConsumerStackDerivedPoolIdMap(List.of(stackId1));
 
-        assertNotNull(output);
-        assertEquals(2, output.size());
-        assertTrue(output.containsKey(consumer1.getId()));
-        assertTrue(output.containsKey(consumer2.getId()));
-        assertFalse(output.containsKey(consumer3.getId()));
-        assertEquals(output.get(consumer1.getId()), Util.asSet(pool1.getId()));
-        assertEquals(output.get(consumer2.getId()), Util.asSet(pool4.getId()));
+        assertThat(output)
+                .hasSize(2)
+                .containsKey(consumer1.getId())
+                .containsKey(consumer2.getId())
+                .doesNotContainKey(consumer3.getId());
+        assertThat(asSet(pool1.getId())).hasSameElementsAs(output.get(consumer1.getId()));
+        assertThat(asSet(pool4.getId())).hasSameElementsAs(output.get(consumer2.getId()));
 
         output = this.poolCurator.getConsumerStackDerivedPoolIdMap(Collections.emptyList());
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
 
         output = this.poolCurator.getConsumerStackDerivedPoolIdMap(null);
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
     @SuppressWarnings("checkstyle:methodlength")
-    public void testGetUnentitledStackDerivedPoolIds() {
+    void getUnentitledStackDerivedPoolIds() {
         Owner owner1 = this.createOwner("owner-1");
         Owner owner2 = this.createOwner("owner-2");
 
@@ -3013,51 +2994,51 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         // No entitlements should find existing unentitled stack derived pools
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(null);
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertEquals(output, Util.asSet(pool7.getId()));
+        assertThat(output)
+                .hasSize(1);
+        assertThat(asSet(pool7.getId())).hasSameElementsAs(output);
 
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(Collections.emptyList());
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertEquals(output, Util.asSet(pool7.getId()));
+        assertThat(output)
+                .hasSize(1);
+        assertThat(asSet(pool7.getId())).hasSameElementsAs(output);
 
         // Providing entitlements should simulate deleted entitlements
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(
             Arrays.asList(ent1a.getId(), ent1b.getId(), ent2a.getId(), ent3a.getId()));
 
-        assertNotNull(output);
-        assertEquals(4, output.size());
-        assertEquals(output, Util.asSet(pool1.getId(), pool2.getId(), pool3.getId(), pool7.getId()));
+        assertThat(output)
+                .hasSize(4);
+        assertThat(asSet(pool1.getId(), pool2.getId(), pool3.getId(), pool7.getId())).hasSameElementsAs(output);
 
         // Filtering entitlements should not pull pools if more entitlements remain
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(Collections.singletonList(ent1a.getId()));
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertEquals(output, Util.asSet(pool7.getId()));
+        assertThat(output)
+                .hasSize(1);
+        assertThat(asSet(pool7.getId())).hasSameElementsAs(output);
 
         // Filtering entitlements should not pull pools if more entitlements remain
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(Collections.singletonList(ent1b.getId()));
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertEquals(output, Util.asSet(pool7.getId()));
+        assertThat(output)
+                .hasSize(1);
+        assertThat(asSet(pool7.getId())).hasSameElementsAs(output);
 
         // Bad entitlement IDs shouldn't impact output...
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(
             Arrays.asList(ent1a.getId(), ent1b.getId(), ent2a.getId(), ent3a.getId(), "bad_ent_id"));
 
-        assertNotNull(output);
-        assertEquals(4, output.size());
-        assertEquals(output, Util.asSet(pool1.getId(), pool2.getId(), pool3.getId(), pool7.getId()));
+        assertThat(output)
+                .hasSize(4);
+        assertThat(asSet(pool1.getId(), pool2.getId(), pool3.getId(), pool7.getId())).hasSameElementsAs(output);
 
         output = this.poolCurator.getUnentitledStackDerivedPoolIds(List.of("bad_ent_id"));
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertEquals(output, Util.asSet(pool7.getId()));
+        assertThat(output)
+                .hasSize(1);
+        assertThat(asSet(pool7.getId())).hasSameElementsAs(output);
     }
 
     public Map<String, List<Pool>> generateSubPools() {
@@ -3099,27 +3080,27 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     private void validateSubPoolMaps(Map<String, List<Pool>> expected, Map<String, List<Pool>> actual) {
-        assertNotNull(actual);
-        assertEquals(expected.size(), actual.size());
+        assertThat(actual).isNotNull();
+        assertThat(actual).hasSize(expected.size());
 
         for (String key : expected.keySet()) {
-            assertTrue(actual.containsKey(key));
+            assertThat(actual).containsKey(key);
 
             List<Pool> expectedPools = expected.get(key);
             List<Pool> actualPools = actual.get(key);
 
-            assertNotNull(expectedPools);
-            assertNotNull(actualPools);
-            assertEquals(expectedPools.size(), actualPools.size());
+            assertThat(expectedPools).isNotNull();
+            assertThat(actualPools).isNotNull();
+            assertThat(actualPools).hasSize(expectedPools.size());
 
-            assertTrue(actualPools.containsAll(expectedPools));
-            assertTrue(expectedPools.containsAll(actualPools));
+            assertThat(actualPools).containsAll(expectedPools);
+            assertThat(expectedPools).containsAll(actualPools);
         }
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "sub-1", "sub-2", "sub-3", "no-sub" })
-    public void testMapPoolsBySubscriptionIdsWithSingleSub(String subId) {
+    void mapPoolsBySubscriptionIdsWithSingleSub(String subId) {
         Map<String, List<Pool>> subPoolMap = this.generateSubPools();
         Map<String, List<Pool>> expected = new HashMap<>();
         if (subPoolMap.containsKey(subId)) {
@@ -3143,7 +3124,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("multiSubMethodSource")
-    public void testMapPoolsBySubscriptionIdsWithMultipleSubs(Collection<String> subIds) {
+    void mapPoolsBySubscriptionIdsWithMultipleSubs(Collection<String> subIds) {
         Map<String, List<Pool>> subPoolMap = this.generateSubPools();
 
         Map<String, List<Pool>> expected = new HashMap<>();
@@ -3160,27 +3141,27 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testMapPoolsBySubscriptionIdHandlesEmptyCollections() {
+    void mapPoolsBySubscriptionIdHandlesEmptyCollections() {
         Map<String, List<Pool>> subPoolMap = this.generateSubPools();
 
         Map<String, List<Pool>> result = this.poolCurator.mapPoolsBySubscriptionIds(Collections.emptyList());
 
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
     }
 
     @Test
-    public void testMapPoolsBySubscriptionIdHandlesNullInputs() {
+    void mapPoolsBySubscriptionIdHandlesNullInputs() {
         Map<String, List<Pool>> subPoolMap = this.generateSubPools();
 
         Map<String, List<Pool>> result = this.poolCurator.mapPoolsBySubscriptionIds(null);
 
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
     }
 
     @Test
-    public void testCreatePool() {
+    void createPool() {
         Product prod = this.createProduct();
 
         Pool pool = new Pool()
@@ -3197,13 +3178,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         Pool lookedUp = this.getEntityManager().find(Pool.class, pool.getId());
 
-        assertNotNull(lookedUp);
-        assertEquals(this.owner.getId(), lookedUp.getOwner().getId());
-        assertEquals(prod.getId(), lookedUp.getProductId());
+        assertThat(lookedUp).isNotNull();
+        assertThat(lookedUp.getOwner().getId()).isEqualTo(this.owner.getId());
+        assertThat(lookedUp.getProductId()).isEqualTo(prod.getId());
     }
 
     @Test
-    public void testMultiplePoolsForOwnerProductAllowed() {
+    void multiplePoolsForOwnerProductAllowed() {
         Product prod = this.createProduct();
 
         Pool pool1 = new Pool()
@@ -3229,16 +3210,16 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Pool fetched1 = this.poolCurator.get(pool1.getId());
         Pool fetched2 = this.poolCurator.get(pool2.getId());
 
-        assertNotNull(fetched1);
-        assertNotNull(fetched2);
-        assertNotEquals(fetched1.getId(), fetched2.getId());
+        assertThat(fetched1).isNotNull();
+        assertThat(fetched2).isNotNull();
+        assertThat(fetched2.getId()).isNotEqualTo(fetched1.getId());
 
-        assertEquals(fetched1.getOwner().getId(), fetched1.getOwner().getId());
-        assertEquals(fetched1.getProduct().getId(), fetched1.getProduct().getId());
+        assertThat(fetched1.getOwner().getId()).isEqualTo(fetched1.getOwner().getId());
+        assertThat(fetched1.getProduct().getId()).isEqualTo(fetched1.getProduct().getId());
     }
 
     @Test
-    public void testPersistPopulatesCreatedAndUpdatedTimestamps() {
+    void persistPopulatesCreatedAndUpdatedTimestamps() {
         Product product = this.createProduct();
 
         Pool pool = new Pool()
@@ -3248,22 +3229,22 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .setStartDate(TestUtil.createDateOffset(-1, 0, 0))
             .setEndDate(TestUtil.createDateOffset(1, 0, 0));
 
-        assertNull(pool.getCreated());
-        assertNull(pool.getUpdated());
+        assertThat(pool.getCreated()).isNull();
+        assertThat(pool.getUpdated()).isNull();
 
         this.poolCurator.create(pool);
 
-        assertNotNull(pool.getCreated());
-        assertNotNull(pool.getUpdated());
+        assertThat(pool.getCreated()).isNotNull();
+        assertThat(pool.getUpdated()).isNotNull();
     }
 
     @Test
-    public void testPersistChangesUpdatedTimestamp() throws Exception {
+    void persistChangesUpdatedTimestamp() throws Exception {
         Product prod = this.createProduct();
         Pool pool = this.createPool(this.owner, prod);
 
-        assertNotNull(pool.getCreated());
-        assertNotNull(pool.getUpdated());
+        assertThat(pool.getCreated()).isNotNull();
+        assertThat(pool.getUpdated()).isNotNull();
 
         Date created = (Date) pool.getCreated().clone();
         Date updated = (Date) pool.getUpdated().clone();
@@ -3276,17 +3257,17 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         this.poolCurator.merge(pool);
         this.poolCurator.flush();
 
-        assertNotNull(pool.getCreated());
-        assertNotNull(pool.getUpdated());
+        assertThat(pool.getCreated()).isNotNull();
+        assertThat(pool.getUpdated()).isNotNull();
 
-        assertNotEquals(updated, pool.getUpdated());
-        assertTrue(updated.before(pool.getUpdated()));
+        assertThat(pool.getUpdated()).isNotEqualTo(updated);
+        assertThat(updated.before(pool.getUpdated())).isTrue();
 
-        assertEquals(created, pool.getCreated());
+        assertThat(pool.getCreated()).isEqualTo(created);
     }
 
     @Test
-    public void testLookupPoolsProvidingProduct() {
+    void lookupPoolsProvidingProduct() {
         Product childProduct = this.createProduct("2", "product-2");
 
         Product parentProduct = TestUtil.createProduct("1", "product-1");
@@ -3298,49 +3279,46 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Pool> results = listPoolsByOwnerAndProduct(childProduct, owner);
 
-        assertEquals(1, results.size());
-        assertEquals(pool.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(pool.getId());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testHasPoolsForProductsWithInvalidOwnerKey(String ownerKey) {
-        assertThrows(IllegalArgumentException.class, () ->  {
-            this.poolCurator.hasPoolsForProducts(ownerKey, List.of("prod-id"));
-        });
+    void hasPoolsForProductsWithInvalidOwnerKey(String ownerKey) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.poolCurator.hasPoolsForProducts(ownerKey, List.of("prod-id")));
     }
 
     @Test
-    public void testHasPoolsForProductsWithNullProductIds() {
-        assertThrows(IllegalArgumentException.class, () ->  {
-            this.poolCurator.hasPoolsForProducts("owner-key", null);
-        });
+    void hasPoolsForProductsWithNullProductIds() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.poolCurator.hasPoolsForProducts("owner-key", null));
     }
 
     @Test
-    public void testHasPoolsForProductsWithEmptyProductIds() {
-        assertThrows(IllegalArgumentException.class, () ->  {
-            this.poolCurator.hasPoolsForProducts("owner-key", List.of());
-        });
+    void hasPoolsForProductsWithEmptyProductIds() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.poolCurator.hasPoolsForProducts("owner-key", List.of()));
     }
 
     @Test
-    public void testHasPoolsForProductsWithNonExistingOwner() {
+    void hasPoolsForProductsWithNonExistingOwner() {
         boolean actual = this.poolCurator.hasPoolsForProducts("unknown-owner", List.of(pool.getProductId()));
 
-        assertFalse(actual);
+        assertThat(actual).isFalse();
     }
 
     @Test
-    public void testHasPoolsForProductsWithExistingPool() {
+    void hasPoolsForProductsWithExistingPool() {
         boolean actual = this.poolCurator.hasPoolsForProducts(owner.getKey(), List.of(pool.getProductId()));
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasPoolsForProductsWithMultipleExistingPools() {
+    void hasPoolsForProductsWithMultipleExistingPools() {
         Product product2 = TestUtil.createProduct();
         product2 = this.createProduct(product2);
         Pool pool2 = this.poolCurator.create(new Pool()
@@ -3368,11 +3346,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         boolean actual = this.poolCurator
             .hasPoolsForProducts(owner.getKey(), List.of(pool.getProductId(), pool2.getProductId()));
 
-        assertTrue(actual);
+        assertThat(actual).isTrue();
     }
 
     @Test
-    public void testHasPoolsForProductsWithNonExistingProduct() {
+    void hasPoolsForProductsWithNonExistingProduct() {
         Owner owner2 = createOwner();
         owner2 = ownerCurator.create(owner2);
 
@@ -3391,18 +3369,18 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         boolean actual = this.poolCurator
             .hasPoolsForProducts(owner.getKey(), List.of(pool.getProductId(), product2.getId()));
 
-        assertFalse(actual);
+        assertThat(actual).isFalse();
     }
 
     @Test
-    public void testHasPoolsForProductsWithNonExistingPool() {
+    void hasPoolsForProductsWithNonExistingPool() {
         Product product2 = TestUtil.createProduct();
         product2 = this.createProduct(product2);
 
         boolean actual = this.poolCurator
             .hasPoolsForProducts(owner.getKey(), List.of(pool.getProductId(), product2.getId()));
 
-        assertFalse(actual);
+        assertThat(actual).isFalse();
     }
 
     private Map<String, Set<String>> getEmptySyspurposeAttributeMap() {
@@ -3416,7 +3394,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetSyspurposeAttributesByOwner() {
+    void getSyspurposeAttributesByOwner() {
         Owner owner = this.createOwner();
 
         Product product1 = new Product()
@@ -3473,35 +3451,35 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         expected.get(SystemPurposeAttributeType.SERVICE_LEVEL.toString()).addAll(support);
 
         Map<String, Set<String>> result = this.poolCurator.getSyspurposeAttributesByOwner(owner);
-        assertEquals(expected, result);
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testGetNoSyspurposeAttributesByOwner() {
+    void getNoSyspurposeAttributesByOwner() {
         Owner owner = this.createOwner();
 
         Map<String, Set<String>> result = this.poolCurator.getSyspurposeAttributesByOwner(owner);
-        assertEquals(getEmptySyspurposeAttributeMap(), result);
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(getEmptySyspurposeAttributeMap());
     }
 
     @Test
-    public void testGetSyspurposeAttributesNullOwner() {
+    void getSyspurposeAttributesNullOwner() {
         Owner owner = this.createOwner();
 
         Map<String, Set<String>> result = this.poolCurator.getSyspurposeAttributesByOwner((Owner) null);
-        assertEquals(getEmptySyspurposeAttributeMap(), result);
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(getEmptySyspurposeAttributeMap());
     }
 
     @Test
-    public void testGetSyspurposeAttributesNullOwnerId() {
+    void getSyspurposeAttributesNullOwnerId() {
         Owner owner = this.createOwner();
 
         Map<String, Set<String>> result = this.poolCurator.getSyspurposeAttributesByOwner((String) null);
-        assertEquals(getEmptySyspurposeAttributeMap(), result);
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(getEmptySyspurposeAttributeMap());
     }
 
     @Test
-    public void testGetPoolsReferencingInvalidProducts() {
+    void getPoolsReferencingInvalidProducts() {
         Owner owner = this.createOwner();
 
         Product globalProduct = TestUtil.createProduct()
@@ -3523,13 +3501,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Pool> output = this.poolCurator.getPoolsReferencingInvalidProducts(owner.getId());
 
-        assertNotNull(output);
-        assertEquals(1, output.size());
-        assertTrue(output.contains(pool3));
+        assertThat(output).isNotNull();
+        assertThat(output).hasSize(1);
+        assertThat(output).contains(pool3);
     }
 
     @Test
-    public void testGetPoolsReferencingInvalidProductsReturnsEmptyCollectionWithNoResults() {
+    void getPoolsReferencingInvalidProductsReturnsEmptyCollectionWithNoResults() {
         Owner owner = this.createOwner();
 
         Product globalProduct = TestUtil.createProduct()
@@ -3546,14 +3524,14 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Pool> output = this.poolCurator.getPoolsReferencingInvalidProducts(owner.getId());
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "bad owner id" })
-    public void testGetPoolsReferencingInvalidProductsReturnsEmptyCollectionWithInvalidOwner(String ownerId) {
+    void getPoolsReferencingInvalidProductsReturnsEmptyCollectionWithInvalidOwner(String ownerId) {
         Owner owner = this.createOwner();
 
         Product globalProduct = TestUtil.createProduct()
@@ -3575,12 +3553,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         List<Pool> output = this.poolCurator.getPoolsReferencingInvalidProducts(ownerId);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testMarkPoolsDirtyReferencingProducts() {
+    void markPoolsDirtyReferencingProducts() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -3599,19 +3577,19 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<String> input = List.of(prod2.getUuid(), prod3.getUuid());
 
         int count = this.poolCurator.markPoolsDirtyReferencingProducts(input);
-        assertEquals(4, count);
+        assertThat(count).isEqualTo(4);
 
         this.poolCurator.refresh(pool1, pool2, pool3, pool4, pool5, pool6);
-        assertFalse(pool1.hasDirtyProduct());
-        assertTrue(pool2.hasDirtyProduct());
-        assertTrue(pool3.hasDirtyProduct());
-        assertTrue(pool4.hasDirtyProduct());
-        assertTrue(pool5.hasDirtyProduct());
-        assertFalse(pool6.hasDirtyProduct());
+        assertThat(pool1.hasDirtyProduct()).isFalse();
+        assertThat(pool2.hasDirtyProduct()).isTrue();
+        assertThat(pool3.hasDirtyProduct()).isTrue();
+        assertThat(pool4.hasDirtyProduct()).isTrue();
+        assertThat(pool5.hasDirtyProduct()).isTrue();
+        assertThat(pool6.hasDirtyProduct()).isFalse();
     }
 
     @Test
-    public void testMarkPoolsDirtyReferencingProductsNoMatch() {
+    void markPoolsDirtyReferencingProductsNoMatch() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -3631,20 +3609,20 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<String> input = List.of(prod4.getUuid(), "invalid_uuid");
 
         int count = this.poolCurator.markPoolsDirtyReferencingProducts(input);
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.poolCurator.refresh(pool1, pool2, pool3, pool4, pool5, pool6);
-        assertFalse(pool1.hasDirtyProduct());
-        assertFalse(pool2.hasDirtyProduct());
-        assertFalse(pool3.hasDirtyProduct());
-        assertFalse(pool4.hasDirtyProduct());
-        assertFalse(pool5.hasDirtyProduct());
-        assertFalse(pool6.hasDirtyProduct());
+        assertThat(pool1.hasDirtyProduct()).isFalse();
+        assertThat(pool2.hasDirtyProduct()).isFalse();
+        assertThat(pool3.hasDirtyProduct()).isFalse();
+        assertThat(pool4.hasDirtyProduct()).isFalse();
+        assertThat(pool5.hasDirtyProduct()).isFalse();
+        assertThat(pool6.hasDirtyProduct()).isFalse();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testMarkPoolsDirtyReferencingProductsHandlesNullAndEmptyInputs(List<String> input) {
+    void markPoolsDirtyReferencingProductsHandlesNullAndEmptyInputs(List<String> input) {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -3661,19 +3639,19 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         Pool pool6 = this.createPool(owner3, prod1);
 
         int count = this.poolCurator.markPoolsDirtyReferencingProducts(input);
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.poolCurator.refresh(pool1, pool2, pool3, pool4, pool5, pool6);
-        assertFalse(pool1.hasDirtyProduct());
-        assertFalse(pool2.hasDirtyProduct());
-        assertFalse(pool3.hasDirtyProduct());
-        assertFalse(pool4.hasDirtyProduct());
-        assertFalse(pool5.hasDirtyProduct());
-        assertFalse(pool6.hasDirtyProduct());
+        assertThat(pool1.hasDirtyProduct()).isFalse();
+        assertThat(pool2.hasDirtyProduct()).isFalse();
+        assertThat(pool3.hasDirtyProduct()).isFalse();
+        assertThat(pool4.hasDirtyProduct()).isFalse();
+        assertThat(pool5.hasDirtyProduct()).isFalse();
+        assertThat(pool6.hasDirtyProduct()).isFalse();
     }
 
     @Test
-    public void testListByOwner() {
+    void listByOwner() {
         Owner owner1 = this.createOwner(TestUtil.randomString());
         Owner owner2 = this.createOwner(TestUtil.randomString());
         Owner owner3 = this.createOwner(TestUtil.randomString());
@@ -3690,12 +3668,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .isEqualTo(pool1);
 
         assertThat(this.poolCurator.listByOwner(owner3))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListByOwnerWithActiveOn() {
+    void listByOwnerWithActiveOn() {
         Owner owner = this.createOwner(TestUtil.randomString());
         Product prod = this.createProduct(TestUtil.randomString());
 
@@ -3712,17 +3689,15 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
         // Active on date greater than the pool end date
         assertThat(this.poolCurator.listByOwner(owner, Date.from(now.plus(4, ChronoUnit.DAYS))))
-            .isNotNull()
             .isEmpty();
 
         // Active on date less than the pool start date
         assertThat(this.poolCurator.listByOwner(owner, Date.from(now.minus(4, ChronoUnit.DAYS))))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetPoolsBySubscriptionIds() {
+    void getPoolsBySubscriptionIds() {
         Owner owner1 = this.createOwner(TestUtil.randomString());
         Owner owner2 = this.createOwner(TestUtil.randomString());
         Owner owner3 = this.createOwner(TestUtil.randomString());
@@ -3762,12 +3737,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             .getPoolsBySubscriptionIds(List.of(sourceSubId1, sourceSubId2));
 
         assertThat(actual)
-            .isNotNull()
             .containsExactly(pool1, pool2);
     }
 
     @Test
-    public void testGetPoolsWithoutSubscription() {
+    void getPoolsWithoutSubscription() {
         Owner owner = this.createOwner();
         Product product = this.createProduct();
         Pool pool = this.createPool(owner, product)
@@ -3776,14 +3750,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> ownersFloatingPools = this.poolCurator.getOwnersFloatingPools(owner);
 
         assertThat(ownersFloatingPools)
-            .isNotNull()
             .hasSize(1)
             .extracting(Pool::getId)
             .isEqualTo(List.of(pool.getId()));
     }
 
     @Test
-    public void testListPoolIdsForEntitlements() {
+    void listPoolIdsForEntitlements() {
         Owner owner = this.createOwner();
 
         Consumer consumer1 = this.createConsumer(owner);
@@ -3808,14 +3781,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             List.of(entitlement1.getId(), entitlement2.getId(), entitlement3.getId(), entitlement4.getId()));
 
         assertThat(poolIdsForEntitlements)
-            .isNotNull()
-            .hasSize(4)
             .containsExactlyInAnyOrderElementsOf(
                 List.of(pool1.getId(), pool2.getId(), pool3.getId(), pool4.getId()));
     }
 
     @Test
-    public void testListPoolIdsForSourceEntitlements() {
+    void listPoolIdsForSourceEntitlements() {
         Owner owner = this.createOwner();
 
         Consumer consumer1 = this.createConsumer(owner);
@@ -3835,14 +3806,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             List.of(entitlement1.getId(), entitlement2.getId()));
 
         assertThat(poolIdsForSourceEntitlements)
-            .isNotNull()
-            .hasSize(2)
             .containsExactlyInAnyOrderElementsOf(
                 List.of(pool1.getId(), pool2.getId()));
     }
 
     @Test
-    public void testListEntitlementIdsForPools() {
+    void listEntitlementIdsForPools() {
         Owner owner = this.createOwner();
 
         Consumer consumer1 = this.createConsumer(owner);
@@ -3860,14 +3829,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             List.of(pool1.getId(), pool2.getId()));
 
         assertThat(entitlementIdsForPools)
-            .isNotNull()
-            .hasSize(2)
             .containsExactlyInAnyOrderElementsOf(
                 List.of(entitlement1.getId(), entitlement2.getId()));
     }
 
     @Test
-    public void testPoolsFromBadSubs() {
+    void poolsFromBadSubs() {
         Owner owner = this.createOwner();
 
         Product product1 = this.createProduct();
@@ -3881,7 +3848,6 @@ public class PoolCuratorTest extends DatabaseTestFixture {
             List.of(pool1.getSubscriptionId()));
 
         assertThat(poolsFromBadSubs)
-            .isNotNull()
             .hasSize(2)
             .extracting(Pool::getId)
             .containsExactlyInAnyOrderElementsOf(List.of(pool2.getId(), pool3.getId()));
@@ -3889,7 +3855,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListEntitlementsForPoolInOrderByCreated() {
+    void listEntitlementsForPoolInOrderByCreated() {
         Owner owner = this.createOwner();
 
         Consumer consumer1 = this.createConsumer(owner);
@@ -3916,14 +3882,12 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<String> entitlementIds = this.poolCurator.retrieveOrderedEntitlementIdsOf(List.of(pool1, pool2));
 
         assertThat(entitlementIds)
-            .isNotNull()
-            .hasSize(4)
             .containsExactlyElementsOf(List.of(entitlement1.getId(), entitlement2.getId(),
                 entitlement3.getId(), entitlement4.getId()));
     }
 
     @Test
-    public void testListPoolsRestrictedToUsername() {
+    void listPoolsRestrictedToUsername() {
         Owner owner = this.createOwner();
 
         Product product1 = this.createProduct();
@@ -3936,14 +3900,13 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> pools = this.poolCurator.listPoolsRestrictedToUser("username");
 
         assertThat(pools)
-            .isNotNull()
             .hasSize(2)
             .extracting(Pool::getId)
             .containsExactlyInAnyOrderElementsOf(List.of(pool1.getId(), pool2.getId()));
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithNullQualifier() {
+    void listAvailableEntitlementPoolsWithNullQualifier() {
         Page<List<Pool>> actual = poolCurator.listAvailableEntitlementPools(null);
 
         assertThat(actual.getPageData())
@@ -3951,7 +3914,7 @@ public class PoolCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListAvailableEntitlementPoolsWithConflictingOwners() {
+    void listAvailableEntitlementPoolsWithConflictingOwners() {
         Owner owner2 = createOwner();
         owner2 = ownerCurator.create(owner2);
 
@@ -3968,26 +3931,24 @@ public class PoolCuratorTest extends DatabaseTestFixture {
 
 
     @Test
-    public void testGetOwnerSubPoolsForStackIdWithNullOwner() {
+    void getOwnerSubPoolsForStackIdWithNullOwner() {
         List<Pool> actual = poolCurator.getOwnerSubPoolsForStackId(null, TestUtil.randomString());
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetOwnerSubPoolsForStackIdWithInvalidStackId(String stackId) {
+    void getOwnerSubPoolsForStackIdWithInvalidStackId(String stackId) {
         List<Pool> actual = poolCurator.getOwnerSubPoolsForStackId(owner, stackId);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetOwnerSubPoolsForStackIdWithPrincipal() {
+    void getOwnerSubPoolsForStackIdWithPrincipal() {
         User user = new User(TestUtil.randomString(), TestUtil.randomString());
         Set<Permission> perms = new HashSet<>();
         perms.add(new OwnerPermission(owner, Access.ALL));
@@ -4013,12 +3974,11 @@ public class PoolCuratorTest extends DatabaseTestFixture {
         List<Pool> actual = poolCurator.getOwnerSubPoolsForStackId(owner2, stackId);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetOwnerSubPoolsForStackId() {
+    void getOwnerSubPoolsForStackId() {
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
 

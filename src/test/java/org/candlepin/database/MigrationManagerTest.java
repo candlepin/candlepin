@@ -14,7 +14,7 @@
  */
 package org.candlepin.database;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
@@ -47,7 +47,7 @@ import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class MigrationManagerTest {
+class MigrationManagerTest {
     @Mock
     private LiquibaseConnectionGenerator connectionGenerator;
 
@@ -57,7 +57,7 @@ public class MigrationManagerTest {
     private DevConfig config;
 
     @BeforeEach
-    public void beforeEach() throws Exception {
+    void beforeEach() throws Exception {
         this.config = TestConfig.defaults();
 
         doReturn(this.database).when(this.connectionGenerator).getDatabase();
@@ -75,19 +75,19 @@ public class MigrationManagerTest {
     }
 
     @Test
-    public void testMigrateWithUnknownMigrationLevel() throws Exception {
+    void migrateWithUnknownMigrationLevel() throws Exception {
         config.setProperty(ConfigProperties.DB_MANAGE_ON_START, TestUtil.randomString());
 
         MigrationManager migrationManager = this.buildMigrationManager();
 
-        assertThrows(RuntimeException.class, () -> migrationManager.migrate());
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> migrationManager.migrate());
 
         // verify we never even open a connection that has to be closed later
         verify(this.connectionGenerator, never()).getDatabase();
     }
 
     @Test
-    public void testMigrateWithNoneMigrationLevel() throws Exception {
+    void migrateWithNoneMigrationLevel() throws Exception {
         config.setProperty(ConfigProperties.DB_MANAGE_ON_START, MigrationManagementLevel.NONE.toString());
 
         MigrationManager migrationManager = spy(this.buildMigrationManager());
@@ -102,7 +102,7 @@ public class MigrationManagerTest {
     }
 
     @Test
-    public void testMigrateWithReportMigrationLevel() throws Exception {
+    void migrateWithReportMigrationLevel() throws Exception {
         config.setProperty(ConfigProperties.DB_MANAGE_ON_START, MigrationManagementLevel.REPORT.toString());
 
         MigrationManager migrationManager = spy(this.buildMigrationManager());
@@ -121,7 +121,7 @@ public class MigrationManagerTest {
     }
 
     @Test
-    public void testMigrateWithHaltMigrationLevel() throws Exception {
+    void migrateWithHaltMigrationLevel() throws Exception {
         config.setProperty(ConfigProperties.DB_MANAGE_ON_START, MigrationManagementLevel.HALT.toString());
 
         MigrationManager migrationManager = spy(this.buildMigrationManager());
@@ -129,7 +129,7 @@ public class MigrationManagerTest {
             .when(migrationManager)
             .getUnrunChangeSets(any(Database.class));
 
-        assertThrows(RuntimeException.class, () -> migrationManager.migrate());
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> migrationManager.migrate());
 
         // Verify we only open a single connection and closed it properly
         verify(this.connectionGenerator, times(1)).getDatabase();
@@ -137,7 +137,7 @@ public class MigrationManagerTest {
     }
 
     @Test
-    public void testMigrateWithManageMigrationLevelAndNoUnrunChanges() throws Exception {
+    void migrateWithManageMigrationLevelAndNoUnrunChanges() throws Exception {
         config.setProperty(ConfigProperties.DB_MANAGE_ON_START, MigrationManagementLevel.MANAGE.toString());
 
         MigrationManager migrationManager = spy(this.buildMigrationManager());
@@ -159,7 +159,7 @@ public class MigrationManagerTest {
     }
 
     @Test
-    public void testMigrateWithManageMigrationLevelAndUnrunChanges() throws Exception {
+    void migrateWithManageMigrationLevelAndUnrunChanges() throws Exception {
         config.setProperty(ConfigProperties.DB_MANAGE_ON_START, MigrationManagementLevel.MANAGE.toString());
 
         MigrationManager migrationManager = spy(this.buildMigrationManager());

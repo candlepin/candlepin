@@ -14,7 +14,7 @@
  */
 package org.candlepin.hostedtest;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.TestingModules;
 import org.candlepin.auth.CloudRegistrationData;
@@ -33,14 +33,13 @@ import org.junit.jupiter.api.Test;
 import org.xnap.commons.i18n.I18n;
 
 
-
-public class HostedTestCloudRegistrationAdapterTest {
+class HostedTestCloudRegistrationAdapterTest {
 
     CloudRegistrationAdapter adapter;
     I18n i18n;
 
     @BeforeEach
-    public void init() {
+    void init() {
         Injector injector = Guice.createInjector(
             new TestingModules.ServletEnvironmentModule());
         i18n = injector.getInstance(I18n.class);
@@ -49,21 +48,18 @@ public class HostedTestCloudRegistrationAdapterTest {
     }
 
     @Test
-    public void testResolveCloudRegistrationData() {
+    void resolveCloudRegistrationData() {
         CloudRegistrationInfo nullInfo = null;
-        assertThrows(CloudRegistrationMalformedDataException.class,
-            () -> adapter.resolveCloudRegistrationData(nullInfo));
+        assertThatExceptionOfType(CloudRegistrationMalformedDataException.class).isThrownBy(() -> adapter.resolveCloudRegistrationData(nullInfo));
 
         CloudRegistrationInfo nullMeta = new CloudRegistrationData();
-        assertThrows(CloudRegistrationMalformedDataException.class,
-            () -> adapter.resolveCloudRegistrationData(nullMeta));
+        assertThatExceptionOfType(CloudRegistrationMalformedDataException.class).isThrownBy(() -> adapter.resolveCloudRegistrationData(nullMeta));
     }
 
     @Test
-    public void testRejectsUnknownCloudOrganization() {
+    void rejectsUnknownCloudOrganization() {
         CloudRegistrationData data = new CloudRegistrationData();
         data.setMetadata("unknown-org");
-        assertThrows(CloudRegistrationAuthorizationException.class,
-            () -> this.adapter.resolveCloudRegistrationData(data));
+        assertThatExceptionOfType(CloudRegistrationAuthorizationException.class).isThrownBy(() -> this.adapter.resolveCloudRegistrationData(data));
     }
 }

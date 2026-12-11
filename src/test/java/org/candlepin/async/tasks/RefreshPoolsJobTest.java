@@ -14,9 +14,8 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -46,7 +45,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 
 @ExtendWith(MockitoExtension.class)
-public class RefreshPoolsJobTest {
+class RefreshPoolsJobTest {
 
     @Mock protected OwnerCurator ownerCurator;
     @Mock protected RefresherFactory refresherFactory;
@@ -68,28 +67,28 @@ public class RefreshPoolsJobTest {
     }
 
     @Test
-    public void testJobConfigSetOwner() {
+    void jobConfigSetOwner() {
         Owner owner = this.createTestOwner("owner_key", "log_level");
 
         JobConfig config = RefreshPoolsJob.createJobConfig()
             .setOwner(owner);
 
-        assertEquals(owner, config.getContextOwner());
+        assertThat(config.getContextOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void testJobConfigSetLazyRegeneration() {
+    void jobConfigSetLazyRegeneration() {
         JobConfig config = RefreshPoolsJob.createJobConfig()
             .setLazyRegeneration(true);
 
         JobArguments args = config.getJobArguments();
 
-        assertTrue(args.containsKey(RefreshPoolsJob.LAZY_REGEN));
-        assertEquals(true, args.getAsBoolean(RefreshPoolsJob.LAZY_REGEN));
+        assertThat(args.containsKey(RefreshPoolsJob.LAZY_REGEN)).isTrue();
+        assertThat(args.getAsBoolean(RefreshPoolsJob.LAZY_REGEN)).isTrue();
     }
 
     @Test
-    public void testValidate() throws JobConfigValidationException {
+    void validate() throws Exception {
         Owner owner = this.createTestOwner("owner_key", "log_level");
 
         JobConfig config = RefreshPoolsJob.createJobConfig()
@@ -100,25 +99,25 @@ public class RefreshPoolsJobTest {
     }
 
     @Test
-    public void testValidateNoOwner() {
+    void validateNoOwner() {
         JobConfig config = RefreshPoolsJob.createJobConfig()
             .setLazyRegeneration(true);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void testValidateNoLazyRegeneration() {
+    void validateNoLazyRegeneration() {
         Owner owner = this.createTestOwner("owner_key", "log_level");
 
         JobConfig config = RefreshPoolsJob.createJobConfig()
             .setOwner(owner);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void ensureJobSuccess() throws Exception {
+    void ensureJobSuccess() throws Exception {
         Owner owner = createTestOwner("my-test-owner", "test-log-level");
         owner.setDisplayName("my-test-owner-displayname");
         JobConfig jobConfig = RefreshPoolsJob.createJobConfig()
@@ -143,11 +142,11 @@ public class RefreshPoolsJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals("Pools refreshed for owner: my-test-owner-displayname", result);
+        assertThat(result).isEqualTo("Pools refreshed for owner: my-test-owner-displayname");
     }
 
     @Test
-    public void ensureJobFailure() {
+    void ensureJobFailure() {
         Owner owner = createTestOwner("my-test-owner", "test-log-level");
 
         JobConfig jobConfig = RefreshPoolsJob.createJobConfig()
@@ -166,12 +165,12 @@ public class RefreshPoolsJobTest {
         doReturn(refresher).when(refresher).setLazyCertificateRegeneration(anyBoolean());
         doThrow(new RuntimeException("something went wrong with refresh")).when(refresher).run();
 
-        Exception e = assertThrows(JobExecutionException.class, () -> job.execute(context));
-        assertEquals("something went wrong with refresh", e.getMessage());
+        Exception e = assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context)).actual();
+        assertThat(e.getMessage()).isEqualTo("something went wrong with refresh");
     }
 
     @Test
-    public void ensureJobExceptionThrownIfOwnerNotFound() {
+    void ensureJobExceptionThrownIfOwnerNotFound() {
         Owner owner = createTestOwner("my-test-owner", "test-log-level");
 
         JobConfig jobConfig = RefreshPoolsJob.createJobConfig()
@@ -186,7 +185,7 @@ public class RefreshPoolsJobTest {
 
         doReturn(null).when(ownerCurator).getByKey("my-test-owner");
 
-        Exception e = assertThrows(JobExecutionException.class, () -> job.execute(context));
-        assertEquals("Nothing to do; owner no longer exists: " + owner.getKey(), e.getMessage());
+        Exception e = assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(context)).actual();
+        assertThat(e.getMessage()).isEqualTo("Nothing to do; owner no longer exists: " + owner.getKey());
     }
 }

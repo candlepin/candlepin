@@ -50,7 +50,7 @@ import java.util.List;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ArtemisMessageSourceTest {
+class ArtemisMessageSourceTest {
 
     @Mock
     private ClientSessionFactory clientSessionFactory;
@@ -59,13 +59,13 @@ public class ArtemisMessageSourceTest {
     private ObjectMapper objectMapper;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.sessionFactory = createConnection();
         this.objectMapper = ObjectMapperFactory.getObjectMapper();
     }
 
     @Test
-    public void eventSourceDoesNotConnectEventReceiversUntilNotifiedConnectionEstablished() throws Exception {
+    void eventSourceDoesNotConnectEventReceiversUntilNotifiedConnectionEstablished() throws Exception {
         ActiveMQSessionFactory connection = createConnection();
 
         List<MessageReceiver> messageReceivers = new LinkedList<>();
@@ -94,7 +94,7 @@ public class ArtemisMessageSourceTest {
     }
 
     @Test
-    public void shouldStopAndCloseSessionsOnShutdown() throws Exception {
+    void shouldStopAndCloseSessionsOnShutdown() throws Exception {
         ClientSession session1 = mock(ClientSession.class);
         ClientSession session2 = mock(ClientSession.class);
 
@@ -118,7 +118,7 @@ public class ArtemisMessageSourceTest {
     }
 
     @Test
-    public void shouldStopAndCloseSessionOnShutdownWhenExceptionThrownOnStop() throws Exception {
+    void shouldStopAndCloseSessionOnShutdownWhenExceptionThrownOnStop() throws Exception {
         ClientSession session = mock(ClientSession.class);
 
         when(clientSessionFactory.createSession()).thenReturn(session);
@@ -136,7 +136,7 @@ public class ArtemisMessageSourceTest {
     }
 
     @Test
-    public void shouldStopAndCloseSessionOnShutdownWhenExceptionThrownOnClose() throws Exception {
+    void shouldStopAndCloseSessionOnShutdownWhenExceptionThrownOnClose() throws Exception {
         ClientSession session = mock(ClientSession.class);
 
         when(clientSessionFactory.createSession()).thenReturn(session);

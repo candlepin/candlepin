@@ -23,8 +23,6 @@ import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThat
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.ActivationKeyDTO;
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -104,14 +102,14 @@ import java.util.stream.IntStream;
 
 
 @SpecTest
-public class OwnerResourceSpecTest {
+class OwnerResourceSpecTest {
 
     private static ApiClient admin;
     private static OwnerClient owners;
     private static OwnerProductApi ownerProducts;
 
     @BeforeAll
-    public static void setUp() {
+    static void setUp() {
         admin = ApiClients.admin();
         owners = admin.owners();
         ownerProducts = admin.ownerProducts();
@@ -122,7 +120,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateOwner() {
+    void shouldCreateOwner() {
         OwnerDTO ownerDTO = Owners.random();
         OwnerDTO actual = owners.createOwner(ownerDTO);
 
@@ -136,7 +134,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateScaOwner() {
+    void shouldCreateScaOwner() {
         OwnerDTO ownerDTO = Owners.randomSca();
         OwnerDTO actual = owners.createOwner(ownerDTO);
 
@@ -150,7 +148,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateAnonymousOwner() {
+    void shouldCreateAnonymousOwner() {
         OwnerDTO expectedOwner = Owners.random();
         expectedOwner.anonymous(true);
         owners.createOwner(expectedOwner);
@@ -162,7 +160,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateClaimedOwner() {
+    void shouldCreateClaimedOwner() {
         OwnerDTO expectedOwner = Owners.random();
         expectedOwner.claimed(true);
         expectedOwner = owners.createOwner(expectedOwner);
@@ -174,7 +172,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingOwners() {
+    void shouldPopulateGeneratedFieldsWhenCreatingOwners() {
         OffsetDateTime init = OffsetDateTime.now()
             .truncatedTo(ChronoUnit.SECONDS);
 
@@ -183,7 +181,6 @@ public class OwnerResourceSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -199,7 +196,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldUpdateGeneratedFieldsWhenUpdatingOwners() throws Exception {
+    void shouldUpdateGeneratedFieldsWhenUpdatingOwners() throws Exception {
         OwnerDTO entity = this.owners.createOwner(Owners.random());
 
         Thread.sleep(1100);
@@ -225,7 +222,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingOwnerPools() {
+    void shouldPopulateGeneratedFieldsWhenCreatingOwnerPools() {
         OwnerDTO owner = this.owners.createOwner(Owners.random());
         ProductDTO product = this.createProduct(owner);
 
@@ -237,7 +234,6 @@ public class OwnerResourceSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -256,7 +252,7 @@ public class OwnerResourceSpecTest {
     // fetch the results, a new transaction has started and the previous one has been committed. But we're
     // leaving this here for the sake of completion
     @Test
-    public void shouldUpdateGeneratedFieldsWhenUpdatingOwnerPools() throws Exception {
+    void shouldUpdateGeneratedFieldsWhenUpdatingOwnerPools() throws Exception {
         OwnerDTO owner = this.owners.createOwner(Owners.random());
         ProductDTO product = this.createProduct(owner);
         PoolDTO entity = this.owners.createPool(owner.getKey(), Pools.random(product));
@@ -286,7 +282,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRetrieveOnlyConsumerTypesForOwner() {
+    void shouldRetrieveOnlyConsumerTypesForOwner() {
         OwnerDTO newOwner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, newOwner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -299,7 +295,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRetrieveOwnerContentAccess() {
+    void shouldRetrieveOwnerContentAccess() {
         OwnerDTO newOwner = owners.createOwner(Owners.random());
         ContentAccessDTO ownerContentAccess = owners.getOwnerContentAccess(newOwner.getKey());
 
@@ -308,7 +304,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRetrieveOnlyOwnersConsumers() {
+    void shouldRetrieveOnlyOwnersConsumers() {
         OwnerDTO testOwner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, testOwner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -321,7 +317,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRetrieveConsumersServiceLevels() {
+    void shouldRetrieveConsumersServiceLevels() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, owner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -341,7 +337,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRetrieveOnlyConsumersServiceLevels() {
+    void shouldRetrieveOnlyConsumersServiceLevels() {
         OwnerDTO testOwner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, testOwner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -354,7 +350,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnerWithParent() {
+    void shouldAllowOwnerWithParent() {
         OwnerDTO parentOwner = owners.createOwner(Owners.random());
         OwnerDTO ownerWithParent = Owners.random()
             .parentOwner(Owners.toNested(parentOwner));
@@ -365,7 +361,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldFailToCreateOwnerWithInvalidParent() {
+    void shouldFailToCreateOwnerWithInvalidParent() {
         OwnerDTO ownerDTO = Owners.random()
             .parentOwner(Owners.toNested(Owners.random()));
 
@@ -373,7 +369,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldListOwnersPools() {
+    void shouldListOwnersPools() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO product = createProduct(owner);
         owners.createPool(owner.getKey(), Pools.random(product));
@@ -386,7 +382,7 @@ public class OwnerResourceSpecTest {
 
     @Nested
     @TestInstance(Lifecycle.PER_CLASS)
-    public class ListOwnerPoolsPagingTests {
+    class ListOwnerPoolsPagingTests {
         private OwnerDTO owner;
         private String ownerKey;
 
@@ -398,7 +394,7 @@ public class OwnerResourceSpecTest {
             "quantity", Comparator.comparing(PoolDTO::getQuantity));
 
         @BeforeAll
-        public void setup() {
+        void setup() {
             owner = owners.createOwner(Owners.randomSca());
             ownerKey = owner.getKey();
 
@@ -414,7 +410,7 @@ public class OwnerResourceSpecTest {
         }
 
         @Test
-        public void shouldPageOwnersPools() {
+        void shouldPageOwnersPools() {
             int pageSize = 5;
             List<String> actualPoolsIds = new ArrayList<>();
             for (int pageIndex = 1; pageIndex * pageSize <= numberOfPools; pageIndex++) {
@@ -436,7 +432,7 @@ public class OwnerResourceSpecTest {
         }
 
         @Test
-        public void shouldPageOwnersPoolsWithOrderByNotSpecified() {
+        void shouldPageOwnersPoolsWithOrderByNotSpecified() {
             int pageSize = 5;
             List<String> actualPoolsIds = new ArrayList<>();
             for (int pageIndex = 1; pageIndex * pageSize <= numberOfPools; pageIndex++) {
@@ -458,7 +454,7 @@ public class OwnerResourceSpecTest {
         }
 
         @Test
-        public void shouldPageOwnersPoolsInDescendingOrderWithOrderNotSpecified() {
+        void shouldPageOwnersPoolsInDescendingOrderWithOrderNotSpecified() {
             int pageSize = 5;
             List<String> actualPoolsIds = new ArrayList<>();
             for (int pageIndex = 1; pageIndex * pageSize <= numberOfPools; pageIndex++) {
@@ -482,7 +478,7 @@ public class OwnerResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPage(int page) {
+        void shouldFailWithInvalidPage(int page) {
             Paging paging = new Paging(page, 5, "id", "asc");
 
             assertBadRequest(() -> owners.listOwnerPools(ownerKey, paging));
@@ -490,21 +486,21 @@ public class OwnerResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPageSize(int pageSize) {
+        void shouldFailWithInvalidPageSize(int pageSize) {
             Paging paging = new Paging(1, pageSize, "id", "asc");
 
             assertBadRequest(() -> owners.listOwnerPools(ownerKey, paging));
         }
 
         @Test
-        public void shouldFailWithInvalidOrderByField() {
+        void shouldFailWithInvalidOrderByField() {
             Paging paging = new Paging(1, numberOfPools, StringUtil.random(""), "asc");
 
             assertBadRequest(() -> owners.listOwnerPools(ownerKey, paging));
         }
 
         @Test
-        public void shouldFailWithInvalidOrderDirection() {
+        void shouldFailWithInvalidOrderDirection() {
             Paging paging = new Paging(1, numberOfPools, "id", StringUtil.random(""));
 
             assertBadRequest(() -> owners.listOwnerPools(ownerKey, paging));
@@ -512,7 +508,7 @@ public class OwnerResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "quantity" })
-        public void shouldOrderInAscendingOrder(String field) {
+        void shouldOrderInAscendingOrder(String field) {
             List<String> expectedPoolIds = pools.stream()
                 .sorted(comparatorMap.get(field))
                 .map(PoolDTO::getId)
@@ -529,7 +525,7 @@ public class OwnerResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "quantity" })
-        public void shouldOrderInDescendingOrder(String field) {
+        void shouldOrderInDescendingOrder(String field) {
             List<String> expectedPoolIds = pools.stream()
                 .sorted(comparatorMap.get(field).reversed())
                 .map(PoolDTO::getId)
@@ -545,7 +541,7 @@ public class OwnerResourceSpecTest {
         }
 
         @Test
-        public void shouldLetOwnersListPoolsPagedForConsumer() {
+        void shouldLetOwnersListPoolsPagedForConsumer() {
             UserDTO user = UserUtil.createUser(admin, owner);
             ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
             ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -563,8 +559,6 @@ public class OwnerResourceSpecTest {
                 .collect(Collectors.toList());
 
             assertThat(actualPage1)
-                .isNotNull()
-                .hasSize(10)
                 .containsExactlyElementsOf(expectedPoolIds.subList(0, 10));
 
             // Get page 2, per bz 1038273
@@ -576,14 +570,12 @@ public class OwnerResourceSpecTest {
                 .collect(Collectors.toList());
 
             assertThat(actualPage2)
-                .isNotNull()
-                .hasSize(10)
                 .containsExactlyElementsOf(expectedPoolIds.subList(10, 20));
         }
     }
 
     @Test
-    public void shouldAllowOwnerToUpdateSubscription() {
+    void shouldAllowOwnerToUpdateSubscription() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO product = createProduct(owner);
         PoolDTO pool = owners.createPool(owner.getKey(), Pools.random(product));
@@ -598,7 +590,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateOwnerDuringRefresh() {
+    void shouldCreateOwnerDuringRefresh() {
         String ownerKey = StringUtil.random("owner");
         owners.refreshPools(ownerKey, true);
 
@@ -611,13 +603,13 @@ public class OwnerResourceSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldRefreshUpdatesOwners() {
+    void shouldRefreshUpdatesOwners() {
         OffsetDateTime now = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS);
         String ownerKey = StringUtil.random("owner");
 
         AsyncJobStatusDTO refreshJob = owners.refreshPools(ownerKey, true);
         refreshJob = admin.jobs().waitForJob(refreshJob);
-        assertEquals("FINISHED", refreshJob.getState());
+        assertThat(refreshJob.getState()).isEqualTo("FINISHED");
 
         OwnerDTO createdOwner = owners.getOwner(ownerKey);
         assertThat(createdOwner.getLastRefreshed())
@@ -625,7 +617,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowOnlySuperAdminToRefresh() {
+    void shouldAllowOnlySuperAdminToRefresh() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO readOnlyUser = UserUtil.createReadOnlyUser(admin, owner);
         UserDTO readWriteUser = UserUtil.createUser(admin, owner);
@@ -646,7 +638,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldForbidReadOnlyClientToRegister() {
+    void shouldForbidReadOnlyClientToRegister() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO readOnlyUser = UserUtil.createReadOnlyUser(admin, owner);
         UserDTO readWriteUser = UserUtil.createUser(admin, owner);
@@ -660,7 +652,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotRegisterForPrincipalOwner() {
+    void shouldNotRegisterForPrincipalOwner() {
         OwnerDTO owner1 = owners.createOwner(Owners.random());
         OwnerDTO owner2 = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createReadOnlyUser(admin, owner1);
@@ -670,7 +662,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotUpdateOwnerKey() {
+    void shouldNotUpdateOwnerKey() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         String originalKey = owner.getKey();
         String newKey = StringUtil.random("owner");
@@ -684,7 +676,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldUpdateParentOwner() {
+    void shouldUpdateParentOwner() {
         OwnerDTO parent1 = owners.createOwner(Owners.random());
         OwnerDTO parent2 = owners.createOwner(Owners.random());
         OwnerDTO owner = owners.createOwner(Owners.random().parentOwner(Owners.toNested(parent1)));
@@ -698,7 +690,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowOnlyDefaultServiceLevelToUpdate() {
+    void shouldAllowOnlyDefaultServiceLevelToUpdate() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO product = createProduct(owner,
             ProductAttributes.SupportLevel.withValue("VIP"));
@@ -715,7 +707,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnerToUpdateDefaultServiceLevel() {
+    void shouldAllowOwnerToUpdateDefaultServiceLevel() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         assertThat(owner.getDefaultServiceLevel()).isNull();
         ProductDTO product1 = createProduct(owner,
@@ -749,7 +741,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRegenOrgEntitlementsWhenContentPrefixChanges() {
+    void shouldRegenOrgEntitlementsWhenContentPrefixChanges() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
@@ -764,11 +756,10 @@ public class OwnerResourceSpecTest {
         // Fetch the cert for the consumer so we can check if it's been regenerated later
         List<CertificateDTO> initCerts = adminClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(initCerts)
-            .isNotNull()
             .hasSize(1);
 
         CertificateDTO initCert = initCerts.get(0);
-        assertNotNull(initCert);
+        assertThat(initCert).isNotNull();
 
         // Update the content prefix on the org, which should trigger a regen of the cert when we
         // fetch it later
@@ -779,7 +770,6 @@ public class OwnerResourceSpecTest {
         // indicating it was regenerated.
         List<CertificateDTO> regenCerts = adminClient.consumers().fetchCertificates(consumer.getUuid());
         assertThat(regenCerts)
-            .isNotNull()
             .hasSize(1);
 
         CertificateDTO regenCert = regenCerts.get(0);
@@ -790,19 +780,19 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRaiseNotFoundForUnknownOwner() {
+    void shouldRaiseNotFoundForUnknownOwner() {
         assertNotFound(() -> owners.getOwner("unknown_owner"));
     }
 
     @Test
-    public void shouldAllowUnicodeOwners() {
+    void shouldAllowUnicodeOwners() {
         OwnerDTO createdOwner = owners
             .createOwner(Owners.random().key(StringUtil.random("Ακμή корпорация")));
         assertThat(createdOwner).isNotNull();
     }
 
     @Test
-    public void shouldShowServiceLevels() {
+    void shouldShowServiceLevels() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         assertThat(owner.getDefaultServiceLevel()).isNull();
         ProductDTO product1 = createProduct(owner,
@@ -821,7 +811,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldExemptServiceLevelFiltering() {
+    void shouldExemptServiceLevelFiltering() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, owner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -851,7 +841,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnCalculatedAttributes() {
+    void shouldReturnCalculatedAttributes() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO product = createProduct(owner, ProductAttributes.SupportLevel.withValue("VIP"));
         owners.createPool(owner.getKey(), Pools.random(product));
@@ -866,7 +856,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowCustomFloatingPools() {
+    void shouldAllowCustomFloatingPools() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO provided1 = createProduct(owner);
         ProductDTO provided2 = createProduct(owner);
@@ -897,7 +887,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldListOwnerPoolsAndIgnoreWarnings() {
+    void shouldListOwnerPoolsAndIgnoreWarnings() {
         OwnerDTO owner = owners.createOwner(Owners.random());
 
         // Create a consumer that has more cores than the product allows. This will generate a warning and
@@ -922,9 +912,9 @@ public class OwnerResourceSpecTest {
             .returns(expected.getId(), PoolDTO::getId);
     }
 
-    @Test
     // BZ 988549
-    public void shouldNotDoubleBindWhenHealingOrg() {
+    @Test
+    void shouldNotDoubleBindWhenHealingOrg() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO product = createProduct(owner,
             ProductAttributes.Usage.withValue("Development"),
@@ -946,22 +936,22 @@ public class OwnerResourceSpecTest {
 
         AsyncJobStatusDTO healJob1 = userClient.owners().healEntire(owner.getKey());
         healJob1 = userClient.jobs().waitForJob(healJob1);
-        assertEquals("FINISHED", healJob1.getState());
+        assertThat(healJob1.getState()).isEqualTo("FINISHED");
 
         ConsumerDTO updatedConsumer = admin.consumers().getConsumer(consumer.getUuid());
-        assertThat(updatedConsumer.getEntitlementCount()).isEqualTo(1);
+        assertThat(updatedConsumer.getEntitlementCount()).isOne();
 
         owners.createPool(owner.getKey(), Pools.random(product));
         AsyncJobStatusDTO healJob2 = userClient.owners().healEntire(owner.getKey());
         healJob2 = userClient.jobs().waitForJob(healJob2);
-        assertEquals("FINISHED", healJob2.getState());
+        assertThat(healJob2.getState()).isEqualTo("FINISHED");
 
         ConsumerDTO updatedConsumer2 = admin.consumers().getConsumer(consumer.getUuid());
-        assertThat(updatedConsumer2.getEntitlementCount()).isEqualTo(1);
+        assertThat(updatedConsumer2.getEntitlementCount()).isOne();
     }
 
     @Test
-    public void shouldSetOrgDebug() {
+    void shouldSetOrgDebug() {
         OwnerDTO owner = owners.createOwner(Owners.random());
 
         owners.setLogLevel(owner.getKey(), null);
@@ -974,14 +964,14 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldNotSetBadLogLevel() {
+    void shouldNotSetBadLogLevel() {
         OwnerDTO owner = owners.createOwner(Owners.random());
 
         assertBadRequest(() -> owners.setLogLevel(owner.getKey(), "THISLEVELISBAD"));
     }
 
     @Test
-    public void shouldLookupByConsumerType() {
+    void shouldLookupByConsumerType() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, owner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -1024,7 +1014,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldUpdateAutoBindDisabled() {
+    void shouldUpdateAutoBindDisabled() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         assertThat(owner.getAutobindDisabled()).isFalse();
 
@@ -1040,7 +1030,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldIgnoreAutoBindDisabled() {
+    void shouldIgnoreAutoBindDisabled() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         assertThat(owner.getAutobindDisabled()).isFalse();
 
@@ -1052,7 +1042,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldListSystemPurposeAttributes() {
+    void shouldListSystemPurposeAttributes() {
         OwnerDTO owner = owners.createOwner(Owners.random());
         ProductDTO product1 = createProduct(owner,
             ProductAttributes.Usage.withValue("Development"),
@@ -1092,7 +1082,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldListsSystemPurposeAttributesOfItsConsumers() throws ApiException {
+    void shouldListsSystemPurposeAttributesOfItsConsumers() throws Exception {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, owner);
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
@@ -1123,7 +1113,7 @@ public class OwnerResourceSpecTest {
             .serviceType("test_service-type4"));
 
         SystemPurposeAttributesDTO attributes = userClient.owners().getConsumersSyspurpose(owner.getKey());
-        assertEquals(attributes.getOwner().getKey(), owner.getKey());
+        assertThat(owner.getKey()).isEqualTo(attributes.getOwner().getKey());
 
         assertThat(attributes.getSystemPurposeAttributes())
             .containsEntry("usage", Set.of("usage1", "usage2", "usage3", "usage4"))
@@ -1143,29 +1133,29 @@ public class OwnerResourceSpecTest {
 
         // Even though 2 consumers have both specified the 'common_role', output should be deduplicated
         // and only include one instance of each unique value.
-        assertEquals(attributes.getSystemPurposeAttributes().get("roles").size(), 1);
+        assertThat(attributes.getSystemPurposeAttributes().get("roles")).hasSize(1);
     }
 
     @Test
-    public void shouldAllowUserWithOwnerPoolsPermissionCanSeeSystemPurposeOfTheOwnerProducts()
-        throws ApiException {
+    void shouldAllowUserWithOwnerPoolsPermissionCanSeeSystemPurposeOfTheOwnerProducts()
+        throws Exception {
         OwnerDTO owner = owners.createOwner(Owners.random());
         UserDTO user = UserUtil.createWith(admin, Permissions.OWNER_POOLS.all(owner));
         ApiClient userClient = ApiClients.basic(user.getUsername(), user.getPassword());
 
         // Make sure we see the role
         List<RoleDTO> roles = userClient.users().getUserRoles(user.getUsername());
-        assertEquals(1, roles.size());
+        assertThat(roles).hasSize(1);
 
         // The user should have access to the owner's system purpose attributes (expecting this will not
         // return an error)
         SystemPurposeAttributesDTO attributes = userClient.owners().getSyspurpose(owner.getKey());
-        assertEquals(owner.getKey(), attributes.getOwner().getKey());
+        assertThat(attributes.getOwner().getKey()).isEqualTo(owner.getKey());
     }
 
     @Test
     @OnlyInHosted
-    public void shouldMigrateAllConsumersOfAnonymousOwnerToTargetOwner() {
+    void shouldMigrateAllConsumersOfAnonymousOwnerToTargetOwner() {
         String accountId = StringUtil.random("cloud-account-id-");
         String instanceId = StringUtil.random("cloud-instance-id-");
         String offerId = StringUtil.random("cloud-offer-");
@@ -1226,8 +1216,8 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldRevokeEntitlementsAndRemoveActivationKeyPoolsWithChangeToSCA()
-        throws InterruptedException {
+    void shouldRevokeEntitlementsAndRemoveActivationKeyPoolsWithChangeToSCA()
+        throws Exception {
         ApiClient admin = ApiClients.admin();
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
@@ -1296,28 +1286,23 @@ public class OwnerResourceSpecTest {
         });
 
         assertThat(admin.entitlements().listAllForConsumer(consumer1.getUuid()))
-            .isNotNull()
             .isEmpty();
 
         assertThat(admin.entitlements().listAllForConsumer(consumer2.getUuid()))
-            .isNotNull()
             .isEmpty();
 
         assertThat(admin.entitlements().listAllForConsumer(consumer3.getUuid()))
-            .isNotNull()
             .isEmpty();
 
         assertThat(admin.activationKeys().getActivationKeyPools(key1.getId()))
-            .isNotNull()
             .isEmpty();
 
         assertThat(admin.activationKeys().getActivationKeyPools(key2.getId()))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void listConsumersShouldRejectInaccessibleConsumerUuidFromAnotherOrg() {
+    void listConsumersShouldRejectInaccessibleConsumerUuidFromAnotherOrg() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerA = adminClient.owners().createOwner(Owners.random());
         OwnerDTO ownerB = adminClient.owners().createOwner(Owners.random());
@@ -1336,7 +1321,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void countConsumersShouldRejectInaccessibleConsumerUuidFromAnotherOrg() {
+    void countConsumersShouldRejectInaccessibleConsumerUuidFromAnotherOrg() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerA = adminClient.owners().createOwner(Owners.random());
         OwnerDTO ownerB = adminClient.owners().createOwner(Owners.random());
@@ -1352,7 +1337,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void listConsumersShouldRejectInaccessibleConsumerUuidMixedWithAccessibleOne() {
+    void listConsumersShouldRejectInaccessibleConsumerUuidMixedWithAccessibleOne() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerA = adminClient.owners().createOwner(Owners.random());
         OwnerDTO ownerB = adminClient.owners().createOwner(Owners.random());
@@ -1373,7 +1358,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void countConsumersShouldRejectInaccessibleConsumerUuidMixedWithAccessibleOne() {
+    void countConsumersShouldRejectInaccessibleConsumerUuidMixedWithAccessibleOne() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerA = adminClient.owners().createOwner(Owners.random());
         OwnerDTO ownerB = adminClient.owners().createOwner(Owners.random());
@@ -1392,7 +1377,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void listConsumersShouldNotRevealConsumerFromAnotherOrgToOrgScopedUser() {
+    void listConsumersShouldNotRevealConsumerFromAnotherOrgToOrgScopedUser() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerA = adminClient.owners().createOwner(Owners.random());
         OwnerDTO ownerB = adminClient.owners().createOwner(Owners.random());
@@ -1405,7 +1390,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void listConsumersShouldNotLeakForeignConsumerMixedWithAccessibleUuid() {
+    void listConsumersShouldNotLeakForeignConsumerMixedWithAccessibleUuid() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO ownerA = adminClient.owners().createOwner(Owners.random());
         OwnerDTO ownerB = adminClient.owners().createOwner(Owners.random());
@@ -1442,7 +1427,7 @@ public class OwnerResourceSpecTest {
     @Execution(ExecutionMode.SAME_THREAD)
     class GetPages {
         @Test
-        public void shouldListOwnersPagedAndSorted() {
+        void shouldListOwnersPagedAndSorted() {
             ApiClient adminClient = ApiClients.admin();
 
             // Ensure that there is data for this test.
@@ -1460,20 +1445,16 @@ public class OwnerResourceSpecTest {
 
             List<OwnerDTO> owners = adminClient.owners().listOwners(null, 1, 4, "asc", "created");
             assertThat(owners)
-                .isNotNull()
                 .hasSize(4);
-            assertThat(owners.get(0).getCreated().compareTo(owners.get(1).getCreated()))
-                .isNotPositive();
-            assertThat(owners.get(1).getCreated().compareTo(owners.get(2).getCreated()))
-                .isNotPositive();
-            assertThat(owners.get(2).getCreated().compareTo(owners.get(3).getCreated()))
-                .isNotPositive();
+            assertThat(owners.get(0).getCreated()).isLessThanOrEqualTo(owners.get(1).getCreated());
+            assertThat(owners.get(1).getCreated()).isLessThanOrEqualTo(owners.get(2).getCreated());
+            assertThat(owners.get(2).getCreated()).isLessThanOrEqualTo(owners.get(3).getCreated());
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithNullOrEmptyConsumerUuids(List<String> uuids) {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithNullOrEmptyConsumerUuids(List<String> uuids) {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1486,7 +1467,7 @@ public class OwnerResourceSpecTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithNullAndEmptyEnvIds(List<String> envIds) {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithNullAndEmptyEnvIds(List<String> envIds) {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1498,7 +1479,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowNotFoundWhenBulkSetConsumerEnvsWithUnknownOwnerKey() {
+    void shouldThrowNotFoundWhenBulkSetConsumerEnvsWithUnknownOwnerKey() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
         EnvironmentDTO targetEnv = admin.owners().createEnvironment(ownerKey, Environments.random()
@@ -1516,7 +1497,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithOwnerInEntitlementMode() {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithOwnerInEntitlementMode() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
         EnvironmentDTO targetEnv = admin.owners().createEnvironment(ownerKey, Environments.random()
@@ -1533,7 +1514,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithUnknownConsumerUuid() {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithUnknownConsumerUuid() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
         EnvironmentDTO targetEnv = admin.owners().createEnvironment(ownerKey, Environments.random()
@@ -1550,7 +1531,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithUnknownEnvironmentId() {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithUnknownEnvironmentId() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
         EnvironmentDTO targetEnv = admin.owners().createEnvironment(ownerKey, Environments.random()
@@ -1567,7 +1548,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithEnvironmentIdFromOtherOwner() {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithEnvironmentIdFromOtherOwner() {
         OwnerDTO owner1 = admin.owners().createOwner(Owners.randomSca());
         String owner1Key = owner1.getKey();
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(owner1));
@@ -1586,7 +1567,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldSetConsumerEnvironmentsWithDuplicateConsumerUuids() {
+    void shouldSetConsumerEnvironmentsWithDuplicateConsumerUuids() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(owner));
@@ -1607,7 +1588,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithDuplicateEnvironmentIds() {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithDuplicateEnvironmentIds() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
         ConsumerDTO consumer = admin.consumers().createConsumer(Consumers.random(owner));
@@ -1622,7 +1603,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithConsumerFromOtherOwner() {
+    void shouldThrowBadRequestWhenBulkSetConsumerEnvsWithConsumerFromOtherOwner() {
         OwnerDTO owner1 = admin.owners().createOwner(Owners.randomSca());
         String owner1Key = owner1.getKey();
         EnvironmentDTO env1 = admin.owners().createEnvironment(owner1Key, Environments.random()
@@ -1645,7 +1626,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldSetConsumerEnvironmentsWithConsumerWithDifferentEnvironment() {
+    void shouldSetConsumerEnvironmentsWithConsumerWithDifferentEnvironment() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1671,13 +1652,11 @@ public class OwnerResourceSpecTest {
         assertThat(actual)
             .isNotNull()
             .extracting(ConsumerDTO::getEnvironments, as(collection(EnvironmentDTO.class)))
-            .isNotNull()
-            .hasSize(2)
             .containsExactly(targetEnv1, targetEnv2);
     }
 
     @Test
-    public void shouldSetConsumerEnvironmentsWithConsumerWithMissingEnvironment() {
+    void shouldSetConsumerEnvironmentsWithConsumerWithMissingEnvironment() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1700,13 +1679,11 @@ public class OwnerResourceSpecTest {
         assertThat(actual)
             .isNotNull()
             .extracting(ConsumerDTO::getEnvironments, as(collection(EnvironmentDTO.class)))
-            .isNotNull()
-            .hasSize(2)
             .containsExactly(targetEnv1, targetEnv2);
     }
 
     @Test
-    public void shouldSetConsumerEnvironmentsWithConsumerWithWrongPriority() {
+    void shouldSetConsumerEnvironmentsWithConsumerWithWrongPriority() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1729,13 +1706,11 @@ public class OwnerResourceSpecTest {
         assertThat(actual)
             .isNotNull()
             .extracting(ConsumerDTO::getEnvironments, as(collection(EnvironmentDTO.class)))
-            .isNotNull()
-            .hasSize(2)
             .containsExactly(targetEnv1, targetEnv2);
     }
 
     @Test
-    public void shouldSetConsumerEnvironmentsWithConsumerAlreadyExactlyInEnvironments() {
+    void shouldSetConsumerEnvironmentsWithConsumerAlreadyExactlyInEnvironments() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1758,13 +1733,11 @@ public class OwnerResourceSpecTest {
         assertThat(actual)
             .isNotNull()
             .extracting(ConsumerDTO::getEnvironments, as(collection(EnvironmentDTO.class)))
-            .isNotNull()
-            .hasSize(2)
             .containsExactly(targetEnv1, targetEnv2);
     }
 
     @Test
-    public void shouldRemoveConsumersFromAllEnvironmentsWithEmptyEnvList() {
+    void shouldRemoveConsumersFromAllEnvironmentsWithEmptyEnvList() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1805,7 +1778,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldSetConsumerEnvironmentsWithMultipleConsumers() {
+    void shouldSetConsumerEnvironmentsWithMultipleConsumers() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1836,21 +1809,17 @@ public class OwnerResourceSpecTest {
         assertThat(actual)
             .isNotNull()
             .extracting(ConsumerDTO::getEnvironments, as(collection(EnvironmentDTO.class)))
-            .isNotNull()
-            .hasSize(2)
             .containsExactly(targetEnv1, targetEnv2);
 
         actual = admin.consumers().getConsumer(consumer2.getUuid());
         assertThat(actual)
             .isNotNull()
             .extracting(ConsumerDTO::getEnvironments, as(collection(EnvironmentDTO.class)))
-            .isNotNull()
-            .hasSize(2)
             .containsExactly(targetEnv1, targetEnv2);
     }
 
     @Test
-    public void shouldUpdateContentAccessCertificateWhenSettingConsumerEnvironments() {
+    void shouldUpdateContentAccessCertificateWhenSettingConsumerEnvironments() {
         OwnerDTO owner = admin.owners().createOwner(Owners.randomSca());
         String ownerKey = owner.getKey();
 
@@ -1910,7 +1879,7 @@ public class OwnerResourceSpecTest {
     }
 
     @Test
-    public void shouldImportManifestUsingOAuthClient() throws Exception {
+    void shouldImportManifestUsingOAuthClient() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         ApiClient oauthClient = ApiClients.oauth(OAuthUtil.CONSUMER_KEY, OAuthUtil.CONSUMER_SECRET);
 

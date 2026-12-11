@@ -26,17 +26,17 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class TestPrincipalProviderTest {
+class TestPrincipalProviderTest {
 
     private final TestPrincipalProvider provider = new TestPrincipalProvider();
 
     @AfterEach
-    public void cleanup() {
+    void cleanup() {
         TestPrincipalProvider.clearPrincipal();
     }
 
     @Test
-    public void testGetReturnsDefaultPrincipalWhenNoneSet() {
+    void getReturnsDefaultPrincipalWhenNoneSet() {
         Principal principal = this.provider.get();
 
         assertThat(principal.getName())
@@ -44,7 +44,7 @@ public class TestPrincipalProviderTest {
     }
 
     @Test
-    public void testSetPrincipalThenGetReturnsSamePrincipalOnSameThread() {
+    void setPrincipalThenGetReturnsSamePrincipalOnSameThread() {
         Principal principal = new UserPrincipal("thread-main-owner", List.of(), false);
 
         TestPrincipalProvider.setPrincipal(principal);
@@ -54,7 +54,7 @@ public class TestPrincipalProviderTest {
     }
 
     @Test
-    public void testClearPrincipalResetsToDefault() {
+    void clearPrincipalResetsToDefault() {
         Principal principal = new UserPrincipal("custom-owner", List.of(), false);
         TestPrincipalProvider.setPrincipal(principal);
 
@@ -65,7 +65,7 @@ public class TestPrincipalProviderTest {
     }
 
     @Test
-    public void testPrincipalsAreIsolatedPerThread() throws InterruptedException {
+    void principalsAreIsolatedPerThread() throws Exception {
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch go = new CountDownLatch(1);
 

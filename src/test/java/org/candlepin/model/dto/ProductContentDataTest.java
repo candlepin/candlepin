@@ -14,11 +14,7 @@
  */
 package org.candlepin.model.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Content;
 import org.candlepin.model.ProductContent;
@@ -35,36 +31,36 @@ import java.util.stream.Stream;
 /**
  * Test suite for the ProductContentData class
  */
-public class ProductContentDataTest {
+class ProductContentDataTest {
 
     @Test
-    public void testGetSetContent() {
+    void getSetContent() {
         ProductContentData dto = new ProductContentData();
         ContentData input = new ContentData("id", "name", "type", "label", "vendor");
 
         ContentData output = dto.getContent();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductContentData output2 = dto.setContent(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getContent();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetEnabled() {
+    void getSetEnabled() {
         ProductContentData dto = new ProductContentData();
         Boolean input = Boolean.TRUE;
 
         Boolean output = dto.isEnabled();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductContentData output2 = dto.setEnabled(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.isEnabled();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     protected static Stream<Object[]> getValuesForEqualityAndReplication() {
@@ -105,20 +101,20 @@ public class ProductContentDataTest {
     }
 
     @Test
-    public void testBaseEquality() {
+    void baseEquality() {
         ProductContentData lhs = new ProductContentData();
         ProductContentData rhs = new ProductContentData();
 
-        assertNotEquals(null, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
-        assertEquals(lhs, rhs);
-        assertEquals(rhs, lhs);
+        assertThat(lhs).isNotEqualTo(null);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testEquality(String valueName, Object value1, Object value2) throws Exception {
+    void equality(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -129,25 +125,25 @@ public class ProductContentDataTest {
         mutator.invoke(lhs, value1);
         mutator.invoke(rhs, value1);
 
-        assertEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertEquals(lhs, rhs);
-        assertEquals(rhs, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(accessor.invoke(rhs)).isEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
 
         mutator.invoke(rhs, value2);
 
-        assertNotEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertNotEquals(lhs, rhs);
-        assertNotEquals(rhs, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
+        assertThat(accessor.invoke(rhs)).isNotEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isNotEqualTo(lhs);
+        assertThat(lhs).isNotEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testClone(String valueName, Object value1, Object value2) throws Exception {
+    void testClone(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -158,14 +154,14 @@ public class ProductContentDataTest {
 
         ProductContentData clone = (ProductContentData) base.clone();
 
-        assertEquals(accessor.invoke(base), accessor.invoke(clone));
-        assertEquals(base, clone);
-        assertEquals(base.hashCode(), clone.hashCode());
+        assertThat(accessor.invoke(clone)).isEqualTo(accessor.invoke(base));
+        assertThat(clone).isEqualTo(base);
+        assertThat(clone).hasSameHashCodeAs(base);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testPopulateWithDTO(String valueName, Object value1, Object value2) throws Exception {
+    void populateWithDTO(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -183,22 +179,22 @@ public class ProductContentDataTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (value1 instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) value1, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(value1, output);
+                        assertThat(output).isEqualTo(value1);
                     }
                 }
                 else {
-                    assertNull(output);
+                    assertThat(output).isNull();
                 }
             }
         }
     }
 
     @Test
-    public void testPopulateWithEntityContent() {
+    void populateWithEntityContent() {
         Content contentEntity = new Content("id1")
             .setName("name1")
             .setType("type1")
@@ -212,7 +208,7 @@ public class ProductContentDataTest {
 
         base.populate(source);
 
-        assertEquals(contentData, base.getContent());
-        assertTrue(base.isEnabled());
+        assertThat(base.getContent()).isEqualTo(contentData);
+        assertThat(base.isEnabled()).isTrue();
     }
 }

@@ -16,7 +16,7 @@
 package org.candlepin.config.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 
 import org.candlepin.config.Configuration;
@@ -34,19 +34,19 @@ import java.util.HashSet;
 import java.util.Set;
 
 @ExtendWith(MockitoExtension.class)
-public class StringConfigurationValidatorTest {
+class StringConfigurationValidatorTest {
 
     @Mock
     protected Configuration mockConfig;
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testConstuctorWithInvalidKey(String key) {
-        assertThrows(IllegalArgumentException.class, () -> new StringConfigurationValidator(key));
+    void constuctorWithInvalidKey(String key) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new StringConfigurationValidator(key));
     }
 
     @Test
-    public void testValidateWithAllowedValue() {
+    void validateWithAllowedValue() {
         String key = TestUtil.randomString();
         String value = "allowedValue";
 
@@ -56,12 +56,11 @@ public class StringConfigurationValidatorTest {
             .allowedValues(Set.of(value));
 
         assertThat(validator.validate(mockConfig))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testValidateWithDisallowedValue() {
+    void validateWithDisallowedValue() {
         String key = TestUtil.randomString();
         String value = "disallowedValue";
 
@@ -79,7 +78,7 @@ public class StringConfigurationValidatorTest {
     }
 
     @Test
-    public void testValidateWithNoValue() {
+    void validateWithNoValue() {
         String key = TestUtil.randomString();
 
         doReturn(null).when(mockConfig).getString(key);
@@ -96,16 +95,16 @@ public class StringConfigurationValidatorTest {
     }
 
     @Test
-    public void testAllowedValuesWithNullValues() {
+    void allowedValuesWithNullValues() {
         String key = TestUtil.randomString();
         StringConfigurationValidator validator = new StringConfigurationValidator(key);
-        assertThrows(IllegalArgumentException.class, () -> validator.allowedValues(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.allowedValues(null));
     }
 
     @Test
-    public void testAllowedValuesWithEmptyValues() {
+    void allowedValuesWithEmptyValues() {
         String key = TestUtil.randomString();
         StringConfigurationValidator validator = new StringConfigurationValidator(key);
-        assertThrows(IllegalArgumentException.class, () -> validator.allowedValues(Collections.emptySet()));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.allowedValues(Collections.emptySet()));
     }
 }

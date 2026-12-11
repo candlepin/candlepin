@@ -14,7 +14,7 @@
  */
 package org.candlepin.pki.impl.jca;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.pki.Scheme;
 import org.candlepin.pki.SignatureValidator;
@@ -26,11 +26,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 
-
 /**
  * Test suite for the JcaSignatureValidator when constructed with a scheme
  */
-public class JcaSignatureValidatorTest extends SignatureValidatorTest {
+class JcaSignatureValidatorTest extends SignatureValidatorTest {
 
     @Override
     protected SignatureValidator buildSignatureValidator(Scheme scheme) {
@@ -39,16 +38,16 @@ public class JcaSignatureValidatorTest extends SignatureValidatorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testConstructionRequiresSecurityProvider(Scheme scheme) throws Exception {
+    void constructionRequiresSecurityProvider(Scheme scheme) throws Exception {
         // Impl note: This could be a NPE or IllegalArgumentException depending on the underlying
         // implementation.
-        assertThrows(NullPointerException.class, () -> new JcaSignatureValidator(null, scheme));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new JcaSignatureValidator(null, scheme));
     }
 
     @Test
-    public void testConstructionRequiresScheme() throws Exception {
+    void constructionRequiresScheme() throws Exception {
         java.security.Provider provider = CryptoUtil.getSecurityProvider();
-        assertThrows(NullPointerException.class, () -> new JcaSignatureValidator(provider, (Scheme) null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new JcaSignatureValidator(provider, (Scheme) null));
     }
 
 }

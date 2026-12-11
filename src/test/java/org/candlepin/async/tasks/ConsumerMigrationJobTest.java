@@ -15,8 +15,8 @@
 package org.candlepin.async.tasks;
 
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,7 +25,6 @@ import static org.mockito.Mockito.when;
 import org.candlepin.async.JobConfig;
 import org.candlepin.async.JobConfigValidationException;
 import org.candlepin.async.JobExecutionContext;
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.controller.ConsumerMigration;
 
 import org.junit.jupiter.api.Test;
@@ -34,7 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class ConsumerMigrationJobTest {
+class ConsumerMigrationJobTest {
 
     private static final String ORIGIN = "orig_owner_key";
     private static final String DESTINATION = "dest_owner_key";
@@ -56,13 +55,12 @@ public class ConsumerMigrationJobTest {
         final JobConfig config = ConsumerMigrationJob.createConfig()
             .setDestinationOwner(DESTINATION);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
     void originCannotBeBlank() {
-        assertThrows(IllegalArgumentException.class,
-            () -> ConsumerMigrationJob.createConfig().setOriginOwner(""));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ConsumerMigrationJob.createConfig().setOriginOwner(""));
     }
 
     @Test
@@ -70,17 +68,16 @@ public class ConsumerMigrationJobTest {
         final JobConfig config = ConsumerMigrationJob.createConfig()
             .setOriginOwner(ORIGIN);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
     void destinationCannotBeBlank() {
-        assertThrows(IllegalArgumentException.class,
-            () -> ConsumerMigrationJob.createConfig().setDestinationOwner(""));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ConsumerMigrationJob.createConfig().setDestinationOwner(""));
     }
 
     @Test
-    void shouldExecuteMigration() throws JobExecutionException {
+    void shouldExecuteMigration() throws Exception {
         final JobConfig config = ConsumerMigrationJob.createConfig()
             .setOriginOwner(ORIGIN)
             .setDestinationOwner(DESTINATION);

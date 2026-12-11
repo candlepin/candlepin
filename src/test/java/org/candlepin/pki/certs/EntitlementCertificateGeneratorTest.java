@@ -17,8 +17,8 @@ package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyIterable;
@@ -116,7 +116,7 @@ import java.util.stream.Stream;
 @Execution(ExecutionMode.CONCURRENT)
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EntitlementCertificateGeneratorTest {
+class EntitlementCertificateGeneratorTest {
 
     private static Stream<Arguments> schemeSource() {
         return CryptoUtil.SUPPORTED_SCHEMES.values()
@@ -167,7 +167,7 @@ public class EntitlementCertificateGeneratorTest {
     private CryptoManager cryptoManager;
 
     @BeforeEach
-    public void setUp() throws CertificateException, KeyException {
+    void setUp() throws CertificateException, KeyException {
         this.owner = createOwner();
         when(this.ownerCurator.findOwnerById(owner.getOwnerId())).thenReturn(this.owner);
 
@@ -211,7 +211,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void temporaryCertificateForUnmappedGuests() throws Exception {
+    void temporaryCertificateForUnmappedGuests() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product product = createProduct();
         Subscription subscription = createSubscription(product);
@@ -239,7 +239,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void certificateShouldUsePreDatedPoolIfOlderThanHour() throws Exception {
+    void certificateShouldUsePreDatedPoolIfOlderThanHour() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product product = createProduct();
         Subscription subscription = createSubscription(product);
@@ -256,7 +256,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void certificateShouldUsePastHourIfPooIsYoungerThanHour() throws Exception {
+    void certificateShouldUsePastHourIfPooIsYoungerThanHour() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product product = createProduct();
         Subscription subscription = createSubscription(product);
@@ -273,7 +273,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void tooManyContentSetsShouldGetRejected() {
+    void tooManyContentSetsShouldGetRejected() {
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(
             createProductWithContent(200)
@@ -290,7 +290,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void tooManyContentSetsAcrossMultipleProductsShouldGetRejected() {
+    void tooManyContentSetsAcrossMultipleProductsShouldGetRejected() {
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(
             createProductWithContent(100),
@@ -308,7 +308,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void contentExtensionCreation() throws Exception {
+    void contentExtensionCreation() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product productWithContent = createProductWithContent(3);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -324,7 +324,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void contentExtensionsShouldIncludePromotedContent() throws Exception {
+    void contentExtensionsShouldIncludePromotedContent() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Environment environment = createEnvironment(productWithContent);
         Consumer consumer = createConsumer(owner);
@@ -343,7 +343,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void contentExtensionsShouldIncludePromotedContentFromMultipleEnvs() throws Exception {
+    void contentExtensionsShouldIncludePromotedContentFromMultipleEnvs() throws Exception {
         Product productWithContent1 = createProductWithContent(3);
         Product productWithContent2 = createProductWithContent(3);
         Environment environment1 = createEnvironment(productWithContent1);
@@ -367,7 +367,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void shouldContainContentRequiredTagsExtension() throws Exception {
+    void shouldContainContentRequiredTagsExtension() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -385,7 +385,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void shouldContainContentUrls() throws Exception {
+    void shouldContainContentUrls() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -403,7 +403,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void contentExtensionsShouldBeAddedDuringCertificateGeneration() throws Exception {
+    void contentExtensionsShouldBeAddedDuringCertificateGeneration() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -426,7 +426,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void managementDisabledByDefault() throws Exception {
+    void managementDisabledByDefault() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -444,7 +444,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void managementEnabledByAttribute() throws Exception {
+    void managementEnabledByAttribute() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -463,7 +463,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void stackingIdByAttribute() throws Exception {
+    void stackingIdByAttribute() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -482,7 +482,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void virtOnlyByAttribute() throws Exception {
+    void virtOnlyByAttribute() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -502,7 +502,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void orderNumberAttribute() throws Exception {
+    void orderNumberAttribute() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -522,7 +522,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void supportValuesPresentOnCertIfAttributePresent() throws Exception {
+    void supportValuesPresentOnCertIfAttributePresent() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -543,7 +543,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void supportValuesAbsentOnCertIfNoSupportAttributes() throws Exception {
+    void supportValuesAbsentOnCertIfNoSupportAttributes() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -566,8 +566,8 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"3.0", "3.1", "3.2", "3.3", "3.4"})
-    public void ensureV3CertificateCreationOkWhenConsumerSupportsV3Certs(String certVersion)
+    @ValueSource(strings = { "3.0", "3.1", "3.2", "3.3", "3.4" })
+    void ensureV3CertificateCreationOkWhenConsumerSupportsV3Certs(String certVersion)
         throws Exception {
 
         Product productWithContent = createProductWithContent(3);
@@ -593,7 +593,7 @@ public class EntitlementCertificateGeneratorTest {
     @ParameterizedTest
     @NullSource
     @MethodSource("schemeSource")
-    public void ensureV3CertIsCreatedWhenV3CapabilityPresent(Scheme scheme) throws Exception {
+    void ensureV3CertIsCreatedWhenV3CapabilityPresent(Scheme scheme) throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner, ConsumerType.ConsumerTypeEnum.CANDLEPIN);
         if (scheme != null) {
@@ -629,7 +629,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void ensureV1CertIsCreatedWhenV3factNotPresent() throws Exception {
+    void ensureV1CertIsCreatedWhenV3factNotPresent() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner);
         Set<Product> providedProducts = Set.of(productWithContent);
@@ -649,7 +649,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void ensureV3CertIsCreatedWhenHypervisor() throws Exception {
+    void ensureV3CertIsCreatedWhenHypervisor() throws Exception {
         Product productWithContent = createProductWithContent(3);
         Consumer consumer = createConsumer(owner, ConsumerType.ConsumerTypeEnum.HYPERVISOR);
         consumer.setCapabilities(Set.of(new ConsumerCapability("cert_v3")));
@@ -671,7 +671,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void shouldFilterProductContent() throws Exception {
+    void shouldFilterProductContent() throws Exception {
         Product productWithContent1 = createProductWithContent(3);
         Product productWithContent2 = createProductWithContent(3);
         Environment environment1 = createEnvironment(productWithContent1);
@@ -710,7 +710,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testPrepareV1Extensions() throws Exception {
+    void prepareV1Extensions() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product productWithContent1 = createProductWithContent(1);
         Product productWithContent2 = createProductWithContent(1, CONTENT_TYPE_FILE);
@@ -733,7 +733,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testPrepareV1ExtensionsBrandedProduct() throws Exception {
+    void prepareV1ExtensionsBrandedProduct() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product product = createProduct()
             .setAttribute(Product.Attributes.BRANDING_TYPE, "os");
@@ -750,7 +750,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testPrepareV1ExtensionsNoCompatibleArch() throws Exception {
+    void prepareV1ExtensionsNoCompatibleArch() throws Exception {
         Consumer consumer = createConsumer(owner);
         consumer.setFact(Consumer.Facts.ARCHITECTURE, "x86_64");
         String wrongArches = "s390x,s390,ppc64,ia64";
@@ -775,7 +775,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testPrepareV1ExtensionsKickstartContent() throws Exception {
+    void prepareV1ExtensionsKickstartContent() throws Exception {
         Consumer consumer = createConsumer(owner);
         Content wrongArchContent = createContent(CONTENT_NAME, CONTENT_ID, CONTENT_LABEL,
             CONTENT_TYPE_KICKSTART, CONTENT_VENDOR, CONTENT_URL, CONTENT_GPG_URL, ARCH_LABEL);
@@ -798,7 +798,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testPrepareV1ExtensionsFileContent() throws Exception {
+    void prepareV1ExtensionsFileContent() throws Exception {
         Consumer consumer = createConsumer(owner);
         Content wrongArchContent = createContent(CONTENT_NAME, CONTENT_ID, CONTENT_LABEL,
             CONTENT_TYPE_FILE, CONTENT_VENDOR, CONTENT_URL, CONTENT_GPG_URL, ARCH_LABEL);
@@ -821,7 +821,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testPrepareV1ExtensionsFileUnknownContentType() throws Exception {
+    void prepareV1ExtensionsFileUnknownContentType() throws Exception {
         Consumer consumer = createConsumer(owner);
         Content wrongArchContent = createContent(CONTENT_NAME, CONTENT_ID, CONTENT_LABEL,
             CONTENT_TYPE_UNKNOWN, CONTENT_VENDOR, CONTENT_URL, CONTENT_GPG_URL, ARCH_LABEL);
@@ -844,8 +844,8 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ns-1", "ns-2", "some long namespace"})
-    public void testPrepareV3ExtensionsIncludesEntitlementNamespaceForNamespacedProducts(String namespace)
+    @ValueSource(strings = { "ns-1", "ns-2", "some long namespace" })
+    void prepareV3ExtensionsIncludesEntitlementNamespaceForNamespacedProducts(String namespace)
         throws Exception {
 
         Consumer consumer = createConsumer(owner);
@@ -867,8 +867,8 @@ public class EntitlementCertificateGeneratorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "   "})
-    public void testPrepareV3ExtensionsOmitsEntitlementNamespaceForGlobalProducts(String namespace)
+    @ValueSource(strings = { " ", "   " })
+    void prepareV3ExtensionsOmitsEntitlementNamespaceForGlobalProducts(String namespace)
         throws Exception {
 
         Consumer consumer = createConsumer(owner);
@@ -888,7 +888,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testDetachedEntitlementDataNotAddedToCertV1() throws Exception {
+    void detachedEntitlementDataNotAddedToCertV1() throws Exception {
         Consumer consumer = createConsumer(owner);
         Product productWithContent = createProductWithContent(1);
         Product product = createProduct().setProvidedProducts(Set.of(productWithContent));
@@ -903,7 +903,7 @@ public class EntitlementCertificateGeneratorTest {
     }
 
     @Test
-    public void testContentExtensionConsumerNoArchFact() throws Exception {
+    void contentExtensionConsumerNoArchFact() throws Exception {
         owner.setContentPrefix("");
         Consumer consumer = createConsumer(owner);
         consumer.setFact(Consumer.Facts.SYSTEM_CERTIFICATE_VERSION, "3.4");
@@ -927,12 +927,12 @@ public class EntitlementCertificateGeneratorTest {
         Map<String, EntitlementCertificate> result = generateCertificate(consumer, entitlement, product);
 
         assertThatCertPayload(getX509Certificate(result))
-            .hasSize(TEST_URLS.size())
+            .hasSameSizeAs(TEST_URLS)
             .containsExactlyInAnyOrderElementsOf(TEST_URLS);
     }
 
     @Test
-    public void testSingleSegmentContent() throws Exception {
+    void singleSegmentContent() throws Exception {
         Consumer consumer = createConsumer(owner);
         consumer.setFact(Consumer.Facts.SYSTEM_CERTIFICATE_VERSION, "3.4");
         Product product = createProduct();
@@ -946,12 +946,11 @@ public class EntitlementCertificateGeneratorTest {
         Map<String, EntitlementCertificate> result = generateCertificate(consumer, entitlement, product);
 
         assertThatCertPayload(getX509Certificate(result))
-            .hasSize(1)
             .containsExactly("/owner_1/single");
     }
 
     @Test
-    public void testContentExtensionLargeSet() throws Exception {
+    void contentExtensionLargeSet() throws Exception {
         Consumer consumer = createConsumer(owner);
         consumer.setFact(Consumer.Facts.SYSTEM_CERTIFICATE_VERSION, "3.4");
         Product product = createProduct();
@@ -972,12 +971,11 @@ public class EntitlementCertificateGeneratorTest {
             .mapToObj(value -> "/owner_1/content/dist%s/jboss/source%s".formatted(value, value))
             .toList();
         assertThatCertPayload(getX509Certificate(result))
-            .hasSize(550)
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGenerateWithUnknownScheme() throws Exception {
+    void generateWithUnknownScheme() throws Exception {
         Consumer consumer = createConsumer(owner);
         CryptoUtil.configureConsumerWithNoSelectableScheme(consumer);
 
@@ -989,7 +987,7 @@ public class EntitlementCertificateGeneratorTest {
         Pool pool = createPool(product, subscription);
         Entitlement entitlement = createEntitlement(pool, consumer, owner);
 
-        assertThrows(CryptoCapabilitiesException.class, () ->
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() ->
             generateCertificate(consumer, entitlement, product));
     }
 

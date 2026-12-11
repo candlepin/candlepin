@@ -14,9 +14,7 @@
  */
 package org.candlepin.policy.js.entitlement;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -43,8 +41,7 @@ import java.util.Map;
 import java.util.Set;
 
 
-
-public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
+class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
 
     private Consumer createMockConsumer(boolean manifestDistributor) {
         ConsumerType type = this.mockConsumerType(TestUtil.createConsumerType());
@@ -57,7 +54,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
     }
 
     @Test
-    public void postEntitlement() {
+    void postEntitlement() {
         Consumer c = this.createMockConsumer(true);
         Owner o = mock(Owner.class);
         PoolManager pm = mock(PoolManager.class);
@@ -80,7 +77,7 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
     }
 
     @Test
-    public void preEntitlementIgnoresSocketAttributeChecking() {
+    void preEntitlementIgnoresSocketAttributeChecking() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact("cpu.socket(s)", "12");
@@ -90,12 +87,12 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1);
-        assertNotNull(results);
-        assertTrue(results.getErrors().isEmpty());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).isEmpty();
     }
 
     @Test
-    public void preEntitlementNoCoreCapableBindError() {
+    void preEntitlementNoCoreCapableBindError() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact(Consumer.Facts.CPU_CORES_PER_SOCKET, "2");
@@ -107,14 +104,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         p.setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertEquals(0, results.getWarnings().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getWarnings()).hasSize(0);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("rulefailed.cores.unsupported.by.consumer", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("rulefailed.cores.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementNoCoreCapableListWarn() {
+    void preEntitlementNoCoreCapableListWarn() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact(Consumer.Facts.CPU_CORES_PER_SOCKET, "2");
@@ -125,14 +122,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
         p.setId("poolId");
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
-        assertNotNull(results);
-        assertEquals(0, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(0);
         ValidationWarning warning = results.getWarnings().get(0);
-        assertEquals("rulewarning.cores.unsupported.by.consumer", warning.getResourceKey());
+        assertThat(warning.getResourceKey()).isEqualTo("rulewarning.cores.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementSuccessCoreCapable() {
+    void preEntitlementSuccessCoreCapable() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact(Consumer.Facts.CPU_CORES_PER_SOCKET, "2");
@@ -143,13 +140,13 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BEST_POOLS);
-        assertNotNull(results);
-        assertEquals(0, results.getErrors().size());
-        assertEquals(0, results.getWarnings().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(0);
+        assertThat(results.getWarnings()).hasSize(0);
     }
 
     @Test
-    public void preEntitlementNoRamCapableBindError() {
+    void preEntitlementNoRamCapableBindError() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact(Consumer.Facts.MEMORY_MEMTOTAL, "2000000");
@@ -161,14 +158,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         p.setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertEquals(0, results.getWarnings().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getWarnings()).hasSize(0);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("rulefailed.ram.unsupported.by.consumer", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("rulefailed.ram.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementNoRamCapableListWarn() {
+    void preEntitlementNoRamCapableListWarn() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact(Consumer.Facts.MEMORY_MEMTOTAL, "2000000");
@@ -180,14 +177,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         p.setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
-        assertNotNull(results);
-        assertEquals(0, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(0);
         ValidationWarning warning = results.getWarnings().get(0);
-        assertEquals("rulewarning.ram.unsupported.by.consumer", warning.getResourceKey());
+        assertThat(warning.getResourceKey()).isEqualTo("rulewarning.ram.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementSuccessRamCapable() {
+    void preEntitlementSuccessRamCapable() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setFact(Consumer.Facts.MEMORY_MEMTOTAL, "2000000");
@@ -198,13 +195,13 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BEST_POOLS);
-        assertNotNull(results);
-        assertEquals(0, results.getErrors().size());
-        assertEquals(0, results.getWarnings().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(0);
+        assertThat(results.getWarnings()).hasSize(0);
     }
 
     @Test
-    public void preEntitlementNoInstanceCapableBindError() {
+    void preEntitlementNoInstanceCapableBindError() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(null);
@@ -215,14 +212,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         p.setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertEquals(0, results.getWarnings().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getWarnings()).hasSize(0);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("rulefailed.instance.unsupported.by.consumer", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("rulefailed.instance.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementNoInstanceCapableListWarn() {
+    void preEntitlementNoInstanceCapableListWarn() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(null);
@@ -232,14 +229,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
         p.setId("poolId");
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
-        assertNotNull(results);
-        assertEquals(0, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(0);
         ValidationWarning warning = results.getWarnings().get(0);
-        assertEquals("rulewarning.instance.unsupported.by.consumer", warning.getResourceKey());
+        assertThat(warning.getResourceKey()).isEqualTo("rulewarning.instance.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementSuccessInstanceCapable() {
+    void preEntitlementSuccessInstanceCapable() {
         // Test with sockets to make sure that they are skipped.
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(Set.of(new ConsumerCapability("instance_multiplier")));
@@ -249,13 +246,13 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BEST_POOLS);
-        assertNotNull(results);
-        assertEquals(0, results.getErrors().size());
-        assertEquals(0, results.getWarnings().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(0);
+        assertThat(results.getWarnings()).hasSize(0);
     }
 
     @Test
-    public void preEntitlementShouldNotAllowConsumptionFromDerivedPools() {
+    void preEntitlementShouldNotAllowConsumptionFromDerivedPools() {
         Consumer c = this.createMockConsumer(true);
 
         Product prod = TestUtil.createProduct();
@@ -265,14 +262,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("pool.not.available.to.manifest.consumers");
     }
 
     @Test
-    public void preEntitlementShouldNotAllowListOfDerivedPools() {
+    void preEntitlementShouldNotAllowListOfDerivedPools() {
         Consumer c = this.createMockConsumer(true);
 
         Product prod = TestUtil.createProduct();
@@ -282,14 +279,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setAttribute(Pool.Attributes.DERIVED_POOL, "true");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("pool.not.available.to.manifest.consumers");
     }
 
     @Test
-    public void preEntitlementShouldNotAllowConsumptionFromRequiresHostPools() {
+    void preEntitlementShouldNotAllowConsumptionFromRequiresHostPools() {
         Consumer c = this.createMockConsumer(true);
 
         Product prod = TestUtil.createProduct();
@@ -299,14 +296,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setAttribute(Pool.Attributes.REQUIRES_HOST, "true");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("pool.not.available.to.manifest.consumers");
     }
 
     @Test
-    public void preEntitlementShouldNotAllowListOfRequiresHostPools() {
+    void preEntitlementShouldNotAllowListOfRequiresHostPools() {
         Consumer c = this.createMockConsumer(true);
 
         Product prod = TestUtil.createProduct();
@@ -316,14 +313,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setAttribute(Pool.Attributes.REQUIRES_HOST, "true");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("pool.not.available.to.manifest.consumers", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("pool.not.available.to.manifest.consumers");
     }
 
     @Test
-    public void preEntitlementShouldNotAllowOverConsumptionOfEntitlements() {
+    void preEntitlementShouldNotAllowOverConsumptionOfEntitlements() {
         Consumer c = this.createMockConsumer(true);
 
         Product prod = TestUtil.createProduct();
@@ -331,14 +328,14 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         p.setQuantity(5L);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 10);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
         ValidationError error = results.getErrors().get(0);
-        assertEquals("rulefailed.no.entitlements.available", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("rulefailed.no.entitlements.available");
     }
 
     @Test
-    public void preEntitlementNoDerivedProductCapabilityProducesErrorOnBind() {
+    void preEntitlementNoDerivedProductCapabilityProducesErrorOnBind() {
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(new HashSet<>());
 
@@ -350,16 +347,16 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
-        assertTrue(results.getWarnings().isEmpty());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
+        assertThat(results.getWarnings()).isEmpty();
 
         ValidationError error = results.getErrors().get(0);
-        assertEquals("rulefailed.derivedproduct.unsupported.by.consumer", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("rulefailed.derivedproduct.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementNoDerivedProductCapabilityProducesWarningOnList() {
+    void preEntitlementNoDerivedProductCapabilityProducesWarningOnList() {
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(new HashSet<>());
 
@@ -371,16 +368,16 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.LIST_POOLS);
-        assertNotNull(results);
-        assertEquals(1, results.getWarnings().size());
-        assertTrue(results.getErrors().isEmpty());
+        assertThat(results).isNotNull();
+        assertThat(results.getWarnings()).hasSize(1);
+        assertThat(results.getErrors()).isEmpty();
 
         ValidationWarning warning = results.getWarnings().get(0);
-        assertEquals("rulewarning.derivedproduct.unsupported.by.consumer", warning.getResourceKey());
+        assertThat(warning.getResourceKey()).isEqualTo("rulewarning.derivedproduct.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementNoDerivedProductCapabilityProducesErrorOnBestPools() {
+    void preEntitlementNoDerivedProductCapabilityProducesErrorOnBestPools() {
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(new HashSet<>());
 
@@ -392,16 +389,16 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
             .setId("poolId");
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BEST_POOLS);
-        assertNotNull(results);
-        assertEquals(1, results.getErrors().size());
-        assertTrue(results.getWarnings().isEmpty());
+        assertThat(results).isNotNull();
+        assertThat(results.getErrors()).hasSize(1);
+        assertThat(results.getWarnings()).isEmpty();
 
         ValidationError error = results.getErrors().get(0);
-        assertEquals("rulefailed.derivedproduct.unsupported.by.consumer", error.getResourceKey());
+        assertThat(error.getResourceKey()).isEqualTo("rulefailed.derivedproduct.unsupported.by.consumer");
     }
 
     @Test
-    public void preEntitlementWithDerivedProductCapabilitySuccessOnBind() {
+    void preEntitlementWithDerivedProductCapabilitySuccessOnBind() {
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(Set.of(new ConsumerCapability("derived_product")));
 
@@ -412,12 +409,12 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BIND);
-        assertNotNull(results);
-        assertTrue(results.isSuccessful(), "Expected no warnings or errors.");
+        assertThat(results).isNotNull();
+        assertThat(results.isSuccessful()).as("Expected no warnings or errors.").isTrue();
     }
 
     @Test
-    public void preEntitlementWithDerivedProductCapabilitySuccessOnBestPools() {
+    void preEntitlementWithDerivedProductCapabilitySuccessOnBestPools() {
         Consumer c = this.createMockConsumer(true);
         c.setCapabilities(Set.of(new ConsumerCapability("derived_product")));
 
@@ -428,8 +425,8 @@ public class ManifestEntitlementRulesTest extends EntitlementRulesTestFixture {
         Pool p = TestUtil.createPool(prod);
 
         ValidationResult results = enforcer.preEntitlement(c, p, 1, CallerType.BEST_POOLS);
-        assertNotNull(results);
-        assertTrue(results.isSuccessful(), "Expected no warnings or errors.");
+        assertThat(results).isNotNull();
+        assertThat(results.isSuccessful()).as("Expected no warnings or errors.").isTrue();
     }
 
 }

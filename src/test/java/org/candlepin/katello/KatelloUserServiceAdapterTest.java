@@ -14,7 +14,7 @@
  */
 package org.candlepin.katello;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.model.Role;
@@ -24,82 +24,81 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class KatelloUserServiceAdapterTest {
+class KatelloUserServiceAdapterTest {
 
     private KatelloUserServiceAdapter kusa;
 
     @BeforeEach
-    public void init() {
+    void init() {
         kusa = new KatelloUserServiceAdapter();
     }
 
     @Test
-    public void validateUser() {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.validateUser("admin", "admin"));
+    void validateUser() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.validateUser("admin", "admin"));
     }
 
     @Test
-    public void createUser() {
+    void createUser() {
         User user = mock(User.class);
-        assertThrows(UnsupportedOperationException.class, () -> kusa.createUser(user));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.createUser(user));
     }
 
     @Test
-    public void updateUser() {
+    void updateUser() {
         User user = mock(User.class);
-        assertThrows(UnsupportedOperationException.class, () -> kusa.updateUser("username", user));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.updateUser("username", user));
     }
 
     @Test
-    public void deleteUser() {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.deleteUser("username"));
+    void deleteUser() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.deleteUser("username"));
     }
 
     @Test
-    public void findByLogin() throws Exception {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.findByLogin("admin"));
+    void findByLogin() throws Exception {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.findByLogin("admin"));
     }
 
     @Test
-    public void listUsers() {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.listUsers());
+    void listUsers() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.listUsers());
     }
 
     @Test
-    public void createRole() throws Exception {
+    void createRole() throws Exception {
         Role r = mock(Role.class);
-        assertThrows(UnsupportedOperationException.class, () -> kusa.createRole(r));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.createRole(r));
     }
 
     @Test
-    public void updateRole() {
+    void updateRole() {
         Role r = mock(Role.class);
-        assertThrows(UnsupportedOperationException.class, () -> kusa.updateRole("role name", r));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.updateRole("role name", r));
     }
 
     @Test
-    public void deleteRole() {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.deleteRole("roleid"));
+    void deleteRole() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.deleteRole("roleid"));
     }
 
     @Test
-    public void addUserToRole() {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.addUserToRole("role name", "username"));
+    void addUserToRole() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.addUserToRole("role name", "username"));
     }
 
     @Test
-    public void removeUserFromRole() {
-        assertThrows(UnsupportedOperationException.class,
-            () -> kusa.removeUserFromRole("role name", "username"));
+    void removeUserFromRole() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.removeUserFromRole("role name", "username"));
     }
 
     @Test
-    public void getRole() throws Exception {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.getRole("roleid"));
+    void getRole() throws Exception {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.getRole("roleid"));
     }
 
     @Test
-    public void listRoles() {
-        assertThrows(UnsupportedOperationException.class, () -> kusa.listRoles());
+    void listRoles() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> kusa.listRoles());
     }
 }

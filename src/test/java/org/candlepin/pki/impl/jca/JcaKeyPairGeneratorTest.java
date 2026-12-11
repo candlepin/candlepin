@@ -14,7 +14,7 @@
  */
 package org.candlepin.pki.impl.jca;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.pki.KeyPairGenerator;
 import org.candlepin.pki.KeyPairGeneratorTest;
@@ -27,11 +27,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.security.KeyException;
 
 
-
 /**
  * KeyPairGenerator test suite for the JcaKeyPairGenerator
  */
-public class JcaKeyPairGeneratorTest extends KeyPairGeneratorTest {
+class JcaKeyPairGeneratorTest extends KeyPairGeneratorTest {
 
     @Override
     protected KeyPairGenerator buildKeyPairGenerator(Scheme scheme) {
@@ -40,7 +39,7 @@ public class JcaKeyPairGeneratorTest extends KeyPairGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateKeyPairThrowsExceptionOnBadKeyAlgorithm(Scheme scheme) {
+    void generateKeyPairThrowsExceptionOnBadKeyAlgorithm(Scheme scheme) {
         Scheme malformed = new Scheme.Builder()
             .setName(scheme.name())
             .setPrivateKey(scheme.privateKey().orElse(null))
@@ -52,12 +51,12 @@ public class JcaKeyPairGeneratorTest extends KeyPairGeneratorTest {
 
         KeyPairGenerator generator = this.buildKeyPairGenerator(malformed);
 
-        assertThrows(KeyException.class, () -> generator.generateKeyPair());
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> generator.generateKeyPair());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateKeyPairThrowsExceptionOnBadKeySize(Scheme scheme) {
+    void generateKeyPairThrowsExceptionOnBadKeySize(Scheme scheme) {
         Scheme malformed = new Scheme.Builder()
             .setName(scheme.name())
             .setPrivateKey(scheme.privateKey().orElse(null))
@@ -71,7 +70,7 @@ public class JcaKeyPairGeneratorTest extends KeyPairGeneratorTest {
 
         KeyPairGenerator generator = this.buildKeyPairGenerator(malformed);
 
-        assertThrows(KeyException.class, () -> generator.generateKeyPair());
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> generator.generateKeyPair());
     }
 
 }

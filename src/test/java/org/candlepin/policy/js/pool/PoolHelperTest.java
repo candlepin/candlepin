@@ -14,10 +14,7 @@
  */
 package org.candlepin.policy.js.pool;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.bind.PoolOperations;
 import org.candlepin.controller.PoolService;
@@ -42,9 +39,8 @@ import java.util.List;
 import java.util.Map;
 
 
-
 @ExtendWith(MockitoExtension.class)
-public class PoolHelperTest {
+class PoolHelperTest {
 
     @Mock
     private PoolService poolService;
@@ -53,12 +49,12 @@ public class PoolHelperTest {
     private Owner owner;
 
     @BeforeEach
-    public void init() {
+    void init() {
         owner = TestUtil.createOwner();
     }
 
     @Test
-    public void orderDataChangedOrderNumber() {
+    void orderDataChangedOrderNumber() {
         Pool pool = new Pool()
             .setOrderNumber("123A")
             .setAccountNumber("456")
@@ -69,11 +65,11 @@ public class PoolHelperTest {
             .setAccountNumber("456")
             .setContractNumber("789");
 
-        assertTrue(PoolHelper.checkForOrderChanges(existingPool, pool));
+        assertThat(PoolHelper.checkForOrderChanges(existingPool, pool)).isTrue();
     }
 
     @Test
-    public void orderDataChangedAccountNumber() {
+    void orderDataChangedAccountNumber() {
         Pool pool = new Pool()
             .setOrderNumber("123")
             .setAccountNumber("456A")
@@ -84,11 +80,11 @@ public class PoolHelperTest {
             .setAccountNumber("456")
             .setContractNumber("789");
 
-        assertTrue(PoolHelper.checkForOrderChanges(existingPool, pool));
+        assertThat(PoolHelper.checkForOrderChanges(existingPool, pool)).isTrue();
     }
 
     @Test
-    public void orderDataChangedContractNumber() {
+    void orderDataChangedContractNumber() {
         Pool pool = new Pool()
             .setOrderNumber("123")
             .setAccountNumber("456")
@@ -99,11 +95,11 @@ public class PoolHelperTest {
             .setAccountNumber("456")
             .setContractNumber("789");
 
-        assertTrue(PoolHelper.checkForOrderChanges(existingPool, pool));
+        assertThat(PoolHelper.checkForOrderChanges(existingPool, pool)).isTrue();
     }
 
     @Test
-    public void orderDataChanged() {
+    void orderDataChanged() {
         Pool pool = new Pool()
             .setOrderNumber("123")
             .setAccountNumber("456")
@@ -114,11 +110,11 @@ public class PoolHelperTest {
             .setAccountNumber("456")
             .setContractNumber("789");
 
-        assertFalse(PoolHelper.checkForOrderChanges(existingPool, pool));
+        assertThat(PoolHelper.checkForOrderChanges(existingPool, pool)).isFalse();
     }
 
     @Test
-    public void copyProductAttributesForHostRestrictedPools() {
+    void copyProductAttributesForHostRestrictedPools() {
         Product targetProduct = TestUtil.createProduct();
         Consumer cons = TestUtil.createConsumer();
         targetProduct.setAttribute("A1", "V1");
@@ -151,7 +147,7 @@ public class PoolHelperTest {
             cons, targetPools, entitlements, attributes);
         List<Pool> pools = poolOperations.creations();
 
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
         Pool first = null, second = null;
         for (Pool pool : pools) {
             if (pool.getAttributeValue("source_pool_id").contentEquals("jso_speedwagon")) {
@@ -160,17 +156,17 @@ public class PoolHelperTest {
             else {
                 second = pool;
             }
-            assertEquals(2, pool.getProduct().getAttributes().size());
+            assertThat(pool.getProduct().getAttributes()).hasSize(2);
         }
-        assertTrue(first.getProduct().hasAttribute("A1"));
-        assertTrue(first.getProduct().hasAttribute("A1"));
-        assertTrue(second.getProduct().hasAttribute("B1"));
-        assertTrue(second.getProduct().hasAttribute("B1"));
-        assertTrue(second.getAttributeValue("source_pool_id").contentEquals("jso_speedwagon2"));
+        assertThat(first.getProduct().hasAttribute("A1")).isTrue();
+        assertThat(first.getProduct().hasAttribute("A1")).isTrue();
+        assertThat(second.getProduct().hasAttribute("B1")).isTrue();
+        assertThat(second.getProduct().hasAttribute("B1")).isTrue();
+        assertThat(second.getAttributeValue("source_pool_id").contentEquals("jso_speedwagon2")).isTrue();
     }
 
     @Test
-    public void hostRestrictedPoolCreatedWithSubProductPoolData() {
+    void hostRestrictedPoolCreatedWithSubProductPoolData() {
         Consumer consumer = TestUtil.createConsumer();
 
         // Create a product for the main pool to be sure that
@@ -206,26 +202,26 @@ public class PoolHelperTest {
             consumer, targetPools, entitlements, attributes);
 
         List<Pool> hostRestrictedPools = poolOperations.creations();
-        assertEquals(1, hostRestrictedPools.size());
+        assertThat(hostRestrictedPools).hasSize(1);
         Pool hostRestrictedPool = hostRestrictedPools.get(0);
-        assertEquals(targetPool.getId(), hostRestrictedPool.getAttributeValue("source_pool_id"));
-        assertEquals(-1L, (long) hostRestrictedPool.getQuantity());
-        assertEquals(2, hostRestrictedPool.getProduct().getAttributes().size());
-        assertTrue(hostRestrictedPool.getProduct().hasAttribute("SA1"));
-        assertEquals("SV1", hostRestrictedPool.getProduct().getAttributeValue("SA1"));
-        assertTrue(hostRestrictedPool.getProduct().hasAttribute("SA2"));
-        assertEquals("SV2", hostRestrictedPool.getProduct().getAttributeValue("SA2"));
+        assertThat(hostRestrictedPool.getAttributeValue("source_pool_id")).isEqualTo(targetPool.getId());
+        assertThat((long) hostRestrictedPool.getQuantity()).isEqualTo(-1L);
+        assertThat(hostRestrictedPool.getProduct().getAttributes()).hasSize(2);
+        assertThat(hostRestrictedPool.getProduct().hasAttribute("SA1")).isTrue();
+        assertThat(hostRestrictedPool.getProduct().getAttributeValue("SA1")).isEqualTo("SV1");
+        assertThat(hostRestrictedPool.getProduct().hasAttribute("SA2")).isTrue();
+        assertThat(hostRestrictedPool.getProduct().getAttributeValue("SA2")).isEqualTo("SV2");
 
         // Check that the sub provided products made it to the sub pool
         Collection<Product> providedProducts = hostRestrictedPool.getProduct().getProvidedProducts();
 
-        assertEquals(2, providedProducts.size());
-        assertTrue(providedProducts.contains(derivedProvidedProduct1));
-        assertTrue(providedProducts.contains(derivedProvidedProduct2));
+        assertThat(providedProducts).hasSize(2);
+        assertThat(providedProducts).contains(derivedProvidedProduct1);
+        assertThat(providedProducts).contains(derivedProvidedProduct2);
     }
 
     @Test
-    public void clonePoolTest() {
+    void clonePoolTest() {
         Branding branding = new Branding("id", "name", "type");
 
         Product product = TestUtil.createProduct();
@@ -241,21 +237,20 @@ public class PoolHelperTest {
         String quant = "unlimited";
         Pool clone = PoolHelper.clonePool(pool, product2, quant, attributes, "TaylorSwift",
             ent, TestUtil.createConsumer());
-        assertEquals(owner, clone.getOwner());
-        assertEquals(-1L, clone.getQuantity());
-        assertEquals(product2, clone.getProduct());
-        assertEquals(attributes.size() + 1, clone.getAttributes().size());
+        assertThat(clone.getOwner()).isEqualTo(owner);
+        assertThat(clone.getQuantity()).isEqualTo(-1L);
+        assertThat(clone.getProduct()).isEqualTo(product2);
+        assertThat(clone.getAttributes()).hasSize(attributes.size() + 1);
         for (int i = 0; i < 3; i++) {
-            assertEquals("b" + i, clone.getAttributeValue("a" + i));
+            assertThat(clone.getAttributeValue("a" + i)).isEqualTo("b" + i);
         }
-        assertNotEquals(pool.getSourceSubscription(), clone.getSourceSubscription());
-        assertEquals(pool.getSourceSubscription().getSubscriptionId(), clone.getSubscriptionId());
-        assertEquals(pool.getSourceSubscription().getSubscriptionId(),
-            clone.getSourceSubscription().getSubscriptionId());
-        assertEquals("TaylorSwift", clone.getSourceSubscription().getSubscriptionSubKey());
+        assertThat(clone.getSourceSubscription()).isNotEqualTo(pool.getSourceSubscription());
+        assertThat(clone.getSubscriptionId()).isEqualTo(pool.getSourceSubscription().getSubscriptionId());
+        assertThat(clone.getSourceSubscription().getSubscriptionId()).isEqualTo(pool.getSourceSubscription().getSubscriptionId());
+        assertThat(clone.getSourceSubscription().getSubscriptionSubKey()).isEqualTo("TaylorSwift");
 
-        assertEquals(1, clone.getProduct().getBranding().size());
+        assertThat(clone.getProduct().getBranding()).hasSize(1);
         Branding brandingClone = clone.getProduct().getBranding().iterator().next();
-        assertEquals(branding, brandingClone);
+        assertThat(brandingClone).isEqualTo(branding);
     }
 }

@@ -14,9 +14,9 @@
  */
 package org.candlepin.pki;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.candlepin.test.CryptoUtil;
 import org.candlepin.test.TestUtil;
@@ -49,7 +49,6 @@ import java.io.Writer;
 import java.security.KeyException;
 import java.security.PrivateKey;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -101,76 +100,76 @@ public abstract class PrivateKeyReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadUnencryptedPrivateKeyFromInputStreamNullPW(Scheme scheme) throws Exception {
+    public void readUnencryptedPrivateKeyFromInputStreamNullPW(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyToFile(scheme.privateKey().get(), null);
         InputStream istream = new FileInputStream(file);
 
         PrivateKey output = pkreader.read(istream, null);
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadUnencryptedPrivateKeyFromInputStreamEmptyPW(Scheme scheme) throws Exception {
+    public void readUnencryptedPrivateKeyFromInputStreamEmptyPW(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyToFile(scheme.privateKey().get(), null);
         InputStream istream = new FileInputStream(file);
 
         PrivateKey output = pkreader.read(istream, "");
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadUnencryptedPrivateKeyFromFileNullPW(Scheme scheme) throws Exception {
+    public void readUnencryptedPrivateKeyFromFileNullPW(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyToFile(scheme.privateKey().get(), null);
 
         PrivateKey output = pkreader.read(file, null);
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadUnencryptedPrivateKeyFromFileEmptyPW(Scheme scheme) throws Exception {
+    public void readUnencryptedPrivateKeyFromFileEmptyPW(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyToFile(scheme.privateKey().get(), null);
 
         PrivateKey output = pkreader.read(file, "");
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadUnencryptedPrivateKeyFromPathNullPW(Scheme scheme) throws Exception {
+    public void readUnencryptedPrivateKeyFromPathNullPW(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyToFile(scheme.privateKey().get(), null);
 
         PrivateKey output = pkreader.read(file.getAbsolutePath(), null);
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadUnencryptedPrivateKeyFromPathEmptyPW(Scheme scheme) throws Exception {
+    public void readUnencryptedPrivateKeyFromPathEmptyPW(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyToFile(scheme.privateKey().get(), null);
 
         PrivateKey output = pkreader.read(file.getAbsolutePath(), "");
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadEncryptedPrivateKeyFromInputStream(Scheme scheme) throws Exception {
+    public void readEncryptedPrivateKeyFromInputStream(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
@@ -178,36 +177,36 @@ public abstract class PrivateKeyReaderTest {
         InputStream istream = new FileInputStream(file);
 
         PrivateKey output = pkreader.read(istream, password);
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadEncryptedPrivateKeyFromFile(Scheme scheme) throws Exception {
+    public void readEncryptedPrivateKeyFromFile(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
         File file = writeKeyToFile(scheme.privateKey().get(), password);
 
         PrivateKey output = pkreader.read(file, password);
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadEncryptedPrivateKeyFromPath(Scheme scheme) throws Exception {
+    public void readEncryptedPrivateKeyFromPath(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
         File file = writeKeyToFile(scheme.privateKey().get(), password);
 
         PrivateKey output = pkreader.read(file.getAbsolutePath(), password);
-        assertEquals(scheme.privateKey().get(), output);
+        assertThat(output).isEqualTo(scheme.privateKey().get());
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadEncryptedPrivateKeyFromInputStreamRequiresPassword(Scheme scheme) throws Exception {
+    public void readEncryptedPrivateKeyFromInputStreamRequiresPassword(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
@@ -226,7 +225,7 @@ public abstract class PrivateKeyReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadEncryptedPrivateKeyFromFileRequiresPassword(Scheme scheme) throws Exception {
+    public void readEncryptedPrivateKeyFromFileRequiresPassword(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
@@ -245,7 +244,7 @@ public abstract class PrivateKeyReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadEncryptedPrivateKeyFromPathRequiresPassword(Scheme scheme) throws Exception {
+    public void readEncryptedPrivateKeyFromPathRequiresPassword(Scheme scheme) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
@@ -265,28 +264,28 @@ public abstract class PrivateKeyReaderTest {
     @ParameterizedTest
     @ValueSource(strings = { "password" })
     @NullAndEmptySource
-    public void testReadFromInputStreamRequiresInputStream(String password) {
+    public void readFromInputStreamRequiresInputStream(String password) {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
-        assertThrows(IllegalArgumentException.class, () -> pkreader.read((InputStream) null, password));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> pkreader.read((InputStream) null, password));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "password" })
     @NullAndEmptySource
-    public void testReadFromFileRequiresInputStream(String password) {
+    public void readFromFileRequiresInputStream(String password) {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
-        assertThrows(IllegalArgumentException.class, () -> pkreader.read((File) null, password));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> pkreader.read((File) null, password));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "password" })
     @NullAndEmptySource
-    public void testReadFromPathRequiresInputStream(String password) {
+    public void readFromPathRequiresInputStream(String password) {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
-        assertThrows(IllegalArgumentException.class, () -> pkreader.read((String) null, password));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> pkreader.read((String) null, password));
     }
 
     private static Stream<Arguments> malformedKeySource() {
@@ -330,38 +329,38 @@ public abstract class PrivateKeyReaderTest {
 
     @ParameterizedTest(name = "{displayName}: {index}")
     @MethodSource("malformedKeySource")
-    public void testThrowsExceptionOnMalformedKeyFromInputStream(String keydata) throws Exception {
+    public void throwsExceptionOnMalformedKeyFromInputStream(String keydata) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyDataToFile(keydata);
         InputStream istream = new FileInputStream(file);
 
-        assertThrows(KeyException.class, () -> pkreader.read(istream, null));
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> pkreader.read(istream, null));
     }
 
     @ParameterizedTest(name = "{displayName}: {index}")
     @MethodSource("malformedKeySource")
-    public void testThrowsExceptionOnMalformedKeyFromFile(String keydata) throws Exception {
+    public void throwsExceptionOnMalformedKeyFromFile(String keydata) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyDataToFile(keydata);
 
-        assertThrows(KeyException.class, () -> pkreader.read(file, null));
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> pkreader.read(file, null));
     }
 
     @ParameterizedTest(name = "{displayName}: {index}")
     @MethodSource("malformedKeySource")
-    public void testThrowsExceptionOnMalformedKeyFromFilePath(String keydata) throws Exception {
+    public void throwsExceptionOnMalformedKeyFromFilePath(String keydata) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         File file = writeKeyDataToFile(keydata);
 
-        assertThrows(KeyException.class, () -> pkreader.read(file.getAbsolutePath(), null));
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> pkreader.read(file.getAbsolutePath(), null));
     }
 
     @ParameterizedTest(name = "{displayName}: {index}")
     @MethodSource("malformedKeySource")
-    public void testThrowsExceptionOnMalformedKeyFromInputStreamWithPassword(String keydata)
+    public void throwsExceptionOnMalformedKeyFromInputStreamWithPassword(String keydata)
         throws Exception {
 
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
@@ -370,29 +369,29 @@ public abstract class PrivateKeyReaderTest {
         File file = writeKeyDataToFile(keydata);
         InputStream istream = new FileInputStream(file);
 
-        assertThrows(KeyException.class, () -> pkreader.read(istream, password));
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> pkreader.read(istream, password));
     }
 
     @ParameterizedTest(name = "{displayName}: {index}")
     @MethodSource("malformedKeySource")
-    public void testThrowsExceptionOnMalformedKeyFromFileWithPassword(String keydata) throws Exception {
+    public void throwsExceptionOnMalformedKeyFromFileWithPassword(String keydata) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
         File file = writeKeyDataToFile(keydata);
 
-        assertThrows(KeyException.class, () -> pkreader.read(file, password));
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> pkreader.read(file, password));
     }
 
     @ParameterizedTest(name = "{displayName}: {index}")
     @MethodSource("malformedKeySource")
-    public void testThrowsExceptionOnMalformedKeyFromFilePathWithPassword(String keydata) throws Exception {
+    public void throwsExceptionOnMalformedKeyFromFilePathWithPassword(String keydata) throws Exception {
         PrivateKeyReader pkreader = this.buildPrivateKeyReader();
 
         String password = TestUtil.randomString(32, TestUtil.CHARSET_ALPHANUMERIC);
         File file = writeKeyDataToFile(keydata);
 
-        assertThrows(KeyException.class, () -> pkreader.read(file.getAbsolutePath(), password));
+        assertThatExceptionOfType(KeyException.class).isThrownBy(() -> pkreader.read(file.getAbsolutePath(), password));
     }
 
 
@@ -404,7 +403,7 @@ public abstract class PrivateKeyReaderTest {
     private static final char[] PASSWORD = "password".toCharArray();
 
     @Test
-    public void testReadUnencryptedPKCS8() throws Exception {
+    public void readUnencryptedPKCS8() throws Exception {
         String keyFile = "keys/pkcs8-unencrypted.pem";
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
@@ -415,12 +414,12 @@ public abstract class PrivateKeyReaderTest {
             PrivateKey expectedKey = new JcaPEMKeyConverter()
                 .setProvider(CryptoUtil.getSecurityProvider())
                 .getPrivateKey(expected);
-            assertEquals(actualKey, expectedKey);
+            assertThat(expectedKey).isEqualTo(actualKey);
         }
     }
 
     @Test
-    public void testReadEncryptedPKCS8() throws Exception {
+    public void readEncryptedPKCS8() throws Exception {
         String keyFile = "keys/pkcs8-aes256-encrypted.pem";
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
@@ -439,12 +438,12 @@ public abstract class PrivateKeyReaderTest {
             PrivateKey expectedKey = new JcaPEMKeyConverter()
                 .setProvider(CryptoUtil.getSecurityProvider())
                 .getPrivateKey(decryptedInfo);
-            assertEquals(actualKey, expectedKey);
+            assertThat(expectedKey).isEqualTo(actualKey);
         }
     }
 
     @Test
-    public void testReadPKCS1() throws Exception {
+    public void readPKCS1() throws Exception {
         String keyFile = "keys/pkcs1-unencrypted.pem";
         try (
             InputStream keyStream = this.getResourceAsStream(keyFile);
@@ -456,17 +455,17 @@ public abstract class PrivateKeyReaderTest {
                 .setProvider(CryptoUtil.getSecurityProvider())
                 .getKeyPair(expected)
                 .getPrivate();
-            assertEquals(actualKey, expectedKey);
+            assertThat(expectedKey).isEqualTo(actualKey);
         }
     }
 
     @Test
-    public void testReadEncryptedPKCS1() throws Exception {
+    public void readEncryptedPKCS1() throws Exception {
         openPKCS1("keys/pkcs1-aes256-encrypted.pem", "password");
     }
 
     @Test
-    public void testRead3DESEncryptedPKCS1() throws Exception {
+    public void read3DESEncryptedPKCS1() throws Exception {
         openPKCS1("keys/pkcs1-des-encrypted.pem", "password");
     }
 
@@ -487,7 +486,7 @@ public abstract class PrivateKeyReaderTest {
                 .setProvider(CryptoUtil.getSecurityProvider())
                 .getKeyPair(decryptedInfo)
                 .getPrivate();
-            assertEquals(actualKey, expectedKey);
+            assertThat(expectedKey).isEqualTo(actualKey);
         }
     }
 }

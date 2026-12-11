@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -26,7 +25,7 @@ import org.candlepin.model.Owner;
 /**
  * Test suite for the NestedOwnerTranslator class
  */
-public class NestedOwnerTranslatorTest extends
+class NestedOwnerTranslatorTest extends
     AbstractTranslatorTest<Owner, NestedOwnerDTO, NestedOwnerTranslator> {
 
     protected NestedOwnerTranslator translator = new NestedOwnerTranslator();
@@ -63,15 +62,15 @@ public class NestedOwnerTranslatorTest extends
     @Override
     protected void verifyOutput(Owner source, NestedOwnerDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getDisplayName(), dest.getDisplayName());
-            assertEquals(source.getHref(), dest.getHref());
-            assertEquals(source.getContentAccessMode(), dest.getContentAccessMode());
-            assertEquals(source.getAnonymous(), dest.getAnonymous());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getDisplayName()).isEqualTo(source.getDisplayName());
+            assertThat(dest.getHref()).isEqualTo(source.getHref());
+            assertThat(dest.getContentAccessMode()).isEqualTo(source.getContentAccessMode());
+            assertThat(dest.getAnonymous()).isEqualTo(source.getAnonymous());
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

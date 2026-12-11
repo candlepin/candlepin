@@ -14,8 +14,7 @@
  */
 package org.candlepin.policy.js;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -27,6 +26,7 @@ import org.candlepin.model.RulesCurator;
 
 import com.google.inject.Provider;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -35,7 +35,8 @@ import org.mockito.MockitoAnnotations;
 import java.util.Date;
 
 
-public class JsRunnerProviderTest {
+class JsRunnerProviderTest {
+    private AutoCloseable mocks;
     @Mock
     private Provider<JsRunnerRequestCache> cacheProvider;
     @Mock
@@ -48,8 +49,8 @@ public class JsRunnerProviderTest {
     private JsRunnerProvider provider;
 
     @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    void setUp() {
+        mocks = MockitoAnnotations.openMocks(this);
         time1 = new Date();
         when(rulesCurator.getUpdated()).thenReturn(time1);
         when(rulesCurator.getRules()).thenReturn(rules);
@@ -59,7 +60,7 @@ public class JsRunnerProviderTest {
     }
 
     @Test
-    public void valueGetsCachedMockedTest() {
+    void valueGetsCachedMockedTest() {
         when(cacheProvider.get()).thenReturn(mockedCache);
         when(mockedCache.getUpdated()).thenReturn(null).thenReturn(time1);
         provider.get();
@@ -75,7 +76,7 @@ public class JsRunnerProviderTest {
      * then subsequent calls to provider.get() will not hit it anymore
      */
     @Test
-    public void rulesCuratorIsNotHitMultipleTimes() {
+    void rulesCuratorIsNotHitMultipleTimes() {
         when(cacheProvider.get()).thenReturn(new JsRunnerRequestCache());
         provider.get();
         provider.get();
@@ -86,18 +87,23 @@ public class JsRunnerProviderTest {
     }
 
     @Test
-    public void cacheInvalidationOnNewRequest() {
+    void cacheInvalidationOnNewRequest() {
         when(cacheProvider.get()).thenReturn(new JsRunnerRequestCache());
         provider.get();
         provider.get();
         provider.get();
         JsRunnerRequestCache newCache = new JsRunnerRequestCache();
         when(cacheProvider.get()).thenReturn(newCache);
-        assertNull(newCache.getUpdated());
+        assertThat(newCache.getUpdated()).isNull();
         provider.get();
-        assertEquals(time1, newCache.getUpdated());
+        assertThat(newCache.getUpdated()).isEqualTo(time1);
         provider.get();
         verify(rulesCurator, times(3)).getUpdated();
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        mocks.close();
     }
 
 }

@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.CertificateAssert.assertThatCert;
 import static org.candlepin.spec.bootstrap.assertions.PrivateKeyAssert.assertThatKey;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.CertificateSerialDTO;
 import org.candlepin.dto.api.client.v1.ContentDTO;
@@ -60,7 +59,7 @@ import java.util.stream.Stream;
 
 
 @SpecTest
-public class UeberCertSpecTest {
+class UeberCertSpecTest {
 
     private static final String REDHAT_OID = "1.3.6.1.4.1.2312.9";
 
@@ -88,7 +87,7 @@ public class UeberCertSpecTest {
     }
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -97,7 +96,7 @@ public class UeberCertSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldGenerateUeberCertificatesUsingVaryingCryptoCapabilities(
+    void shouldGenerateUeberCertificatesUsingVaryingCryptoCapabilities(
         CryptographicCapabilitiesDTO capabilities) {
 
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
@@ -126,7 +125,6 @@ public class UeberCertSpecTest {
             .usesAlgorithmMatchingCapabilities(capabilities);
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -142,11 +140,11 @@ public class UeberCertSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnerDeletionAfterGeneratingUeberCertificate() {
+    void shouldAllowOwnerDeletionAfterGeneratingUeberCertificate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         UeberCertificateDTO container = ownerApi.createUeberCertificate(owner.getKey(), null);
-        assertNotNull(container);
+        assertThat(container).isNotNull();
 
         ownerApi.deleteOwner(owner.getKey(), false, false);
         assertNotFound(() -> ownerApi.getOwner(owner.getKey()));
@@ -162,7 +160,7 @@ public class UeberCertSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldContainAllContentForTheEntireOrg(CryptographicCapabilitiesDTO capabilities) {
+    void shouldContainAllContentForTheEntireOrg(CryptographicCapabilitiesDTO capabilities) {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
 
         ProductDTO prod1 = ownerProductApi.createProduct(
@@ -224,15 +222,15 @@ public class UeberCertSpecTest {
             }
         }
 
-        assertThat(certProudct).isNotNull().endsWith("ueber_product");
-        assertThat(certContent).isNotNull().endsWith("ueber_content");
+        assertThat(certProudct).endsWith("ueber_product");
+        assertThat(certContent).endsWith("ueber_content");
     }
 
     @Test
-    public void shouldHandleConcurrentRequestsToGenerateCertForAnOwner() throws Exception {
+    void shouldHandleConcurrentRequestsToGenerateCertForAnOwner() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
-        Runnable task = () -> assertNotNull(ownerApi.createUeberCertificate(owner.getKey(), null));
+        Runnable task = () -> assertThat(ownerApi.createUeberCertificate(owner.getKey(), null)).isNotNull();
         int threadCount = 5;
 
         List<Thread> threads = Stream.generate(() -> new Thread(task))

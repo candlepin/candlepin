@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import java.util.Date;
 /**
  * Test suite for the ConsumerInstalledProductTranslator class
  */
-public class ConsumerInstalledProductTranslatorTest extends
+class ConsumerInstalledProductTranslatorTest extends
     AbstractTranslatorTest<ConsumerInstalledProduct, ConsumerInstalledProductDTO,
     ConsumerInstalledProductTranslator> {
 
@@ -73,19 +72,19 @@ public class ConsumerInstalledProductTranslatorTest extends
     protected void verifyOutput(ConsumerInstalledProduct source, ConsumerInstalledProductDTO dto,
         boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(Util.toDateTime(source.getCreated()), dto.getCreated());
-            assertEquals(Util.toDateTime(source.getUpdated()), dto.getUpdated());
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getProductId(), dto.getProductId());
-            assertEquals(source.getProductName(), dto.getProductName());
-            assertEquals(source.getVersion(), dto.getVersion());
-            assertEquals(source.getArch(), dto.getArch());
-            assertEquals(source.getStatus(), dto.getStatus());
-            assertEquals(Util.toDateTime(source.getStartDate()), dto.getStartDate());
-            assertEquals(Util.toDateTime(source.getEndDate()), dto.getEndDate());
+            assertThat(dto.getCreated()).isEqualTo(Util.toDateTime(source.getCreated()));
+            assertThat(dto.getUpdated()).isEqualTo(Util.toDateTime(source.getUpdated()));
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getProductId()).isEqualTo(source.getProductId());
+            assertThat(dto.getProductName()).isEqualTo(source.getProductName());
+            assertThat(dto.getVersion()).isEqualTo(source.getVersion());
+            assertThat(dto.getArch()).isEqualTo(source.getArch());
+            assertThat(dto.getStatus()).isEqualTo(source.getStatus());
+            assertThat(dto.getStartDate()).isEqualTo(Util.toDateTime(source.getStartDate()));
+            assertThat(dto.getEndDate()).isEqualTo(Util.toDateTime(source.getEndDate()));
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

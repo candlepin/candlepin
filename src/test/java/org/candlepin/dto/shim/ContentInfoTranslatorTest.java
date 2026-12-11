@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.shim;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -26,11 +25,10 @@ import org.candlepin.service.model.ContentInfo;
 import java.util.Arrays;
 
 
-
 /**
  * Test suite for the UpstreamConsumerTranslator class
  */
-public class ContentInfoTranslatorTest extends
+class ContentInfoTranslatorTest extends
     AbstractTranslatorTest<ContentInfo, ContentDTO, ContentInfoTranslator> {
 
     protected ContentInfoTranslator translator = new ContentInfoTranslator();
@@ -78,21 +76,21 @@ public class ContentInfoTranslatorTest extends
             // This DTO does not have any nested objects, so we don't need to worry about the
             // childrenGenerated flag
 
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getType(), dto.getType());
-            assertEquals(source.getLabel(), dto.getLabel());
-            assertEquals(source.getName(), dto.getName());
-            assertEquals(source.getVendor(), dto.getVendor());
-            assertEquals(source.getContentUrl(), dto.getContentUrl());
-            assertEquals(source.getRequiredTags(), dto.getRequiredTags());
-            assertEquals(source.getReleaseVersion(), dto.getReleaseVer());
-            assertEquals(source.getGpgUrl(), dto.getGpgUrl());
-            assertEquals(source.getMetadataExpiration(), dto.getMetadataExpire());
-            assertEquals(source.getRequiredProductIds(), dto.getModifiedProductIds());
-            assertEquals(source.getArches(), dto.getArches());
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getType()).isEqualTo(source.getType());
+            assertThat(dto.getLabel()).isEqualTo(source.getLabel());
+            assertThat(dto.getName()).isEqualTo(source.getName());
+            assertThat(dto.getVendor()).isEqualTo(source.getVendor());
+            assertThat(dto.getContentUrl()).isEqualTo(source.getContentUrl());
+            assertThat(dto.getRequiredTags()).isEqualTo(source.getRequiredTags());
+            assertThat(dto.getReleaseVer()).isEqualTo(source.getReleaseVersion());
+            assertThat(dto.getGpgUrl()).isEqualTo(source.getGpgUrl());
+            assertThat(dto.getMetadataExpire()).isEqualTo(source.getMetadataExpiration());
+            assertThat(dto.getModifiedProductIds()).isEqualTo(source.getRequiredProductIds());
+            assertThat(dto.getArches()).isEqualTo(source.getArches());
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

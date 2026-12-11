@@ -15,8 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -80,10 +79,9 @@ import java.util.List;
 import jakarta.inject.Provider;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
+class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
 
     @Mock
     private EntitlementCertServiceAdapter entitlementCertServiceAdapter;
@@ -145,7 +143,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     private ConsumerResource resource;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         Principal principal = mock(Principal.class);
         when(principal.canAccess(any(Object.class), any(SubResource.class), any(Access.class)))
             .thenReturn(true);
@@ -222,7 +220,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetOverrides() {
+    void getOverrides() {
         Consumer consumer = this.createConsumer();
         List<ConsumerContentOverride> overrides = this.createOverrides(consumer, 1, 3);
 
@@ -240,7 +238,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetOverridesEmptyList() {
+    void getOverridesEmptyList() {
         Consumer consumer = this.createConsumer();
 
         List<ContentOverrideDTO> actual = this.resource
@@ -252,7 +250,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeleteOverrideUsingName() {
+    void deleteOverrideUsingName() {
         Consumer consumer = this.createConsumer();
         List<ConsumerContentOverride> overrides = this.createOverrides(consumer, 1, 3);
 
@@ -275,7 +273,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeleteOverridesUsingContentLabel() {
+    void deleteOverridesUsingContentLabel() {
         Consumer consumer = this.createConsumer();
         List<ConsumerContentOverride> overrides = this.createOverrides(consumer, 1, 3);
 
@@ -297,7 +295,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeleteAllOverridesUsingEmptyList() {
+    void deleteAllOverridesUsingEmptyList() {
         Consumer consumer = this.createConsumer();
         this.createOverrides(consumer, 1, 3);
 
@@ -305,11 +303,11 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .deleteConsumerContentOverrides(consumer.getUuid(), List.of())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testDeleteAllOverridesUsingEmptyContentLabel() {
+    void deleteAllOverridesUsingEmptyContentLabel() {
         Consumer consumer = this.createConsumer();
         this.createOverrides(consumer, 1, 3);
 
@@ -317,11 +315,11 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .deleteConsumerContentOverrides(consumer.getUuid(), List.of())
             .toList();
 
-        assertTrue(actual.isEmpty());
+        assertThat(actual).isEmpty();
     }
 
     @Test
-    public void testAddOverride() {
+    void addOverride() {
         Consumer consumer = this.createConsumer();
 
         ContentOverrideDTO dto1 = new ContentOverrideDTO()
@@ -353,7 +351,7 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAddOverrideOverwritesExistingWhenMatched() {
+    void addOverrideOverwritesExistingWhenMatched() {
         Consumer consumer = this.createConsumer();
 
         ContentOverrideDTO dto1 = new ContentOverrideDTO()
@@ -386,19 +384,18 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithNoParent() {
+    void addOverrideFailsValidationWithNoParent() {
         ContentOverrideDTO dto = new ContentOverrideDTO()
             .contentLabel("test_label")
             .name("override_name")
             .value("override_value");
 
-        assertThrows(NotFoundException.class,
-            () -> this.resource.addConsumerContentOverrides(null, List.of(dto)));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(null, List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyLabel(String label) {
+    void addOverrideFailsValidationWithNullOrEmptyLabel(String label) {
         Consumer consumer = this.createConsumer();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -406,12 +403,11 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongLabel() {
+    void addOverrideFailsValidationWithLongLabel() {
         Consumer consumer = this.createConsumer();
 
         String longString = "a".repeat(ContentOverride.MAX_NAME_AND_LABEL_LENGTH + 1);
@@ -421,13 +417,12 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .name("override_name")
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyName(String name) {
+    void addOverrideFailsValidationWithNullOrEmptyName(String name) {
         Consumer consumer = this.createConsumer();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -435,12 +430,11 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .name(name)
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongName() {
+    void addOverrideFailsValidationWithLongName() {
         Consumer consumer = this.createConsumer();
 
         String longString = "a".repeat(ContentOverride.MAX_NAME_AND_LABEL_LENGTH + 1);
@@ -450,13 +444,12 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .name(longString)
             .value("override_value");
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddOverrideFailsValidationWithNullOrEmptyValue(String value) {
+    void addOverrideFailsValidationWithNullOrEmptyValue(String value) {
         Consumer consumer = this.createConsumer();
 
         ContentOverrideDTO dto = new ContentOverrideDTO()
@@ -464,12 +457,11 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .name("override_name")
             .value(value);
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
     }
 
     @Test
-    public void testAddOverrideFailsValidationWithLongValue() {
+    void addOverrideFailsValidationWithLongValue() {
         Consumer consumer = this.createConsumer();
 
         String longString = "a".repeat(ContentOverride.MAX_VALUE_LENGTH + 1);
@@ -479,7 +471,6 @@ public class ConsumerContentOverrideResourceTest extends DatabaseTestFixture {
             .name("override_name")
             .value(longString);
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.addConsumerContentOverrides(consumer.getUuid(), List.of(dto)));
     }
 }

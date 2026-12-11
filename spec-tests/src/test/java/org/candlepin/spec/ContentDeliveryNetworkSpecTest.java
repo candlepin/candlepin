@@ -32,17 +32,17 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 @SpecTest
-public class ContentDeliveryNetworkSpecTest {
+class ContentDeliveryNetworkSpecTest {
 
     private ApiClient admin;
 
     @BeforeEach
-    public void beforeAll() {
+    void beforeAll() {
         admin = ApiClients.admin();
     }
 
     @Test
-    public void shouldAllowContentDeliveryNetworkCreation() {
+    void shouldAllowContentDeliveryNetworkCreation() {
         CdnDTO cdn = admin.cdns().createCdn(Cdns.random());
 
         assertThat(cdn.getId())
@@ -50,7 +50,7 @@ public class ContentDeliveryNetworkSpecTest {
     }
 
     @Test
-    public void shouldAllowContentDeliveryNetworkUpdate() {
+    void shouldAllowContentDeliveryNetworkUpdate() {
         CdnDTO cdn = admin.cdns().createCdn(Cdns.random());
 
         cdn.setName("Test CDN 2");
@@ -65,7 +65,7 @@ public class ContentDeliveryNetworkSpecTest {
     }
 
     @Test
-    public void shouldAllowCertificateToBePutOnCDNOnCreate() {
+    void shouldAllowCertificateToBePutOnCDNOnCreate() {
         CdnDTO cdn = Cdns.withCert();
 
         CdnDTO registeredCdn = admin.cdns().createCdn(cdn);
@@ -77,7 +77,7 @@ public class ContentDeliveryNetworkSpecTest {
     }
 
     @Test
-    public void shouldAllowCertificateToBePutOnCDNOnUpdate() {
+    void shouldAllowCertificateToBePutOnCDNOnUpdate() {
         CdnDTO cdn = admin.cdns().createCdn(Cdns.random());
         CertificateDTO cert = new CertificateDTO()
             .cert(StringUtil.random("test_cert"))
@@ -92,7 +92,7 @@ public class ContentDeliveryNetworkSpecTest {
     }
 
     @Test
-    public void shouldAllowCandlepinToCreateCertificateSerial() {
+    void shouldAllowCandlepinToCreateCertificateSerial() {
         CertificateDTO cert = new CertificateDTO()
             .cert(StringUtil.random("test_cert"))
             .key(StringUtil.random("test_key"))
@@ -109,7 +109,7 @@ public class ContentDeliveryNetworkSpecTest {
     }
 
     @Test
-    public void shouldAllowCandlepinToUpdateCertificateSerial() {
+    void shouldAllowCandlepinToUpdateCertificateSerial() {
         CertificateDTO cert = new CertificateDTO()
             .cert(StringUtil.random("test_cert"))
             .key(StringUtil.random("test_key"))
@@ -140,7 +140,7 @@ public class ContentDeliveryNetworkSpecTest {
     }
 
     @Test
-    public void shouldAllowDeletionWithCertificate() {
+    void shouldAllowDeletionWithCertificate() {
         CertificateDTO cert = new CertificateDTO()
             .cert(StringUtil.random("test_cert"))
             .key(StringUtil.random("test_key"))

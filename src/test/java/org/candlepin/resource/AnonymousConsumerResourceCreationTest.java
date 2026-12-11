@@ -15,8 +15,7 @@
 
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -212,7 +211,7 @@ public class AnonymousConsumerResourceCreationTest {
     private User user;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
 
         this.modelTranslator = new StandardTranslator(this.consumerTypeCurator, this.environmentCurator,
@@ -319,7 +318,7 @@ public class AnonymousConsumerResourceCreationTest {
     }
 
     @Test
-    public void testSupportAnonymousCloudRegistrationV2() {
+    void supportAnonymousCloudRegistrationV2() {
         AnonymousContentAccessCertificate expectedCert = new AnonymousContentAccessCertificate();
         CertificateSerial expectedSerial = new CertificateSerial(1234L);
         expectedCert.setSerial(expectedSerial);
@@ -338,14 +337,14 @@ public class AnonymousConsumerResourceCreationTest {
         when(this.ownerCurator.getByKey(anyString())).thenReturn(owner);
         when(this.poolCurator.hasPoolsForProducts(anyString(), any())).thenReturn(true);
         resource.createConsumer(consumer, USER, owner.getKey(), null, true);
-        assertEquals(AuthenticationMethod.ANONYMOUS_CLOUD, p.getAuthenticationMethod());
+        assertThat(p.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.ANONYMOUS_CLOUD);
 
         verify(anonymousCertCurator).delete(expectedCert);
         verify(anonymousConsumerCurator).delete(cloudConsumer);
     }
 
     @Test
-    public void testAnonymousConsumerRegistrationV2() {
+    void anonymousConsumerRegistrationV2() {
         AnonymousContentAccessCertificate expectedCert = new AnonymousContentAccessCertificate();
         CertificateSerial expectedSerial = new CertificateSerial(1234L);
         expectedCert.setSerial(expectedSerial);
@@ -364,7 +363,7 @@ public class AnonymousConsumerResourceCreationTest {
         when(this.ownerCurator.getByKey(anyString())).thenReturn(owner);
         when(this.poolCurator.hasPoolsForProducts(anyString(), any())).thenReturn(true);
         ConsumerDTO createdConsumer = resource.createConsumer(consumer, null, owner.getKey(), null, true);
-        assertNotNull(createdConsumer.getIdCert());
+        assertThat(createdConsumer.getIdCert()).isNotNull();
         verify(this.anonymousConsumerCurator).delete(any());
 
         verify(anonymousCertCurator).delete(expectedCert);

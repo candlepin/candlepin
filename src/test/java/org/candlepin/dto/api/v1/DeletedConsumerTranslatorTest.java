@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -25,7 +24,7 @@ import org.candlepin.model.DeletedConsumer;
 /**
  * Test suite for the DeletedConsumerTranslator class
  */
-public class DeletedConsumerTranslatorTest extends
+class DeletedConsumerTranslatorTest extends
     AbstractTranslatorTest<DeletedConsumer, DeletedConsumerDTO, DeletedConsumerTranslator> {
 
     protected DeletedConsumerTranslator translator = new DeletedConsumerTranslator();
@@ -62,14 +61,14 @@ public class DeletedConsumerTranslatorTest extends
     @Override
     protected void verifyOutput(DeletedConsumer source, DeletedConsumerDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getConsumerUuid(), dest.getConsumerUuid());
-            assertEquals(source.getConsumerName(), dest.getConsumerName());
-            assertEquals(source.getOwnerId(), dest.getOwnerId());
-            assertEquals(source.getOwnerKey(), dest.getOwnerKey());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getConsumerUuid()).isEqualTo(source.getConsumerUuid());
+            assertThat(dest.getConsumerName()).isEqualTo(source.getConsumerName());
+            assertThat(dest.getOwnerId()).isEqualTo(source.getOwnerId());
+            assertThat(dest.getOwnerKey()).isEqualTo(source.getOwnerKey());
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

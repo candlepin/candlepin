@@ -20,8 +20,6 @@ import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.asser
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertConflict;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertGone;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.dto.api.client.v1.ActivationKeyDTO;
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
@@ -75,7 +73,7 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class EnvironmentSpecTest {
+class EnvironmentSpecTest {
 
     private static ApiClient admin;
 
@@ -83,7 +81,7 @@ public class EnvironmentSpecTest {
     private ApiClient ownerClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
@@ -94,7 +92,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingEnvironments() {
+    void shouldPopulateGeneratedFieldsWhenCreatingEnvironments() {
         OffsetDateTime init = OffsetDateTime.now()
             .truncatedTo(ChronoUnit.SECONDS);
 
@@ -104,7 +102,6 @@ public class EnvironmentSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -120,7 +117,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenUpdatingEnvironments() throws Exception {
+    void shouldPopulateGeneratedFieldsWhenUpdatingEnvironments() throws Exception {
         EnvironmentDTO entity = this.ownerClient.owners()
             .createEnvironment(this.owner.getKey(), Environments.random());
 
@@ -147,7 +144,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnerAdminToCreateEnvironments() {
+    void shouldAllowOwnerAdminToCreateEnvironments() {
         EnvironmentDTO expectedEnv = Environments.random();
 
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), expectedEnv);
@@ -165,7 +162,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowOwnerAdminToDeleteEnvironments() {
+    void shouldAllowOwnerAdminToDeleteEnvironments() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
 
         ownerClient.environments().deleteEnvironment(env.getId());
@@ -176,7 +173,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldNotAllowForeignAdminToCreateEnvironments() {
+    void shouldNotAllowForeignAdminToCreateEnvironments() {
         OwnerDTO foreignOwner = admin.owners().createOwner(Owners.random());
         ApiClient foreignClient = ApiClients.basic(UserUtil.createUser(admin, foreignOwner));
 
@@ -184,7 +181,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldNotAllowForeignAdminToAccessEnvironments() {
+    void shouldNotAllowForeignAdminToAccessEnvironments() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         OwnerDTO foreignOwner = admin.owners().createOwner(Owners.random());
         ApiClient foreignClient = ApiClients.basic(UserUtil.createUser(admin, foreignOwner));
@@ -197,7 +194,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldFindEnvironmentByName() {
+    void shouldFindEnvironmentByName() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
 
         List<EnvironmentDTO> foundEnv = ownerClient.owners().listEnvironments(owner, env.getName());
@@ -208,7 +205,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldFindTypedEnvironmentsByOwner() {
+    void shouldFindTypedEnvironmentsByOwner() {
         EnvironmentDTO env1 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random()
             .type(null));
         EnvironmentDTO env2 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random()
@@ -218,17 +215,17 @@ public class EnvironmentSpecTest {
 
         List<EnvironmentDTO> found1 = ownerClient.owners().listEnvironments(owner.getKey(), null,
             null, false);
-        assertThat(found1).isNotNull().contains(env1).doesNotContain(env2, env3);
+        assertThat(found1).contains(env1).doesNotContain(env2, env3);
         List<EnvironmentDTO> found2 = ownerClient.owners().listEnvironments(owner.getKey(), null,
             List.of(env2.getType()), false);
-        assertThat(found2).isNotNull().contains(env2).doesNotContain(env1, env3);
+        assertThat(found2).contains(env2).doesNotContain(env1, env3);
         List<EnvironmentDTO> found3 = ownerClient.owners().listEnvironments(owner.getKey(), null,
             List.of(env3.getType()), true);
-        assertThat(found3).isNotNull().contains(env1, env2, env3);
+        assertThat(found3).contains(env1, env2, env3);
     }
 
     @Test
-    public void shouldLowerCaseEnvironmentType() {
+    void shouldLowerCaseEnvironmentType() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(),
             Environments.random().type("mY_TypE"));
 
@@ -240,7 +237,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldDefaultContentEnabledToNull() {
+    void shouldDefaultContentEnabledToNull() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
 
@@ -257,7 +254,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowEnabledContent() {
+    void shouldAllowEnabledContent() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
 
@@ -272,7 +269,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowDisabledContent() {
+    void shouldAllowDisabledContent() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
 
@@ -287,7 +284,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowContentPromotion() {
+    void shouldAllowContentPromotion() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
 
@@ -297,7 +294,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldRejectPromotionOfAlreadyPromotedContent() {
+    void shouldRejectPromotionOfAlreadyPromotedContent() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
         ContentDTO content2 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -310,7 +307,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowPromotionOfMultipleContents() {
+    void shouldAllowPromotionOfMultipleContents() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
         ContentDTO content2 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -325,7 +322,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldCleanupEnvContentOnContentDeletion() {
+    void shouldCleanupEnvContentOnContentDeletion() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
         ContentDTO content2 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -341,7 +338,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowContentDemotion() {
+    void shouldAllowContentDemotion() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
         ContentDTO content2 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -355,7 +352,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldGracefullyAbortDemotionOfInvalidContent() {
+    void shouldGracefullyAbortDemotionOfInvalidContent() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
         ContentDTO content2 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -374,7 +371,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldFilterContentNotPromotedToEnv() {
+    void shouldFilterContentNotPromotedToEnv() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ConsumerDTO consumer = ownerClient.consumers().createConsumer(Consumers.random(owner)
             .putFactsItem("system.certificate_version", "1.0")
@@ -405,7 +402,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldRegenerateCertsAfterPromotingOrDemotingContent() {
+    void shouldRegenerateCertsAfterPromotingOrDemotingContent() {
         EnvironmentDTO env = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ConsumerDTO consumer = ownerClient.consumers().createConsumer(Consumers.random(owner)
             .putFactsItem("system.certificate_version", "1.0")
@@ -457,7 +454,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldListEnvironmentsWithPopulatedEntityCollections() {
+    void shouldListEnvironmentsWithPopulatedEntityCollections() {
         EnvironmentDTO env1 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -478,7 +475,7 @@ public class EnvironmentSpecTest {
     class LegacyRegistrationEndpoint {
 
         @Test
-        public void shouldCreateConsumerInSingleEnvironment() {
+        void shouldCreateConsumerInSingleEnvironment() {
             EnvironmentDTO environment = ownerClient.owners()
                 .createEnvironment(owner.getKey(), Environments.random());
             ConsumerDTO consumer = ownerClient.environments()
@@ -493,7 +490,7 @@ public class EnvironmentSpecTest {
         }
 
         @Test
-        public void shouldCreateConsumerInMultipleEnvironments() {
+        void shouldCreateConsumerInMultipleEnvironments() {
             EnvironmentDTO env1 = ownerClient.owners()
                 .createEnvironment(owner.getKey(), Environments.random());
             EnvironmentDTO env2 = ownerClient.owners()
@@ -502,7 +499,6 @@ public class EnvironmentSpecTest {
                 .createConsumerInEnvironment(joinEnvIds(env2, env1), Consumers.random(owner));
 
             assertThat(consumer2.getEnvironment().getName().split(","))
-                .hasSize(2)
                 .containsExactly(env2.getName(), env1.getName());
             assertThat(consumer2.getEnvironments())
                 .hasSize(2)
@@ -511,13 +507,13 @@ public class EnvironmentSpecTest {
         }
 
         @Test
-        public void shouldFailToCreateConsumerIfEnvironmentDoesNotExists() {
+        void shouldFailToCreateConsumerIfEnvironmentDoesNotExists() {
             assertNotFound(() -> ownerClient.environments()
                 .createConsumerInEnvironment("randomEnv", Consumers.random(owner)));
         }
 
         @Test
-        public void shouldPassActivationKeyAuth() {
+        void shouldPassActivationKeyAuth() {
             ProductDTO product = ownerClient.ownerProducts()
                 .createProduct(owner.getKey(), Products.randomEng());
             PoolDTO pool = ownerClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -538,7 +534,6 @@ public class EnvironmentSpecTest {
                 .deserialize(ConsumerDTO.class);
 
             assertThat(consumer.getEnvironment().getName().split(","))
-                .hasSize(1)
                 .containsExactly(environment.getName());
             assertThat(consumer.getEnvironments())
                 .hasSize(1)
@@ -549,7 +544,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldGiveConsumerContentFromMultipleEnvironments() {
+    void shouldGiveConsumerContentFromMultipleEnvironments() {
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         ContentDTO content1 = ownerClient.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -591,7 +586,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldUseOwnerPrefixForContent() {
+    void shouldUseOwnerPrefixForContent() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random().contentPrefix("/" + "test_owner"));
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
@@ -630,7 +625,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldUseEnvironmentPrefixForContent() {
+    void shouldUseEnvironmentPrefixForContent() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random().contentPrefix("/test_owner" + "/$env"));
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
@@ -673,7 +668,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldDeduplicateContentFromMultipleEnvironments() {
+    void shouldDeduplicateContentFromMultipleEnvironments() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random().contentPrefix("/" + "test_owner/$env"));
         ProductDTO product = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
@@ -724,7 +719,7 @@ public class EnvironmentSpecTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(booleans = { false })
-    public void shouldDeleteConsumersWhenLastEnvironmentIsDeleted(Boolean retainConsumers) {
+    void shouldDeleteConsumersWhenLastEnvironmentIsDeleted(Boolean retainConsumers) {
         EnvironmentDTO env1 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ConsumerDTO consumer1 = ownerClient.consumers().createConsumer(Consumers.random(owner)
@@ -741,7 +736,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldRetainConsumerWhenDeletingItsLastEnvironmentIfRetainFlagIsSet() {
+    void shouldRetainConsumerWhenDeletingItsLastEnvironmentIfRetainFlagIsSet() {
         EnvironmentDTO env1 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = ownerClient.owners().createEnvironment(owner.getKey(), Environments.random());
         ConsumerDTO consumer1 = ownerClient.consumers().createConsumer(Consumers.random(owner)
@@ -759,7 +754,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldRegenerateOnlyEntitlementsAffectedByDeletedEnvironment() {
+    void shouldRegenerateOnlyEntitlementsAffectedByDeletedEnvironment() {
         ProductDTO product1 = ownerClient.ownerProducts()
             .createProduct(owner.getKey(), Products.randomEng());
         ProductDTO product2 = ownerClient.ownerProducts()
@@ -822,7 +817,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingNameWithEnvironmentUpdate() {
+    void shouldAllowUpdatingNameWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -834,16 +829,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getName(), output.getName());
+        assertThat(output.getName()).isEqualTo(update.getName());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(update.getName(), fetched.getName());
+        assertThat(fetched.getName()).isEqualTo(update.getName());
     }
 
     @Test
-    public void shouldNotAllowEmptyNameWithEnvironmentUpdate() {
+    void shouldNotAllowEmptyNameWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -857,11 +852,11 @@ public class EnvironmentSpecTest {
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getName(), fetched.getName());
+        assertThat(fetched.getName()).isEqualTo(environment.getName());
     }
 
     @Test
-    public void shouldNotAllowLongNameWithEnvironmentUpdate() {
+    void shouldNotAllowLongNameWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -876,11 +871,11 @@ public class EnvironmentSpecTest {
         EnvironmentDTO result = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getName(), result.getName());
+        assertThat(result.getName()).isEqualTo(environment.getName());
     }
 
     @Test
-    public void shouldAllowUpdatingTypeWithEnvironmentUpdate() {
+    void shouldAllowUpdatingTypeWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -892,16 +887,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getType(), output.getType());
+        assertThat(output.getType()).isEqualTo(update.getType());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(update.getType(), fetched.getType());
+        assertThat(fetched.getType()).isEqualTo(update.getType());
     }
 
     @Test
-    public void shouldAllowClearingTypeWithEnvironmentUpdate() {
+    void shouldAllowClearingTypeWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -913,16 +908,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertNull(output.getType());
+        assertThat(output.getType()).isNull();
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertNull(fetched.getType());
+        assertThat(fetched.getType()).isNull();
     }
 
     @Test
-    public void shouldNotAllowLongTypeWithEnvironmentUpdate() {
+    void shouldNotAllowLongTypeWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -937,11 +932,11 @@ public class EnvironmentSpecTest {
         EnvironmentDTO result = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getType(), result.getType());
+        assertThat(result.getType()).isEqualTo(environment.getType());
     }
 
     @Test
-    public void shouldAllowUpdatingDescriptionWithEnvironmentUpdate() {
+    void shouldAllowUpdatingDescriptionWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -953,16 +948,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getDescription(), output.getDescription());
+        assertThat(output.getDescription()).isEqualTo(update.getDescription());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(update.getDescription(), fetched.getDescription());
+        assertThat(fetched.getDescription()).isEqualTo(update.getDescription());
     }
 
     @Test
-    public void shouldAllowClearingDescriptionWithEnvironmentUpdate() {
+    void shouldAllowClearingDescriptionWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -974,16 +969,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertNull(output.getDescription());
+        assertThat(output.getDescription()).isNull();
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertNull(fetched.getDescription());
+        assertThat(fetched.getDescription()).isNull();
     }
 
     @Test
-    public void shouldNotAllowLongDescriptionWithEnvironmentUpdate() {
+    void shouldNotAllowLongDescriptionWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -998,11 +993,11 @@ public class EnvironmentSpecTest {
         EnvironmentDTO result = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getDescription(), result.getDescription());
+        assertThat(result.getDescription()).isEqualTo(environment.getDescription());
     }
 
     @Test
-    public void shouldAllowUpdatingContentPrefixWithEnvironmentUpdate() {
+    void shouldAllowUpdatingContentPrefixWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -1014,16 +1009,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(update.getContentPrefix(), output.getContentPrefix());
+        assertThat(output.getContentPrefix()).isEqualTo(update.getContentPrefix());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(update.getContentPrefix(), fetched.getContentPrefix());
+        assertThat(fetched.getContentPrefix()).isEqualTo(update.getContentPrefix());
     }
 
     @Test
-    public void shouldAllowClearingContentPrefixWithEnvironmentUpdate() {
+    void shouldAllowClearingContentPrefixWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -1035,16 +1030,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertNull(output.getContentPrefix());
+        assertThat(output.getContentPrefix()).isNull();
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertNull(fetched.getContentPrefix());
+        assertThat(fetched.getContentPrefix()).isNull();
     }
 
     @Test
-    public void shouldNotAllowLongContentPrefixWithEnvironmentUpdate() {
+    void shouldNotAllowLongContentPrefixWithEnvironmentUpdate() {
         EnvironmentDTO environment = admin.owners()
             .createEnvironment(this.owner.getKey(), Environments.random());
 
@@ -1057,7 +1052,7 @@ public class EnvironmentSpecTest {
         EnvironmentDTO result = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getContentPrefix(), result.getContentPrefix());
+        assertThat(result.getContentPrefix()).isEqualTo(environment.getContentPrefix());
     }
 
 
@@ -1066,7 +1061,7 @@ public class EnvironmentSpecTest {
      * need special juggling for cert and content access (env content)
      */
     @Test
-    public void shouldIgnoreIdChangesWithEnvironmentUpdate() {
+    void shouldIgnoreIdChangesWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -1078,16 +1073,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(environment.getId(), output.getId());
+        assertThat(output.getId()).isEqualTo(environment.getId());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getId(), fetched.getId());
+        assertThat(fetched.getId()).isEqualTo(environment.getId());
     }
 
     @Test
-    public void shouldIgnoreCreatedTimestampChangesWithEnvironmentUpdate() {
+    void shouldIgnoreCreatedTimestampChangesWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -1099,16 +1094,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(environment.getCreated(), output.getCreated());
+        assertThat(output.getCreated()).isEqualTo(environment.getCreated());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getCreated(), fetched.getCreated());
+        assertThat(fetched.getCreated()).isEqualTo(environment.getCreated());
     }
 
     @Test
-    public void shouldIgnoreUpdatedTimestampChangesWithEnvironmentUpdate() {
+    void shouldIgnoreUpdatedTimestampChangesWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -1120,16 +1115,16 @@ public class EnvironmentSpecTest {
         EnvironmentDTO output = admin.environments()
             .updateEnvironment(environment.getId(), update);
 
-        assertEquals(environment.getUpdated(), output.getUpdated());
+        assertThat(output.getUpdated()).isEqualTo(environment.getUpdated());
 
         EnvironmentDTO fetched = admin.environments()
             .getEnvironment(environment.getId());
 
-        assertEquals(environment.getUpdated(), fetched.getUpdated());
+        assertThat(fetched.getUpdated()).isEqualTo(environment.getUpdated());
     }
 
     @Test
-    public void shouldIgnoreOwnerChangesWithEnvironmentUpdate() {
+    void shouldIgnoreOwnerChangesWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()
@@ -1158,7 +1153,7 @@ public class EnvironmentSpecTest {
     }
 
     @Test
-    public void shouldIgnoreEnvironmentContentChangesWithEnvironmentUpdate() {
+    void shouldIgnoreEnvironmentContentChangesWithEnvironmentUpdate() {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
         ContentDTO content1 = admin.ownerContent().createContent(owner.getKey(), Contents.random());
         ContentDTO content2 = admin.ownerContent().createContent(owner.getKey(), Contents.random());
@@ -1199,7 +1194,7 @@ public class EnvironmentSpecTest {
      */
     @ParameterizedTest
     @ValueSource(strings = { "name", "type", "description", "contentPrefix" })
-    public void shouldUpdateEnvironmentAtomically(String invalidFieldName) {
+    void shouldUpdateEnvironmentAtomically(String invalidFieldName) {
         OwnerDTO owner = admin.owners().createOwner(Owners.random());
 
         EnvironmentDTO environment = admin.owners()

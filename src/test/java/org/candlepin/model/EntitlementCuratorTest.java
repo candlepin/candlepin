@@ -15,12 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.paging.Page;
 import org.candlepin.paging.PageRequest;
@@ -48,11 +42,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 
-
 /**
  * EntitlementCuratorTest
  */
-public class EntitlementCuratorTest extends DatabaseTestFixture {
+class EntitlementCuratorTest extends DatabaseTestFixture {
     private ModifierTestDataGenerator modifierData;
     private Entitlement secondEntitlement;
     private Entitlement firstEntitlement;
@@ -143,7 +136,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
      * subsequent delete of Consumer will cause foreign key exception.
      */
     @Test
-    public void removeConsumerWithEntitlements() {
+    void removeConsumerWithEntitlements() {
         beginTransaction();
         Consumer c = createConsumer(owner);
         consumerCurator.create(c);
@@ -169,7 +162,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
             consumerCurator.flush();
         }
         catch (Exception ex) {
-            assertEquals(ex.getCause().getCause().getClass(), SQLIntegrityConstraintViolationException.class);
+            assertThat(ex.getCause().getCause().getClass()).isEqualTo(SQLIntegrityConstraintViolationException.class);
         }
         finally {
             rollbackTransaction();
@@ -177,13 +170,13 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCompareTo() {
+    void compareTo() {
         Entitlement e1 = TestUtil.createEntitlement();
         Entitlement e2 = TestUtil.createEntitlement(e1.getOwner(), e1.getConsumer(), e1.getPool(), null);
         e2.getCertificates().addAll(e1.getCertificates());
         e2.setId(e1.getId());
-        assertEquals(e2, e1);
-        assertEquals(0, e1.compareTo(e2));
+        assertThat(e1).isEqualTo(e2);
+        assertThat(e1).isEqualByComparingTo(e2);
     }
 
     private Date createDate(int year, int month, int day) {
@@ -219,13 +212,14 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void listEntitledProductIds() {
+    void listEntitledProductIds() {
         Pool pool = setupListProvidingEntitlement().getPool();
         Set<String> results = entitlementCurator.listEntitledProductIds(consumer, pool, new HashSet<>());
-        assertEquals(3, results.size());
-        assertTrue(results.contains(providedProduct1.getId()));
-        assertTrue(results.contains(providedProduct2.getId()));
-        assertTrue(results.contains(pool.getProduct().getId()));
+        assertThat(results)
+                .hasSize(3)
+                .contains(providedProduct1.getId())
+                .contains(providedProduct2.getId())
+                .contains(pool.getProduct().getId());
     }
 
     private Pool newPoolUsingProducts(Pool pool, Date startDate, Date endDate) {
@@ -236,51 +230,55 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void listEntitledProductIdsStartDateOverlap() {
+    void listEntitledProductIdsStartDateOverlap() {
         Pool existingEntPool = setupListProvidingEntitlement().getPool();
         Pool anotherPool = newPoolUsingProducts(existingEntPool,
             createDate(2002, 1, 1),
             createDate(2006, 1, 1));
         Set<String> results = entitlementCurator.listEntitledProductIds(consumer,
             anotherPool, new HashSet<>());
-        assertEquals(3, results.size());
-        assertTrue(results.contains(existingEntPool.getProductId()));
+        assertThat(results)
+                .hasSize(3)
+                .contains(existingEntPool.getProductId());
     }
 
     @Test
-    public void listEntitledProductIdsEndDateOverlap() {
+    void listEntitledProductIdsEndDateOverlap() {
         Pool existingEntPool = setupListProvidingEntitlement().getPool();
         Pool anotherPool = newPoolUsingProducts(existingEntPool, pastDate, createDate(2002, 1, 1));
 
         Set<String> results = entitlementCurator.listEntitledProductIds(consumer,
             anotherPool, new HashSet<>());
-        assertEquals(3, results.size());
-        assertTrue(results.contains(existingEntPool.getProductId()));
+        assertThat(results)
+                .hasSize(3)
+                .contains(existingEntPool.getProductId());
     }
 
     @Test
-    public void listEntitledProductIdsTotalOverlap() {
+    void listEntitledProductIdsTotalOverlap() {
         Pool existingEntPool = setupListProvidingEntitlement().getPool();
         Pool anotherPool = newPoolUsingProducts(existingEntPool, pastDate, futureDate);
         Set<String> results = entitlementCurator.listEntitledProductIds(consumer,
             anotherPool, new HashSet<>());
         // Picks up suite pools as well:
-        assertEquals(5, results.size());
-        assertTrue(results.contains(existingEntPool.getProductId()));
+        assertThat(results)
+                .hasSize(5)
+                .contains(existingEntPool.getProductId());
     }
 
     @Test
-    public void listEntitledProductIdsNoOverlap() {
+    void listEntitledProductIdsNoOverlap() {
         Pool existingEntPool = setupListProvidingEntitlement().getPool();
         Pool anotherPool = setupListProvidingEntitlement(parentProduct2, pastDate, pastDate).getPool();
         Set<String> results = entitlementCurator.listEntitledProductIds(consumer,
             anotherPool, new HashSet<>());
-        assertEquals(3, results.size());
-        assertFalse(results.contains(existingEntPool.getProductId()));
+        assertThat(results)
+                .hasSize(3)
+                .doesNotContain(existingEntPool.getProductId());
     }
 
     @Test
-    public void testListEntitledProductIdsWhenEntitledPoolsArePresent() {
+    void listEntitledProductIdsWhenEntitledPoolsArePresent() {
         Product providedProduct = TestUtil.createProduct();
         providedProduct = this.createProduct(providedProduct);
         Product product = TestUtil.createProduct();
@@ -294,7 +292,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Set<String> results = entitlementCurator.listEntitledProductIds(consumer,
             anotherPool, Set.of(entitlePool));
 
-        assertEquals(5, results.size());
+        assertThat(results).hasSize(5);
 
         Set<String> providedProductIds = anotherPool.getProduct().getProvidedProducts().stream()
             .map(prod -> prod.getId()).collect(Collectors.toSet());
@@ -302,33 +300,33 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         providedProductIds.add(providedProduct.getId());
         providedProductIds.add(anotherPool.getProduct().getId());
 
-        assertTrue(CollectionUtils.isEqualCollection(results, providedProductIds));
+        assertThat(CollectionUtils.isEqualCollection(results, providedProductIds)).isTrue();
     }
 
     @Test
-    public void shouldReturnCorrectCertificate() {
+    void shouldReturnCorrectCertificate() {
         Entitlement e = entitlementCurator.findByCertificateSerial(secondCertificate.getSerial().getId());
-        assertEquals(secondEntitlement, e);
+        assertThat(e).isEqualTo(secondEntitlement);
     }
 
     @Test
-    public void shouldReturnInCorrectCertificate() {
+    void shouldReturnInCorrectCertificate() {
         Entitlement e = entitlementCurator.findByCertificateSerial(firstCertificate.getSerial().getId());
-        assertNotSame(secondEntitlement, e);
+        assertThat(e).isNotSameAs(secondEntitlement);
     }
 
     @Test
-    public void listForConsumerOnDate() {
+    void listForConsumerOnDate() {
         List<Entitlement> ents = entitlementCurator
             .listByConsumerAndDate(consumer, createDate(2015, 1, 1));
 
-        assertEquals(2, ents.size());
+        assertThat(ents).hasSize(2);
     }
 
     @Test
-    public void listByEnvironment() {
+    void listByEnvironment() {
         List<Entitlement> ents = entitlementCurator.listByEnvironment(environment);
-        assertEquals(2, ents.size());
+        assertThat(ents).hasSize(2);
     }
 
     private PageRequest createPageRequest() {
@@ -341,9 +339,9 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void listByConsumerExpired() {
+    void listByConsumerExpired() {
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer);
-        assertEquals(2, ents.size(), "Setup should add 2 entitlements:");
+        assertThat(ents).as("Setup should add 2 entitlements:").hasSize(2);
 
         Product product = TestUtil.createProduct();
         productCurator.create(product);
@@ -358,86 +356,85 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         }
 
         ents = entitlementCurator.listByConsumer(consumer);
-        assertEquals(2, ents.size(), "adding expired entitlements should not change results:");
+        assertThat(ents).as("adding expired entitlements should not change results:").hasSize(2);
     }
 
     @Test
-    public void listByConsumerFilteringByProductAttribute() {
+    void listByConsumerFilteringByProductAttribute() {
         EntitlementFilterBuilder filters = new EntitlementFilterBuilder();
         filters.addAttributeFilter(Product.Attributes.VARIANT, "Starter Pack");
 
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer, filters);
-        assertEquals(1, ents.size(), "should match only one out of two entitlements:");
+        assertThat(ents).as("should match only one out of two entitlements:").hasSize(1);
 
         Product p = ents.get(0).getPool().getProduct();
-        assertTrue(p.hasAttribute(Product.Attributes.VARIANT),
-            "Did not find ent by product attribute 'variant'");
-        assertEquals("Starter Pack", p.getAttributeValue(Product.Attributes.VARIANT));
+        assertThat(p.hasAttribute(Product.Attributes.VARIANT)).as("Did not find ent by product attribute 'variant'").isTrue();
+        assertThat(p.getAttributeValue(Product.Attributes.VARIANT)).isEqualTo("Starter Pack");
     }
 
     @Test
-    public void listByConsumerFilterByMatches() {
+    void listByConsumerFilterByMatches() {
         EntitlementFilterBuilder filters = new EntitlementFilterBuilder();
         filters.addMatchesFilter(testProduct.getName());
 
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer, filters);
-        assertEquals(1, ents.size(), "should match only one out of two entitlements:");
-        assertEquals(ents.get(0).getPool().getName(), testProduct.getName());
+        assertThat(ents).as("should match only one out of two entitlements:").hasSize(1);
+        assertThat(testProduct.getName()).isEqualTo(ents.get(0).getPool().getName());
     }
 
     @Test
-    public void listByConsumersFilteringByPoolAttribute() {
+    void listByConsumersFilteringByPoolAttribute() {
         EntitlementFilterBuilder filters = new EntitlementFilterBuilder();
         filters.addAttributeFilter("pool_attr_1", "attr1");
 
         List<Entitlement> ents = entitlementCurator.listByConsumer(consumer, filters);
-        assertEquals(1, ents.size(), "should match only one out of two entitlements:");
+        assertThat(ents).as("should match only one out of two entitlements:").hasSize(1);
 
         Pool p = ents.get(0).getPool();
-        assertTrue(p.hasAttribute("pool_attr_1"), "Did not find ent by pool attribute 'pool_attr_1'");
-        assertEquals(p.getAttributeValue("pool_attr_1"), "attr1");
+        assertThat(p.hasAttribute("pool_attr_1")).as("Did not find ent by pool attribute 'pool_attr_1'").isTrue();
+        assertThat(p.getAttributeValue("pool_attr_1")).isEqualTo("attr1");
     }
 
     @Test
-    public void listAllByOwner() {
+    void listAllByOwner() {
         PageRequest req = createPageRequest();
 
         EntitlementFilterBuilder filters = new EntitlementFilterBuilder();
         Page<List<Entitlement>> entitlementPages = entitlementCurator.listByOwner(owner, null, filters, req);
         List<Entitlement> entitlements = entitlementPages.getPageData();
-        assertEquals(2, entitlements.size(), "should return all the entitlements:");
+        assertThat(entitlements).as("should return all the entitlements:").hasSize(2);
     }
 
     @Test
-    public void listByOwnerWithPagingNoFiltering() {
+    void listByOwnerWithPagingNoFiltering() {
         PageRequest req = createPageRequest();
         req.setPerPage(1);
         EntitlementFilterBuilder filters = new EntitlementFilterBuilder();
         Page<List<Entitlement>> entitlementPages = entitlementCurator.listByOwner(owner, null, filters, req);
         List<Entitlement> entitlements = entitlementPages.getPageData();
-        assertEquals(1, entitlements.size(), "should return only single entitlement per page:");
+        assertThat(entitlements).as("should return only single entitlement per page:").hasSize(1);
     }
 
     /*
      * should be enough to test a single filtering criterion. other tests are covered in consumer tests
      */
     @Test
-    public void listByOwnerWithPagingAndFiltering() {
+    void listByOwnerWithPagingAndFiltering() {
         PageRequest req = createPageRequest();
 
         EntitlementFilterBuilder filters = new EntitlementFilterBuilder();
         filters.addAttributeFilter("pool_attr_1", "attr1");
         Page<List<Entitlement>> entitlementPages = entitlementCurator.listByOwner(owner, null, filters, req);
         List<Entitlement> entitlements = entitlementPages.getPageData();
-        assertEquals(1, entitlements.size(), "should match only one out of two entitlements:");
+        assertThat(entitlements).as("should match only one out of two entitlements:").hasSize(1);
 
         Pool p = entitlements.get(0).getPool();
-        assertTrue(p.hasAttribute("pool_attr_1"), "Did not find ent by pool attribute 'pool_attr_1'");
-        assertEquals(p.getAttributeValue("pool_attr_1"), "attr1");
+        assertThat(p.hasAttribute("pool_attr_1")).as("Did not find ent by pool attribute 'pool_attr_1'").isTrue();
+        assertThat(p.getAttributeValue("pool_attr_1")).isEqualTo("attr1");
     }
 
     @Test
-    public void findByStackIdTest() {
+    void findByStackIdTest() {
         String stackingId = "test_stack_id";
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.STACKING_ID, stackingId);
@@ -448,12 +445,12 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Entitlement created = bind(consumer, pool);
 
         List<Entitlement> results = entitlementCurator.findByStackId(consumer, stackingId);
-        assertEquals(1, results.size());
-        assertTrue(results.contains(created));
+        assertThat(results).hasSize(1);
+        assertThat(results).contains(created);
     }
 
     @Test
-    public void findByStackIdsTest() {
+    void findByStackIdsTest() {
         Set<String> stackingIds = new HashSet<>();
         for (int i = 0; i < 4; i++) {
             String stackingId = "test_stack_id" + i;
@@ -471,11 +468,11 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         }
 
         List<Entitlement> results = entitlementCurator.findByStackIds(consumer, stackingIds);
-        assertEquals(3, results.size());
+        assertThat(results).hasSize(3);
     }
 
     @Test
-    public void findByStackIdMultiTest() {
+    void findByStackIdMultiTest() {
         String stackingId = "test_stack_id";
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.STACKING_ID, stackingId);
@@ -490,12 +487,13 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         }
 
         List<Entitlement> results = entitlementCurator.findByStackId(consumer, stackingId);
-        assertEquals(ents, results.size());
-        assertTrue(results.containsAll(createdEntitlements) && createdEntitlements.containsAll(results));
+        assertThat(results).hasSize(ents);
+        assertThat(results).containsAll(createdEntitlements);
+        assertThat(createdEntitlements).containsAll(results);
     }
 
     @Test
-    public void findByStackIdMultiTestWithDerived() {
+    void findByStackIdMultiTestWithDerived() {
         String stackingId = "test_stack_id";
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.STACKING_ID, stackingId);
@@ -521,12 +519,12 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         }
 
         List<Entitlement> results = entitlementCurator.findByStackId(consumer, stackingId);
-        assertEquals(1, results.size());
-        assertEquals(createdEntitlements.get(4), results.get(0));
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0)).isEqualTo(createdEntitlements.get(4));
     }
 
     @Test
-    public void findUpstreamEntitlementForStack() {
+    void findUpstreamEntitlementForStack() {
         String stackingId = "test_stack_id";
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.STACKING_ID, stackingId);
@@ -548,12 +546,12 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         // The future entitlement should have been omitted, and the eldest active
         // entitlement should have been selected:
         Entitlement result = entitlementCurator.findUpstreamEntitlementForStack(consumer, stackingId);
-        assertNotNull(result);
-        assertEquals(currentPool, result.getPool());
+        assertThat(result).isNotNull();
+        assertThat(result.getPool()).isEqualTo(currentPool);
     }
 
     @Test
-    public void findUpstreamEntitlementForStackNothingActive() {
+    void findUpstreamEntitlementForStackNothingActive() {
         String stackingId = "test_stack_id";
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.STACKING_ID, stackingId);
@@ -566,22 +564,22 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         // The future entitlement should have been omitted:
         Entitlement result = entitlementCurator.findUpstreamEntitlementForStack(consumer, stackingId);
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void findUpstreamEntitlementForStackNoResults() {
+    void findUpstreamEntitlementForStackNoResults() {
         String stackingId = "test_stack_id";
         Product product = TestUtil.createProduct();
         product.setAttribute(Product.Attributes.STACKING_ID, stackingId);
         productCurator.create(product);
 
         Entitlement result = entitlementCurator.findUpstreamEntitlementForStack(consumer, stackingId);
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void findEntitlementsByPoolAttributes() {
+    void findEntitlementsByPoolAttributes() {
         Owner owner1 = createOwner();
         ownerCurator.create(owner1);
 
@@ -627,7 +625,6 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         List<Entitlement> results = entitlementCurator.findByPoolAttribute("x", "true");
 
         assertThat(results)
-            .isNotNull()
             .containsExactlyInAnyOrder(e1, e2);
     }
 
@@ -638,14 +635,14 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testMarkEntitlementsDirty() {
+    void markEntitlementsDirty() {
         Entitlement ent1 = this.setupListProvidingEntitlement();
         Entitlement ent2 = this.setupListProvidingEntitlement();
         Entitlement ent3 = this.setupListProvidingEntitlement();
 
-        assertFalse(ent1.isDirty());
-        assertFalse(ent2.isDirty());
-        assertFalse(ent3.isDirty());
+        assertThat(ent1.isDirty()).isFalse();
+        assertThat(ent2.isDirty()).isFalse();
+        assertThat(ent3.isDirty()).isFalse();
 
         this.entitlementCurator.markEntitlementsDirty(Arrays.asList(ent1.getId(), ent2.getId()));
 
@@ -653,9 +650,9 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         this.entitlementCurator.refresh(ent2);
         this.entitlementCurator.refresh(ent3);
 
-        assertTrue(ent1.isDirty());
-        assertTrue(ent2.isDirty());
-        assertFalse(ent3.isDirty());
+        assertThat(ent1.isDirty()).isTrue();
+        assertThat(ent2.isDirty()).isTrue();
+        assertThat(ent3.isDirty()).isFalse();
     }
 
     private Entitlement buildEntitlementForOwner(Owner owner) {
@@ -668,7 +665,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testMarkEntitlementsDirtyForOwner() {
+    void markEntitlementsDirtyForOwner() {
         Owner owner = this.createOwner();
 
         Entitlement ent1 = this.buildEntitlementForOwner(owner);
@@ -676,18 +673,18 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Entitlement ent3 = this.buildEntitlementForOwner(owner);
 
         int output = this.entitlementCurator.markEntitlementsDirtyForOwner(owner.getId());
-        assertEquals(3, output);
+        assertThat(output).isEqualTo(3);
 
         this.entitlementCurator.clear();
 
         for (Entitlement entitlement : this.entitlementCurator.listByOwner(owner)) {
-            assertNotNull(entitlement);
-            assertTrue(entitlement.isDirty());
+            assertThat(entitlement).isNotNull();
+            assertThat(entitlement.isDirty()).isTrue();
         }
     }
 
     @Test
-    public void testMarkEntitlementsDirtyForOwnerDoesntAffectOtherOwner() {
+    void markEntitlementsDirtyForOwnerDoesntAffectOtherOwner() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -699,25 +696,25 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Entitlement owner2ent3 = this.buildEntitlementForOwner(owner2);
 
         int output = this.entitlementCurator.markEntitlementsDirtyForOwner(owner1.getId());
-        assertEquals(3, output);
+        assertThat(output).isEqualTo(3);
 
         this.entitlementCurator.clear();
 
         for (Entitlement entitlement : this.entitlementCurator.listByOwner(owner1)) {
-            assertNotNull(entitlement);
-            assertTrue(entitlement.isDirty());
+            assertThat(entitlement).isNotNull();
+            assertThat(entitlement.isDirty()).isTrue();
         }
 
         for (Entitlement entitlement : this.entitlementCurator.listByOwner(owner2)) {
-            assertNotNull(entitlement);
-            assertFalse(entitlement.isDirty());
+            assertThat(entitlement).isNotNull();
+            assertThat(entitlement.isDirty()).isFalse();
         }
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "404-owner")
-    public void testMarkEntitlementsDirtyForOwnerWithInvalidValues(String ownerId) {
+    void markEntitlementsDirtyForOwnerWithInvalidValues(String ownerId) {
         Owner owner = this.createOwner();
 
         Entitlement ent1 = this.buildEntitlementForOwner(owner);
@@ -725,24 +722,24 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Entitlement ent3 = this.buildEntitlementForOwner(owner);
 
         int output = this.entitlementCurator.markEntitlementsDirtyForOwner(ownerId);
-        assertEquals(0, output);
+        assertThat(output).isZero();
 
         // Ensure we didn't affect our org unexpectedly...
         for (Entitlement entitlement : this.entitlementCurator.listByOwner(owner)) {
-            assertNotNull(entitlement);
-            assertFalse(entitlement.isDirty());
+            assertThat(entitlement).isNotNull();
+            assertThat(entitlement.isDirty()).isFalse();
         }
     }
 
     @Test
-    public void testListDirty() {
+    void listDirty() {
         Entitlement ent = entitlementCurator.listByConsumer(consumer).get(0);
         ent.setDirty(true);
         entitlementCurator.save(ent);
         List<Entitlement> ents = entitlementCurator.listDirty(consumer);
-        assertNotNull(ents);
-        assertEquals(1, ents.size());
-        assertEquals(ent.getId(), ents.get(0).getId());
+        assertThat(ents).isNotNull();
+        assertThat(ents).hasSize(1);
+        assertThat(ents.get(0).getId()).isEqualTo(ent.getId());
     }
 
     protected List<Product> createProducts(Owner owner, int count, String prefix) {
@@ -803,7 +800,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirty() {
+    void markDependentEntitlementsDirty() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
 
@@ -831,7 +828,7 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         // Consumer has no dependent entitlements (yet), so we should get an output of zero here
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         // Bind to dependentPool3 (which requires reqProd3, that is not yet bound)
         Entitlement depPool3Ent = this.bind(consumer, dependentPool3);
@@ -839,19 +836,19 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         // We have a dependent entitlement now, but the entitlements are not related, so we should
         // still have zero entitlements affected
         count = this.entitlementCurator.markDependentEntitlementsDirty(Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         // Bind to depPool2, which requires reqProd2, which we have through reqPool1
         Entitlement depPool2Ent = this.bind(consumer, dependentPool2);
 
         // We should be marking our depPool2Ent dirty now...
         count = this.entitlementCurator.markDependentEntitlementsDirty(Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool2Ent, depPool3Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertFalse(depPool3Ent.isDirty());
-        assertTrue(depPool2Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool3Ent.isDirty()).isFalse();
+        assertThat(depPool2Ent.isDirty()).isTrue();
 
         // Reset entitlements so we don't have any dirty flags already set
         this.resetDirtyEntitlements(reqPool1Ent, depPool3Ent, depPool2Ent);
@@ -862,13 +859,13 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         // We should now hit both depPool2 and depPool3 since we have reqProd 1, 2 and 3 entitled
         count = this.entitlementCurator
             .markDependentEntitlementsDirty(Arrays.asList(reqPool1Ent.getId(), reqPool2Ent.getId()));
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         this.entitlementCurator.refresh(reqPool1Ent, reqPool2Ent, depPool2Ent, depPool3Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertFalse(reqPool2Ent.isDirty());
-        assertTrue(depPool2Ent.isDirty());
-        assertTrue(depPool3Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(reqPool2Ent.isDirty()).isFalse();
+        assertThat(depPool2Ent.isDirty()).isTrue();
+        assertThat(depPool3Ent.isDirty()).isTrue();
 
         this.resetDirtyEntitlements(reqPool1Ent, reqPool2Ent, depPool2Ent, depPool3Ent);
 
@@ -880,16 +877,16 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         // reqPool2
         count = this.entitlementCurator
             .markDependentEntitlementsDirty(Arrays.asList(reqPool1Ent.getId(), reqPool2Ent.getId()));
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         this.entitlementCurator.refresh(reqPool2Ent, depPool2Ent, depPool3Ent);
-        assertFalse(reqPool2Ent.isDirty());
-        assertTrue(depPool2Ent.isDirty());
-        assertTrue(depPool3Ent.isDirty());
+        assertThat(reqPool2Ent.isDirty()).isFalse();
+        assertThat(depPool2Ent.isDirty()).isTrue();
+        assertThat(depPool3Ent.isDirty()).isTrue();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotUpdateUnrelatedEntitlements() {
+    void markDependentEntitlementsDirtyDoesNotUpdateUnrelatedEntitlements() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
 
@@ -915,17 +912,17 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool1Ent, depPool2Ent, depPool3Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertTrue(depPool1Ent.isDirty());
-        assertFalse(depPool2Ent.isDirty());
-        assertFalse(depPool3Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool1Ent.isDirty()).isTrue();
+        assertThat(depPool2Ent.isDirty()).isFalse();
+        assertThat(depPool3Ent.isDirty()).isFalse();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotUpdateOtherConsumerEntitlements() {
+    void markDependentEntitlementsDirtyDoesNotUpdateOtherConsumerEntitlements() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -955,22 +952,22 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool1EntA, depPool2EntA, depPool3EntA, depPool1EntB,
             depPool2EntB, depPool3EntB);
 
-        assertFalse(reqPool1Ent.isDirty());
-        assertTrue(depPool1EntA.isDirty());
-        assertFalse(depPool2EntA.isDirty());
-        assertFalse(depPool3EntA.isDirty());
-        assertFalse(depPool1EntB.isDirty());
-        assertFalse(depPool2EntB.isDirty());
-        assertFalse(depPool3EntB.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool1EntA.isDirty()).isTrue();
+        assertThat(depPool2EntA.isDirty()).isFalse();
+        assertThat(depPool3EntA.isDirty()).isFalse();
+        assertThat(depPool1EntB.isDirty()).isFalse();
+        assertThat(depPool2EntB.isDirty()).isFalse();
+        assertThat(depPool3EntB.isDirty()).isFalse();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotUpdateOtherOwnerEntitlements() {
+    void markDependentEntitlementsDirtyDoesNotUpdateOtherOwnerEntitlements() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Consumer consumer1 = this.createConsumer(owner1);
@@ -1014,21 +1011,21 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1AEnt.getId(), reqPool2AEnt.getId()));
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         this.entitlementCurator.refresh(reqPool1AEnt, reqPool2AEnt, depPoolAEnt, reqPool1BEnt, reqPool2BEnt,
             depPoolBEnt);
 
-        assertFalse(reqPool1AEnt.isDirty());
-        assertFalse(reqPool2AEnt.isDirty());
-        assertTrue(depPoolAEnt.isDirty());
-        assertFalse(reqPool1BEnt.isDirty());
-        assertFalse(reqPool2BEnt.isDirty());
-        assertFalse(depPoolBEnt.isDirty());
+        assertThat(reqPool1AEnt.isDirty()).isFalse();
+        assertThat(reqPool2AEnt.isDirty()).isFalse();
+        assertThat(depPoolAEnt.isDirty()).isTrue();
+        assertThat(reqPool1BEnt.isDirty()).isFalse();
+        assertThat(reqPool2BEnt.isDirty()).isFalse();
+        assertThat(depPoolBEnt.isDirty()).isFalse();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyUpdatesMultipleConsumers() {
+    void markDependentEntitlementsDirtyUpdatesMultipleConsumers() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Consumer consumer1 = this.createConsumer(owner1);
@@ -1073,21 +1070,21 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1AEnt.getId(), reqPool2AEnt.getId(), reqPool1BEnt.getId(),
                 reqPool2BEnt.getId()));
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         this.entitlementCurator.refresh(reqPool1AEnt, reqPool2AEnt, depPoolAEnt, reqPool1BEnt, reqPool2BEnt,
             depPoolBEnt);
 
-        assertFalse(reqPool1AEnt.isDirty());
-        assertFalse(reqPool2AEnt.isDirty());
-        assertTrue(depPoolAEnt.isDirty());
-        assertFalse(reqPool1BEnt.isDirty());
-        assertFalse(reqPool2BEnt.isDirty());
-        assertTrue(depPoolBEnt.isDirty());
+        assertThat(reqPool1AEnt.isDirty()).isFalse();
+        assertThat(reqPool2AEnt.isDirty()).isFalse();
+        assertThat(depPoolAEnt.isDirty()).isTrue();
+        assertThat(reqPool1BEnt.isDirty()).isFalse();
+        assertThat(reqPool2BEnt.isDirty()).isFalse();
+        assertThat(depPoolBEnt.isDirty()).isTrue();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotRequireAllRequiredProducts() {
+    void markDependentEntitlementsDirtyDoesNotRequireAllRequiredProducts() {
         // The "modified products" or "required products" collection on a content is a disjunction,
         // not a conjunction. The presence of any of those products should link two entitlements.
 
@@ -1108,15 +1105,15 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool1Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertTrue(depPool1Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool1Ent.isDirty()).isTrue();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotExamineSkuProducts() {
+    void markDependentEntitlementsDirtyDoesNotExamineSkuProducts() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
 
@@ -1144,15 +1141,15 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool1Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertFalse(depPool1Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool1Ent.isDirty()).isFalse();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotExamineDerivedProducts() {
+    void markDependentEntitlementsDirtyDoesNotExamineDerivedProducts() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
 
@@ -1172,15 +1169,15 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool1Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertFalse(depPool1Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool1Ent.isDirty()).isFalse();
     }
 
     @Test
-    public void testMarkDependentEntitlementsDirtyDoesNotExamineDerivedProvidedProducts() {
+    void markDependentEntitlementsDirtyDoesNotExamineDerivedProvidedProducts() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
 
@@ -1204,15 +1201,15 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int count = this.entitlementCurator.markDependentEntitlementsDirty(
             Arrays.asList(reqPool1Ent.getId()));
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.entitlementCurator.refresh(reqPool1Ent, depPool1Ent);
-        assertFalse(reqPool1Ent.isDirty());
-        assertFalse(depPool1Ent.isDirty());
+        assertThat(reqPool1Ent.isDirty()).isFalse();
+        assertThat(depPool1Ent.isDirty()).isFalse();
     }
 
     @Test
-    public void testFilterOutDistributorEntitlements() {
+    void filterOutDistributorEntitlements() {
         Product product = TestUtil.createProduct();
         productCurator.create(product);
 
@@ -1229,12 +1226,13 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         entsToFilter.add(consumerEnt1.getId());
 
         Set<String> filtered = entitlementCurator.filterDistributorEntitlementIds(entsToFilter);
-        assertEquals(1, filtered.size());
-        assertTrue(filtered.contains(distributorEnt1.getId()));
+        assertThat(filtered)
+                .hasSize(1)
+                .contains(distributorEnt1.getId());
     }
 
     @Test
-    public void testGetDependentEntitlementIds() {
+    void getDependentEntitlementIds() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
         Consumer distributor = this.createDistributor(owner);
@@ -1254,34 +1252,36 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Pool dependentPool = this.createPoolWithProducts(owner, "depPool1", dependentProducts);
 
         // Bind the ents for the normal consumer
-        assertNotNull(this.bind(consumer, requiredPool));
+        assertThat(this.bind(consumer, requiredPool)).isNotNull();
         Entitlement dependentEnt = this.bind(consumer, dependentPool);
-        assertNotNull(dependentEnt);
+        assertThat(dependentEnt).isNotNull();
 
         // A regular consumer should have dependent ents based on provided products.
         Collection<String> poolIds = entitlementCurator.getDependentEntitlementIdsForPools(consumer,
             Arrays.asList(requiredPool.getId()));
-        assertEquals(1, poolIds.size());
-        assertTrue(poolIds.contains(dependentEnt.getId()));
+        assertThat(poolIds)
+                .hasSize(1)
+                .contains(dependentEnt.getId());
 
         // Bind the ents for the distributor consumer
         ConsumerType ctype = this.consumerTypeCurator.getConsumerType(distributor);
-        assertNotNull(ctype);
-        assertTrue(ctype.isManifest());
+        assertThat(ctype).isNotNull();
+        assertThat(ctype.isManifest()).isTrue();
 
-        assertNotNull(this.bind(distributor, requiredPool));
+        assertThat(this.bind(distributor, requiredPool)).isNotNull();
         Entitlement distributorDependentEnt = this.bind(distributor, dependentPool);
-        assertNotNull(distributorDependentEnt);
+        assertThat(distributorDependentEnt).isNotNull();
 
         // A distributor should have the same dependent entitlement
         poolIds = entitlementCurator.getDependentEntitlementIdsForPools(distributor,
             Arrays.asList(requiredPool.getId()));
-        assertEquals(1, poolIds.size());
-        assertTrue(poolIds.contains(distributorDependentEnt.getId()));
+        assertThat(poolIds)
+                .hasSize(1)
+                .contains(distributorDependentEnt.getId());
     }
 
     @Test
-    public void testGetDependentEntitlementIdsForPoolsMatchesOnDerivedProvidedProductsForDistributor() {
+    void getDependentEntitlementIdsForPoolsMatchesOnDerivedProvidedProductsForDistributor() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer = this.createConsumer(owner);
         Consumer distributor = this.createDistributor(owner);
@@ -1314,34 +1314,35 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Pool dependentPool = this.createPoolWithProducts(owner, "depPool1", dependentProducts);
 
         // Bind the ents for the normal consumer
-        assertNotNull(this.bind(consumer, requiredPool));
+        assertThat(this.bind(consumer, requiredPool)).isNotNull();
         Entitlement dependentEnt = this.bind(consumer, dependentPool);
-        assertNotNull(dependentEnt);
+        assertThat(dependentEnt).isNotNull();
 
         // A regular consumer should not have any dependent ents based on
         // derived products.
         Collection<String> entIds = entitlementCurator.getDependentEntitlementIdsForPools(consumer,
             Arrays.asList(requiredPool.getId()));
-        assertEquals(0, entIds.size());
+        assertThat(entIds).isEmpty();
 
         // Bind the ents for the distributor consumer
         ConsumerType ctype = this.consumerTypeCurator.getConsumerType(distributor);
-        assertNotNull(ctype);
-        assertTrue(ctype.isManifest());
+        assertThat(ctype).isNotNull();
+        assertThat(ctype.isManifest()).isTrue();
 
-        assertNotNull(this.bind(distributor, requiredPool));
+        assertThat(this.bind(distributor, requiredPool)).isNotNull();
         Entitlement distributorDependentEnt = this.bind(distributor, dependentPool);
-        assertNotNull(distributorDependentEnt);
+        assertThat(distributorDependentEnt).isNotNull();
 
         // A distributor should have a dependent ent due to derived product match.
         entIds = entitlementCurator.getDependentEntitlementIdsForPools(distributor,
             Arrays.asList(requiredPool.getId()));
-        assertEquals(1, entIds.size());
-        assertTrue(entIds.contains(distributorDependentEnt.getId()));
+        assertThat(entIds)
+                .hasSize(1)
+                .contains(distributorDependentEnt.getId());
     }
 
     @Test
-    public void testBatchDeleteEntitlementsWithLargeDataSet() {
+    void batchDeleteEntitlementsWithLargeDataSet() {
         // We're only expecting 10 or so total deletions, but the parameters we provide should not
         // exceed the limit in a single query. At the time of writing, a signed, two-byte value
         // seems to be used for parameter definitions, so we'll use 32k as our in-test minimum, but
@@ -1374,11 +1375,11 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
 
         int deleted = this.entitlementCurator.batchDeleteByIds(entIds);
 
-        assertEquals(entitlementCount, deleted);
+        assertThat(deleted).isEqualTo(entitlementCount);
     }
 
     @Test
-    public void testGetConsumerEntitlementIdMap() {
+    void getConsumerEntitlementIdMap() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -1427,22 +1428,20 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Map<String, String> consumerEntitlementIdMap = this.entitlementCurator
             .getEntitlementConsumerIdMap(List.of(consumer1.getId(), consumer2.getId()));
 
-        assertNotNull(consumerEntitlementIdMap);
-        assertEquals(3, consumerEntitlementIdMap.size());
-
-        assertTrue(consumerEntitlementIdMap.containsKey(ent1.getId()));
-        assertTrue(consumerEntitlementIdMap.containsKey(ent2.getId()));
-        assertTrue(consumerEntitlementIdMap.containsKey(ent3.getId()));
-        assertFalse(consumerEntitlementIdMap.containsKey(ent4.getId()));
-        assertFalse(consumerEntitlementIdMap.containsKey(ent5.getId()));
-
-        assertEquals(consumer1.getId(), consumerEntitlementIdMap.get(ent1.getId()));
-        assertEquals(consumer1.getId(), consumerEntitlementIdMap.get(ent2.getId()));
-        assertEquals(consumer2.getId(), consumerEntitlementIdMap.get(ent3.getId()));
+        assertThat(consumerEntitlementIdMap)
+                .hasSize(3)
+                .containsKey(ent1.getId())
+                .containsKey(ent2.getId())
+                .containsKey(ent3.getId())
+                .doesNotContainKey(ent4.getId())
+                .doesNotContainKey(ent5.getId())
+                .containsEntry(ent1.getId(), consumer1.getId())
+                .containsEntry(ent2.getId(), consumer1.getId())
+                .containsEntry(ent3.getId(), consumer2.getId());
     }
 
     @Test
-    public void testGetEntitlementConsumerIdFetchesEmptyMapWithInvalidIDs() {
+    void getEntitlementConsumerIdFetchesEmptyMapWithInvalidIDs() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -1491,21 +1490,21 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Map<String, String> consumerEntitlementIdMap = this.entitlementCurator
             .getEntitlementConsumerIdMap(Arrays.asList("bad_id", "another_bad_id", null));
 
-        assertNotNull(consumerEntitlementIdMap);
-        assertTrue(consumerEntitlementIdMap.isEmpty());
+        assertThat(consumerEntitlementIdMap).isNotNull();
+        assertThat(consumerEntitlementIdMap).isEmpty();
     }
 
     @Test
-    public void testGetEntitlementConsumerIdFetchesEmptyMapWithNullInput() {
+    void getEntitlementConsumerIdFetchesEmptyMapWithNullInput() {
         Map<String, String> consumerEntitlementIdMap = this.entitlementCurator
             .getEntitlementConsumerIdMap(null);
 
-        assertNotNull(consumerEntitlementIdMap);
-        assertTrue(consumerEntitlementIdMap.isEmpty());
+        assertThat(consumerEntitlementIdMap).isNotNull();
+        assertThat(consumerEntitlementIdMap).isEmpty();
     }
 
     @Test
-    public void testGetEntitlementContentIdMapByConsumerFetchesContentFromBaseProduct() {
+    void getEntitlementContentIdMapByConsumerFetchesContentFromBaseProduct() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -1552,19 +1551,17 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> entitlementContentIdMap = this.entitlementCurator
             .getEntitlementContentIdMap(List.of(ent1.getId(), ent2.getId()));
 
-        assertNotNull(entitlementContentIdMap);
-        assertEquals(2, entitlementContentIdMap.size());
-
-        assertTrue(entitlementContentIdMap.containsKey(ent1.getId()));
-        assertTrue(entitlementContentIdMap.containsKey(ent2.getId()));
-        assertFalse(entitlementContentIdMap.containsKey(ent3.getId()));
-
-        assertEquals(Set.of(content1.getId(), content2.getId()), entitlementContentIdMap.get(ent1.getId()));
-        assertEquals(Set.of(content2.getId(), content3.getId()), entitlementContentIdMap.get(ent2.getId()));
+        assertThat(entitlementContentIdMap)
+                .hasSize(2)
+                .containsKey(ent1.getId())
+                .containsKey(ent2.getId())
+                .doesNotContainKey(ent3.getId())
+                .containsEntry(ent1.getId(), Set.of(content1.getId(), content2.getId()))
+                .containsEntry(ent2.getId(), Set.of(content2.getId(), content3.getId()));
     }
 
     @Test
-    public void testGetEntitlementContentIdMapByConsumerFetchesContentFromProvidedProducts() {
+    void getEntitlementContentIdMapByConsumerFetchesContentFromProvidedProducts() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -1625,19 +1622,17 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> entitlementContentIdMap = this.entitlementCurator
             .getEntitlementContentIdMap(List.of(ent1.getId(), ent2.getId()));
 
-        assertNotNull(entitlementContentIdMap);
-        assertEquals(2, entitlementContentIdMap.size());
-
-        assertTrue(entitlementContentIdMap.containsKey(ent1.getId()));
-        assertTrue(entitlementContentIdMap.containsKey(ent2.getId()));
-        assertFalse(entitlementContentIdMap.containsKey(ent3.getId()));
-
-        assertEquals(Set.of(content1.getId(), content2.getId()), entitlementContentIdMap.get(ent1.getId()));
-        assertEquals(Set.of(content2.getId(), content3.getId()), entitlementContentIdMap.get(ent2.getId()));
+        assertThat(entitlementContentIdMap)
+                .hasSize(2)
+                .containsKey(ent1.getId())
+                .containsKey(ent2.getId())
+                .doesNotContainKey(ent3.getId())
+                .containsEntry(ent1.getId(), Set.of(content1.getId(), content2.getId()))
+                .containsEntry(ent2.getId(), Set.of(content2.getId(), content3.getId()));
     }
 
     @Test
-    public void testGetEntitlementContentIdMapByConsumerFetchesEmptyMapWithInvalidIDs() {
+    void getEntitlementContentIdMapByConsumerFetchesEmptyMapWithInvalidIDs() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -1684,39 +1679,37 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> entitlementContentIdMap = this.entitlementCurator
             .getEntitlementContentIdMap(Arrays.asList("bad_id", "nope", null));
 
-        assertNotNull(entitlementContentIdMap);
-        assertTrue(entitlementContentIdMap.isEmpty());
+        assertThat(entitlementContentIdMap).isNotNull();
+        assertThat(entitlementContentIdMap).isEmpty();
     }
 
     @Test
-    public void testGetEntitlementContentIdMapByConsumerFetchesEmptyMapWithNullInput() {
+    void getEntitlementContentIdMapByConsumerFetchesEmptyMapWithNullInput() {
         Map<String, Set<String>> entitlementContentIdMap = this.entitlementCurator
             .getEntitlementContentIdMap(null);
 
-        assertNotNull(entitlementContentIdMap);
-        assertTrue(entitlementContentIdMap.isEmpty());
+        assertThat(entitlementContentIdMap).isNotNull();
+        assertThat(entitlementContentIdMap).isEmpty();
     }
 
     @Test
-    public void testListByConsumerUuidsWithNullConsumerUuids() {
+    void listByConsumerUuidsWithNullConsumerUuids() {
         List<Entitlement> actual = entitlementCurator.listByConsumerUuids(null);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListByConsumerUuidsWithEmptyConsumerUuids() {
+    void listByConsumerUuidsWithEmptyConsumerUuids() {
         List<Entitlement> actual = entitlementCurator.listByConsumerUuids(List.of());
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testListByConsumerUuids() {
+    void listByConsumerUuids() {
         Owner owner = this.createOwner("test_owner");
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -1764,7 +1757,6 @@ public class EntitlementCuratorTest extends DatabaseTestFixture {
             .listByConsumerUuids(Set.of(consumer1.getUuid(), consumer2.getUuid()));
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(ent1, ent2);
     }
 }

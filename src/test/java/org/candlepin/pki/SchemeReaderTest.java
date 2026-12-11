@@ -17,9 +17,6 @@ package org.candlepin.pki;
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -56,7 +53,7 @@ import java.util.stream.Stream;
 
 
 
-public class SchemeReaderTest {
+class SchemeReaderTest {
 
     private static Stream<Arguments> schemeSource() {
         return CryptoUtil.SUPPORTED_SCHEMES.values()
@@ -111,7 +108,7 @@ public class SchemeReaderTest {
 
     private void assertSchemesAreEqual(Scheme actual, Scheme expected) {
         if (expected == null) {
-            assertNull(actual);
+            assertThat(actual).isNull();
             return;
         }
 
@@ -169,7 +166,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadSchemesWithIndividualSchemeNoKeyPassword(Scheme scheme) throws Exception {
+    void readSchemesWithIndividualSchemeNoKeyPassword(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, null);
@@ -186,7 +183,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadSchemesWithIndividualSchemeWithKeyPassword(Scheme scheme) throws Exception {
+    void readSchemesWithIndividualSchemeWithKeyPassword(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, "cp_test_key_passWORD123!@#");
@@ -202,7 +199,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadSchemeWithAllSupportedSchemes() throws Exception {
+    void readSchemeWithAllSupportedSchemes() throws Exception {
         DevConfig config = new DevConfig();
         Map<String, Scheme> schemeMap = new HashMap<>();
 
@@ -218,19 +215,18 @@ public class SchemeReaderTest {
         List<Scheme> output = reader.readSchemes();
 
         assertThat(output)
-            .isNotNull()
             .hasSize(schemeMap.size());
 
         for (Scheme actual : output) {
             Scheme expected = schemeMap.get(actual.name());
-            assertNotNull(expected);
+            assertThat(expected).isNotNull();
 
             assertSchemesAreEqual(actual, expected);
         }
     }
 
     @Test
-    public void testReadSchemesThrowsExceptionOnMissingSchemesList() throws Exception {
+    void readSchemesThrowsExceptionOnMissingSchemesList() throws Exception {
         DevConfig config = new DevConfig();
 
         for (Scheme scheme : CryptoUtil.SUPPORTED_SCHEMES.values()) {
@@ -246,7 +242,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "abc!@#*$)", "-hyphen_first", "uni©ode" })
-    public void testReadSchemesThrowsExceptionOnInvalidSchemeNameInList(String schemeName) throws Exception {
+    void readSchemesThrowsExceptionOnInvalidSchemeNameInList(String schemeName) throws Exception {
         DevConfig config = new DevConfig();
         List<String> schemeNames = new ArrayList<>();
         schemeNames.add(schemeName);
@@ -266,7 +262,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadSchemesThrowsExceptionOnMissingSchemeNameInList() throws Exception {
+    void readSchemesThrowsExceptionOnMissingSchemeNameInList() throws Exception {
         DevConfig config = new DevConfig();
         List<String> schemeNames = new ArrayList<>();
         schemeNames.add("missing_scheme");
@@ -287,7 +283,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadSchemesThrowsExceptionOnUnreadableKey(Scheme scheme) throws Exception {
+    void readSchemesThrowsExceptionOnUnreadableKey(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, null);
@@ -306,7 +302,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadSchemesThrowsExceptionOnKeyWithWrongPassword(Scheme scheme) throws Exception {
+    void readSchemesThrowsExceptionOnKeyWithWrongPassword(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, "password");
@@ -323,7 +319,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadSchemesThrowsExceptionOnKeyWithNoPassword(Scheme scheme) throws Exception {
+    void readSchemesThrowsExceptionOnKeyWithNoPassword(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, "password");
@@ -340,7 +336,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadSchemesThrowsExceptionOnUnreadableCert(Scheme scheme) throws Exception {
+    void readSchemesThrowsExceptionOnUnreadableCert(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, null);
@@ -359,7 +355,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultScheme(Scheme scheme) throws Exception {
+    void readDefaultScheme(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, null);
@@ -373,7 +369,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultSchemeWithEncryptedKey(Scheme scheme) throws Exception {
+    void readDefaultSchemeWithEncryptedKey(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
         String password = TestUtil.randomString(16, TestUtil.CHARSET_ALPHANUMERIC);
 
@@ -388,7 +384,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultSchemeDefaultsToLegacyScheme(Scheme scheme) throws Exception {
+    void readDefaultSchemeDefaultsToLegacyScheme(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, SchemeReader.LEGACY_SCHEME, null);
@@ -409,7 +405,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadDefaultSchemeThrowsExceptionOnMissingScheme() throws Exception {
+    void readDefaultSchemeThrowsExceptionOnMissingScheme() throws Exception {
         DevConfig config = new DevConfig();
 
         config.setProperty(ConfigProperties.CRYPTO_DEFAULT_SCHEME, "missing_scheme");
@@ -423,7 +419,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "abc!@#*$)", "-hyphen_first", "uni©ode" })
-    public void testReadDefaultSchemeThrowsExceptionOnInvalidScheme(String schemeName) throws Exception {
+    void readDefaultSchemeThrowsExceptionOnInvalidScheme(String schemeName) throws Exception {
         DevConfig config = new DevConfig();
 
         config.setProperty(ConfigProperties.CRYPTO_DEFAULT_SCHEME, schemeName);
@@ -437,7 +433,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultSchemeThrowsExceptionOnUnreadableKey(Scheme scheme) throws Exception {
+    void readDefaultSchemeThrowsExceptionOnUnreadableKey(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, null);
@@ -456,7 +452,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultSchemeThrowsExceptionOnEncryptedKeyWithWrongPassword(Scheme scheme)
+    void readDefaultSchemeThrowsExceptionOnEncryptedKeyWithWrongPassword(Scheme scheme)
         throws Exception {
 
         DevConfig config = new DevConfig();
@@ -475,7 +471,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultSchemeThrowsExceptionOnEncryptedKeyWithNoPassword(Scheme scheme)
+    void readDefaultSchemeThrowsExceptionOnEncryptedKeyWithNoPassword(Scheme scheme)
         throws Exception {
 
         DevConfig config = new DevConfig();
@@ -494,7 +490,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testReadDefaultSchemeThrowsExceptionOnUnreadableCert(Scheme scheme) throws Exception {
+    void readDefaultSchemeThrowsExceptionOnUnreadableCert(Scheme scheme) throws Exception {
         DevConfig config = new DevConfig();
 
         writeSchemeConfig(config, scheme, null);
@@ -516,7 +512,7 @@ public class SchemeReaderTest {
     // be updated to directly target it instead of fetching it indirectly.
 
     @Test
-    public void testReadLegacySchemeDefaultsToLegacyConfigEntries() throws Exception {
+    void readLegacySchemeDefaultsToLegacyConfigEntries() throws Exception {
         // At the time of writing, our legacy scheme is RSA
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
@@ -547,7 +543,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadLegacySchemeDefaultsToLegacyValues() throws Exception {
+    void readLegacySchemeDefaultsToLegacyValues() throws Exception {
         // At the time of writing, our legacy scheme is RSA
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
@@ -576,12 +572,12 @@ public class SchemeReaderTest {
             .returns(Optional.of(SchemeReader.LEGACY_SCHEME_DEFAULT_KEY_SIZE), Scheme::keySize);
 
         // We don't care *which* methods were called, just that we expect that our mocks were hit once each
-        assertEquals(1, mockingDetails(mockPrivateKeyReader).getInvocations().size());
-        assertEquals(1, mockingDetails(mockCertificateReader).getInvocations().size());
+        assertThat(mockingDetails(mockPrivateKeyReader).getInvocations()).hasSize(1);
+        assertThat(mockingDetails(mockCertificateReader).getInvocations()).hasSize(1);
     }
 
     @Test
-    public void testReadLegacySchemeAllowsOverrideOfCertificate() throws Exception {
+    void readLegacySchemeAllowsOverrideOfCertificate() throws Exception {
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
         File certificateFile = CryptoUtil.writeCertificateToFile(legacyScheme.certificate());
@@ -609,7 +605,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadLegacySchemeAllowsOverrideOfPrivateKey() throws Exception {
+    void readLegacySchemeAllowsOverrideOfPrivateKey() throws Exception {
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
         File privateKeyFile = CryptoUtil.writePrivateKeyToFile(legacyScheme.privateKey().get(), null);
@@ -637,7 +633,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadLegacySchemeAllowsOverrideOfSignatureAlgorithm() throws Exception {
+    void readLegacySchemeAllowsOverrideOfSignatureAlgorithm() throws Exception {
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
         DevConfig config = new DevConfig();
@@ -666,7 +662,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadLegacySchemeAllowsOverrideOfKeyAlgorithm() throws Exception {
+    void readLegacySchemeAllowsOverrideOfKeyAlgorithm() throws Exception {
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
         DevConfig config = new DevConfig();
@@ -697,7 +693,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testReadLegacySchemeAllowsOverrideOfKeySize() throws Exception {
+    void readLegacySchemeAllowsOverrideOfKeySize() throws Exception {
         Scheme legacyScheme = CryptoUtil.generateRsaScheme();
 
         DevConfig config = new DevConfig();
@@ -727,7 +723,7 @@ public class SchemeReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "ec", "ml-ds", "random_key_algo" })
-    public void testLegacySchemeDoesntUseLegacyKeySizeWithoutLegacyKeyAlgorithm(String keyAlgorithm)
+    void legacySchemeDoesntUseLegacyKeySizeWithoutLegacyKeyAlgorithm(String keyAlgorithm)
         throws Exception {
         // This test verifies the behavior that the legacy scheme doesn't fallback to the legacy key size
         // of 4096 when the key algorithm is not set to "RSA" (or whatever we've deemed to be the legacy
@@ -755,7 +751,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testLegacySchemeUsesLegacyKeySizeWhenSpecifyingLegacyKeyAlgorithm() throws Exception {
+    void legacySchemeUsesLegacyKeySizeWhenSpecifyingLegacyKeyAlgorithm() throws Exception {
         // This test verifies the behavior that the legacy scheme falls back to the legacy key size of 4096
         // when the key algorithm is set to "RSA" (or whatever we've deemed to be the legacy value).
 
@@ -782,7 +778,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testLegacySchemeUsesLegacyKeySizeWhenFallingBackToLegacyKeyAlgorithm() throws Exception {
+    void legacySchemeUsesLegacyKeySizeWhenFallingBackToLegacyKeyAlgorithm() throws Exception {
         // This test verifies the behavior that the legacy scheme falls back to the legacy key size of 4096
         // when the key algorithm is omitted (defaulting to the legacy default).
 
@@ -808,7 +804,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testLegacySchemeUsesLegacySchemeKeyPassword() throws Exception {
+    void legacySchemeUsesLegacySchemeKeyPassword() throws Exception {
         DevConfig config = new DevConfig();
         Scheme scheme = CryptoUtil.generateRsaScheme();
 
@@ -829,7 +825,7 @@ public class SchemeReaderTest {
     }
 
     @Test
-    public void testLegacySchemeShouldFallBackToLegacyKeyPathAndPassword() throws Exception {
+    void legacySchemeShouldFallBackToLegacyKeyPathAndPassword() throws Exception {
         DevConfig config = new DevConfig();
         Scheme scheme = CryptoUtil.generateRsaScheme();
 

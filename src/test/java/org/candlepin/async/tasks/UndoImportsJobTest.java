@@ -15,14 +15,11 @@
 package org.candlepin.async.tasks;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.async.JobConfig;
 import org.candlepin.async.JobExecutionContext;
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.controller.PoolService;
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerType;
@@ -53,7 +50,7 @@ import java.util.Locale;
 
 
 
-public class UndoImportsJobTest extends DatabaseTestFixture {
+class UndoImportsJobTest extends DatabaseTestFixture {
 
     protected I18n i18n;
     protected ImportRecordCurator importRecordCurator;
@@ -64,7 +61,7 @@ public class UndoImportsJobTest extends DatabaseTestFixture {
     private UndoImportsJob undoImportsJob;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
         poolService = this.injector.getInstance(PoolService.class);
         ownerCurator = this.injector.getInstance(OwnerCurator.class);
@@ -77,7 +74,7 @@ public class UndoImportsJobTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUndoImport() throws JobExecutionException {
+    void undoImport() throws Exception {
         this.undoImportsJob = new UndoImportsJob(
             this.i18n, this.ownerCurator, this.poolService, this.exportCurator,
             this.importRecordCurator, this.config);
@@ -121,14 +118,12 @@ public class UndoImportsJobTest extends DatabaseTestFixture {
         Pool pool9 = this.createPool("pool9", owner2, true, PoolType.ENTITLEMENT_DERIVED);
 
         // Verify initial state
-        assertEquals(
-            Arrays.asList(pool1, pool2, pool3, pool4, pool5, pool6),
-            this.poolService.listPoolsByOwner(owner1));
-        assertEquals(Arrays.asList(pool7, pool8, pool9), this.poolService.listPoolsByOwner(owner2));
-        assertEquals(metadata1, exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner1));
-        assertEquals(metadata2, exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner2));
-        assertEquals(0, this.importRecordCurator.findRecords(owner1).size());
-        assertEquals(0, this.importRecordCurator.findRecords(owner2).size());
+        assertThat(this.poolService.listPoolsByOwner(owner1)).isEqualTo(Arrays.asList(pool1, pool2, pool3, pool4, pool5, pool6));
+        assertThat(this.poolService.listPoolsByOwner(owner2)).isEqualTo(Arrays.asList(pool7, pool8, pool9));
+        assertThat(exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner1)).isEqualTo(metadata1);
+        assertThat(exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner2)).isEqualTo(metadata2);
+        assertThat(this.importRecordCurator.findRecords(owner1)).hasSize(0);
+        assertThat(this.importRecordCurator.findRecords(owner2)).hasSize(0);
 
         JobConfig config = UndoImportsJob.createJobConfig()
             .setOwner(owner1);
@@ -143,23 +138,22 @@ public class UndoImportsJobTest extends DatabaseTestFixture {
         commitTransaction();
 
         // Verify deletions -- Ueber pools should not get deleted.
-        assertEquals(List.of(pool3, pool4, pool5, pool6),
-            this.poolService.listPoolsByOwner(owner1));
+        assertThat(this.poolService.listPoolsByOwner(owner1)).isEqualTo(List.of(pool3, pool4, pool5, pool6));
 
-        assertEquals(Arrays.asList(pool7, pool8, pool9), this.poolService.listPoolsByOwner(owner2));
-        assertNull(exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner1));
-        assertEquals(metadata2, exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner2));
-        assertNull(owner1.getUpstreamConsumer());
+        assertThat(this.poolService.listPoolsByOwner(owner2)).isEqualTo(Arrays.asList(pool7, pool8, pool9));
+        assertThat(exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner1)).isNull();
+        assertThat(exportCurator.getByTypeAndOwner(ExporterMetadata.TYPE_PER_USER, owner2)).isEqualTo(metadata2);
+        assertThat(owner1.getUpstreamConsumer()).isNull();
 
         List<ImportRecord> records = this.importRecordCurator.findRecords(owner1);
-        assertEquals(1, records.size());
-        assertEquals(ImportRecord.Status.DELETE, records.get(0).getStatus());
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).getStatus()).isEqualTo(ImportRecord.Status.DELETE);
 
         assertThat(records.get(0).getUpstreamConsumer())
             .returns(expectedApiUrl, ImportUpstreamConsumer::getApiUrl)
             .returns(expectedCdnUrl, ImportUpstreamConsumer::getCdnUrl);
 
-        assertEquals(0, this.importRecordCurator.findRecords(owner2).size());
+        assertThat(this.importRecordCurator.findRecords(owner2)).hasSize(0);
     }
 
     protected Pool createPool(String name, Owner owner, boolean keepSourceSub, PoolType type) {

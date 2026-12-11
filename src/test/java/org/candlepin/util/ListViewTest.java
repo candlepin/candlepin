@@ -14,12 +14,9 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +31,7 @@ import java.util.ListIterator;
 import java.util.stream.Stream;
 
 
-public class ListViewTest extends SetViewTest {
+class ListViewTest extends SetViewTest {
     @BeforeEach
     @Override
     public void init() {
@@ -43,20 +40,18 @@ public class ListViewTest extends SetViewTest {
     }
 
     @Test
-    public void testAddFromIndex() {
-        assertThrows(UnsupportedOperationException.class,
-            () -> ((ListView) this.testobj).add(0, new Object()));
+    void addFromIndex() {
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> ((ListView) this.testobj).add(0, new Object()));
     }
 
     @Test
-    public void testAddAllFromIndex() {
+    void addAllFromIndex() {
         List collection = new LinkedList();
         collection.add(new Object());
         collection.add(new Object());
         collection.add(new Object());
 
-        assertThrows(UnsupportedOperationException.class,
-            () -> ((ListView) this.testobj).addAll(0, collection));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> ((ListView) this.testobj).addAll(0, collection));
     }
 
     @Test
@@ -64,25 +59,25 @@ public class ListViewTest extends SetViewTest {
     public void testEquals() {
         List comp = new LinkedList();
 
-        assertEquals(this.testobj, comp);
+        assertThat(comp).isEqualTo(this.testobj);
 
         for (int i = 0; i < 5; ++i) {
             this.source.add(String.valueOf(i));
-            assertNotEquals(this.testobj, comp);
+            assertThat(comp).isNotEqualTo(this.testobj);
 
             comp.add(String.valueOf(i));
-            assertEquals(this.testobj, comp);
+            assertThat(comp).isEqualTo(this.testobj);
         }
 
         this.source.clear();
-        assertNotEquals(this.testobj, comp);
+        assertThat(comp).isNotEqualTo(this.testobj);
 
         comp.clear();
-        assertEquals(this.testobj, comp);
+        assertThat(comp).isEqualTo(this.testobj);
     }
 
     @Test
-    public void testGet() {
+    void get() {
         for (int i = 0; i < 10; ++i) {
             this.source.add(String.valueOf(i));
         }
@@ -90,15 +85,15 @@ public class ListViewTest extends SetViewTest {
         for (int i = 9; i >= 0; --i) {
             Object fetched = ((ListView) this.testobj).get(i);
 
-            assertEquals(String.valueOf(i), fetched);
+            assertThat(fetched).isEqualTo(String.valueOf(i));
         }
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "-1", "4" })
-    public void testGetWithBadIndexes(int index) {
+    void getWithBadIndexes(int index) {
         this.source.addAll(Arrays.asList("1", "2", "3"));
-        assertThrows(IndexOutOfBoundsException.class, () -> ((ListView) this.testobj).get(index));
+        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> ((ListView) this.testobj).get(index));
     }
 
     @Test
@@ -106,47 +101,47 @@ public class ListViewTest extends SetViewTest {
     public void testHashCode() {
         List comp = new LinkedList();
 
-        assertEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj).hasSameHashCodeAs(comp);
 
         for (int i = 0; i < 5; ++i) {
             this.source.add(String.valueOf(i));
-            assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
             comp.add(String.valueOf(i));
-            assertEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj).hasSameHashCodeAs(comp);
         }
 
         this.source.clear();
-        assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
         comp.clear();
-        assertEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj).hasSameHashCodeAs(comp);
     }
 
     @Test
-    public void testIndexOf() {
+    void indexOf() {
         this.source.addAll(Arrays.asList("1", "1", "2", "2", "3", "3"));
 
-        assertEquals(-1, ((ListView) this.testobj).indexOf("0"));
-        assertEquals(0, ((ListView) this.testobj).indexOf("1"));
-        assertEquals(2, ((ListView) this.testobj).indexOf("2"));
-        assertEquals(4, ((ListView) this.testobj).indexOf("3"));
-        assertEquals(-1, ((ListView) this.testobj).indexOf("4"));
+        assertThat(((ListView) this.testobj).indexOf("0")).isEqualTo(-1);
+        assertThat(((ListView) this.testobj).indexOf("1")).isZero();
+        assertThat(((ListView) this.testobj).indexOf("2")).isEqualTo(2);
+        assertThat(((ListView) this.testobj).indexOf("3")).isEqualTo(4);
+        assertThat(((ListView) this.testobj).indexOf("4")).isEqualTo(-1);
     }
 
     @Test
-    public void testLastIndexOf() {
+    void lastIndexOf() {
         this.source.addAll(Arrays.asList("1", "1", "2", "2", "3", "3"));
 
-        assertEquals(-1, ((ListView) this.testobj).lastIndexOf("0"));
-        assertEquals(1, ((ListView) this.testobj).lastIndexOf("1"));
-        assertEquals(3, ((ListView) this.testobj).lastIndexOf("2"));
-        assertEquals(5, ((ListView) this.testobj).lastIndexOf("3"));
-        assertEquals(-1, ((ListView) this.testobj).lastIndexOf("4"));
+        assertThat(((ListView) this.testobj).lastIndexOf("0")).isEqualTo(-1);
+        assertThat(((ListView) this.testobj).lastIndexOf("1")).isOne();
+        assertThat(((ListView) this.testobj).lastIndexOf("2")).isEqualTo(3);
+        assertThat(((ListView) this.testobj).lastIndexOf("3")).isEqualTo(5);
+        assertThat(((ListView) this.testobj).lastIndexOf("4")).isEqualTo(-1);
     }
 
     @Test
-    public void testListIterator() {
+    void listIterator() {
         for (int i = 0; i < 3; ++i) {
             this.testListIteratorAscending(-1);
             this.testListIteratorDescending(-1);
@@ -163,7 +158,7 @@ public class ListViewTest extends SetViewTest {
     }
 
     @Test
-    public void testListIteratorWithOffset() {
+    void listIteratorWithOffset() {
         for (int i = 0; i < 3; ++i) {
             this.testListIteratorAscending(0);
             this.testListIteratorDescending(0);
@@ -195,7 +190,7 @@ public class ListViewTest extends SetViewTest {
         );
 
         while (iterator.hasNext()) {
-            assertEquals(expectedNextIndex++, iterator.nextIndex());
+            assertThat(iterator.nextIndex()).isEqualTo(expectedNextIndex++);
 
             Object obj = iterator.next();
             found.add(obj);
@@ -208,17 +203,17 @@ public class ListViewTest extends SetViewTest {
         expectedNextIndex = offset > -1 ? offset : 0;
 
         while (iterator.hasNext()) {
-            assertEquals(expectedNextIndex, iterator.nextIndex());
+            assertThat(iterator.nextIndex()).isEqualTo(expectedNextIndex);
 
             iterator.next();
             iterator.remove();
         }
 
-        assertEquals(expectedRemaining, this.source.size());
-        assertEquals(expectedRemoved, found.size());
-
-        assertTrue(found.containsAll(expected));
-        assertTrue(expected.containsAll(found));
+        assertThat(this.source).hasSize(expectedRemaining);
+        assertThat(found)
+                .hasSize(expectedRemoved)
+                .containsAll(expected);
+        assertThat(expected).containsAll(found);
     }
 
     private void testListIteratorDescending(int offset) {
@@ -235,7 +230,7 @@ public class ListViewTest extends SetViewTest {
             (new LinkedList(this.source));
 
         while (iterator.hasPrevious()) {
-            assertEquals(expectedPrevIndex--, iterator.previousIndex());
+            assertThat(iterator.previousIndex()).isEqualTo(expectedPrevIndex--);
 
             Object obj = iterator.previous();
             found.add(obj);
@@ -248,45 +243,45 @@ public class ListViewTest extends SetViewTest {
         expectedPrevIndex = offset > -1 ? offset : 0;
 
         while (iterator.hasPrevious()) {
-            assertEquals(expectedPrevIndex, iterator.previousIndex());
+            assertThat(iterator.previousIndex()).isEqualTo(expectedPrevIndex);
 
             iterator.previous();
             iterator.remove();
         }
 
-        assertEquals(expectedRemaining, this.source.size());
-        assertEquals(expectedRemoved, found.size());
-
-        assertTrue(found.containsAll(expected));
-        assertTrue(expected.containsAll(found));
+        assertThat(this.source).hasSize(expectedRemaining);
+        assertThat(found)
+                .hasSize(expectedRemoved)
+                .containsAll(expected);
+        assertThat(expected).containsAll(found);
     }
 
     @Test
-    public void testListIteratorAddition() {
+    void listIteratorAddition() {
         this.source.addAll(Arrays.asList("1", "2", "3"));
 
         ListIterator iterator = ((ListView) this.testobj).listIterator();
-        assertThrows(UnsupportedOperationException.class, () -> iterator.add("A"));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> iterator.add("A"));
     }
 
     @Test
-    public void testListIteratorReplace() {
+    void listIteratorReplace() {
         this.source.addAll(Arrays.asList("1", "2", "3"));
 
         ListIterator iterator = ((ListView) this.testobj).listIterator();
         iterator.next();
-        assertThrows(UnsupportedOperationException.class, () -> iterator.set("A"));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> iterator.set("A"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "-1", "4" })
-    public void testListIteratorWithBadIndexes(int index) {
+    void listIteratorWithBadIndexes(int index) {
         this.source.addAll(Arrays.asList("1", "2", "3"));
-        assertThrows(IndexOutOfBoundsException.class, () -> ((ListView) this.testobj).listIterator(index));
+        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> ((ListView) this.testobj).listIterator(index));
     }
 
     @Test
-    public void testRemoveFromIndex() {
+    void removeFromIndex() {
         // Ascending
         for (int i = 0; i < 10; ++i) {
             this.source.add(String.valueOf(i));
@@ -294,11 +289,11 @@ public class ListViewTest extends SetViewTest {
 
         for (int i = 0; i < 10; ++i) {
             Object fetched = ((ListView) this.testobj).remove(0);
-            assertEquals(String.valueOf(i), fetched);
+            assertThat(fetched).isEqualTo(String.valueOf(i));
         }
 
-        assertEquals(0, this.source.size());
-        assertEquals(0, this.testobj.size());
+        assertThat(this.source).isEmpty();
+        assertThat(this.testobj).size().isZero();
 
         // Descending
         for (int i = 0; i < 10; ++i) {
@@ -307,58 +302,52 @@ public class ListViewTest extends SetViewTest {
 
         for (int i = 9; i >= 0; --i) {
             Object fetched = ((ListView) this.testobj).remove(i);
-            assertEquals(String.valueOf(i), fetched);
+            assertThat(fetched).isEqualTo(String.valueOf(i));
         }
 
-        assertEquals(0, this.source.size());
-        assertEquals(0, this.testobj.size());
+        assertThat(this.source).isEmpty();
+        assertThat(this.testobj).size().isZero();
 
         // Pseudo-random
         for (int i = 0; i < 10; ++i) {
             this.source.add(String.valueOf(i));
         }
 
-        assertEquals("0", ((ListView) this.testobj).remove(0));
-        assertEquals("3", ((ListView) this.testobj).remove(2));
-        assertEquals("6", ((ListView) this.testobj).remove(4));
-        assertEquals("9", ((ListView) this.testobj).remove(6));
+        assertThat(((ListView) this.testobj).remove(0)).isEqualTo("0");
+        assertThat(((ListView) this.testobj).remove(2)).isEqualTo("3");
+        assertThat(((ListView) this.testobj).remove(4)).isEqualTo("6");
+        assertThat(((ListView) this.testobj).remove(6)).isEqualTo("9");
 
-        assertEquals(6, this.source.size());
-        assertEquals(6, this.testobj.size());
-        assertEquals("1", ((List) this.source).get(0));
-        assertEquals("2", ((List) this.source).get(1));
-        assertEquals("4", ((List) this.source).get(2));
-        assertEquals("5", ((List) this.source).get(3));
-        assertEquals("7", ((List) this.source).get(4));
-        assertEquals("8", ((List) this.source).get(5));
+        assertThat(this.source).hasSize(6);
+        assertThat(this.testobj).size().isEqualTo(6);
+        assertThat(((List) this.source).get(0)).isEqualTo("1");
+        assertThat(((List) this.source).get(1)).isEqualTo("2");
+        assertThat(((List) this.source).get(2)).isEqualTo("4");
+        assertThat(((List) this.source).get(3)).isEqualTo("5");
+        assertThat(((List) this.source).get(4)).isEqualTo("7");
+        assertThat(((List) this.source).get(5)).isEqualTo("8");
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "-1", "4" })
-    public void testRemoveWithBadIndexes(int index) {
+    void removeWithBadIndexes(int index) {
         this.source.addAll(Arrays.asList("1", "2", "3"));
-        assertThrows(IndexOutOfBoundsException.class, () -> ((ListView) this.testobj).remove(index));
+        assertThatExceptionOfType(IndexOutOfBoundsException.class).isThrownBy(() -> ((ListView) this.testobj).remove(index));
     }
 
     @Test
-    public void testSet() {
+    void set() {
         this.source.add("1");
 
-        try {
-            ((ListView) this.testobj).set(0, "2");
+        assertThatThrownBy(() -> ((ListView) this.testobj).set(0, "2")).isInstanceOf(UnsupportedOperationException.class);
 
-            fail("Expected an UnsupportedOperationException, but no exception was raised.");
-        }
-        catch (UnsupportedOperationException e) {
-            // This is what we want.
-        }
-
-        assertTrue(this.source.contains("1"));
-        assertFalse(this.source.contains("2"));
+        assertThat(this.source)
+                .contains("1")
+                .doesNotContain("2");
     }
 
     @Test
-    public void testSubList() {
+    void subList() {
         for (int i = 0; i < 10; ++i) {
             this.source.add(String.valueOf(i));
         }
@@ -368,18 +357,19 @@ public class ListViewTest extends SetViewTest {
 
             // We can get away with not testing every method on the sublist if we verify that it's
             // also a ListView instance (and, thus, already tested)
-            assertTrue(sublist instanceof ListView);
-            assertEquals(3, sublist.size());
+            assertThat(sublist)
+                    .isInstanceOf(ListView.class)
+                    .hasSize(3);
             for (int j = i; j < i + 3; ++j) {
-                assertTrue(sublist.contains(String.valueOf(j)));
+                assertThat(sublist).contains(String.valueOf(j));
             }
         }
 
         for (int i = 0; i < this.source.size(); ++i) {
             List sublist = ((ListView) this.testobj).subList(i, i);
 
-            assertTrue(sublist instanceof ListView);
-            assertEquals(0, sublist.size());
+            assertThat(sublist).isInstanceOf(ListView.class);
+            assertThat(sublist).isEmpty();
         }
     }
 
@@ -395,9 +385,9 @@ public class ListViewTest extends SetViewTest {
 
     @ParameterizedTest
     @MethodSource("paramsForSubListIndexOutOfBoundsTest")
-    public void testSubListIndexOutOfBounds(int begin, int end, Class<? extends Throwable> expected) {
+    void subListIndexOutOfBounds(int begin, int end, Class<? extends Throwable> expected) {
         this.source.addAll(Arrays.asList("1", "2", "3"));
-        assertThrows(expected, () -> ((ListView) this.testobj).subList(begin, end));
+        assertThatExceptionOfType(expected).isThrownBy(() -> ((ListView) this.testobj).subList(begin, end));
     }
 
 }

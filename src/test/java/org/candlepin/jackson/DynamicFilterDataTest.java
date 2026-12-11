@@ -14,8 +14,7 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,83 +23,82 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Arrays;
 
 
-
 /**
  * DynamicFilterDataTest
  */
 @ExtendWith(MockitoExtension.class)
-public class DynamicFilterDataTest {
+class DynamicFilterDataTest {
 
     @Test
-    public void testSimpleAllowlistFiltering() {
+    void simpleAllowlistFiltering() {
         DynamicFilterData filterData = new DynamicFilterData(true);
         filterData.includeAttribute("bacon");
 
-        assertTrue(filterData.isAttributeExcluded("spinach"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("spinach")));
-        assertFalse(filterData.isAttributeExcluded("bacon"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("bacon")));
+        assertThat(filterData.isAttributeExcluded("spinach")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach"))).isTrue();
+        assertThat(filterData.isAttributeExcluded("bacon")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon"))).isFalse();
     }
 
     @Test
-    public void testMultiLevelAllowlistFiltering() {
+    void multiLevelAllowlistFiltering() {
         DynamicFilterData filterData = new DynamicFilterData(true);
         filterData.includeAttribute("bacon.egg");
 
-        assertTrue(filterData.isAttributeExcluded("spinach"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("spinach")));
-        assertFalse(filterData.isAttributeExcluded("bacon"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("bacon")));
+        assertThat(filterData.isAttributeExcluded("spinach")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach"))).isTrue();
+        assertThat(filterData.isAttributeExcluded("bacon")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon"))).isFalse();
 
-        assertTrue(filterData.isAttributeExcluded("bacon.spinach"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("bacon", "spinach")));
-        assertTrue(filterData.isAttributeExcluded("spinach.bacon"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon")));
-        assertFalse(filterData.isAttributeExcluded("bacon.egg"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg")));
+        assertThat(filterData.isAttributeExcluded("bacon.spinach")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon", "spinach"))).isTrue();
+        assertThat(filterData.isAttributeExcluded("spinach.bacon")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon"))).isTrue();
+        assertThat(filterData.isAttributeExcluded("bacon.egg")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg"))).isFalse();
 
-        assertTrue(filterData.isAttributeExcluded("spinach.bacon.egg.cheese"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon", "egg", "cheese")));
-        assertFalse(filterData.isAttributeExcluded("bacon.egg.cheese"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg", "cheese")));
+        assertThat(filterData.isAttributeExcluded("spinach.bacon.egg.cheese")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon", "egg", "cheese"))).isTrue();
+        assertThat(filterData.isAttributeExcluded("bacon.egg.cheese")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg", "cheese"))).isFalse();
     }
 
     @Test
-    public void testSimpleBlocklistFiltering() {
+    void simpleBlocklistFiltering() {
         DynamicFilterData filterData = new DynamicFilterData(false);
         filterData.excludeAttribute("bacon");
 
-        assertFalse(filterData.isAttributeExcluded("spinach"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("spinach")));
-        assertTrue(filterData.isAttributeExcluded("bacon"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("bacon")));
+        assertThat(filterData.isAttributeExcluded("spinach")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach"))).isFalse();
+        assertThat(filterData.isAttributeExcluded("bacon")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon"))).isTrue();
     }
 
     @Test
-    public void testMultiLevelBlocklistFiltering() {
+    void multiLevelBlocklistFiltering() {
         DynamicFilterData filterData = new DynamicFilterData(false);
         filterData.excludeAttribute("bacon.egg");
 
-        assertFalse(filterData.isAttributeExcluded("spinach"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("spinach")));
-        assertFalse(filterData.isAttributeExcluded("bacon"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("bacon")));
+        assertThat(filterData.isAttributeExcluded("spinach")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach"))).isFalse();
+        assertThat(filterData.isAttributeExcluded("bacon")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon"))).isFalse();
 
-        assertFalse(filterData.isAttributeExcluded("bacon.spinach"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("bacon", "spinach")));
-        assertFalse(filterData.isAttributeExcluded("spinach.bacon"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon")));
-        assertTrue(filterData.isAttributeExcluded("bacon.egg"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg")));
+        assertThat(filterData.isAttributeExcluded("bacon.spinach")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon", "spinach"))).isFalse();
+        assertThat(filterData.isAttributeExcluded("spinach.bacon")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon"))).isFalse();
+        assertThat(filterData.isAttributeExcluded("bacon.egg")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg"))).isTrue();
 
-        assertFalse(filterData.isAttributeExcluded("spinach.bacon.egg.cheese"));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon", "egg", "cheese")));
-        assertTrue(filterData.isAttributeExcluded("bacon.egg.cheese"));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg", "cheese")));
+        assertThat(filterData.isAttributeExcluded("spinach.bacon.egg.cheese")).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("spinach", "bacon", "egg", "cheese"))).isFalse();
+        assertThat(filterData.isAttributeExcluded("bacon.egg.cheese")).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("bacon", "egg", "cheese"))).isTrue();
     }
 
     @Test
-    public void testMultiLevelDualFiltering() {
+    void multiLevelDualFiltering() {
         DynamicFilterData filterData = new DynamicFilterData(false);
         filterData.includeAttribute("a.b1");
         filterData.includeAttribute("a.b2.d2");
@@ -109,25 +107,25 @@ public class DynamicFilterDataTest {
 
         // a: { b1: { c1, c2, c3 }, b2: { d1, d2, d3 } }
 
-        assertFalse(filterData.isAttributeExcluded("a"));
-        assertFalse(filterData.isAttributeExcluded("a.b1"));
-        assertFalse(filterData.isAttributeExcluded("a.b1.c1"));
-        assertTrue(filterData.isAttributeExcluded("a.b1.c2"));
-        assertFalse(filterData.isAttributeExcluded("a.b1.c3"));
-        assertFalse(filterData.isAttributeExcluded("a.b2"));
-        assertTrue(filterData.isAttributeExcluded("a.b2.d1"));
-        assertFalse(filterData.isAttributeExcluded("a.b2.d2"));
-        assertTrue(filterData.isAttributeExcluded("a.b2.d3"));
+        assertThat(filterData.isAttributeExcluded("a")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a.b1.c3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2.d1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a.b2.d2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2.d3")).isTrue();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c3")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d3")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d3"))).isTrue();
     }
 
 }

@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.auth.Access;
@@ -66,7 +66,7 @@ public class PersonConsumerResourceCreationTest extends ConsumerResourceCreation
     @Test
     public void registerWithKeys() {
         // we expect a BadRequestException here
-        assertThrows(BadRequestException.class, super::registerWithKeys);
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(super::registerWithKeys);
     }
 
     @Test

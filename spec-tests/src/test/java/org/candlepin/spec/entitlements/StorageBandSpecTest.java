@@ -44,21 +44,21 @@ import java.util.Set;
 
 
 @SpecTest
-public class StorageBandSpecTest {
+class StorageBandSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldPoolHaveTheCorrectQuantityBasedOffOfTheProductMultiplier() {
+    void shouldPoolHaveTheCorrectQuantityBasedOffOfTheProductMultiplier() {
         // sub.quantity * multiplier
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -70,7 +70,7 @@ public class StorageBandSpecTest {
     }
 
     @Test
-    public void shouldStorageBandEntitlementsFromSameSubscriptionCanBeStackedToCoverEntireSystem() {
+    void shouldStorageBandEntitlementsFromSameSubscriptionCanBeStackedToCoverEntireSystem() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO cephProduct = createCephProductAndPool(owner);

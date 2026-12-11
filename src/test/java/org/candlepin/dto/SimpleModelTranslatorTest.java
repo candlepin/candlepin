@@ -14,18 +14,15 @@
  */
 package org.candlepin.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.ModelEntity;
 
 import org.junit.jupiter.api.Test;
 
 
-public class SimpleModelTranslatorTest {
+class SimpleModelTranslatorTest {
 
     private static class TestDTOSubclass extends TestDTO {
         // No additional functionality necessary
@@ -70,235 +67,235 @@ public class SimpleModelTranslatorTest {
 
 
     @Test
-    public void testRegisterNewTranslator() {
+    void registerNewTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
     }
 
     @Test
-    public void testReplaceExistingTranslator() {
+    void replaceExistingTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator1 = new TestTranslator();
         ObjectTranslator translator2 = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator1, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator1);
+        assertThat(translator1).isSameAs(output);
 
         output = modelTranslator.registerTranslator(translator2, ModelEntity.class, TestDTO.class);
-        assertSame(output, translator1);
+        assertThat(translator1).isSameAs(output);
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator2);
+        assertThat(translator2).isSameAs(output);
     }
 
     @Test
-    public void testRegisterMultipleTranslators() {
+    void registerMultipleTranslators() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator1 = new TestTranslator();
         ObjectTranslator translator2 = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(TestModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         // Register first translator & check state
         output = modelTranslator.registerTranslator(translator1, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator1);
+        assertThat(translator1).isSameAs(output);
 
         output = modelTranslator.getTranslator(TestModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         // Register second translator & check state
         output = modelTranslator.registerTranslator(translator2, TestModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator1);
+        assertThat(translator1).isSameAs(output);
 
         output = modelTranslator.getTranslator(TestModelEntity.class, TestDTO.class);
-        assertSame(output, translator2);
+        assertThat(translator2).isSameAs(output);
     }
 
     @Test
-    public void testUnregisterTranslatorByClass() {
+    void unregisterTranslatorByClass() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
 
         output = modelTranslator.unregisterTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testUnregisterByClassNonexistentTranslator() {
+    void unregisterByClassNonexistentTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         // Note that this is not an error case!
         output = modelTranslator.unregisterTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testUnregisterTranslatorByClassWrongMapping() {
+    void unregisterTranslatorByClassWrongMapping() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
 
         output = modelTranslator.unregisterTranslator(ModelEntity.class, TestDTOSubclass.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
     }
 
     @Test
-    public void testUnregisterTranslatorByInstance() {
+    void unregisterTranslatorByInstance() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
 
         int count = modelTranslator.unregisterTranslator(translator);
-        assertEquals(1, count);
+        assertThat(count).isOne();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testUnregisterTranslatorFromMultipleMappingsByInstance() {
+    void unregisterTranslatorFromMultipleMappingsByInstance() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTOSubclass.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTOSubclass.class);
-        assertSame(output, translator);
+        assertThat(translator).isSameAs(output);
 
         int count = modelTranslator.unregisterTranslator(translator);
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTOSubclass.class);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testUnregisterByInstanceNonexistentTranslator() {
+    void unregisterByInstanceNonexistentTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         // Note that this is not an error case!
         int count = modelTranslator.unregisterTranslator(translator);
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         output = modelTranslator.getTranslator(ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testTranslateWithTranslator() {
+    void translateWithTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator, ModelEntity.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         ModelEntity entity = new TestModelEntity() {};
         TestDTO dto = modelTranslator.translate(entity, TestDTO.class);
 
-        assertNotNull(dto);
-        assertSame(modelTranslator, dto.getModelTranslator());
-        assertSame(translator, dto.getObjectTranslator());
-        assertSame(entity, dto.getSourceObject());
+        assertThat(dto).isNotNull();
+        assertThat(dto.getModelTranslator()).isSameAs(modelTranslator);
+        assertThat(dto.getObjectTranslator()).isSameAs(translator);
+        assertThat(dto.getSourceObject()).isSameAs(entity);
     }
 
     @Test
-    public void testTranslateWithoutTranslator() {
+    void translateWithoutTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
 
         ModelEntity entity = new TestModelEntity() {};
-        assertThrows(TranslationException.class, () -> modelTranslator.translate(entity, TestDTO.class));
+        assertThatExceptionOfType(TranslationException.class).isThrownBy(() -> modelTranslator.translate(entity, TestDTO.class));
     }
 
     @Test
-    public void testTranslateWithWrongTranslator() {
+    void translateWithWrongTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator = new TestTranslator();
 
         ObjectTranslator output;
 
         output = modelTranslator.registerTranslator(translator, TestModelEntityB.class, TestDTO.class);
-        assertNull(output);
+        assertThat(output).isNull();
 
         ModelEntity entity = new TestModelEntity() {};
-        assertThrows(TranslationException.class, () -> modelTranslator.translate(entity, TestDTO.class));
+        assertThatExceptionOfType(TranslationException.class).isThrownBy(() -> modelTranslator.translate(entity, TestDTO.class));
     }
 
     @Test
-    public void testTranslateUsingNearestTranslator() {
+    void translateUsingNearestTranslator() {
         ModelTranslator modelTranslator = new SimpleModelTranslator();
         ObjectTranslator translator1 = new TestTranslator();
         ObjectTranslator translator2 = new TestTranslator();
@@ -311,10 +308,10 @@ public class SimpleModelTranslatorTest {
         ModelEntity entity = new TestModelEntity() {};
         TestDTO dto = modelTranslator.translate(entity, TestDTO.class);
 
-        assertNotNull(dto);
-        assertSame(modelTranslator, dto.getModelTranslator());
-        assertSame(translator1, dto.getObjectTranslator());
-        assertSame(entity, dto.getSourceObject());
+        assertThat(dto).isNotNull();
+        assertThat(dto.getModelTranslator()).isSameAs(modelTranslator);
+        assertThat(dto.getObjectTranslator()).isSameAs(translator1);
+        assertThat(dto.getSourceObject()).isSameAs(entity);
     }
 
 }

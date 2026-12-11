@@ -14,9 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.test.TestUtil;
@@ -25,90 +24,90 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class UpstreamConsumerTest {
+class UpstreamConsumerTest {
     private UpstreamConsumer uc = null;
 
     @BeforeEach
-    public void init() {
+    void init() {
         uc = new UpstreamConsumer("someuuid");
     }
 
     @Test
-    public void ctor() {
+    void ctor() {
         Owner o = mock(Owner.class);
         ConsumerType ct = mock(ConsumerType.class);
         UpstreamConsumer luc = new UpstreamConsumer("fake name", o, ct, "someuuid");
-        assertEquals("someuuid", luc.getUuid());
-        assertEquals("fake name", luc.getName());
-        assertEquals(o.getId(), luc.getOwnerId());
-        assertEquals(ct, luc.getType());
+        assertThat(luc.getUuid()).isEqualTo("someuuid");
+        assertThat(luc.getName()).isEqualTo("fake name");
+        assertThat(luc.getOwnerId()).isEqualTo(o.getId());
+        assertThat(luc.getType()).isEqualTo(ct);
     }
 
     @Test
-    public void defaultCtor() {
+    void defaultCtor() {
         UpstreamConsumer luc = new UpstreamConsumer();
-        assertEquals("", luc.getUuid());
-        assertNull(luc.getName());
-        assertNull(luc.getOwnerId());
-        assertNull(luc.getType());
+        assertThat(luc.getUuid()).isEmpty();
+        assertThat(luc.getName()).isNull();
+        assertThat(luc.getOwnerId()).isNull();
+        assertThat(luc.getType()).isNull();
     }
 
     @Test
-    public void owner() {
+    void owner() {
         Owner o = mock(Owner.class);
         uc.setOwnerId(o.getId());
-        assertEquals(o.getId(), uc.getOwnerId());
+        assertThat(uc.getOwnerId()).isEqualTo(o.getId());
     }
 
     @Test
-    public void name() {
+    void name() {
         uc.setName("fake name");
-        assertEquals("fake name", uc.getName());
+        assertThat(uc.getName()).isEqualTo("fake name");
     }
 
     @Test
-    public void id() {
+    void id() {
         uc.setId("10");
-        assertEquals("10", uc.getId());
+        assertThat(uc.getId()).isEqualTo("10");
     }
 
     @Test
-    public void type() {
+    void type() {
         ConsumerType ct = mock(ConsumerType.class);
         uc.setType(ct);
-        assertEquals(ct, uc.getType());
+        assertThat(uc.getType()).isEqualTo(ct);
     }
 
     @Test
-    public void idCert() {
+    void idCert() {
         IdentityCertificate ic = mock(IdentityCertificate.class);
         uc.setIdCert(ic);
-        assertEquals(ic, uc.getIdCert());
+        assertThat(uc.getIdCert()).isEqualTo(ic);
     }
 
     @Test
-    public void webUrl() {
+    void webUrl() {
         uc.setWebUrl("some-fake-url");
-        assertEquals("some-fake-url", uc.getWebUrl());
+        assertThat(uc.getWebUrl()).isEqualTo("some-fake-url");
     }
 
     @Test
-    public void apiUrl() {
+    void apiUrl() {
         uc.setApiUrl("some-fake-url");
-        assertEquals("some-fake-url", uc.getApiUrl());
+        assertThat(uc.getApiUrl()).isEqualTo("some-fake-url");
     }
 
     @Test
-    public void cdnUrl() {
+    void cdnUrl() {
         String expectedCdnUrl = TestUtil.randomString("cdn-");
         uc.setCdnUrl(expectedCdnUrl);
-        assertEquals(expectedCdnUrl, uc.getCdnUrl());
+        assertThat(uc.getCdnUrl()).isEqualTo(expectedCdnUrl);
     }
 
     @Test
-    public void exception() {
+    void exception() {
         Owner o = mock(Owner.class);
         ConsumerType ct = mock(ConsumerType.class);
-        assertThrows(IllegalArgumentException.class, () -> new UpstreamConsumer("fake name", o, ct, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new UpstreamConsumer("fake name", o, ct, null));
     }
 }

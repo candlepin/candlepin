@@ -22,10 +22,6 @@ import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThat
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.dto.api.client.v1.ActivationKeyDTO;
@@ -110,7 +106,7 @@ import java.util.stream.Stream;
 
 
 @SpecTest
-public class OwnerProductResourceSpecTest {
+class OwnerProductResourceSpecTest {
 
     private static ApiClient client;
     private static ActivationKeyApi activationKeyApi;
@@ -123,7 +119,7 @@ public class OwnerProductResourceSpecTest {
     private static JobsClient jobsApi;
 
     @BeforeAll
-    public static void beforeAll() throws Exception {
+    static void beforeAll() throws Exception {
         client = ApiClients.admin();
         activationKeyApi = client.activationKeys();
         consumerApi = client.consumers();
@@ -136,7 +132,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingProducts() {
+    void shouldPopulateGeneratedFieldsWhenCreatingProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         OffsetDateTime init = OffsetDateTime.now()
@@ -147,7 +143,6 @@ public class OwnerProductResourceSpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -163,7 +158,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldUpdateGeneratedFieldsWhenUpdatingOwnerProducts() throws Exception {
+    void shouldUpdateGeneratedFieldsWhenUpdatingOwnerProducts() throws Exception {
         OwnerDTO owner = this.ownerApi.createOwner(Owners.random());
         ProductDTO entity = this.ownerProductApi.createProduct(owner.getKey(), Products.random());
 
@@ -190,7 +185,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowCreatingProductsInOrgsWithLongKeys() {
+    void shouldAllowCreatingProductsInOrgsWithLongKeys() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random()
             .key(StringUtil.random("test_org-", 245, StringUtil.CHARSET_NUMERIC_HEX)));
 
@@ -204,13 +199,13 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldFailWhenFetchingNonExistingProducts() {
+    void shouldFailWhenFetchingNonExistingProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         assertNotFound(() -> ownerProductApi.getProductById(owner.getKey(), "bad product id"));
     }
 
     @Test
-    public void shouldUpdateIndividualProductFields() throws Exception {
+    void shouldUpdateIndividualProductFields() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO prod = Products.randomEng();
         prod.setMultiplier(2L);
@@ -225,16 +220,16 @@ public class OwnerProductResourceSpecTest {
         prod2.setMultiplier(4L);
         prod2 = ownerProductApi.createProduct(owner.getKey(), prod2);
 
-        assertNotEquals(prod.getName(), prod2.getName());
-        assertNotEquals(prod.getMultiplier(), prod2.getMultiplier());
-        assertNotEquals(prod.getDependentProductIds(), prod2.getDependentProductIds());
+        assertThat(prod2.getName()).isNotEqualTo(prod.getName());
+        assertThat(prod2.getMultiplier()).isNotEqualTo(prod.getMultiplier());
+        assertThat(prod2.getDependentProductIds()).isNotEqualTo(prod.getDependentProductIds());
 
         // Verify Name change
         prod.setName(prod2.getName());
         prod = ownerProductApi.updateProduct(owner.getKey(), prod.getId(), prod);
-        assertEquals(prod.getName(), prod2.getName());
-        assertNotEquals(prod.getMultiplier(), prod2.getMultiplier());
-        assertNotEquals(prod.getDependentProductIds(), prod2.getDependentProductIds());
+        assertThat(prod2.getName()).isEqualTo(prod.getName());
+        assertThat(prod2.getMultiplier()).isNotEqualTo(prod.getMultiplier());
+        assertThat(prod2.getDependentProductIds()).isNotEqualTo(prod.getDependentProductIds());
 
         // the idea here is attributes should not change if set equal to null
         // then updated, so store it as a temp variable to compare to after
@@ -244,41 +239,40 @@ public class OwnerProductResourceSpecTest {
         prod.setMultiplier(prod2.getMultiplier());
         prod.setAttributes(null);
         prod = ownerProductApi.updateProduct(owner.getKey(), prod.getId(), prod);
-        assertEquals(prod.getMultiplier(), prod2.getMultiplier());
-        assertEquals(tempAttributes.size(), prod.getAttributes().size());
-        assertEquals(prod.getAttributes().get(0), tempAttributes.get(0));
+        assertThat(prod2.getMultiplier()).isEqualTo(prod.getMultiplier());
+        assertThat(prod.getAttributes()).hasSize(tempAttributes.size());
+        assertThat(tempAttributes.get(0)).isEqualTo(prod.getAttributes().get(0));
 
         // Verify dependent products update
         prod.setDependentProductIds(prod2.getDependentProductIds());
         prod = ownerProductApi.updateProduct(owner.getKey(), prod.getId(), prod);
-        assertEquals(prod.getDependentProductIds(), prod2.getDependentProductIds());
-        assertEquals(prod.getMultiplier(), prod2.getMultiplier());
-        assertEquals(tempAttributes.size(), prod.getAttributes().size());
-        assertEquals(prod.getAttributes().get(0), tempAttributes.get(0));
+        assertThat(prod2.getDependentProductIds()).hasSameElementsAs(prod.getDependentProductIds());
+        assertThat(prod2.getMultiplier()).isEqualTo(prod.getMultiplier());
+        assertThat(prod.getAttributes()).hasSize(tempAttributes.size());
+        assertThat(tempAttributes.get(0)).isEqualTo(prod.getAttributes().get(0));
     }
 
     @Test
-    public void shouldNotUpdateProductNameWithNullValue() {
+    void shouldNotUpdateProductNameWithNullValue() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO prod = Products.randomEng();
         String prodName = prod.getName();
         prod = ownerProductApi.createProduct(owner.getKey(), prod);
-        assertEquals(prodName, prod.getName());
+        assertThat(prod.getName()).isEqualTo(prodName);
 
         prod.setName(null);
         prod = ownerProductApi.updateProduct(owner.getKey(), prod.getId(), prod);
 
-        assertEquals(prodName, prod.getName());
+        assertThat(prod.getName()).isEqualTo(prodName);
     }
 
     @Test
-    public void shouldAllowAddingContentToProducts() throws Exception {
+    void shouldAllowAddingContentToProducts() throws Exception {
         OwnerDTO owner = this.ownerApi.createOwner(Owners.random());
         ContentDTO content = this.ownerContentApi.createContent(owner.getKey(), Contents.random());
         ProductDTO product = ownerProductApi.createProduct(owner.getKey(), Products.random());
 
         assertThat(product.getProductContent())
-            .isNotNull()
             .isEmpty();
 
         Thread.sleep(1100);
@@ -306,7 +300,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowRemovingContentFromProducts() throws Exception {
+    void shouldAllowRemovingContentFromProducts() throws Exception {
         OwnerDTO owner = this.ownerApi.createOwner(Owners.random());
         ContentDTO content = this.ownerContentApi.createContent(owner.getKey(), Contents.random());
         ProductDTO product = ownerProductApi.createProduct(owner.getKey(), Products.random()
@@ -323,7 +317,6 @@ public class OwnerProductResourceSpecTest {
             .removeContentFromProduct(owner.getKey(), product.getId(), content.getId());
 
         assertThat(output.getProductContent())
-            .isNotNull()
             .isEmpty();
 
         assertThat(output.getCreated())
@@ -340,7 +333,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowRegularUsersToViewProducts() {
+    void shouldAllowRegularUsersToViewProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO readOnlyUser = UserUtil.createReadOnlyUser(client, owner);
         ProductDTO expectedProduct = ownerProductApi.createProduct(owner.getKey(), Products.random());
@@ -349,24 +342,24 @@ public class OwnerProductResourceSpecTest {
         OwnerProductApi readOnlyOwnerProductApi = readOnlyclient.ownerProducts();
         ProductDTO actual = readOnlyOwnerProductApi
             .getProductById(owner.getKey(), expectedProduct.getId());
-        assertEquals(expectedProduct, actual);
+        assertThat(actual).isEqualTo(expectedProduct);
     }
 
     @Test
-    public void shouldCreateTwoProductsWithTheSameName() {
+    void shouldCreateTwoProductsWithTheSameName() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO prod = Products.random();
         ProductDTO prod1 = ownerProductApi.createProduct(owner.getKey(), prod);
 
         prod.setId(StringUtil.random("id"));
         ProductDTO prod2 = ownerProductApi.createProduct(owner.getKey(), prod);
-        assertNotEquals(prod1.getId(), prod2.getId());
-        assertEquals(prod1.getName(), prod2.getName());
+        assertThat(prod2.getId()).isNotEqualTo(prod1.getId());
+        assertThat(prod2.getName()).isEqualTo(prod1.getName());
     }
 
     @Test
     @OnlyInHosted
-    public void shouldRefreshPoolsForOrgsOwningProducts() {
+    void shouldRefreshPoolsForOrgsOwningProducts() {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
         OwnerDTO owner2 = ownerApi.createOwner(Owners.random());
         OwnerDTO owner3 = ownerApi.createOwner(Owners.random());
@@ -419,12 +412,12 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowUpdatingIDFields() throws Exception {
+    void shouldNotAllowUpdatingIDFields() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ProductDTO created = adminClient.ownerProducts().createProduct(owner.getKey(), Products.random());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
 
         // Cache the ID since we're about to clobber it
         String id = created.getId();
@@ -435,21 +428,21 @@ public class OwnerProductResourceSpecTest {
             .id("updated_id");
 
         ProductDTO updated = adminClient.ownerProducts().updateProduct(owner.getKey(), id, update);
-        assertNotNull(updated);
+        assertThat(updated).isNotNull();
 
         // Both DTOs should be identical yet, since the fields changed aren't changeable
-        assertEquals(created, updated);
+        assertThat(updated).isEqualTo(created);
 
         ProductDTO fetched = adminClient.ownerProducts().getProductById(owner.getKey(), id);
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         // Same here; should still be identical
-        assertEquals(created, fetched);
-        assertEquals(updated, fetched);
+        assertThat(fetched).isEqualTo(created);
+        assertThat(fetched).isEqualTo(updated);
     }
 
     @Test
-    public void shouldReturnCorrectExceptionForConstraintViolations() {
+    void shouldReturnCorrectExceptionForConstraintViolations() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         AttributeDTO attribute = ProductAttributes.SupportLevel.withValue(StringUtil.random(400));
         ProductDTO product = Products.withAttributes(attribute);
@@ -457,7 +450,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnBadRequestOnAttemptToDeleteProductAttachedToPool() {
+    void shouldReturnBadRequestOnAttemptToDeleteProductAttachedToPool() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ProductDTO product = this.ownerProductApi.createProduct(owner.getKey(), Products.random());
@@ -470,7 +463,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnBadRequestOnAttemptToDeleteProvidedProductAttachedToProduct() {
+    void shouldReturnBadRequestOnAttemptToDeleteProvidedProductAttachedToProduct() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ProductDTO product = this.ownerProductApi.createProduct(owner.getKey(), Products.random());
@@ -486,13 +479,12 @@ public class OwnerProductResourceSpecTest {
         assertThat(this.productsApi.getProductByUuid(parent.getUuid()))
             .isNotNull()
             .extracting(ProductDTO::getProvidedProducts, as(collection(ProductDTO.class)))
-            .isNotNull()
             .hasSize(1)
             .contains(product);
     }
 
     @Test
-    public void shouldReturnBadRequestOnAttemptToDeleteDerivedProductAttachedToProduct() {
+    void shouldReturnBadRequestOnAttemptToDeleteDerivedProductAttachedToProduct() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
 
         ProductDTO product = this.ownerProductApi.createProduct(owner.getKey(), Products.random());
@@ -513,14 +505,14 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldCreateAndDeleteProductsWithBrandingCorrectly() {
+    void shouldCreateAndDeleteProductsWithBrandingCorrectly() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String ownerKey = owner.getKey();
         ProductDTO product = Products.random();
         product.setBranding(Set.of(Branding.random(product), Branding.random(product)));
         product = ownerProductApi.createProduct(ownerKey, product);
         Set<String> expectedBranding = getBrandingNames(product);
-        assertEquals(2, expectedBranding.size());
+        assertThat(expectedBranding).hasSize(2);
         assertThat(getBrandingNames(product)).hasSameElementsAs(expectedBranding);
 
         product = ownerProductApi.getProductById(ownerKey, product.getId());
@@ -529,7 +521,7 @@ public class OwnerProductResourceSpecTest {
         String newName = StringUtil.random("name");
         product.setName(newName);
         product = ownerProductApi.updateProduct(ownerKey, product.getId(), product);
-        assertEquals(newName, product.getName());
+        assertThat(product.getName()).isEqualTo(newName);
         assertThat(getBrandingNames(product)).hasSameElementsAs(expectedBranding);
 
         ownerProductApi.removeProduct(ownerKey, product.getId());
@@ -548,7 +540,7 @@ public class OwnerProductResourceSpecTest {
     }
 
     @Test
-    public void shouldBeAbleToCreateProductWithProvidedProduct() {
+    void shouldBeAbleToCreateProductWithProvidedProduct() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String ownerKey = owner.getKey();
         ProductDTO product1 = ownerProductApi.createProduct(ownerKey, Products.random());
@@ -559,13 +551,13 @@ public class OwnerProductResourceSpecTest {
         product = ownerProductApi.createProduct(ownerKey, product);
 
         product = ownerProductApi.getProductById(ownerKey, product.getId());
-        assertNotNull(product);
-        assertTrue(product.getProvidedProducts().contains(product1));
-        assertTrue(product.getProvidedProducts().contains(product2));
+        assertThat(product).isNotNull();
+        assertThat(product.getProvidedProducts()).contains(product1);
+        assertThat(product.getProvidedProducts()).contains(product2);
     }
 
     @Test
-    public void shouldBeAbleToUpdateProductWithProvidedProducts() {
+    void shouldBeAbleToUpdateProductWithProvidedProducts() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String ownerKey = owner.getKey();
         ProductDTO product1 = ownerProductApi.createProduct(ownerKey, Products.random());
@@ -575,13 +567,13 @@ public class OwnerProductResourceSpecTest {
         product.setProvidedProducts(Set.of(product1));
         product = ownerProductApi.updateProduct(ownerKey, product.getId(), product);
 
-        assertEquals(1, product.getProvidedProducts().size());
+        assertThat(product.getProvidedProducts()).hasSize(1);
         ProductDTO providedProduct = Iterables.getOnlyElement(product.getProvidedProducts());
-        assertEquals(product1.getId(), providedProduct.getId());
+        assertThat(providedProduct.getId()).isEqualTo(product1.getId());
     }
 
     @Test
-    public void shouldAllowDeletingAProductAssociatedWithAnActivationKey() {
+    void shouldAllowDeletingAProductAssociatedWithAnActivationKey() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String ownerKey = owner.getKey();
         ProductDTO product = ownerProductApi.createProduct(ownerKey, Products.random());
@@ -590,19 +582,19 @@ public class OwnerProductResourceSpecTest {
 
         // The activation key should have the product associated with it
         ActivationKeyDTO actual = activationKeyApi.getActivationKey(activationKey.getId());
-        assertNotNull(actual);
+        assertThat(actual).isNotNull();
         List<ActivationKeyProductDTO> akProducts = actual.getProducts().stream()
             .filter(p -> p.getProductId().equals(product.getId()))
             .collect(Collectors.toList());
-        assertEquals(1, akProducts.size());
+        assertThat(akProducts).hasSize(1);
 
         // Deleting the product should remove its reference from the activation key
         ownerProductApi.removeProduct(ownerKey, product.getId());
 
         // The activation key should still exist, but should no longer reference the product
         actual = activationKeyApi.getActivationKey(activationKey.getId());
-        assertNotNull(actual);
-        assertEquals(0, actual.getProducts().size());
+        assertThat(actual).isNotNull();
+        assertThat(actual.getProducts()).hasSize(0);
     }
 
     private static Stream<Arguments> criticalProductStringFieldsAndValues() {
@@ -621,7 +613,7 @@ public class OwnerProductResourceSpecTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @MethodSource("criticalProductStringFieldsAndValues")
-    public void shouldRequireValidCriticalStringFieldsWhenInsertingProduct(String fieldName, String value)
+    void shouldRequireValidCriticalStringFieldsWhenInsertingProduct(String fieldName, String value)
         throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ObjectNode productNode = ApiClient.MAPPER.readValue(Products.random().toJson(), ObjectNode.class);
@@ -650,7 +642,7 @@ public class OwnerProductResourceSpecTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("critialProductFields")
-    public void shouldRequirePopulatedCriticalStringFieldsWhenInsertingProduct(String fieldName)
+    void shouldRequirePopulatedCriticalStringFieldsWhenInsertingProduct(String fieldName)
         throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ObjectNode productNode = ApiClient.MAPPER.readValue(Products.random().toJson(), ObjectNode.class);
@@ -674,7 +666,7 @@ public class OwnerProductResourceSpecTest {
 
     @Nested
     @OnlyInHosted
-    public class LockedEntityTests {
+    class LockedEntityTests {
         private OwnerProductApi ownerProductApi;
 
         private OwnerDTO owner;
@@ -683,7 +675,7 @@ public class OwnerProductResourceSpecTest {
         private ProductDTO product;
 
         @BeforeEach
-        public void setup() {
+        void setup() {
             ApiClient client = ApiClients.admin();
             this.owner = client.owners().createOwner(Owners.random());
             this.ownerProductApi = client.ownerProducts();
@@ -703,23 +695,23 @@ public class OwnerProductResourceSpecTest {
             hosted.createSubscription(Subscriptions.random(owner, product));
             AsyncJobStatusDTO job = ownerApi.refreshPools(this.owner.getKey(), false);
             AsyncJobStatusDTO status = jobsApi.waitForJob(job.getId());
-            assertEquals("FINISHED", status.getState());
+            assertThat(status.getState()).isEqualTo("FINISHED");
         }
 
         @Test
-        public void shouldReturnForbiddenRequestWhenDeletingDerivedProvidedProductAttachedToSub() {
+        void shouldReturnForbiddenRequestWhenDeletingDerivedProvidedProductAttachedToSub() {
             assertForbidden(() -> this.ownerProductApi
                 .removeProduct(owner.getKey(), derivedProvProduct.getId()));
         }
 
         @Test
-        public void shouldReturnForbiddenRequestOnAttemptToDeleteProvidedProductAttachedToSub() {
+        void shouldReturnForbiddenRequestOnAttemptToDeleteProvidedProductAttachedToSub() {
             assertForbidden(() -> this.ownerProductApi
                 .removeProduct(owner.getKey(), providedProduct.getId()));
         }
 
         @Test
-        public void shouldReturnForbiddenRequestOnAttemptToDeleteProductAttachedToSub() {
+        void shouldReturnForbiddenRequestOnAttemptToDeleteProductAttachedToSub() {
             assertForbidden(() -> this.ownerProductApi.removeProduct(owner.getKey(), product.getId()));
         }
     }
@@ -748,17 +740,17 @@ public class OwnerProductResourceSpecTest {
 
     private void verifyRefreshPoolJob(String ownerKey, String productId, boolean lazyRegen) {
         AsyncJobStatusDTO job = ownerProductApi.refreshPoolsForProduct(ownerKey, productId, lazyRegen);
-        assertNotNull(job);
+        assertThat(job).isNotNull();
         AsyncJobStatusDTO status = jobsApi.waitForJob(job.getId());
-        assertEquals("RefreshPoolsForProductJob", status.getKey());
-        assertEquals("FINISHED", status.getState());
+        assertThat(status.getKey()).isEqualTo("RefreshPoolsForProductJob");
+        assertThat(status.getState()).isEqualTo("FINISHED");
     }
 
     @Nested
     @Isolated
     @TestInstance(Lifecycle.PER_CLASS)
     @Execution(ExecutionMode.SAME_THREAD)
-    public class ProductQueryTests {
+    class ProductQueryTests {
 
         private static final String QUERY_PATH = "/owners/{owner_key}/products";
 
@@ -885,7 +877,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @BeforeAll
-        public void setup() throws Exception {
+        void setup() throws Exception {
             // Ensure we have our required test extensions or we'll be very broken...
             this.checkRequiredExtensions();
 
@@ -966,7 +958,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowQueryingWithoutAnyFilters() {
+        void shouldAllowQueryingWithoutAnyFilters() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -986,7 +978,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldDefaultToActiveExclusiveCustomInclusive() {
+        void shouldDefaultToActiveExclusiveCustomInclusive() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -1007,13 +999,13 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOwners() {
+        void shouldFailWithInvalidOwners() {
             assertNotFound(() -> this.adminClient.ownerProducts()
                 .getProductsByOwner("invalid_owner", null, null, null, null));
         }
 
         @Test
-        public void shouldAllowFilteringOnIDs() {
+        void shouldAllowFilteringOnIDs() {
             // Randomly seeded for consistency; seed itself chosen randomly
             Random rand = new Random(58258);
 
@@ -1045,7 +1037,7 @@ public class OwnerProductResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_id" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidIds(String pid) {
+        void shouldAllowFilteringOnInvalidIds(String pid) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             OwnerDTO owner = this.owners.get(1);
@@ -1072,7 +1064,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringOnName() {
+        void shouldAllowFilteringOnName() {
             Random rand = new Random(55851);
 
             OwnerDTO owner = this.owners.get(1);
@@ -1103,7 +1095,7 @@ public class OwnerProductResourceSpecTest {
         @ParameterizedTest
         @ValueSource(strings = { "invalid_name" })
         @NullAndEmptySource
-        public void shouldAllowFilteringOnInvalidNames(String name) {
+        void shouldAllowFilteringOnInvalidNames(String name) {
             // This test verifies that invalid IDs are "allowed", but they won't match on anything
 
             OwnerDTO owner = this.owners.get(1);
@@ -1130,7 +1122,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveIncluded() {
+        void shouldAllowFilteringWithActiveIncluded() {
             // This is effectively the same as no filter -- we expect everything within the org back
             OwnerDTO owner = this.owners.get(1);
 
@@ -1150,7 +1142,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExcluded() {
+        void shouldAllowFilteringWithActiveExcluded() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -1171,7 +1163,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithActiveExclusive() {
+        void shouldAllowFilteringWithActiveExclusive() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -1192,7 +1184,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidActiveInclusion() {
+        void shouldErrorWithInvalidActiveInclusion() {
             OwnerDTO owner = this.owners.get(1);
 
             assertBadRequest(() -> this.adminClient.ownerProducts()
@@ -1200,7 +1192,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomIncluded() {
+        void shouldAllowFilteringWithCustomIncluded() {
             // This is effectively the same as no filter -- we expect everything in the org back
             OwnerDTO owner = this.owners.get(1);
 
@@ -1220,7 +1212,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExcluded() {
+        void shouldAllowFilteringWithCustomExcluded() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -1241,7 +1233,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowFilteringWithCustomExclusive() {
+        void shouldAllowFilteringWithCustomExclusive() {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -1262,7 +1254,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldErrorWithInvalidCustomInclusion() {
+        void shouldErrorWithInvalidCustomInclusion() {
             OwnerDTO owner = this.owners.get(1);
 
             assertBadRequest(() -> this.adminClient.ownerProducts()
@@ -1270,7 +1262,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAllowQueryingWithMultipleFilters() {
+        void shouldAllowQueryingWithMultipleFilters() {
             Random rand = new Random(14023);
 
             OwnerDTO owner = this.owners.get(1);
@@ -1325,7 +1317,7 @@ public class OwnerProductResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-        public void shouldAllowQueryingInPages(int pageSize) {
+        void shouldAllowQueryingInPages(int pageSize) {
             OwnerDTO owner = this.owners.get(1);
 
             List<String> expectedPids = this.productMap.values()
@@ -1348,10 +1340,10 @@ public class OwnerProductResourceSpecTest {
                     .addQueryParam("custom", "exclusive")
                     .execute();
 
-                assertEquals(200, response.getCode());
+                assertThat(response.getCode()).isEqualTo(200);
 
                 List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
-                assertNotNull(output);
+                assertThat(output).isNotNull();
 
                 if (output.isEmpty()) {
                     break;
@@ -1370,7 +1362,7 @@ public class OwnerProductResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPage(int page) {
+        void shouldFailWithInvalidPage(int page) {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1379,12 +1371,12 @@ public class OwnerProductResourceSpecTest {
                 .addQueryParam("page", String.valueOf(page))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(ints = { 0, -1, -100 })
-        public void shouldFailWithInvalidPageSize(int pageSize) {
+        void shouldFailWithInvalidPageSize(int pageSize) {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1393,12 +1385,12 @@ public class OwnerProductResourceSpecTest {
                 .addQueryParam("per_page", String.valueOf(pageSize))
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithAscendingOrderedOutput(String field) {
             OwnerDTO owner = this.owners.get(1);
 
             Map<String, Comparator<ProductDTO>> comparatorMap = Map.of(
@@ -1423,7 +1415,7 @@ public class OwnerProductResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
 
@@ -1435,7 +1427,7 @@ public class OwnerProductResourceSpecTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "id", "name", "uuid" })
-        public void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
+        void shouldAllowQueryingWithDescendingOrderedOutput(String field) {
             OwnerDTO owner = this.owners.get(1);
 
             Map<String, Comparator<ProductDTO>> comparatorMap = Map.of(
@@ -1460,7 +1452,7 @@ public class OwnerProductResourceSpecTest {
                 .addQueryParam("custom", INCLUSION_EXCLUSIVE)
                 .execute();
 
-            assertEquals(200, response.getCode());
+            assertThat(response.getCode()).isEqualTo(200);
 
             List<ProductDTO> output = response.deserialize(new TypeReference<List<ProductDTO>>() {});
 
@@ -1471,7 +1463,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldFailWithInvalidOrderField() {
+        void shouldFailWithInvalidOrderField() {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1480,11 +1472,11 @@ public class OwnerProductResourceSpecTest {
                 .addQueryParam("sort_by", "invalid field")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         @Test
-        public void shouldFailWithInvalidOrderDirection() {
+        void shouldFailWithInvalidOrderDirection() {
             OwnerDTO owner = this.owners.get(1);
 
             Response response = Request.from(this.adminClient)
@@ -1493,7 +1485,7 @@ public class OwnerProductResourceSpecTest {
                 .addQueryParam("order", "invalid order")
                 .execute();
 
-            assertEquals(400, response.getCode());
+            assertThat(response.getCode()).isEqualTo(400);
         }
 
         // These tests verify the definition of "active" is properly implemented, ensuring "active" is
@@ -1504,7 +1496,7 @@ public class OwnerProductResourceSpecTest {
         // that is a descendant of a product attached to a non-future pool that hasn't yet expired.
 
         @Test
-        public void shouldOnlySelectActiveProductsFromActivePools() {
+        void shouldOnlySelectActiveProductsFromActivePools() {
             // "active" only considers pools which have started but have not yet expired -- that is:
             // (start time < now() < end time)
             OwnerDTO owner = this.createOwner("test_org");
@@ -1546,7 +1538,7 @@ public class OwnerProductResourceSpecTest {
         }
 
         @Test
-        public void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
+        void shouldAlsoIncludeDescendantProductsOfActiveProducts() {
             // "active" includes descendants of products attached to an active pool
             OwnerDTO owner = this.createOwner("test_org");
 

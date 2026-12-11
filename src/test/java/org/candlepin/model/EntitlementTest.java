@@ -14,9 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.TestUtil;
 
@@ -25,10 +23,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-public class EntitlementTest {
+class EntitlementTest {
 
     @Test
-    public void testGetOwnerKey() {
+    void getOwnerKey() {
         String ownerKey = TestUtil.randomString();
         Owner owner = new Owner();
         owner.setId(TestUtil.randomString());
@@ -36,27 +34,27 @@ public class EntitlementTest {
         Entitlement entitlement = new Entitlement();
         entitlement.setOwner(owner);
 
-        assertEquals(ownerKey, entitlement.getOwnerKey());
+        assertThat(entitlement.getOwnerKey()).isEqualTo(ownerKey);
     }
 
     @Test
-    public void testGetOwnerKeyWithNoOwner() {
+    void getOwnerKeyWithNoOwner() {
         Entitlement entitlement = new Entitlement();
 
-        assertNull(entitlement.getOwnerKey());
+        assertThat(entitlement.getOwnerKey()).isNull();
     }
 
     @Test
-    public void testIsOwnerAnonymousWithNullOwner() {
+    void isOwnerAnonymousWithNullOwner() {
         Entitlement entitlement = new Entitlement();
 
-        assertFalse(entitlement.isOwnerAnonymous());
+        assertThat(entitlement.isOwnerAnonymous()).isFalse();
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testIsOwnerAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void isOwnerAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(TestUtil.randomString())
             .setAnonymous(anonymous);
@@ -65,7 +63,7 @@ public class EntitlementTest {
             .setOwner(owner);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, entitlement.isOwnerAnonymous());
+        assertThat(entitlement.isOwnerAnonymous()).isEqualTo(expected);
     }
 
 }

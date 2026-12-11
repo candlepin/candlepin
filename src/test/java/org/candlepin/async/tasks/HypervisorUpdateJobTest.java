@@ -14,13 +14,9 @@
  */
 package org.candlepin.async.tasks;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -35,7 +31,6 @@ import static org.mockito.Mockito.when;
 import org.candlepin.async.JobConfig;
 import org.candlepin.async.JobConfigValidationException;
 import org.candlepin.async.JobExecutionContext;
-import org.candlepin.async.JobExecutionException;
 import org.candlepin.audit.EventFactory;
 import org.candlepin.audit.EventSink;
 import org.candlepin.auth.Principal;
@@ -70,7 +65,7 @@ import java.util.Date;
 import jakarta.persistence.EntityManager;
 
 
-public class HypervisorUpdateJobTest {
+class HypervisorUpdateJobTest {
 
     private Owner owner;
     private Principal principal;
@@ -91,7 +86,7 @@ public class HypervisorUpdateJobTest {
     private ModelTranslator translator;
 
     @BeforeEach
-    public void init() {
+    void init() {
         owner = mock(Owner.class);
         principal = mock(Principal.class);
         ownerCurator = mock(OwnerCurator.class);
@@ -136,47 +131,47 @@ public class HypervisorUpdateJobTest {
     }
 
     @Test
-    public void createJobDetail() {
+    void createJobDetail() {
         JobConfig config = createJobConfig(null);
 
         assertDoesNotThrow(config::validate);
     }
 
     @Test
-    public void ownerMustBePresent() {
+    void ownerMustBePresent() {
         JobConfig config = HypervisorUpdateJob.createJobConfig()
             .setData(hypervisorJson)
             .setCreateMissing(true)
             .setPrincipal(principal)
             .setReporter(null);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void createFlagMustBePresent() {
+    void createFlagMustBePresent() {
         JobConfig config = HypervisorUpdateJob.createJobConfig()
             .setOwner(owner)
             .setData(hypervisorJson)
             .setPrincipal(principal)
             .setReporter(null);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void hypervisorDataMustBePresent() {
+    void hypervisorDataMustBePresent() {
         JobConfig config = HypervisorUpdateJob.createJobConfig()
             .setOwner(owner)
             .setCreateMissing(true)
             .setPrincipal(principal)
             .setReporter(null);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
-    public void hypervisorUpdateExecCreate() throws JobExecutionException {
+    void hypervisorUpdateExecCreate() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
 
@@ -192,7 +187,7 @@ public class HypervisorUpdateJobTest {
     }
 
     @Test
-    public void reporterIdOnCreateTest() throws JobExecutionException {
+    void reporterIdOnCreateTest() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
 
@@ -206,11 +201,11 @@ public class HypervisorUpdateJobTest {
         ArgumentCaptor<Consumer> argument = ArgumentCaptor.forClass(Consumer.class);
         verify(consumerCurator).create(argument.capture());
         Consumer created = argument.getValue();
-        assertEquals("createReporterId", created.getHypervisorId().getReporterId());
+        assertThat(created.getHypervisorId().getReporterId()).isEqualTo("createReporterId");
     }
 
     @Test
-    public void hypervisorUpdateExecUpdate() throws JobExecutionException {
+    void hypervisorUpdateExecUpdate() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
         Consumer hypervisor = new Consumer();
@@ -234,7 +229,7 @@ public class HypervisorUpdateJobTest {
     }
 
     @Test
-    public void reporterIdOnUpdateTest() throws JobExecutionException {
+    void reporterIdOnUpdateTest() throws Exception {
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         Consumer hypervisor = new Consumer();
@@ -253,11 +248,11 @@ public class HypervisorUpdateJobTest {
         HypervisorUpdateJob job = new HypervisorUpdateJob(ownerCurator,
             hypervisorUpdateAction, objectMapper);
         job.execute(ctx);
-        assertEquals("updateReporterId", hypervisor.getHypervisorId().getReporterId());
+        assertThat(hypervisor.getHypervisorId().getReporterId()).isEqualTo("updateReporterId");
     }
 
     @Test
-    public void hypervisorIdIsOverriddenDuringHypervisorReportTest() throws JobExecutionException {
+    void hypervisorIdIsOverriddenDuringHypervisorReportTest() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
         Consumer hypervisor = new Consumer();
@@ -293,11 +288,11 @@ public class HypervisorUpdateJobTest {
         verify(consumerCurator, times(1)).update(updateCaptor.capture());
 
         Consumer updated = updateCaptor.getValue();
-        assertEquals("expected_hypervisor_id", updated.getHypervisorId().getHypervisorId());
+        assertThat(updated.getHypervisorId().getHypervisorId()).isEqualTo("expected_hypervisor_id");
     }
 
     @Test
-    public void hypervisorMatchOnUuidTurnedOffTest() throws JobExecutionException {
+    void hypervisorMatchOnUuidTurnedOffTest() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
         Consumer hypervisor = new Consumer();
@@ -332,11 +327,11 @@ public class HypervisorUpdateJobTest {
         verify(consumerCurator, times(1)).create(createCaptor.capture());
 
         Consumer created = createCaptor.getValue();
-        assertEquals("expected_hypervisor_id", created.getHypervisorId().getHypervisorId());
+        assertThat(created.getHypervisorId().getHypervisorId()).isEqualTo("expected_hypervisor_id");
     }
 
     @Test
-    public void hypervisorUpdateExecCreateNoHypervisorId() throws JobExecutionException {
+    void hypervisorUpdateExecCreateNoHypervisorId() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
 
         hypervisorJson =
@@ -359,7 +354,7 @@ public class HypervisorUpdateJobTest {
     }
 
     @Test
-    public void hypervisorUpdateIgnoresEmptyGuestIds() throws Exception {
+    void hypervisorUpdateIgnoresEmptyGuestIds() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
 
@@ -390,7 +385,7 @@ public class HypervisorUpdateJobTest {
     }
 
     @Test
-    public void testCloudProfileUpdatedOnHypervisorIdIsUpdated() throws JobExecutionException {
+    void cloudProfileUpdatedOnHypervisorIdIsUpdated() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
         Consumer hypervisor = new Consumer();
@@ -425,11 +420,11 @@ public class HypervisorUpdateJobTest {
         verify(consumerCurator, times(1)).update(updateCaptor.capture());
         Consumer updated = updateCaptor.getValue();
 
-        assertNotNull(updated.getRHCloudProfileModified());
+        assertThat(updated.getRHCloudProfileModified()).isNotNull();
     }
 
     @Test
-    public void testCloudProfileUpdatedOnGuestIdIsUpdated() throws Exception {
+    void cloudProfileUpdatedOnGuestIdIsUpdated() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
 
@@ -456,11 +451,11 @@ public class HypervisorUpdateJobTest {
         verify(consumerCurator, times(1)).create(updateCaptor.capture());
         Consumer updated = updateCaptor.getValue();
 
-        assertNotNull(updated.getRHCloudProfileModified());
+        assertThat(updated.getRHCloudProfileModified()).isNotNull();
     }
 
     @Test
-    public void testCloudProfileNotUpdatedOnNonCloudFactChange() throws JobExecutionException {
+    void cloudProfileNotUpdatedOnNonCloudFactChange() throws Exception {
         when(ownerCurator.getByKey("joe")).thenReturn(owner);
         when(ownerCurator.findOwnerById("joe")).thenReturn(owner);
 
@@ -502,15 +497,15 @@ public class HypervisorUpdateJobTest {
         verify(consumerCurator, times(1)).update(updateCaptor.capture());
         Consumer updated = updateCaptor.getValue();
 
-        assertSame(hypervisor, updated);
+        assertThat(updated).isSameAs(hypervisor);
         verify(hypervisor, never()).setRHCloudProfileModified(any(Date.class));
         verify(hypervisor, never()).updateRHCloudProfileModified();
 
-        assertEquals(currentDate, updated.getRHCloudProfileModified());
+        assertThat(updated.getRHCloudProfileModified()).isEqualTo(currentDate);
     }
 
     @Test
-    public void testGetExistingConsumerByHypervisorId() {
+    void getExistingConsumerByHypervisorId() {
         Consumer hypervisor = new Consumer();
         hypervisor.ensureUUID();
 
@@ -519,11 +514,11 @@ public class HypervisorUpdateJobTest {
         Consumer result = hypervisorUpdateAction.getExistingConsumerByHypervisorIdOrUuid(
             owner.getId(), TestUtil.randomString("hypervisor-"), null);
 
-        assertEquals(hypervisor.getUuid(), result.getUuid());
+        assertThat(result.getUuid()).isEqualTo(hypervisor.getUuid());
     }
 
     @Test
-    public void testGetExistingConsumerBySystemUuid() {
+    void getExistingConsumerBySystemUuid() {
         Consumer system = new Consumer();
         system.ensureUUID();
 
@@ -533,11 +528,11 @@ public class HypervisorUpdateJobTest {
         Consumer result = hypervisorUpdateAction.getExistingConsumerByHypervisorIdOrUuid(
             owner.getId(), TestUtil.randomString("hypervisor-"), TestUtil.randomString("uuid-"));
 
-        assertEquals(system.getUuid(), result.getUuid());
+        assertThat(result.getUuid()).isEqualTo(system.getUuid());
     }
 
     @Test
-    public void testGetExistingConsumerByHypervisorIdOrUuidPriority() {
+    void getExistingConsumerByHypervisorIdOrUuidPriority() {
         Consumer system = new Consumer();
         system.ensureUUID();
         Consumer hypervisor = new Consumer();
@@ -549,29 +544,29 @@ public class HypervisorUpdateJobTest {
         Consumer result = hypervisorUpdateAction.getExistingConsumerByHypervisorIdOrUuid(
             owner.getId(), TestUtil.randomString("hypervisor-"), TestUtil.randomString("uuid-"));
 
-        assertNotEquals(system.getUuid(), result.getUuid());
-        assertEquals(hypervisor.getUuid(), result.getUuid());
+        assertThat(result.getUuid()).isNotEqualTo(system.getUuid());
+        assertThat(result.getUuid()).isEqualTo(hypervisor.getUuid());
     }
 
     @Test
-    public void testGetExistingConsumerByHypervisorIdOrUuidReturnNullHypervisor() {
+    void getExistingConsumerByHypervisorIdOrUuidReturnNullHypervisor() {
         when(consumerCurator.getHypervisor(anyString(), anyString())).thenReturn(null);
 
         Consumer result = hypervisorUpdateAction.getExistingConsumerByHypervisorIdOrUuid(
             owner.getId(), TestUtil.randomString("hypervisor-"), null);
 
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void testGetExistingConsumerByHypervisorIdOrUuidReturn() {
+    void getExistingConsumerByHypervisorIdOrUuidReturn() {
         when(consumerCurator.getHypervisor(anyString(), anyString())).thenReturn(null);
         when(consumerCurator.getConsumerBySystemUuid(anyString(), anyString())).thenReturn(null);
 
         Consumer result = hypervisorUpdateAction.getExistingConsumerByHypervisorIdOrUuid(
             owner.getId(), TestUtil.randomString("hypervisor-"), TestUtil.randomString("uuid-"));
 
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
 }

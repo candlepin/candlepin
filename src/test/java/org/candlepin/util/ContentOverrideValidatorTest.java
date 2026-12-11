@@ -14,9 +14,9 @@
  */
 package org.candlepin.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -51,7 +51,7 @@ public class ContentOverrideValidatorTest {
     private I18n i18n;
 
     @BeforeEach
-    public void setupTest() {
+    void setupTest() {
         this.config = TestConfig.defaults();
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
     }
@@ -74,7 +74,7 @@ public class ContentOverrideValidatorTest {
     }
 
     @Test
-    public void testValidateWithValidCollection() {
+    void validateWithValidCollection() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -82,21 +82,21 @@ public class ContentOverrideValidatorTest {
     }
 
     @Test
-    public void testValidateWithValidEmptyCollection() {
+    void validateWithValidEmptyCollection() {
         ContentOverrideValidator validator = this.buildValidator();
 
         validator.validate(new LinkedList<>());
     }
 
     @Test
-    public void testValidateWithValidNullCollection() {
+    void validateWithValidNullCollection() {
         ContentOverrideValidator validator = this.buildValidator();
 
         validator.validate(null);
     }
 
     @Test
-    public void testValidateWithNullContentLabel() {
+    void validateWithNullContentLabel() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -112,11 +112,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithEmptyContentLabel() {
+    void validateWithEmptyContentLabel() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -132,11 +132,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithLongContentLabel() {
+    void validateWithLongContentLabel() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -157,11 +157,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithNullPropertyName() {
+    void validateWithNullPropertyName() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -177,11 +177,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithEmptyPropertyName() {
+    void validateWithEmptyPropertyName() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -197,11 +197,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithLongPropertyName() {
+    void validateWithLongPropertyName() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -220,7 +220,7 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     private static void extracted(StringBuilder builder) {
@@ -247,7 +247,7 @@ public class ContentOverrideValidatorTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "", "name", "label" })
-    public void testValidateRejectsDefaultInvalidPropertyNames(String property) {
+    void validateRejectsDefaultInvalidPropertyNames(String property) {
         ContentOverrideValidator validator = this.buildValidator();
 
         ContentOverrideDTO invalid = new ContentOverrideDTO()
@@ -256,7 +256,7 @@ public class ContentOverrideValidatorTest {
             .value("test_value-x");
 
         // This should fail
-        assertThrows(BadRequestException.class, () -> validator.validate(Arrays.asList(invalid)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(Arrays.asList(invalid)));
     }
 
     private static List<String> invalidContentOverrideFields() {
@@ -265,7 +265,7 @@ public class ContentOverrideValidatorTest {
 
     @ParameterizedTest
     @MethodSource("invalidContentOverrideFields")
-    public void testValidateRejectsInvalidPropertyNamesFromConfig(String property) {
+    void validateRejectsInvalidPropertyNamesFromConfig(String property) {
         // Set our config to include some blocked properties
         String blocklistConfig = String.join(",", invalidContentOverrideFields());
         this.config.setProperty(ConfigProperties.CONTENT_OVERRIDE_BLOCKLIST, blocklistConfig);
@@ -277,12 +277,12 @@ public class ContentOverrideValidatorTest {
             .name(property)
             .value("test_value-x");
 
-        assertThrows(BadRequestException.class, () -> validator.validate(List.of(invalid)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(List.of(invalid)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "FiELd1", "FIELD2", "field3" })
-    public void testValidateRejectsInvalidPropertyNamesFromConfigCaseInsensitive(String property) {
+    void validateRejectsInvalidPropertyNamesFromConfigCaseInsensitive(String property) {
         // Set our config to include some blocked properties
         this.config.setProperty(ConfigProperties.CONTENT_OVERRIDE_BLOCKLIST, "field1, field2, FielD3");
 
@@ -293,7 +293,7 @@ public class ContentOverrideValidatorTest {
             .name(property)
             .value("test_value-x");
 
-        assertThrows(BadRequestException.class, () -> validator.validate(List.of(override)));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(List.of(override)));
     }
 
     public void testValidateAllowsPropertyNamesNotInBlocklistConfig() {
@@ -306,7 +306,7 @@ public class ContentOverrideValidatorTest {
         String field = "safe_field";
 
         // Ensure we picked something that isn't in the blockedFields list
-        assertFalse(blockedFields.contains(field));
+        assertThat(blockedFields).doesNotContain(field);
 
         ContentOverrideValidator validator = this.buildValidator();
 
@@ -320,7 +320,7 @@ public class ContentOverrideValidatorTest {
     }
 
     @Test
-    public void testValidateWithNullOverrideValue() {
+    void validateWithNullOverrideValue() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -336,11 +336,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithEmptyOverrideValue() {
+    void validateWithEmptyOverrideValue() {
         ContentOverrideValidator validator = this.buildValidator();
         List<ContentOverrideDTO> overrides = this.buildOverridesList(3);
 
@@ -356,11 +356,11 @@ public class ContentOverrideValidatorTest {
         overrides.add(invalid);
 
         // This should fail now
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
     @Test
-    public void testValidateWithValidOverrideValue() {
+    void validateWithValidOverrideValue() {
         ContentOverrideValidator validator = this.buildValidator();
 
         StringBuilder builder = new StringBuilder();
@@ -381,7 +381,7 @@ public class ContentOverrideValidatorTest {
     }
 
     @Test
-    public void testValidateWithInvalidLongOverrideValue() {
+    void validateWithInvalidLongOverrideValue() {
         ContentOverrideValidator validator = this.buildValidator();
 
         StringBuilder builder = new StringBuilder();
@@ -398,7 +398,7 @@ public class ContentOverrideValidatorTest {
 
         overrides.add(contentOverride);
 
-        assertThrows(BadRequestException.class, () -> validator.validate(overrides));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> validator.validate(overrides));
     }
 
 }

@@ -68,7 +68,7 @@ import jakarta.servlet.ServletContextEvent;
     @ResourceLock("CandlepinCapabilities"),
     @ResourceLock("DriverManager")
 })
-public class CandlepinContextListenerTest {
+class CandlepinContextListenerTest {
 
     @RegisterExtension
     static DatabaseTestExtension ext = new DatabaseTestExtension();
@@ -83,7 +83,7 @@ public class CandlepinContextListenerTest {
     private boolean configRead;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
 
         // TODO: This shouldn't be necessary for testing to complete. Fix this eventually.
@@ -97,7 +97,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void contextInitialized() {
+    void contextInitialized() {
         this.config.setProperty(ConfigProperties.ACTIVEMQ_ENABLED, "true");
 
         prepareForInitialization();
@@ -111,7 +111,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void hidesHiddenCapabilities() {
+    void hidesHiddenCapabilities() {
         Set<String> hiddenSet = Set.of("cores", "ram");
         this.config.setProperty(ConfigProperties.HIDDEN_CAPABILITIES, String.join(",", hiddenSet));
 
@@ -170,7 +170,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void activeMQDisabled() {
+    void activeMQDisabled() {
         this.config.setProperty(ConfigProperties.ACTIVEMQ_ENABLED, "false");
 
         prepareForInitialization();
@@ -180,7 +180,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void contextDestroyed() {
+    void contextDestroyed() {
         restoreDrivers(() -> {
             this.config.setProperty(ConfigProperties.ACTIVEMQ_ENABLED, "true");
             prepareForInitialization();
@@ -195,7 +195,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void ensureAMQPClosedProperly() {
+    void ensureAMQPClosedProperly() {
         restoreDrivers(() -> {
             this.config.setProperty(ConfigProperties.SUSPEND_MODE_ENABLED, "true");
 
@@ -206,13 +206,13 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void exitStageLeft() {
+    void exitStageLeft() {
         assertThat(listener.getStage(ctx))
             .isEqualTo(Stage.PRODUCTION);
     }
 
     @Test
-    public void testCombinedReportingCapabilityPresentWhenEnabled() {
+    void combinedReportingCapabilityPresentWhenEnabled() {
         this.config.setProperty(ConfigProperties.COMBINED_REPORTING_ENABLED, "true");
 
         prepareForInitialization();
@@ -223,7 +223,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    public void testCombinedReportingCapabilityAbsentWhenDisabled() {
+    void combinedReportingCapabilityAbsentWhenDisabled() {
         this.config.setProperty(ConfigProperties.COMBINED_REPORTING_ENABLED, "false");
 
         prepareForInitialization();
@@ -234,7 +234,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    void testInitializeTranslationsSetsDefaultLocale() {
+    void initializeTranslationsSetsDefaultLocale() {
         CandlepinContextListener realListener = new CandlepinContextListener();
 
         try (MockedStatic<I18nManager> i18nMock = Mockito.mockStatic(I18nManager.class)) {
@@ -248,7 +248,7 @@ public class CandlepinContextListenerTest {
     }
 
     @Test
-    void testInitializeTranslationsThrowsOnMissingResource() {
+    void initializeTranslationsThrowsOnMissingResource() {
         CandlepinContextListener realListener = new CandlepinContextListener();
 
         try (MockedStatic<I18nManager> i18nMock = Mockito.mockStatic(I18nManager.class)) {

@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import org.candlepin.model.ProductContent;
 /**
  * Test suite for the ContentTranslator class
  */
-public class ProductContentTranslatorTest extends
+class ProductContentTranslatorTest extends
     AbstractTranslatorTest<ProductContent, ProductContentDTO, ProductContentTranslator> {
 
     protected ProductContentTranslator translator = new ProductContentTranslator();
@@ -63,7 +62,7 @@ public class ProductContentTranslatorTest extends
             // This DTO does not have any nested objects, so we don't need to worry about the
             // childrenGenerated flag
 
-            assertEquals(source.isEnabled(), dto.getEnabled());
+            assertThat(dto.getEnabled()).isEqualTo(source.isEnabled());
 
             if (childrenGenerated) {
                 this.contentTranslatorTest.verifyOutput(
@@ -71,7 +70,7 @@ public class ProductContentTranslatorTest extends
             }
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

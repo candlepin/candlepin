@@ -14,8 +14,7 @@
  */
 package org.candlepin.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.audit.ActiveMQStatus;
@@ -33,18 +32,18 @@ import java.util.LinkedList;
 import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
-public class ActiveMQStatusMonitorTest {
+class ActiveMQStatusMonitorTest {
 
     @Mock
     private Configuration config;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         when(config.getLong(ConfigProperties.ACTIVEMQ_CONNECTION_MONITOR_INTERVAL)).thenReturn(500L);
     }
 
     @Test
-    public void monitorNotifiesListenersOfConnectionChanges() throws Exception {
+    void monitorNotifiesListenersOfConnectionChanges() throws Exception {
         TestingListener listener = new TestingListener();
         TestingMonitor monitor = new TestingMonitor(config);
         monitor.registerListener(listener);
@@ -64,8 +63,8 @@ public class ActiveMQStatusMonitorTest {
         Thread.sleep(1000);
 
         // Assert that both states were reported.
-        assertTrue(listener.getReported().contains(ActiveMQStatus.DOWN));
-        assertTrue(listener.getReported().contains(ActiveMQStatus.CONNECTED));
+        assertThat(listener.getReported()).contains(ActiveMQStatus.DOWN);
+        assertThat(listener.getReported()).contains(ActiveMQStatus.CONNECTED);
 
         // Check that the listener had received the correct states. Only the last reported
         // state should have been CONNECTED as the monitor is shut down once a connection
@@ -75,10 +74,10 @@ public class ActiveMQStatusMonitorTest {
             ActiveMQStatus next = iter.next();
             // Only the last should be connected.
             if (iter.hasNext()) {
-                assertEquals(ActiveMQStatus.DOWN, next);
+                assertThat(next).isEqualTo(ActiveMQStatus.DOWN);
             }
             else {
-                assertEquals(ActiveMQStatus.CONNECTED, next);
+                assertThat(next).isEqualTo(ActiveMQStatus.CONNECTED);
             }
         }
     }

@@ -41,13 +41,13 @@ import java.util.Set;
 
 @SpecTest
 @SuppressWarnings("indentation")
-public class CoreSpecTest {
+class CoreSpecTest {
 
     private static ApiClient admin;
     private OwnerDTO owner;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
@@ -57,7 +57,7 @@ public class CoreSpecTest {
     }
 
     @Test
-    public void shouldUseCoresIfVCPUIsNotAvailable() {
+    void shouldUseCoresIfVCPUIsNotAvailable() {
         ProductDTO product = createSocketProduct();
         admin.owners().createPool(this.owner.getKey(), Pools.random(product));
         ConsumerDTO consumer = admin.consumers().createConsumer(
@@ -78,7 +78,7 @@ public class CoreSpecTest {
     }
 
     @Test
-    public void shouldConsumeCoreEntitlementIfRequestingV32Certificate() {
+    void shouldConsumeCoreEntitlementIfRequestingV32Certificate() {
         ProductDTO product = createCoreProduct();
         admin.owners().createPool(this.owner.getKey(), Pools.random(product));
         ConsumerDTO consumer = admin.consumers().createConsumer(
@@ -94,7 +94,7 @@ public class CoreSpecTest {
     }
 
     @Test
-    public void shouldHealWhenCoreLimited() {
+    void shouldHealWhenCoreLimited() {
         ProductDTO product = createCoreProduct();
         admin.owners().createPool(this.owner.getKey(), Pools.random(product));
         ConsumerDTO consumer = admin.consumers().createConsumer(
@@ -111,7 +111,7 @@ public class CoreSpecTest {
     }
 
     @Test
-    public void shouldNotHealWhenSystemCoreIsNotCovered() {
+    void shouldNotHealWhenSystemCoreIsNotCovered() {
         ProductDTO product = createCoreProduct();
         admin.owners().createPool(this.owner.getKey(), Pools.random(product));
         ConsumerDTO consumer = admin.consumers().createConsumer(
@@ -128,7 +128,7 @@ public class CoreSpecTest {
     }
 
     @Test
-    public void shouldHealWhenBothCoreAndSocketLimited() {
+    void shouldHealWhenBothCoreAndSocketLimited() {
         ProductDTO product = createCoreAndSocketProduct();
         admin.owners().createPool(this.owner.getKey(), Pools.random(product));
         ConsumerDTO consumer = admin.consumers().createConsumer(

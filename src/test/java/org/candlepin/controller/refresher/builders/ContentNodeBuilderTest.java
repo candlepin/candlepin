@@ -14,11 +14,8 @@
  */
 package org.candlepin.controller.refresher.builders;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.controller.refresher.mappers.ContentMapper;
@@ -36,19 +33,18 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 
-
 /**
  * Test suite for the ContentNodeBuilder class
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ContentNodeBuilderTest {
+class ContentNodeBuilderTest {
 
     private NodeFactory mockNodeFactory;
     private ContentMapper contentMapper;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.mockNodeFactory = mock(NodeFactory.class);
         this.contentMapper = new ContentMapper();
     }
@@ -58,17 +54,18 @@ public class ContentNodeBuilderTest {
     }
 
     @Test
-    public void testGetEntityClass() {
+    void getEntityClass() {
         ContentNodeBuilder builder = this.buildNodeBuilder();
 
         Class output = builder.getEntityClass();
 
-        assertNotNull(output);
-        assertEquals(Content.class, output);
+        assertThat(output)
+                .isNotNull()
+                .isEqualTo(Content.class);
     }
 
     @Test
-    public void testBuildNodeForCreation() {
+    void buildNodeForCreation() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -81,33 +78,33 @@ public class ContentNodeBuilderTest {
         EntityNode<Content, ContentInfo> output = builder.buildNode(this.mockNodeFactory, this.contentMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // A node for creation should have a null existing entity, and a non-null imported entity,
         // and no updated entity should be created yet
-        assertNull(output.getExistingEntity());
-        assertEquals(imported, output.getImportedEntity());
+        assertThat(output.getExistingEntity()).isNull();
+        assertThat(output.getImportedEntity()).isEqualTo(imported);
 
         // Content does not have any children, and we do not have parents in this context
-        assertNotNull(output.getParentNodes());
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes()).isNotNull();
+        assertThat(output.getParentNodes().count()).isZero();
 
-        assertNotNull(output.getChildrenNodes());
-        assertEquals(0, output.getChildrenNodes().count());
+        assertThat(output.getChildrenNodes()).isNotNull();
+        assertThat(output.getChildrenNodes().count()).isZero();
 
         // Its pseudo-state getters should match our expectations
-        assertTrue(output.isRootNode());
-        assertTrue(output.isLeafNode());
+        assertThat(output.isRootNode()).isTrue();
+        assertThat(output.isLeafNode()).isTrue();
     }
 
     @Test
-    public void testBuildNodeForUpdate() {
+    void buildNodeForUpdate() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -121,33 +118,33 @@ public class ContentNodeBuilderTest {
         EntityNode<Content, ContentInfo> output = builder.buildNode(this.mockNodeFactory, this.contentMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // A node for creation should have a null existing entity, and a non-null imported entity,
         // and no updated entity should be created yet
-        assertEquals(existing, output.getExistingEntity());
-        assertEquals(imported, output.getImportedEntity());
+        assertThat(output.getExistingEntity()).isEqualTo(existing);
+        assertThat(output.getImportedEntity()).isEqualTo(imported);
 
         // Content does not have any children, and we do not have parents in this context
-        assertNotNull(output.getParentNodes());
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes()).isNotNull();
+        assertThat(output.getParentNodes().count()).isZero();
 
-        assertNotNull(output.getChildrenNodes());
-        assertEquals(0, output.getChildrenNodes().count());
+        assertThat(output.getChildrenNodes()).isNotNull();
+        assertThat(output.getChildrenNodes().count()).isZero();
 
         // Its pseudo-state getters should match our expectations
-        assertTrue(output.isRootNode());
-        assertTrue(output.isLeafNode());
+        assertThat(output.isRootNode()).isTrue();
+        assertThat(output.isLeafNode()).isTrue();
     }
 
     @Test
-    public void testBuildNodeWithNoImport() {
+    void buildNodeWithNoImport() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -160,33 +157,33 @@ public class ContentNodeBuilderTest {
         EntityNode<Content, ContentInfo> output = builder.buildNode(this.mockNodeFactory, this.contentMapper,
             owner, id);
 
-        assertNotNull(output);
-        assertEquals(id, output.getEntityId());
-        assertEquals(owner, output.getOwner());
+        assertThat(output).isNotNull();
+        assertThat(output.getEntityId()).isEqualTo(id);
+        assertThat(output.getOwner()).isEqualTo(owner);
 
         // The entity class on the node and builder should be the same, non-null value
-        assertNotNull(output.getEntityClass());
-        assertEquals(builder.getEntityClass(), output.getEntityClass());
+        assertThat(output.getEntityClass()).isNotNull();
+        assertThat(output.getEntityClass()).isEqualTo(builder.getEntityClass());
 
         // A node for creation should have a null existing entity, and a non-null imported entity,
         // and no updated entity should be created yet
-        assertEquals(existing, output.getExistingEntity());
-        assertNull(output.getImportedEntity());
+        assertThat(output.getExistingEntity()).isEqualTo(existing);
+        assertThat(output.getImportedEntity()).isNull();
 
         // Content does not have any children, and we do not have parents in this context
-        assertNotNull(output.getParentNodes());
-        assertEquals(0, output.getParentNodes().count());
+        assertThat(output.getParentNodes()).isNotNull();
+        assertThat(output.getParentNodes().count()).isZero();
 
-        assertNotNull(output.getChildrenNodes());
-        assertEquals(0, output.getChildrenNodes().count());
+        assertThat(output.getChildrenNodes()).isNotNull();
+        assertThat(output.getChildrenNodes().count()).isZero();
 
         // Its pseudo-state getters should match our expectations
-        assertTrue(output.isRootNode());
-        assertTrue(output.isLeafNode());
+        assertThat(output.isRootNode()).isTrue();
+        assertThat(output.isLeafNode()).isTrue();
     }
 
     @Test
-    public void testCannotBuildNodeForUnknownId() {
+    void cannotBuildNodeForUnknownId() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -198,12 +195,12 @@ public class ContentNodeBuilderTest {
 
         ContentNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.contentMapper, owner, "invalid_id"));
     }
 
     @Test
-    public void testCannotBuildNodeWithEmptyId() {
+    void cannotBuildNodeWithEmptyId() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -215,12 +212,12 @@ public class ContentNodeBuilderTest {
 
         ContentNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.contentMapper, owner, ""));
     }
 
     @Test
-    public void testCannotBuildNodeWithNullId() {
+    void cannotBuildNodeWithNullId() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -232,12 +229,12 @@ public class ContentNodeBuilderTest {
 
         ContentNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.contentMapper, owner, null));
     }
 
     @Test
-    public void testCannotBuildNodeWithNullOwner() {
+    void cannotBuildNodeWithNullOwner() {
         String id = "test_id";
 
         Owner owner = TestUtil.createOwner();
@@ -249,7 +246,7 @@ public class ContentNodeBuilderTest {
 
         ContentNodeBuilder builder = this.buildNodeBuilder();
 
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             builder.buildNode(this.mockNodeFactory, this.contentMapper, null, id));
     }
 

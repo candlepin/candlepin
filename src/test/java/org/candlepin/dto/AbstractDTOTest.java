@@ -14,12 +14,8 @@
  */
 package org.candlepin.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.candlepin.util.Util;
@@ -175,7 +171,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
 
     @ParameterizedTest
     @MethodSource("getFieldNames")
-    public void testAccessorsAndMutators(String field) throws Exception {
+    public void accessorsAndMutators(String field) throws Exception {
         Method[] methods = this.fields.get(field);
 
         T dto = this.getDTOInstance();
@@ -189,11 +185,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             // try to get some info as to what doesn't match.
             if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
-                assertEquals(expected, actual);
+                assertThat(actual).isEqualTo(expected);
             }
         }
         else {
-            assertEquals(expected, actual);
+            assertThat(actual).isEqualTo(expected);
         }
 
         Object input = this.getInputValueForMutator(field);
@@ -204,7 +200,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         // should probably be verifying the output is correct in an explicit test.
         Class returnType = methods[1].getReturnType();
         if (CandlepinDTO.class.isAssignableFrom(returnType)) {
-            assertSame(output, dto);
+            assertThat(dto).isSameAs(output);
         }
         else if (!Void.TYPE.equals(returnType)) {
             log.warn("The method \"set" + field + "\" probably requires explicit testing.");
@@ -219,40 +215,40 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             // try to get some info as to what doesn't match.
             if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
-                assertEquals(expected, actual);
+                assertThat(actual).isEqualTo(expected);
             }
         }
         else {
-            assertEquals(expected, actual);
+            assertThat(actual).isEqualTo(expected);
         }
     }
 
     @ParameterizedTest
     @MethodSource("getFieldNames")
-    public void testEqualsForIndividualFields(String field) throws Exception {
+    public void equalsForIndividualFields(String field) throws Exception {
         Method[] methods = this.fields.get(field);
 
         T dtoA = this.getDTOInstance();
         T dtoB = this.getDTOInstance();
 
-        assertTrue(dtoA.equals(dtoB));
+        assertThat(dtoB).isEqualTo(dtoA);
 
         Object input = this.getInputValueForMutator(field);
         methods[1].invoke(dtoA, input);
 
-        assertFalse(dtoA.equals(dtoB));
+        assertThat(dtoB).isNotEqualTo(dtoA);
 
         methods[1].invoke(dtoB, input);
 
-        assertTrue(dtoA.equals(dtoB));
+        assertThat(dtoB).isEqualTo(dtoA);
     }
 
     @Test
-    public void testEqualityForAllFields() throws Exception {
+    public void equalityForAllFields() throws Exception {
         T dtoA = this.getDTOInstance();
         T dtoB = this.getDTOInstance();
 
-        assertTrue(dtoA.equals(dtoB));
+        assertThat(dtoB).isEqualTo(dtoA);
 
         for (Map.Entry<String, Method[]> entry : this.fields.entrySet()) {
             String field = entry.getKey();
@@ -261,40 +257,40 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             Object input = this.getInputValueForMutator(field);
             methods[1].invoke(dtoA, input);
 
-            assertFalse(dtoA.equals(dtoB));
+            assertThat(dtoB).isNotEqualTo(dtoA);
 
             methods[1].invoke(dtoB, input);
         }
 
-        assertTrue(dtoA.equals(dtoB));
+        assertThat(dtoB).isEqualTo(dtoA);
     }
 
     @ParameterizedTest
     @MethodSource("getFieldNames")
-    public void testHashCodeForIndividualFields(String field) throws Exception {
+    public void hashCodeForIndividualFields(String field) throws Exception {
         Method[] methods = this.fields.get(field);
 
         T dtoA = this.getDTOInstance();
         T dtoB = this.getDTOInstance();
 
-        assertEquals(dtoA.hashCode(), dtoB.hashCode());
+        assertThat(dtoB).hasSameHashCodeAs(dtoA);
 
         Object input = this.getInputValueForMutator(field);
         methods[1].invoke(dtoA, input);
 
-        assertFalse(dtoA.hashCode() == dtoB.hashCode());
+        assertThat(dtoA.hashCode()).isNotEqualTo(dtoB.hashCode());
 
         methods[1].invoke(dtoB, input);
 
-        assertEquals(dtoA.hashCode(), dtoB.hashCode());
+        assertThat(dtoB).hasSameHashCodeAs(dtoA);
     }
 
     @Test
-    public void testHashCodeForAllFields() throws Exception {
+    public void hashCodeForAllFields() throws Exception {
         T dtoA = this.getDTOInstance();
         T dtoB = this.getDTOInstance();
 
-        assertEquals(dtoA.hashCode(), dtoB.hashCode());
+        assertThat(dtoB).hasSameHashCodeAs(dtoA);
 
         for (Map.Entry<String, Method[]> entry : this.fields.entrySet()) {
             String field = entry.getKey();
@@ -303,41 +299,41 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             Object input = this.getInputValueForMutator(field);
             methods[1].invoke(dtoA, input);
 
-            assertFalse(dtoA.hashCode() == dtoB.hashCode());
+            assertThat(dtoA.hashCode()).isNotEqualTo(dtoB.hashCode());
 
             methods[1].invoke(dtoB, input);
 
-            assertTrue(dtoA.hashCode() == dtoB.hashCode());
+            assertThat(dtoB).hasSameHashCodeAs(dtoA);
         }
 
-        assertEquals(dtoA.hashCode(), dtoB.hashCode());
+        assertThat(dtoB).hasSameHashCodeAs(dtoA);
     }
 
     @ParameterizedTest
     @MethodSource("getFieldNames")
-    public void testPopulateForIndividualFields(String field) throws Exception {
+    public void populateForIndividualFields(String field) throws Exception {
         Method[] methods = this.fields.get(field);
 
         T dtoA = this.getDTOInstance();
         T dtoB = this.getDTOInstance();
 
-        assertEquals(dtoA, dtoB);
+        assertThat(dtoB).isEqualTo(dtoA);
 
         Object input = this.getInputValueForMutator(field);
         methods[1].invoke(dtoA, input);
 
-        assertFalse(dtoA.equals(dtoB));
+        assertThat(dtoB).isNotEqualTo(dtoA);
 
         dtoB.populate(dtoA);
-        assertEquals(dtoA, dtoB);
+        assertThat(dtoB).isEqualTo(dtoA);
     }
 
     @Test
-    public void testPopulateForAllFields() throws Exception {
+    public void populateForAllFields() throws Exception {
         T dtoA = this.getDTOInstance();
         T dtoB = this.getDTOInstance();
 
-        assertEquals(dtoA, dtoB);
+        assertThat(dtoB).isEqualTo(dtoA);
 
         for (Map.Entry<String, Method[]> entry : this.fields.entrySet()) {
             String field = entry.getKey();
@@ -347,29 +343,29 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             methods[1].invoke(dtoA, input);
         }
 
-        assertNotEquals(dtoA, dtoB);
+        assertThat(dtoB).isNotEqualTo(dtoA);
 
         dtoB.populate(dtoA);
-        assertEquals(dtoA, dtoB);
+        assertThat(dtoB).isEqualTo(dtoA);
     }
 
     @Test
-    public void testPopulateWithNullSource() {
+    public void populateWithNullSource() {
         T dto = this.getDTOInstance();
-        assertThrows(IllegalArgumentException.class, () -> dto.populate(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.populate(null));
     }
 
     @Test
-    public void testCloneFromBaseState() {
+    public void cloneFromBaseState() {
         T dto = this.getDTOInstance();
         T copy = (T) dto.clone();
 
-        assertEquals(dto, copy);
+        assertThat(copy).isEqualTo(dto);
     }
 
     @ParameterizedTest
     @MethodSource("getFieldNames")
-    public void testCloneForIndividualFields(String field) throws Exception {
+    public void cloneForIndividualFields(String field) throws Exception {
         Method[] methods = this.fields.get(field);
         T dto = this.getDTOInstance();
 
@@ -377,7 +373,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         methods[1].invoke(dto, input);
 
         T copy = (T) dto.clone();
-        assertEquals(dto, copy);
+        assertThat(copy).isEqualTo(dto);
 
         Object expected = methods[0].invoke(dto);
         Object actual = methods[0].invoke(copy);
@@ -388,18 +384,18 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             // try to get some info as to what doesn't match.
             if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
-                assertEquals(expected, actual, "field equality check failed for method " +
-                    methods[0].getName());
+                assertThat(actual).as("field equality check failed for method " +
+                    methods[0].getName()).isEqualTo(expected);
             }
         }
         else {
-            assertEquals(expected, actual, "field equality check failed for method " +
-                methods[0].getName());
+            assertThat(actual).as("field equality check failed for method " +
+                methods[0].getName()).isEqualTo(expected);
         }
     }
 
     @Test
-    public void testCloneForAllFields() throws Exception {
+    public void cloneForAllFields() throws Exception {
         T dto = this.getDTOInstance();
 
         for (Map.Entry<String, Method[]> entry : this.fields.entrySet()) {
@@ -411,7 +407,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         }
 
         T copy = (T) dto.clone();
-        assertEquals(dto, copy);
+        assertThat(copy).isEqualTo(dto);
 
         for (Method[] methods : this.fields.values()) {
             Object expected = methods[0].invoke(dto);
@@ -423,31 +419,31 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
                 // try to get some info as to what doesn't match.
                 if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
                     // This should fail, but will hopefully give us some indication as to why it failed
-                    assertEquals(expected, actual, "field equality check failed for method " +
-                        methods[0].getName());
+                    assertThat(actual).as("field equality check failed for method " +
+                        methods[0].getName()).isEqualTo(expected);
                 }
             }
             else {
-                assertEquals(expected, actual, "field equality check failed for method " +
-                    methods[0].getName());
+                assertThat(actual).as("field equality check failed for method " +
+                    methods[0].getName()).isEqualTo(expected);
             }
         }
     }
 
     @Test
-    public void testCopyConstructorFromBaseState() {
+    public void copyConstructorFromBaseState() {
         // Skip this test if we don't have a copy constructor to test
         assumeTrue(this.copyConstructor != null);
 
         T dto = this.getDTOInstance();
         T copy = this.getDTOInstance(dto);
 
-        assertEquals(dto, copy);
+        assertThat(copy).isEqualTo(dto);
     }
 
     @ParameterizedTest
     @MethodSource("getFieldNames")
-    public void testCopyConstructorForIndividualFields(String field) throws Exception {
+    public void copyConstructorForIndividualFields(String field) throws Exception {
         // Skip this test if we don't have a copy constructor to test
         assumeTrue(this.copyConstructor != null);
 
@@ -458,7 +454,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         methods[1].invoke(dto, input);
 
         T copy = this.getDTOInstance(dto);
-        assertEquals(dto, copy);
+        assertThat(copy).isEqualTo(dto);
 
         Object expected = methods[0].invoke(dto);
         Object actual = methods[0].invoke(copy);
@@ -469,16 +465,16 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
             // try to get some info as to what doesn't match.
             if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
                 // This should fail, but will hopefully give us some indication as to why it failed
-                assertEquals(expected, actual);
+                assertThat(actual).isEqualTo(expected);
             }
         }
         else {
-            assertEquals(expected, actual);
+            assertThat(actual).isEqualTo(expected);
         }
     }
 
     @Test
-    public void testCopyConstructorForAllFields() throws Exception {
+    public void copyConstructorForAllFields() throws Exception {
         // Skip this test if we don't have a copy constructor to test
         assumeTrue(this.copyConstructor != null);
 
@@ -493,7 +489,7 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
         }
 
         T copy = this.getDTOInstance(dto);
-        assertEquals(dto, copy);
+        assertThat(copy).isEqualTo(dto);
 
         for (Method[] methods : this.fields.values()) {
             Object expected = methods[0].invoke(dto);
@@ -505,11 +501,11 @@ public abstract class AbstractDTOTest<T extends CandlepinDTO<T>> {
                 // try to get some info as to what doesn't match.
                 if (!Util.collectionsAreEqual((Collection) expected, (Collection) actual)) {
                     // This should fail, but will hopefully give us some indication as to why it failed
-                    assertEquals(expected, actual);
+                    assertThat(actual).isEqualTo(expected);
                 }
             }
             else {
-                assertEquals(expected, actual);
+                assertThat(actual).isEqualTo(expected);
             }
         }
     }

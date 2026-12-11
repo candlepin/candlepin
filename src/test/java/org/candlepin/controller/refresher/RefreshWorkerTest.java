@@ -14,13 +14,8 @@
  */
 package org.candlepin.controller.refresher;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.hasKey;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -84,7 +79,7 @@ import jakarta.persistence.EntityManager;
 @Execution(ExecutionMode.CONCURRENT)
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class RefreshWorkerTest {
+class RefreshWorkerTest {
 
     private EntityManager mockEntityManager;
     private PoolCurator mockPoolCurator;
@@ -262,7 +257,7 @@ public class RefreshWorkerTest {
     }
 
     @Test
-    public void testVariadicAddSubscriptions() {
+    void variadicAddSubscriptions() {
         SubscriptionInfo sinfo1 = this.mockSubscriptionInfo("sub-1", null);
         SubscriptionInfo sinfo2 = this.mockSubscriptionInfo("sub-2", null);
         SubscriptionInfo sinfo3 = this.mockSubscriptionInfo("sub-3", null);
@@ -270,32 +265,34 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
 
         Map<String, ? extends SubscriptionInfo> subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(0, subscriptions.size());
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isZero();
 
         SubscriptionInfo[] param = new SubscriptionInfo[] { sinfo1, sinfo2, sinfo3 };
         worker.addSubscriptions(param);
 
         subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(3, subscriptions.size());
-        assertThat(subscriptions, hasEntry(sinfo1.getId(), sinfo1));
-        assertThat(subscriptions, hasEntry(sinfo2.getId(), sinfo2));
-        assertThat(subscriptions, hasEntry(sinfo3.getId(), sinfo3));
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isEqualTo(3);
+        assertThat(subscriptions)
+                .containsEntry(sinfo1.getId(), sinfo1)
+                .containsEntry(sinfo2.getId(), sinfo2)
+                .containsEntry(sinfo3.getId(), sinfo3);
 
         // Verify repeated additions do not trigger additional entries
         worker.addSubscriptions(param);
 
         subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(3, subscriptions.size());
-        assertThat(subscriptions, hasEntry(sinfo1.getId(), sinfo1));
-        assertThat(subscriptions, hasEntry(sinfo2.getId(), sinfo2));
-        assertThat(subscriptions, hasEntry(sinfo3.getId(), sinfo3));
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isEqualTo(3);
+        assertThat(subscriptions)
+                .containsEntry(sinfo1.getId(), sinfo1)
+                .containsEntry(sinfo2.getId(), sinfo2)
+                .containsEntry(sinfo3.getId(), sinfo3);
     }
 
     @Test
-    public void testAddSubscriptions() {
+    void addSubscriptions() {
         SubscriptionInfo sinfo1 = this.mockSubscriptionInfo("sub-1", null);
         SubscriptionInfo sinfo2 = this.mockSubscriptionInfo("sub-2", null);
         SubscriptionInfo sinfo3 = this.mockSubscriptionInfo("sub-3", null);
@@ -303,32 +300,34 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
 
         Map<String, ? extends SubscriptionInfo> subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(0, subscriptions.size());
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isZero();
 
         SubscriptionInfo[] param = new SubscriptionInfo[] { sinfo1, sinfo2, sinfo3 };
         worker.addSubscriptions(Arrays.asList(param));
 
         subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(3, subscriptions.size());
-        assertThat(subscriptions, hasEntry(sinfo1.getId(), sinfo1));
-        assertThat(subscriptions, hasEntry(sinfo2.getId(), sinfo2));
-        assertThat(subscriptions, hasEntry(sinfo3.getId(), sinfo3));
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isEqualTo(3);
+        assertThat(subscriptions)
+                .containsEntry(sinfo1.getId(), sinfo1)
+                .containsEntry(sinfo2.getId(), sinfo2)
+                .containsEntry(sinfo3.getId(), sinfo3);
 
         // Verify repeated additions do not trigger additional entries
         worker.addSubscriptions(Arrays.asList(param));
 
         subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(3, subscriptions.size());
-        assertThat(subscriptions, hasEntry(sinfo1.getId(), sinfo1));
-        assertThat(subscriptions, hasEntry(sinfo2.getId(), sinfo2));
-        assertThat(subscriptions, hasEntry(sinfo3.getId(), sinfo3));
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isEqualTo(3);
+        assertThat(subscriptions)
+                .containsEntry(sinfo1.getId(), sinfo1)
+                .containsEntry(sinfo2.getId(), sinfo2)
+                .containsEntry(sinfo3.getId(), sinfo3);
     }
 
     @Test
-    public void testVariadicAddDuplicateSubscriptionUsesMostRecent() {
+    void variadicAddDuplicateSubscriptionUsesMostRecent() {
         String id = "sub_id";
         SubscriptionInfo sinfo1 = this.mockSubscriptionInfo(id, null);
         doReturn("123").when(sinfo1).getOrderNumber();
@@ -340,34 +339,34 @@ public class RefreshWorkerTest {
         worker.addSubscriptions(sinfo2);
 
         Map<String, ? extends SubscriptionInfo> subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(1, subscriptions.size());
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isOne();
 
-        assertThat(subscriptions, hasKey(id));
+        assertThat(subscriptions).containsKey(id);
 
         SubscriptionInfo output = subscriptions.get(id);
-        assertNotNull(output);
-        assertEquals(sinfo2.getOrderNumber(), output.getOrderNumber());
+        assertThat(output).isNotNull();
+        assertThat(output.getOrderNumber()).isEqualTo(sinfo2.getOrderNumber());
     }
 
     @Test
-    public void testVariadicAddSubscriptionRequiresNonNullId() {
+    void variadicAddSubscriptionRequiresNonNullId() {
         SubscriptionInfo sinfo = this.mockSubscriptionInfo(null, null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addSubscriptions(sinfo));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addSubscriptions(sinfo));
     }
 
     @Test
-    public void testVariadicAddSubscriptionRequiresNonEmptyId() {
+    void variadicAddSubscriptionRequiresNonEmptyId() {
         SubscriptionInfo sinfo = this.mockSubscriptionInfo("", null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addSubscriptions(sinfo));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addSubscriptions(sinfo));
     }
 
     @Test
-    public void testAddDuplicateSubscriptionUsesMostRecent() {
+    void addDuplicateSubscriptionUsesMostRecent() {
         String id = "sub_id";
         SubscriptionInfo sinfo1 = this.mockSubscriptionInfo(id, null);
         doReturn("123").when(sinfo1).getOrderNumber();
@@ -379,35 +378,35 @@ public class RefreshWorkerTest {
         worker.addSubscriptions(Arrays.asList(sinfo2));
 
         Map<String, ? extends SubscriptionInfo> subscriptions = worker.getSubscriptions();
-        assertNotNull(subscriptions);
-        assertEquals(1, subscriptions.size());
+        assertThat(subscriptions).isNotNull();
+        assertThat(subscriptions.size()).isOne();
 
-        assertThat(subscriptions, hasKey(id));
+        assertThat(subscriptions).containsKey(id);
 
         SubscriptionInfo output = subscriptions.get(id);
-        assertNotNull(output);
-        assertEquals(sinfo2.getOrderNumber(), output.getOrderNumber());
+        assertThat(output).isNotNull();
+        assertThat(output.getOrderNumber()).isEqualTo(sinfo2.getOrderNumber());
     }
 
     @Test
-    public void testAddSubscriptionRequiresNonNullId() {
+    void addSubscriptionRequiresNonNullId() {
         SubscriptionInfo sinfo = this.mockSubscriptionInfo(null, null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addSubscriptions(Arrays.asList(sinfo)));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addSubscriptions(Arrays.asList(sinfo)));
     }
 
     @Test
-    public void testAddSubscriptionRequiresNonEmptyId() {
+    void addSubscriptionRequiresNonEmptyId() {
         SubscriptionInfo sinfo = this.mockSubscriptionInfo("", null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addSubscriptions(Arrays.asList(sinfo)));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addSubscriptions(Arrays.asList(sinfo)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testAddSubscriptionAddsNestedObjects(boolean variadic) {
+    void addSubscriptionAddsNestedObjects(boolean variadic) {
         // Subscription -> Product (x2) -> ProductContent -> Content
         //                              -> Product -> ProductContent -> Content
 
@@ -447,14 +446,14 @@ public class RefreshWorkerTest {
         Map<String, ? extends ProductInfo> productMap = worker.getProducts();
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(0, subscriptionMap.size());
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isZero();
 
-        assertNotNull(productMap);
-        assertEquals(0, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isZero();
 
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
 
         if (variadic) {
             worker.addSubscriptions(sinfo);
@@ -467,32 +466,34 @@ public class RefreshWorkerTest {
         productMap = worker.getProducts();
         contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(1, subscriptionMap.size());
-        assertThat(subscriptionMap, hasEntry(sinfo.getId(), sinfo));
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isOne();
+        assertThat(subscriptionMap).containsEntry(sinfo.getId(), sinfo);
 
-        assertNotNull(productMap);
-        assertEquals(4, productMap.size());
-        assertThat(productMap, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(productMap, hasEntry(pinfo2.getId(), pinfo2));
-        assertThat(productMap, hasEntry(pinfo3.getId(), pinfo3));
-        assertThat(productMap, hasEntry(pinfo4.getId(), pinfo4));
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isEqualTo(4);
+        assertThat(productMap)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2)
+                .containsEntry(pinfo3.getId(), pinfo3)
+                .containsEntry(pinfo4.getId(), pinfo4);
 
-        assertNotNull(contentMap);
-        assertEquals(6, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
-        assertThat(contentMap, hasEntry(cinfo3.getId(), cinfo3));
-        assertThat(contentMap, hasEntry(cinfo4.getId(), cinfo4));
-        assertThat(contentMap, hasEntry(cinfo5.getId(), cinfo5));
-        assertThat(contentMap, hasEntry(cinfo6.getId(), cinfo6));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(6);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2)
+                .containsEntry(cinfo3.getId(), cinfo3)
+                .containsEntry(cinfo4.getId(), cinfo4)
+                .containsEntry(cinfo5.getId(), cinfo5)
+                .containsEntry(cinfo6.getId(), cinfo6);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testAddSubscriptionIgnoresNestedNulls(boolean variadic) {
+    void addSubscriptionIgnoresNestedNulls(boolean variadic) {
         SubscriptionInfo sinfo = this.mockSubscriptionInfo("sub", null);
-        assertNull(sinfo.getProduct());
+        assertThat(sinfo.getProduct()).isNull();
 
         RefreshWorker worker = this.buildRefreshWorker();
 
@@ -500,14 +501,14 @@ public class RefreshWorkerTest {
         Map<String, ? extends ProductInfo> productMap = worker.getProducts();
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(0, subscriptionMap.size());
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isZero();
 
-        assertNotNull(productMap);
-        assertEquals(0, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isZero();
 
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
 
         if (variadic) {
             worker.addSubscriptions(sinfo);
@@ -520,19 +521,19 @@ public class RefreshWorkerTest {
         productMap = worker.getProducts();
         contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(1, subscriptionMap.size());
-        assertThat(subscriptionMap, hasEntry(sinfo.getId(), sinfo));
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isOne();
+        assertThat(subscriptionMap).containsEntry(sinfo.getId(), sinfo);
 
-        assertNotNull(productMap);
-        assertEquals(0, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isZero();
 
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
     }
 
     @Test
-    public void testVariadicAddProducts() {
+    void variadicAddProducts() {
         ProductInfo pinfo1 = this.mockProductInfo("product-1", null);
         ProductInfo pinfo2 = this.mockProductInfo("product-2", null);
         ProductInfo pinfo3 = this.mockProductInfo("product-3", null);
@@ -540,32 +541,34 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
 
         Map<String, ? extends ProductInfo> products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(0, products.size());
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isZero();
 
         ProductInfo[] param = new ProductInfo[] { pinfo1, pinfo2, pinfo3 };
         worker.addProducts(param);
 
         products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(3, products.size());
-        assertThat(products, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(products, hasEntry(pinfo2.getId(), pinfo2));
-        assertThat(products, hasEntry(pinfo3.getId(), pinfo3));
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isEqualTo(3);
+        assertThat(products)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2)
+                .containsEntry(pinfo3.getId(), pinfo3);
 
         // Verify repeated additions do not trigger additional entries
         worker.addProducts(param);
 
         products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(3, products.size());
-        assertThat(products, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(products, hasEntry(pinfo2.getId(), pinfo2));
-        assertThat(products, hasEntry(pinfo3.getId(), pinfo3));
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isEqualTo(3);
+        assertThat(products)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2)
+                .containsEntry(pinfo3.getId(), pinfo3);
     }
 
     @Test
-    public void testAddProducts() {
+    void addProducts() {
         ProductInfo pinfo1 = this.mockProductInfo("product-1", null);
         ProductInfo pinfo2 = this.mockProductInfo("product-2", null);
         ProductInfo pinfo3 = this.mockProductInfo("product-3", null);
@@ -573,32 +576,34 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
 
         Map<String, ? extends ProductInfo> products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(0, products.size());
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isZero();
 
         ProductInfo[] param = new ProductInfo[] { pinfo1, pinfo2, pinfo3 };
         worker.addProducts(Arrays.asList(param));
 
         products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(3, products.size());
-        assertThat(products, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(products, hasEntry(pinfo2.getId(), pinfo2));
-        assertThat(products, hasEntry(pinfo3.getId(), pinfo3));
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isEqualTo(3);
+        assertThat(products)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2)
+                .containsEntry(pinfo3.getId(), pinfo3);
 
         // Verify repeated additions do not trigger additional entries
         worker.addProducts(Arrays.asList(param));
 
         products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(3, products.size());
-        assertThat(products, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(products, hasEntry(pinfo2.getId(), pinfo2));
-        assertThat(products, hasEntry(pinfo3.getId(), pinfo3));
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isEqualTo(3);
+        assertThat(products)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2)
+                .containsEntry(pinfo3.getId(), pinfo3);
     }
 
     @Test
-    public void testVariadicAddDuplicateProductUsesMostRecent() {
+    void variadicAddDuplicateProductUsesMostRecent() {
         String id = "sub_id";
         ProductInfo pinfo1 = this.mockProductInfo(id, "123");
         ProductInfo pinfo2 = this.mockProductInfo(id, "ABC");
@@ -608,34 +613,34 @@ public class RefreshWorkerTest {
         worker.addProducts(pinfo2);
 
         Map<String, ? extends ProductInfo> products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(1, products.size());
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isOne();
 
-        assertThat(products, hasKey(id));
+        assertThat(products).containsKey(id);
 
         ProductInfo output = products.get(id);
-        assertNotNull(output);
-        assertEquals(pinfo2.getName(), output.getName());
+        assertThat(output).isNotNull();
+        assertThat(output.getName()).isEqualTo(pinfo2.getName());
     }
 
     @Test
-    public void testVariadicAddProductRequiresNonNullId() {
+    void variadicAddProductRequiresNonNullId() {
         ProductInfo pinfo = this.mockProductInfo(null, null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addProducts(pinfo));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addProducts(pinfo));
     }
 
     @Test
-    public void testVariadicAddProductRequiresNonEmptyId() {
+    void variadicAddProductRequiresNonEmptyId() {
         ProductInfo pinfo = this.mockProductInfo("", null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addProducts(pinfo));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addProducts(pinfo));
     }
 
     @Test
-    public void testAddDuplicateProductUsesMostRecent() {
+    void addDuplicateProductUsesMostRecent() {
         String id = "sub_id";
         ProductInfo pinfo1 = this.mockProductInfo(id, "123");
         ProductInfo pinfo2 = this.mockProductInfo(id, "ABC");
@@ -645,35 +650,35 @@ public class RefreshWorkerTest {
         worker.addProducts(Arrays.asList(pinfo2));
 
         Map<String, ? extends ProductInfo> products = worker.getProducts();
-        assertNotNull(products);
-        assertEquals(1, products.size());
+        assertThat(products).isNotNull();
+        assertThat(products.size()).isOne();
 
-        assertThat(products, hasKey(id));
+        assertThat(products).containsKey(id);
 
         ProductInfo output = products.get(id);
-        assertNotNull(output);
-        assertEquals(pinfo2.getName(), output.getName());
+        assertThat(output).isNotNull();
+        assertThat(output.getName()).isEqualTo(pinfo2.getName());
     }
 
     @Test
-    public void testAddProductRequiresNonNullId() {
+    void addProductRequiresNonNullId() {
         ProductInfo pinfo = this.mockProductInfo(null, null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addProducts(Arrays.asList(pinfo)));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addProducts(Arrays.asList(pinfo)));
     }
 
     @Test
-    public void testAddProductRequiresNonEmptyId() {
+    void addProductRequiresNonEmptyId() {
         ProductInfo pinfo = this.mockProductInfo("", null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addProducts(Arrays.asList(pinfo)));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addProducts(Arrays.asList(pinfo)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testAddProductsAddsNestedObjects(boolean variadic) {
+    void addProductsAddsNestedObjects(boolean variadic) {
         // Product -> ProductContent -> Content
         //         -> Product -> ProductContent -> Content
         //                    -> Product -> ...
@@ -714,14 +719,14 @@ public class RefreshWorkerTest {
         Map<String, ? extends ProductInfo> productMap = worker.getProducts();
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(0, subscriptionMap.size());
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isZero();
 
-        assertNotNull(productMap);
-        assertEquals(0, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isZero();
 
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
 
         if (variadic) {
             worker.addProducts(pinfo1);
@@ -734,31 +739,33 @@ public class RefreshWorkerTest {
         productMap = worker.getProducts();
         contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(0, subscriptionMap.size());
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isZero();
 
-        assertNotNull(productMap);
-        assertEquals(4, productMap.size());
-        assertThat(productMap, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(productMap, hasEntry(pinfo2.getId(), pinfo2));
-        assertThat(productMap, hasEntry(pinfo3.getId(), pinfo3));
-        assertThat(productMap, hasEntry(pinfo4.getId(), pinfo4));
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isEqualTo(4);
+        assertThat(productMap)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2)
+                .containsEntry(pinfo3.getId(), pinfo3)
+                .containsEntry(pinfo4.getId(), pinfo4);
 
-        assertNotNull(contentMap);
-        assertEquals(8, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
-        assertThat(contentMap, hasEntry(cinfo3.getId(), cinfo3));
-        assertThat(contentMap, hasEntry(cinfo4.getId(), cinfo4));
-        assertThat(contentMap, hasEntry(cinfo5.getId(), cinfo5));
-        assertThat(contentMap, hasEntry(cinfo6.getId(), cinfo6));
-        assertThat(contentMap, hasEntry(cinfo7.getId(), cinfo7));
-        assertThat(contentMap, hasEntry(cinfo8.getId(), cinfo8));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(8);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2)
+                .containsEntry(cinfo3.getId(), cinfo3)
+                .containsEntry(cinfo4.getId(), cinfo4)
+                .containsEntry(cinfo5.getId(), cinfo5)
+                .containsEntry(cinfo6.getId(), cinfo6)
+                .containsEntry(cinfo7.getId(), cinfo7)
+                .containsEntry(cinfo8.getId(), cinfo8);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
-    public void testAddProductsIgnoresNestedNulls(boolean variadic) {
+    void addProductsIgnoresNestedNulls(boolean variadic) {
         ProductContentInfo pcinfo1 = this.mockProductContentInfo("cid-1", "content-1");
         ProductContentInfo pcinfo2 = this.mockProductContentInfo("cid-2", "content-2");
         ContentInfo cinfo1 = pcinfo1.getContent();
@@ -776,14 +783,14 @@ public class RefreshWorkerTest {
         Map<String, ? extends ProductInfo> productMap = worker.getProducts();
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(0, subscriptionMap.size());
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isZero();
 
-        assertNotNull(productMap);
-        assertEquals(0, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isZero();
 
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
 
         if (variadic) {
             worker.addProducts(pinfo1);
@@ -796,22 +803,24 @@ public class RefreshWorkerTest {
         productMap = worker.getProducts();
         contentMap = worker.getContent();
 
-        assertNotNull(subscriptionMap);
-        assertEquals(0, subscriptionMap.size());
+        assertThat(subscriptionMap).isNotNull();
+        assertThat(subscriptionMap.size()).isZero();
 
-        assertNotNull(productMap);
-        assertEquals(2, productMap.size());
-        assertThat(productMap, hasEntry(pinfo1.getId(), pinfo1));
-        assertThat(productMap, hasEntry(pinfo2.getId(), pinfo2));
+        assertThat(productMap).isNotNull();
+        assertThat(productMap.size()).isEqualTo(2);
+        assertThat(productMap)
+                .containsEntry(pinfo1.getId(), pinfo1)
+                .containsEntry(pinfo2.getId(), pinfo2);
 
-        assertNotNull(contentMap);
-        assertEquals(2, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(2);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2);
     }
 
     @Test
-    public void testVariadicAddContent() {
+    void variadicAddContent() {
         ContentInfo cinfo1 = this.mockContentInfo("content-1", null);
         ContentInfo cinfo2 = this.mockContentInfo("content-2", null);
         ContentInfo cinfo3 = this.mockContentInfo("content-3", null);
@@ -819,32 +828,34 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
 
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
 
         ContentInfo[] param = new ContentInfo[] { cinfo1, cinfo2, cinfo3 };
         worker.addContent(param);
 
         contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(3, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
-        assertThat(contentMap, hasEntry(cinfo3.getId(), cinfo3));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(3);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2)
+                .containsEntry(cinfo3.getId(), cinfo3);
 
         // Verify repeated additions do not trigger additional entries
         worker.addContent(param);
 
         contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(3, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
-        assertThat(contentMap, hasEntry(cinfo3.getId(), cinfo3));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(3);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2)
+                .containsEntry(cinfo3.getId(), cinfo3);
     }
 
     @Test
-    public void testAddContent() {
+    void addContent() {
         ContentInfo cinfo1 = this.mockContentInfo("content-1", null);
         ContentInfo cinfo2 = this.mockContentInfo("content-2", null);
         ContentInfo cinfo3 = this.mockContentInfo("content-3", null);
@@ -852,32 +863,34 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
 
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(0, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isZero();
 
         ContentInfo[] param = new ContentInfo[] { cinfo1, cinfo2, cinfo3 };
         worker.addContent(Arrays.asList(param));
 
         contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(3, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
-        assertThat(contentMap, hasEntry(cinfo3.getId(), cinfo3));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(3);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2)
+                .containsEntry(cinfo3.getId(), cinfo3);
 
         // Verify repeated additions do not trigger additional entries
         worker.addContent(Arrays.asList(param));
 
         contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(3, contentMap.size());
-        assertThat(contentMap, hasEntry(cinfo1.getId(), cinfo1));
-        assertThat(contentMap, hasEntry(cinfo2.getId(), cinfo2));
-        assertThat(contentMap, hasEntry(cinfo3.getId(), cinfo3));
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isEqualTo(3);
+        assertThat(contentMap)
+                .containsEntry(cinfo1.getId(), cinfo1)
+                .containsEntry(cinfo2.getId(), cinfo2)
+                .containsEntry(cinfo3.getId(), cinfo3);
     }
 
     @Test
-    public void testVariadicAddDuplicateContentUsesMostRecent() {
+    void variadicAddDuplicateContentUsesMostRecent() {
         String id = "sub_id";
         ContentInfo cinfo1 = this.mockContentInfo(id, "123");
         ContentInfo cinfo2 = this.mockContentInfo(id, "ABC");
@@ -887,34 +900,34 @@ public class RefreshWorkerTest {
         worker.addContent(cinfo2);
 
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(1, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isOne();
 
-        assertThat(contentMap, hasKey(id));
+        assertThat(contentMap).containsKey(id);
 
         ContentInfo output = contentMap.get(id);
-        assertNotNull(output);
-        assertEquals(cinfo2.getName(), output.getName());
+        assertThat(output).isNotNull();
+        assertThat(output.getName()).isEqualTo(cinfo2.getName());
     }
 
     @Test
-    public void testVariadicAddContentRequiresNonNullId() {
+    void variadicAddContentRequiresNonNullId() {
         ContentInfo cinfo = this.mockContentInfo(null, null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addContent(cinfo));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addContent(cinfo));
     }
 
     @Test
-    public void testVariadicAddContentRequiresNonEmptyId() {
+    void variadicAddContentRequiresNonEmptyId() {
         ContentInfo cinfo = this.mockContentInfo("", null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addContent(cinfo));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addContent(cinfo));
     }
 
     @Test
-    public void testAddDuplicateContentUsesMostRecent() {
+    void addDuplicateContentUsesMostRecent() {
         String id = "sub_id";
         ContentInfo cinfo1 = this.mockContentInfo(id, "123");
         ContentInfo cinfo2 = this.mockContentInfo(id, "ABC");
@@ -924,34 +937,34 @@ public class RefreshWorkerTest {
         worker.addContent(Arrays.asList(cinfo2));
 
         Map<String, ? extends ContentInfo> contentMap = worker.getContent();
-        assertNotNull(contentMap);
-        assertEquals(1, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap.size()).isOne();
 
-        assertThat(contentMap, hasKey(id));
+        assertThat(contentMap).containsKey(id);
 
         ContentInfo output = contentMap.get(id);
-        assertNotNull(output);
-        assertEquals(cinfo2.getName(), output.getName());
+        assertThat(output).isNotNull();
+        assertThat(output.getName()).isEqualTo(cinfo2.getName());
     }
 
     @Test
-    public void testAddContentRequiresNonNullId() {
+    void addContentRequiresNonNullId() {
         ContentInfo cinfo = this.mockContentInfo(null, null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addContent(Arrays.asList(cinfo)));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addContent(Arrays.asList(cinfo)));
     }
 
     @Test
-    public void testAddContentRequiresNonEmptyId() {
+    void addContentRequiresNonEmptyId() {
         ContentInfo cinfo = this.mockContentInfo("", null);
         RefreshWorker worker = this.buildRefreshWorker();
 
-        assertThrows(IllegalArgumentException.class, () -> worker.addContent(Arrays.asList(cinfo)));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> worker.addContent(Arrays.asList(cinfo)));
     }
 
     @Test
-    public void testExecuteIncludesImportedEntities() {
+    void executeIncludesImportedEntities() {
         Owner owner = new Owner();
 
         ProductContentInfo pcinfo1 = this.mockProductContentInfo("cid-1", "content-1");
@@ -993,29 +1006,29 @@ public class RefreshWorkerTest {
 
         RefreshResult result = worker.execute(owner);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         // At the time of writing, pools should always be empty since they're still processed
         // outside of the worker framework
-        assertNotNull(result.getEntities(Pool.class));
-        assertEquals(0, result.getEntities(Pool.class).size());
+        assertThat(result.getEntities(Pool.class)).isNotNull();
+        assertThat(result.getEntities(Pool.class)).hasSize(0);
 
         Map<String, Product> productMap = result.getEntities(Product.class);
-        assertNotNull(productMap);
-        assertEquals(4, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap).hasSize(4);
         for (ProductInfo pinfo : Arrays.asList(pinfo1, pinfo2, pinfo3, pinfo4)) {
-            assertThat(productMap, hasKey(pinfo.getId()));
-            assertNotNull(productMap.get(pinfo.getId()));
-            assertEquals(pinfo.getId(), productMap.get(pinfo.getId()).getId());
+            assertThat(productMap).containsKey(pinfo.getId());
+            assertThat(productMap.get(pinfo.getId())).isNotNull();
+            assertThat(productMap.get(pinfo.getId()).getId()).isEqualTo(pinfo.getId());
         }
 
         Map<String, Content> contentMap = result.getEntities(Content.class);
-        assertNotNull(contentMap);
-        assertEquals(6, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap).hasSize(6);
         for (ContentInfo cinfo : Arrays.asList(cinfo1, cinfo2, cinfo3, cinfo4, cinfo5, cinfo6)) {
-            assertThat(contentMap, hasKey(cinfo.getId()));
-            assertNotNull(contentMap.get(cinfo.getId()));
-            assertEquals(cinfo.getId(), contentMap.get(cinfo.getId()).getId());
+            assertThat(contentMap).containsKey(cinfo.getId());
+            assertThat(contentMap.get(cinfo.getId())).isNotNull();
+            assertThat(contentMap.get(cinfo.getId()).getId()).isEqualTo(cinfo.getId());
         }
     }
 
@@ -1078,7 +1091,7 @@ public class RefreshWorkerTest {
 
     // TODO: This test also needs fixing inline with the above test
     @Test
-    public void testExecuteMergesExistingAndImportedEntities() {
+    void executeMergesExistingAndImportedEntities() {
         Owner owner = new Owner();
 
         ContentInfo cinfo1 = this.mockContentInfo("cid-1", "content-1");
@@ -1121,33 +1134,33 @@ public class RefreshWorkerTest {
 
         RefreshResult result = worker.execute(owner);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         // See note above as to why this is empty in this test
-        assertNotNull(result.getEntities(Pool.class));
-        assertEquals(0, result.getEntities(Pool.class).size());
+        assertThat(result.getEntities(Pool.class)).isNotNull();
+        assertThat(result.getEntities(Pool.class)).hasSize(0);
 
         Map<String, Product> productMap = result.getEntities(Product.class);
-        assertNotNull(productMap);
-        assertEquals(4, productMap.size());
+        assertThat(productMap).isNotNull();
+        assertThat(productMap).hasSize(4);
         for (ProductInfo pinfo : Arrays.asList(product1, product2, product3, pinfo1, pinfo2, pinfo3)) {
-            assertThat(productMap, hasKey(pinfo.getId()));
-            assertNotNull(productMap.get(pinfo.getId()));
-            assertEquals(pinfo.getName(), productMap.get(pinfo.getId()).getName());
+            assertThat(productMap).containsKey(pinfo.getId());
+            assertThat(productMap.get(pinfo.getId())).isNotNull();
+            assertThat(productMap.get(pinfo.getId()).getName()).isEqualTo(pinfo.getName());
         }
 
         Map<String, Content> contentMap = result.getEntities(Content.class);
-        assertNotNull(contentMap);
-        assertEquals(3, contentMap.size());
+        assertThat(contentMap).isNotNull();
+        assertThat(contentMap).hasSize(3);
         for (ContentInfo cinfo : Arrays.asList(content1, content2, cinfo1, cinfo2, cinfo3)) {
-            assertThat(contentMap, hasKey(cinfo.getId()));
-            assertNotNull(contentMap.get(cinfo.getId()));
-            assertEquals(cinfo.getName(), contentMap.get(cinfo.getId()).getName());
+            assertThat(contentMap).containsKey(cinfo.getId());
+            assertThat(contentMap.get(cinfo.getId())).isNotNull();
+            assertThat(contentMap.get(cinfo.getId()).getName()).isEqualTo(cinfo.getName());
         }
     }
 
     @Test
-    public void testExecuteAlwaysReturnsRefreshResult() {
+    void executeAlwaysReturnsRefreshResult() {
         Owner owner = new Owner();
 
         this.mockProductLookup(List.of());
@@ -1158,17 +1171,17 @@ public class RefreshWorkerTest {
         // Even with no data, we should still get an empty result set
         RefreshResult result = worker.execute(owner);
 
-        assertNotNull(result);
-        assertNotNull(result.getEntities(Pool.class));
-        assertEquals(0, result.getEntities(Pool.class).size());
-        assertNotNull(result.getEntities(Product.class));
-        assertEquals(0, result.getEntities(Product.class).size());
-        assertNotNull(result.getEntities(Content.class));
-        assertEquals(0, result.getEntities(Content.class).size());
+        assertThat(result).isNotNull();
+        assertThat(result.getEntities(Pool.class)).isNotNull();
+        assertThat(result.getEntities(Pool.class)).hasSize(0);
+        assertThat(result.getEntities(Product.class)).isNotNull();
+        assertThat(result.getEntities(Product.class)).hasSize(0);
+        assertThat(result.getEntities(Content.class)).isNotNull();
+        assertThat(result.getEntities(Content.class)).hasSize(0);
     }
 
     @Test
-    public void testExecuteWithConstraintViolation() {
+    void executeWithConstraintViolation() {
         Owner owner = new Owner();
 
         ProductContentInfo pcinfo1 = this.mockProductContentInfo("cid-1", "content-1");
@@ -1192,11 +1205,11 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
         worker.addSubscriptions(sinfo);
 
-        assertThrows(ConstraintViolationException.class, () -> worker.execute(owner));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> worker.execute(owner));
     }
 
     @Test
-    public void testExecuteWithDatabaseDeadlock() {
+    void executeWithDatabaseDeadlock() {
         Owner owner = new Owner();
 
         ProductContentInfo pcinfo1 = this.mockProductContentInfo("cid-1", "content-1");
@@ -1220,7 +1233,7 @@ public class RefreshWorkerTest {
         RefreshWorker worker = this.buildRefreshWorker();
         worker.addSubscriptions(sinfo);
 
-        assertThrows(LockAcquisitionException.class, () -> worker.execute(owner));
+        assertThatExceptionOfType(LockAcquisitionException.class).isThrownBy(() -> worker.execute(owner));
     }
 
 }

@@ -16,7 +16,6 @@
 package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.model.Content;
 import org.candlepin.model.Owner;
@@ -42,18 +41,18 @@ import java.util.List;
 import java.util.zip.InflaterOutputStream;
 
 
-public class EntitlementPayloadGeneratorTest {
+class EntitlementPayloadGeneratorTest {
 
     private EntitlementPayloadGenerator generator;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ObjectMapper mapper = ObjectMapperFactory.getX509V3ExtensionUtilObjectMapper();
         this.generator = new EntitlementPayloadGenerator(mapper);
     }
 
     @Test
-    public void testPrepareV3EntitlementData() {
+    void prepareV3EntitlementData() {
         Content content = createContent();
         Product product = createProduct().addContent(content, true);
         product.setAttribute(Product.Attributes.WARNING_PERIOD, "20");
@@ -83,7 +82,7 @@ public class EntitlementPayloadGeneratorTest {
     }
 
     @Test
-    public void testPrepareV3EntitlementDataForDefaults() {
+    void prepareV3EntitlementDataForDefaults() {
         Content content = createContent();
         Product product = createProduct().addContent(content, true);
         product.setAttribute(Product.Attributes.WARNING_PERIOD, "0");
@@ -106,7 +105,7 @@ public class EntitlementPayloadGeneratorTest {
     }
 
     @Test
-    public void testPrepareV3EntitlementDataForBooleans() {
+    void prepareV3EntitlementDataForBooleans() {
         Content content = createContent();
         Product product = createProduct().addContent(content, true);
         product.setAttribute(Product.Attributes.MANAGEMENT_ENABLED, "1");
@@ -123,7 +122,7 @@ public class EntitlementPayloadGeneratorTest {
     }
 
     @Test
-    public void subscriptionWithSysPurposeAttributes() {
+    void subscriptionWithSysPurposeAttributes() {
         Content content = createContent();
         Product product = createProduct().addContent(content, true);
         product.setAttribute(Product.Attributes.MANAGEMENT_ENABLED, "1");
@@ -144,11 +143,11 @@ public class EntitlementPayloadGeneratorTest {
 
         EntitlementBody result = Util.fromJson(processPayload(payload), EntitlementBody.class);
         TinySubscription subscription = result.getSubscription();
-        assertEquals("my_usage", subscription.getUsage());
+        assertThat(subscription.getUsage()).isEqualTo("my_usage");
 
         Service service = subscription.getService();
-        assertEquals("my_support_level", service.getLevel());
-        assertEquals("my_support_type", service.getType());
+        assertThat(service.getLevel()).isEqualTo("my_support_level");
+        assertThat(service.getType()).isEqualTo("my_support_type");
 
         assertThat(subscription.getRoles())
             .containsExactlyInAnyOrder(

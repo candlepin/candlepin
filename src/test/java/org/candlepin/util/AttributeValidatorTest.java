@@ -14,8 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -34,7 +34,7 @@ import java.util.Locale;
 import jakarta.inject.Provider;
 
 
-public class AttributeValidatorTest {
+class AttributeValidatorTest {
 
     private static final I18n I18N = I18nFactory.getI18n(AttributeValidatorTest.class, Locale.US,
         I18nFactory.FALLBACK);
@@ -43,31 +43,31 @@ public class AttributeValidatorTest {
     private DevConfig config;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"true", "false", "1", "0", "-1", "string value"})
-    public void testLongAttributeKeyFailure(String value) {
+    @ValueSource(strings = { "true", "false", "1", "0", "-1", "string value" })
+    void longAttributeKeyFailure(String value) {
         StringBuilder builder = new StringBuilder(AttributeValidator.ATTRIBUTE_MAX_LENGTH + 2);
         for (int i = 0; i < AttributeValidator.ATTRIBUTE_MAX_LENGTH + 1; ++i) {
             builder.append(i % 10);
         }
 
         AttributeValidator validator = new AttributeValidator(this.config, I18N_PROVIDER);
-        assertThrows(PropertyValidationException.class, () -> validator.validate(builder.toString(), value));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> validator.validate(builder.toString(), value));
     }
 
     @Test
-    public void testLongAttributeValueFailure() {
+    void longAttributeValueFailure() {
         StringBuilder builder = new StringBuilder(AttributeValidator.ATTRIBUTE_MAX_LENGTH + 2);
         for (int i = 0; i < AttributeValidator.ATTRIBUTE_MAX_LENGTH + 1; ++i) {
             builder.append(i % 10);
         }
 
         AttributeValidator validator = new AttributeValidator(this.config, I18N_PROVIDER);
-        assertThrows(PropertyValidationException.class, () -> validator.validate("key", builder.toString()));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> validator.validate("key", builder.toString()));
     }
 
     @ParameterizedTest
@@ -172,8 +172,8 @@ public class AttributeValidatorTest {
         "boolattrib, 9223372036854775807, false",
         "boolattrib, -9223372036854775808, false",
         "boolattrib, 3.14, false",
-        "boolattrib, -2.72, false"})
-    public void testFactValidation(String key, String value, boolean shouldValidate) {
+        "boolattrib, -2.72, false" })
+    void factValidation(String key, String value, boolean shouldValidate) {
         this.config.setProperty(ConfigProperties.INTEGER_ATTRIBUTES, "intattrib");
         this.config.setProperty(ConfigProperties.NON_NEG_INTEGER_ATTRIBUTES, "nnintattrib");
         this.config.setProperty(ConfigProperties.LONG_ATTRIBUTES, "longattrib");
@@ -192,7 +192,7 @@ public class AttributeValidatorTest {
             result = false;
         }
 
-        assertEquals(shouldValidate, result);
+        assertThat(result).isEqualTo(shouldValidate);
     }
 
 }

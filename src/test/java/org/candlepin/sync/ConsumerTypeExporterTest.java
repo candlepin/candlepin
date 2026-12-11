@@ -14,7 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.config.DevConfig;
@@ -35,13 +35,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Map;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ConsumerTypeExporterTest {
+class ConsumerTypeExporterTest {
 
     @Mock
     private ConsumerTypeCurator mockConsumerTypeCurator;
@@ -52,7 +51,7 @@ public class ConsumerTypeExporterTest {
     private ModelTranslator translator;
 
     @Test
-    public void testConsumerTypeExport() throws IOException {
+    void consumerTypeExport() throws Exception {
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "false"));
 
@@ -68,7 +67,7 @@ public class ConsumerTypeExporterTest {
         consumerType.export(mapper, writer, type);
 
         String json = "{\"id\":null,\"label\":\"TESTTYPE\",\"manifest\":false}";
-        assertTrue(TestUtil.isJsonEqual(json, writer.toString()));
+        assertThat(TestUtil.isJsonEqual(json, writer.toString())).isTrue();
     }
 
 }

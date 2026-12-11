@@ -15,7 +15,7 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.test.TestUtil;
 
@@ -23,19 +23,18 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-public class ContentAccessPayloadTest {
+class ContentAccessPayloadTest {
 
     @Test
-    public void testSetIdWithNullValue() {
+    void setIdWithNullValue() {
         ContentAccessPayload payload = new ContentAccessPayload();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            payload.setId(null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            payload.setId(null));
     }
 
     @Test
-    public void testSetId() {
+    void setId() {
         ContentAccessPayload payload = new ContentAccessPayload();
         String expectedId = TestUtil.randomString("id-");
 
@@ -47,26 +46,24 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testSetOwnerWithNullValue() {
+    void setOwnerWithNullValue() {
         ContentAccessPayload payload = new ContentAccessPayload();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            payload.setOwner(null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            payload.setOwner(null));
     }
 
     @Test
-    public void testSetOwnerWithNullOwnerId() {
+    void setOwnerWithNullOwnerId() {
         Owner owner = new Owner();
         ContentAccessPayload payload = new ContentAccessPayload();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            payload.setOwner(owner);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            payload.setOwner(owner));
     }
 
     @Test
-    public void testSetOwner() {
+    void setOwner() {
         String expectedOwnerId = TestUtil.randomString("id-");
         Owner owner = new Owner()
             .setId(expectedOwnerId);
@@ -80,15 +77,14 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testSetOwnerIdWithNullValue() {
-        assertThrows(IllegalArgumentException.class, () -> {
+    void setOwnerIdWithNullValue() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             new ContentAccessPayload()
-                .setOwnerId(null);
-        });
+                .setOwnerId(null));
     }
 
     @Test
-    public void testSetOwnerId() {
+    void setOwnerId() {
         String expectedOwnerId = TestUtil.randomString("id-");
 
         ContentAccessPayload payload = new ContentAccessPayload()
@@ -100,16 +96,15 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testSetPayloadKeyWithNullValue() {
+    void setPayloadKeyWithNullValue() {
         ContentAccessPayload payload = new ContentAccessPayload();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            payload.setPayloadKey(null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            payload.setPayloadKey(null));
     }
 
     @Test
-    public void testSetPayloadKey() {
+    void setPayloadKey() {
         String expectedPayloadKey = TestUtil.randomString("key-");
 
         ContentAccessPayload payload = new ContentAccessPayload()
@@ -121,16 +116,15 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testSetPayloadWithNullValue() {
+    void setPayloadWithNullValue() {
         ContentAccessPayload payload = new ContentAccessPayload();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            payload.setPayload(null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            payload.setPayload(null));
     }
 
     @Test
-    public void testSetPayload() {
+    void setPayload() {
         String expectedPayload = TestUtil.randomString("payload-");
 
         ContentAccessPayload payload = new ContentAccessPayload()
@@ -142,16 +136,15 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testSetTimestampWithNullValue() {
+    void setTimestampWithNullValue() {
         ContentAccessPayload payload = new ContentAccessPayload();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            payload.setTimestamp(null);
-        });
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            payload.setTimestamp(null));
     }
 
     @Test
-    public void testSetTimestamp() {
+    void setTimestamp() {
         Date expected = new Date();
 
         ContentAccessPayload payload = new ContentAccessPayload()
@@ -163,7 +156,7 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testToString() {
+    void testToString() {
         ContentAccessPayload payload = new ContentAccessPayload()
             .setOwnerId(TestUtil.randomString("owner-id-"))
             .setPayloadKey(TestUtil.randomString("payload-key-"))
@@ -174,7 +167,7 @@ public class ContentAccessPayloadTest {
     }
 
     @Test
-    public void testToStringWithNullTimestamp() {
+    void toStringWithNullTimestamp() {
         ContentAccessPayload payload = new ContentAccessPayload()
             .setOwnerId(TestUtil.randomString("owner-id-"))
             .setPayloadKey(TestUtil.randomString("payload-key-"));

@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import org.candlepin.model.UpstreamConsumer;
 /**
  * Test suite for the UpstreamConsumerTranslator class
  */
-public class UpstreamConsumerTranslatorTest extends
+class UpstreamConsumerTranslatorTest extends
     AbstractTranslatorTest<UpstreamConsumer, UpstreamConsumerDTO, UpstreamConsumerTranslator> {
 
     protected UpstreamConsumerTranslator translator = new UpstreamConsumerTranslator();
@@ -78,13 +77,13 @@ public class UpstreamConsumerTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getApiUrl(), dest.getApiUrl());
-            assertEquals(source.getCdnUrl(), dest.getCdnUrl());
-            assertEquals(source.getWebUrl(), dest.getWebUrl());
-            assertEquals(source.getOwnerId(), dest.getOwnerId());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getApiUrl()).isEqualTo(source.getApiUrl());
+            assertThat(dest.getCdnUrl()).isEqualTo(source.getCdnUrl());
+            assertThat(dest.getWebUrl()).isEqualTo(source.getWebUrl());
+            assertThat(dest.getOwnerId()).isEqualTo(source.getOwnerId());
 
             if (childrenGenerated) {
                 this.certificateTranslatorTest
@@ -94,12 +93,12 @@ public class UpstreamConsumerTranslatorTest extends
                     .verifyOutput(source.getType(), dest.getType(), true);
             }
             else {
-                assertNull(dest.getType());
-                assertNull(dest.getIdCert());
+                assertThat(dest.getType()).isNull();
+                assertThat(dest.getIdCert()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

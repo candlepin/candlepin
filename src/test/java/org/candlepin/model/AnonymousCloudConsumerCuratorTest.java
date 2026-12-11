@@ -16,10 +16,8 @@ package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -36,10 +34,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
+class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void testCreate() throws Exception {
+    void create() throws Exception {
         String expectedProductId = "productId";
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
@@ -65,7 +63,7 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testGetByUuidWithInvalidUuid(String uuid) {
+    void getByUuidWithInvalidUuid(String uuid) {
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
             .setCloudInstanceId("instanceId")
@@ -77,11 +75,11 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
 
         AnonymousCloudConsumer actual = this.anonymousCloudConsumerCurator.getByUuid(uuid);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetByUuidWithNonExistingUuid() {
+    void getByUuidWithNonExistingUuid() {
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
             .setCloudInstanceId("instanceId")
@@ -92,11 +90,11 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
 
         AnonymousCloudConsumer actual = this.anonymousCloudConsumerCurator.getByUuid(Util.generateUUID());
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetByUuidWithExistingUuid() {
+    void getByUuidWithExistingUuid() {
         String expectedProductId = "productId";
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
@@ -120,25 +118,23 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetByUuidsWithNullUuids() {
+    void getByUuidsWithNullUuids() {
         List<AnonymousCloudConsumer> actual = this.anonymousCloudConsumerCurator.getByUuids(null);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetByUuidsWithEmptyUuids() {
+    void getByUuidsWithEmptyUuids() {
         List<AnonymousCloudConsumer> actual = this.anonymousCloudConsumerCurator.getByUuids(List.of());
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetByUuidsWithExistingAnonymousCloudConsumer() {
+    void getByUuidsWithExistingAnonymousCloudConsumer() {
         String expectedProductId = "productId";
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
@@ -176,7 +172,7 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
     @ValueSource(strings = { "  " })
-    public void testGetByCloudInstanceIdWithInvalidInstanceId(String instanceId) {
+    void getByCloudInstanceIdWithInvalidInstanceId(String instanceId) {
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
             .setCloudInstanceId("instanceId")
@@ -189,11 +185,11 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
         AnonymousCloudConsumer actual = this.anonymousCloudConsumerCurator
             .getByCloudInstanceId(instanceId);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetByCloudInstanceIdWithExistingInstanceId() {
+    void getByCloudInstanceIdWithExistingInstanceId() {
         String expectedProductId = "productId";
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
@@ -218,7 +214,7 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetByCloudInstanceIdWithNonExistingInstanceId() {
+    void getByCloudInstanceIdWithNonExistingInstanceId() {
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
             .setCloudInstanceId("instanceId")
@@ -230,11 +226,11 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
         AnonymousCloudConsumer actual = this.anonymousCloudConsumerCurator
             .getByCloudInstanceId(Util.generateUUID());
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetByAccountIdWithExistingAnonymousCloudConsumer() {
+    void getByAccountIdWithExistingAnonymousCloudConsumer() {
         String otherProductId = "other-product-Id";
         AnonymousCloudConsumer expected = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccountId")
@@ -274,7 +270,7 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void unlinksAnonymousContentAccessCerts() {
+    void unlinksAnonymousContentAccessCerts() {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer()
             .setCloudAccountId("cloudAccount1")
             .setCloudInstanceId("cloudInstance1")
@@ -301,28 +297,27 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
         this.anonymousCloudConsumerCurator.flush();
         this.anonymousCloudConsumerCurator.clear();
 
-        assertEquals(2, unlinkedConsumers);
+        assertThat(unlinkedConsumers).isEqualTo(2);
         for (AnonymousCloudConsumer c : this.anonymousCloudConsumerCurator.listAll()) {
-            assertNull(c.getContentAccessCert());
+            assertThat(c.getContentAccessCert()).isNull();
         }
     }
 
     @Test
-    public void noAnonymousContentAccessCertsToUnlink() {
-        assertEquals(0, anonymousCloudConsumerCurator.unlinkAnonymousCertificates(null));
-        assertEquals(0, anonymousCloudConsumerCurator.unlinkAnonymousCertificates(List.of()));
-        assertEquals(0, anonymousCloudConsumerCurator.unlinkAnonymousCertificates(List.of("UnknownId")));
+    void noAnonymousContentAccessCertsToUnlink() {
+        assertThat(anonymousCloudConsumerCurator.unlinkAnonymousCertificates(null)).isZero();
+        assertThat(anonymousCloudConsumerCurator.unlinkAnonymousCertificates(List.of())).isZero();
+        assertThat(anonymousCloudConsumerCurator.unlinkAnonymousCertificates(List.of("UnknownId"))).isZero();
     }
 
     @Test
-    public void testGetInactiveAnonymousCloudConsumerIdsWithNullRetentionDate() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            this.anonymousCloudConsumerCurator.getInactiveAnonymousCloudConsumerIds(null);
-        });
+    void getInactiveAnonymousCloudConsumerIdsWithNullRetentionDate() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
+            this.anonymousCloudConsumerCurator.getInactiveAnonymousCloudConsumerIds(null));
     }
 
     @Test
-    public void testGetInactiveAnonymousCloudConsumerIds() throws Exception {
+    void getInactiveAnonymousCloudConsumerIds() throws Exception {
         Instant retentionDate = Instant.now().minus(5, ChronoUnit.DAYS);
 
         AnonymousCloudConsumer inactive1 =
@@ -360,21 +355,20 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
             .getInactiveAnonymousCloudConsumerIds(retentionDate);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(inactive1.getId(), inactive2.getId())
             .doesNotContain(active1.getId(), active2.getId(), active3.getId());
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testDeleteAnonymousCloudConsumersWithNullAndEmptyIds(List<String> ids) {
+    void deleteAnonymousCloudConsumersWithNullAndEmptyIds(List<String> ids) {
         int actual = this.anonymousCloudConsumerCurator.deleteAnonymousCloudConsumers(ids);
 
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     @Test
-    public void testDeleteAnonymousCloudConsumers() {
+    void deleteAnonymousCloudConsumers() {
         AnonymousCloudConsumer c1 = new AnonymousCloudConsumer()
             .setCloudAccountId(TestUtil.randomString())
             .setCloudInstanceId(TestUtil.randomString())
@@ -401,16 +395,16 @@ public class AnonymousCloudConsumerCuratorTest extends DatabaseTestFixture {
 
         int deleted = this.anonymousCloudConsumerCurator
             .deleteAnonymousCloudConsumers(List.of(c1.getId(), c2.getId()));
-        assertEquals(2, deleted);
+        assertThat(deleted).isEqualTo(2);
 
         this.anonymousCloudConsumerCurator.flush();
         this.anonymousCloudConsumerCurator.clear();
 
         AnonymousCloudConsumer actual = this.anonymousCloudConsumerCurator.get(c1.getId());
-        assertNull(actual);
+        assertThat(actual).isNull();
 
         actual = this.anonymousCloudConsumerCurator.get(c2.getId());
-        assertNull(actual);
+        assertThat(actual).isNull();
 
         actual = this.anonymousCloudConsumerCurator.get(c3.getId());
         assertThat(actual)

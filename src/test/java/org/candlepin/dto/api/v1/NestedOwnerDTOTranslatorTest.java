@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -26,7 +25,7 @@ import org.candlepin.model.Owner;
 /**
  * Test suite for the NestedOwnerDTOTranslator class.
  */
-public class NestedOwnerDTOTranslatorTest extends
+class NestedOwnerDTOTranslatorTest extends
     AbstractTranslatorTest<NestedOwnerDTO, Owner, NestedOwnerDTOTranslator> {
 
     protected NestedOwnerDTOTranslator translator = new NestedOwnerDTOTranslator();
@@ -64,12 +63,12 @@ public class NestedOwnerDTOTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getDisplayName(), dest.getDisplayName());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getDisplayName()).isEqualTo(source.getDisplayName());
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

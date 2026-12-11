@@ -15,9 +15,7 @@
 package org.candlepin.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.Owner;
 
@@ -27,15 +25,15 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
-public class CloudConsumerPrincipalTest {
+class CloudConsumerPrincipalTest {
 
     @Test
-    public void principalShouldFailWithNullOwner() {
-        assertThrows(NullPointerException.class, () -> new CloudConsumerPrincipal(null));
+    void principalShouldFailWithNullOwner() {
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new CloudConsumerPrincipal(null));
     }
 
     @Test
-    public void principalShouldHaveNoPermissions() {
+    void principalShouldHaveNoPermissions() {
         Owner owner = createOwner();
 
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner);
@@ -47,7 +45,7 @@ public class CloudConsumerPrincipalTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "username" })
-    public void testGetUsername(String expectedUsername) {
+    void getUsername(String expectedUsername) {
         Owner owner = createOwner();
 
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner, expectedUsername);
@@ -57,7 +55,7 @@ public class CloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testGetType() {
+    void getType() {
         Owner owner = createOwner();
 
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner);
@@ -67,16 +65,16 @@ public class CloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testHasFullAccess() {
+    void hasFullAccess() {
         Owner owner = createOwner();
 
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner);
 
-        assertFalse(principal.hasFullAccess());
+        assertThat(principal.hasFullAccess()).isFalse();
     }
 
     @Test
-    public void testGetName() {
+    void getName() {
         Owner owner = createOwner();
 
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner);
@@ -86,12 +84,12 @@ public class CloudConsumerPrincipalTest {
     }
 
     @Test
-    public void testEqualsWithSelf() {
+    void equalsWithSelf() {
         Owner owner = createOwner();
 
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner);
 
-        assertEquals(principal, principal);
+        assertThat(principal).isEqualTo(principal);
     }
 
     private Owner createOwner() {

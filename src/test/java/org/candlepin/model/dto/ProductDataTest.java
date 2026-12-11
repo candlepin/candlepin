@@ -14,14 +14,8 @@
  */
 package org.candlepin.model.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.jackson.DynamicPropertyFilter;
 import org.candlepin.model.Branding;
@@ -69,7 +63,7 @@ public class ProductDataTest {
     private ObjectMapper mapper;
 
     @BeforeEach
-    public void createObjects() {
+    void createObjects() {
         SimpleFilterProvider filterProvider = new SimpleFilterProvider();
         filterProvider.setDefaultFilter(new DynamicPropertyFilter());
 
@@ -91,78 +85,78 @@ public class ProductDataTest {
     }
 
     @Test
-    public void testGetSetUuid() {
+    void getSetUuid() {
         ProductData dto = new ProductData();
         String input = "test_value";
 
         String output = dto.getUuid();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setUuid(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getUuid();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetId() {
+    void getSetId() {
         ProductData dto = new ProductData();
         String input = "test_value";
 
         String output = dto.getId();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setId(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getId();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @ParameterizedTest
     @MethodSource("getBadStringValues")
-    public void testGetSetIdBadValues(String input) {
+    void getSetIdBadValues(String input) {
         ProductData dto = new ProductData();
 
         String output = dto.getId();
-        assertNull(output);
+        assertThat(output).isNull();
 
-        assertThrows(IllegalArgumentException.class, () -> dto.setId(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.setId(input));
     }
 
     @Test
-    public void testGetSetName() {
+    void getSetName() {
         ProductData dto = new ProductData();
         String input = "test_value";
 
         String output = dto.getName();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setName(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getName();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetMultiplier() {
+    void getSetMultiplier() {
         ProductData dto = new ProductData();
         Long input = 1234L;
 
         Long output = dto.getMultiplier();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setMultiplier(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getMultiplier();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     @Test
-    public void testGetSetAttributes() {
+    void getSetAttributes() {
         ProductData dto = new ProductData();
 
         Map<String, String> input = new HashMap<>();
@@ -179,32 +173,32 @@ public class ProductDataTest {
         input2.put("a3", "v3");
 
         Map<String, String> output = dto.getAttributes();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setAttributes(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getAttributes();
-        assertEquals(input, output);
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(input);
 
         // Second pass to ensure setAttributes is actually clearing existing attributes before
         // adding new ones
         output2 = dto.setAttributes(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getAttributes();
-        assertEquals(input, output);
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(input);
 
         // Third pass to ensure setting duplicates doesn't allow the dupes to be retained
         output2 = dto.setAttributes(input2);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getAttributes();
-        assertEquals(input, output);
+        assertThat(output).containsExactlyInAnyOrderEntriesOf(input);
     }
 
     @Test
-    public void testgetAttributeValue() {
+    void testgetAttributeValue() {
         ProductData dto = new ProductData();
         Map<String, String> input = new HashMap<>();
         input.put("a1", "v1");
@@ -212,21 +206,21 @@ public class ProductDataTest {
         input.put("a3", "v3");
 
         String output = dto.getAttributeValue("a1");
-        assertNull(output);
+        assertThat(output).isNull();
 
         dto.setAttributes(input);
         output = dto.getAttributeValue("a1");
-        assertEquals("v1", output);
+        assertThat(output).isEqualTo("v1");
 
         output = dto.getAttributeValue("a3");
-        assertEquals("v3", output);
+        assertThat(output).isEqualTo("v3");
 
         output = dto.getAttributeValue("a4");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testHasAttribute() {
+    void hasAttribute() {
         ProductData dto = new ProductData();
         Map<String, String> input = new HashMap<>();
         input.put("a1", "v1");
@@ -234,21 +228,21 @@ public class ProductDataTest {
         input.put("a3", "v3");
 
         boolean output = dto.hasAttribute("a1");
-        assertFalse(output);
+        assertThat(output).isFalse();
 
         dto.setAttributes(input);
         output = dto.hasAttribute("a1");
-        assertTrue(output);
+        assertThat(output).isTrue();
 
         output = dto.hasAttribute("a3");
-        assertTrue(output);
+        assertThat(output).isTrue();
 
         output = dto.hasAttribute("a4");
-        assertFalse(output);
+        assertThat(output).isFalse();
     }
 
     @Test
-    public void testSetAttributeByValue() {
+    void setAttributeByValue() {
         ProductData dto = new ProductData();
         Map<String, String> input1 = new HashMap<>();
         input1.put("a1", "v1");
@@ -262,31 +256,31 @@ public class ProductDataTest {
         input3.put("a2", "v2");
         input3.put("a3", "v3");
 
-        assertNull(dto.getAttributes());
+        assertThat(dto.getAttributes()).isNull();
 
         ProductData output = dto.setAttribute("a1", "v1");
         Map<String, String> output2 = dto.getAttributes();
-        assertSame(output, dto);
-        assertEquals(output2, input1);
+        assertThat(dto).isSameAs(output);
+        assertThat(input1).containsExactlyInAnyOrderEntriesOf(output2);
 
         output = dto.setAttribute("a1", "v1");
         output2 = dto.getAttributes();
-        assertSame(output, dto);
-        assertEquals(output2, input1);
+        assertThat(dto).isSameAs(output);
+        assertThat(input1).containsExactlyInAnyOrderEntriesOf(output2);
 
         output = dto.setAttribute("a2", "v2");
         output2 = dto.getAttributes();
-        assertSame(output, dto);
-        assertEquals(output2, input2);
+        assertThat(dto).isSameAs(output);
+        assertThat(input2).containsExactlyInAnyOrderEntriesOf(output2);
 
         output = dto.setAttribute("a3", "v3");
         output2 = dto.getAttributes();
-        assertSame(output, dto);
-        assertEquals(output2, input3);
+        assertThat(dto).isSameAs(output);
+        assertThat(input3).containsExactlyInAnyOrderEntriesOf(output2);
     }
 
     @Test
-    public void testRemoveAttribute() {
+    void removeAttribute() {
         ProductData dto = new ProductData();
         Map<String, String> input = new HashMap<>();
         input.put("a1", "v1");
@@ -295,33 +289,33 @@ public class ProductDataTest {
         Map<String, String> input2 = new HashMap<>();
         input2.put("a2", "v2");
 
-        assertNull(dto.getAttributes());
-        assertFalse(dto.removeAttribute("a1"));
-        assertFalse(dto.removeAttribute("a2"));
-        assertFalse(dto.removeAttribute("a3"));
+        assertThat(dto.getAttributes()).isNull();
+        assertThat(dto.removeAttribute("a1")).isFalse();
+        assertThat(dto.removeAttribute("a2")).isFalse();
+        assertThat(dto.removeAttribute("a3")).isFalse();
 
         dto.setAttributes(input);
-        assertEquals(input, dto.getAttributes());
+        assertThat(dto.getAttributes()).containsExactlyInAnyOrderEntriesOf(input);
 
         boolean output = dto.removeAttribute("a1");
         Map<String, String> output2 = dto.getAttributes();
-        assertTrue(output);
-        assertEquals(input2, output2);
+        assertThat(output).isTrue();
+        assertThat(output2).containsExactlyInAnyOrderEntriesOf(input2);
 
         output = dto.removeAttribute("a1");
         output2 = dto.getAttributes();
-        assertFalse(output);
-        assertEquals(input2, output2);
+        assertThat(output).isFalse();
+        assertThat(output2).containsExactlyInAnyOrderEntriesOf(input2);
 
         // Note that the collection should not be nulled by removing the final element
         output = dto.removeAttribute("a2");
         output2 = dto.getAttributes();
-        assertTrue(output);
-        assertEquals(new HashMap<String, String>(), output2);
+        assertThat(output).isTrue();
+        assertThat(output2).containsExactlyInAnyOrderEntriesOf(new HashMap<String, String>());
     }
 
     @Test
-    public void testGetSetProductContent() {
+    void getSetProductContent() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -343,32 +337,32 @@ public class ProductDataTest {
             new ProductContentData(content[2], true));
 
         Collection<ProductContentData> output = dto.getProductContent();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setProductContent(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getProductContent();
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
 
         // Second pass to ensure setProductContent is actually clearing existing content before
         // adding new ones
         output2 = dto.setProductContent(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getProductContent();
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
 
         // Third pass to ensure setting duplicates doesn't allow the dupes to be retained
         output2 = dto.setProductContent(input2);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getProductContent();
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
     }
 
     @Test
-    public void testGetProductContent() {
+    void getProductContent() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -381,21 +375,21 @@ public class ProductDataTest {
         ProductContentData pcdata3 = new ProductContentData(content[2], true);
 
         ProductContentData output = dto.getProductContent("c1");
-        assertNull(output);
+        assertThat(output).isNull();
 
         dto.setProductContent(Arrays.asList(pcdata1, pcdata2, pcdata3));
         output = dto.getProductContent("c1");
-        assertEquals(pcdata1, output);
+        assertThat(output).isEqualTo(pcdata1);
 
         output = dto.getProductContent("c3");
-        assertEquals(pcdata3, output);
+        assertThat(output).isEqualTo(pcdata3);
 
         output = dto.getProductContent("c4");
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testHasContent() {
+    void hasContent() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -409,21 +403,21 @@ public class ProductDataTest {
             new ProductContentData(content[2], true));
 
         boolean output = dto.hasContent("c1");
-        assertFalse(output);
+        assertThat(output).isFalse();
 
         dto.setProductContent(input);
         output = dto.hasContent("c1");
-        assertTrue(output);
+        assertThat(output).isTrue();
 
         output = dto.hasContent("c3");
-        assertTrue(output);
+        assertThat(output).isTrue();
 
         output = dto.hasContent("c4");
-        assertFalse(output);
+        assertThat(output).isFalse();
     }
 
     @Test
-    public void testAddProductContentByDTO() {
+    void addProductContentByDTO() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -434,31 +428,31 @@ public class ProductDataTest {
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
         ProductContentData pcdata3 = new ProductContentData(content[1], true);
 
-        assertNull(dto.getProductContent());
+        assertThat(dto.getProductContent()).isNull();
 
         boolean output = dto.addProductContent(pcdata1);
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addProductContent(pcdata1);
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addProductContent(pcdata2);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2)).isTrue();
 
         output = dto.addProductContent(pcdata3);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2)).isTrue();
     }
 
     @Test
-    public void testAddProductContentByEntity() {
+    void addProductContentByEntity() {
         ProductData dto = new ProductData();
         Content[] contentEntities = new Content[] {
             buildContent("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -478,31 +472,31 @@ public class ProductDataTest {
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
         ProductContentData pcdata3 = new ProductContentData(content[1], true);
 
-        assertNull(dto.getProductContent());
+        assertThat(dto.getProductContent()).isNull();
 
         boolean output = dto.addProductContent(pcentity1);
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addProductContent(pcentity1);
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addProductContent(pcentity2);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2)).isTrue();
 
         output = dto.addProductContent(pcentity3);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2)).isTrue();
     }
 
     @Test
-    public void testAddContentByDTO() {
+    void addContentByDTO() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -513,31 +507,31 @@ public class ProductDataTest {
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
         ProductContentData pcdata3 = new ProductContentData(content[1], true);
 
-        assertNull(dto.getProductContent());
+        assertThat(dto.getProductContent()).isNull();
 
         boolean output = dto.addContent(pcdata1.getContent(), pcdata1.isEnabled());
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addContent(pcdata1.getContent(), pcdata1.isEnabled());
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addContent(pcdata2.getContent(), pcdata2.isEnabled());
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2)).isTrue();
 
         output = dto.addContent(pcdata3.getContent(), pcdata3.isEnabled());
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2)).isTrue();
     }
 
     @Test
-    public void testAddContentByEntity() {
+    void addContentByEntity() {
         ProductData dto = new ProductData();
         Content[] contentEntities = new Content[] {
             buildContent("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -557,31 +551,31 @@ public class ProductDataTest {
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
         ProductContentData pcdata3 = new ProductContentData(content[1], true);
 
-        assertNull(dto.getProductContent());
+        assertThat(dto.getProductContent()).isNull();
 
         boolean output = dto.addContent(pcentity1.getContent(), pcentity1.isEnabled());
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addContent(pcentity1.getContent(), pcentity1.isEnabled());
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1), output2)).isTrue();
 
         output = dto.addContent(pcentity2.getContent(), pcentity2.isEnabled());
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata2), output2)).isTrue();
 
         output = dto.addContent(pcentity3.getContent(), pcentity3.isEnabled());
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata1, pcdata3), output2)).isTrue();
     }
 
     @Test
-    public void testRemoveContentById() {
+    void removeContentById() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -591,31 +585,31 @@ public class ProductDataTest {
         ProductContentData pcdata1 = new ProductContentData(content[0], true);
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
 
-        assertNull(dto.getProductContent());
-        assertFalse(dto.removeContent(content[0].getId()));
-        assertFalse(dto.removeContent(content[1].getId()));
+        assertThat(dto.getProductContent()).isNull();
+        assertThat(dto.removeContent(content[0].getId())).isFalse();
+        assertThat(dto.removeContent(content[1].getId())).isFalse();
 
         dto.setProductContent(Arrays.asList(pcdata1, pcdata2));
 
         boolean output = dto.removeContent(content[0].getId());
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         output = dto.removeContent(content[0].getId());
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         // Note that the collection should not be nulled by removing the final element
         output = dto.removeContent(content[1].getId());
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2)).isTrue();
     }
 
     @Test
-    public void testRemoveContentByDTO() {
+    void removeContentByDTO() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -626,33 +620,33 @@ public class ProductDataTest {
         ProductContentData pcdata1 = new ProductContentData(content[0], true);
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
 
-        assertNull(dto.getProductContent());
-        assertFalse(dto.removeContent(content[0]));
-        assertFalse(dto.removeContent(content[1]));
-        assertFalse(dto.removeContent(content[2]));
+        assertThat(dto.getProductContent()).isNull();
+        assertThat(dto.removeContent(content[0])).isFalse();
+        assertThat(dto.removeContent(content[1])).isFalse();
+        assertThat(dto.removeContent(content[2])).isFalse();
 
         dto.setProductContent(Arrays.asList(pcdata1, pcdata2));
 
         boolean output = dto.removeContent(content[0]);
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         output = dto.removeContent(content[0]);
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         // This should work because we remove by content ID, not by exact element match
         // Note that the collection should not be nulled by removing the final element
         output = dto.removeContent(content[2]);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2)).isTrue();
     }
 
     @Test
-    public void testRemoveContentByEntity() {
+    void removeContentByEntity() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -668,33 +662,33 @@ public class ProductDataTest {
             buildContent("c2", "content-3", "test_type", "test_label-3", "test_vendor-3"),
         };
 
-        assertNull(dto.getProductContent());
-        assertFalse(dto.removeContent(contentEntities[0]));
-        assertFalse(dto.removeContent(contentEntities[1]));
-        assertFalse(dto.removeContent(contentEntities[2]));
+        assertThat(dto.getProductContent()).isNull();
+        assertThat(dto.removeContent(contentEntities[0])).isFalse();
+        assertThat(dto.removeContent(contentEntities[1])).isFalse();
+        assertThat(dto.removeContent(contentEntities[2])).isFalse();
 
         dto.setProductContent(Arrays.asList(pcdata1, pcdata2));
 
         boolean output = dto.removeContent(contentEntities[0]);
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         output = dto.removeContent(contentEntities[0]);
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         // This should work because we remove by content ID, not by exact element match
         // Note that the collection should not be nulled by removing the final element
         output = dto.removeContent(contentEntities[2]);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2)).isTrue();
     }
 
     @Test
-    public void testRemoveProductContentByDTO() {
+    void removeProductContentByDTO() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -706,33 +700,33 @@ public class ProductDataTest {
         ProductContentData pcdata2 = new ProductContentData(content[1], false);
         ProductContentData pcdata3 = new ProductContentData(content[2], false);
 
-        assertNull(dto.getProductContent());
-        assertFalse(dto.removeProductContent(pcdata1));
-        assertFalse(dto.removeProductContent(pcdata2));
-        assertFalse(dto.removeProductContent(pcdata3));
+        assertThat(dto.getProductContent()).isNull();
+        assertThat(dto.removeProductContent(pcdata1)).isFalse();
+        assertThat(dto.removeProductContent(pcdata2)).isFalse();
+        assertThat(dto.removeProductContent(pcdata3)).isFalse();
 
         dto.setProductContent(Arrays.asList(pcdata1, pcdata2));
 
         boolean output = dto.removeProductContent(pcdata1);
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         output = dto.removeProductContent(pcdata1);
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         // This should work because we remove by content ID, not by exact element match
         // Note that the collection should not be nulled by removing the final element
         output = dto.removeProductContent(pcdata3);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2)).isTrue();
     }
 
     @Test
-    public void testRemoveProductContentByEntity() {
+    void removeProductContentByEntity() {
         ProductData dto = new ProductData();
         ContentData[] content = new ContentData[] {
             new ContentData("c1", "content-1", "test_type", "test_label-1", "test_vendor-1"),
@@ -752,118 +746,118 @@ public class ProductDataTest {
         ProductContent pcentity2 = new ProductContent(contentEntities[1], false);
         ProductContent pcentity3 = new ProductContent(contentEntities[2], true);
 
-        assertNull(dto.getProductContent());
-        assertFalse(dto.removeProductContent(pcentity1));
-        assertFalse(dto.removeProductContent(pcentity2));
-        assertFalse(dto.removeProductContent(pcentity3));
+        assertThat(dto.getProductContent()).isNull();
+        assertThat(dto.removeProductContent(pcentity1)).isFalse();
+        assertThat(dto.removeProductContent(pcentity2)).isFalse();
+        assertThat(dto.removeProductContent(pcentity3)).isFalse();
 
         dto.setProductContent(Arrays.asList(pcdata1, pcdata2));
 
         boolean output = dto.removeProductContent(pcentity1);
         Collection<ProductContentData> output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         output = dto.removeProductContent(pcentity1);
         output2 = dto.getProductContent();
-        assertFalse(output);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2));
+        assertThat(output).isFalse();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(pcdata2), output2)).isTrue();
 
         // This should work because we remove by content ID, not by exact element match
         // Note that the collection should not be nulled by removing the final element
         output = dto.removeProductContent(pcentity3);
         output2 = dto.getProductContent();
-        assertTrue(output);
-        assertTrue(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2));
+        assertThat(output).isTrue();
+        assertThat(Util.collectionsAreEqual(Collections.<ProductContentData>emptyList(), output2)).isTrue();
     }
 
     @Test
-    public void testGetSetDependentProductIds() {
+    void getSetDependentProductIds() {
         ProductData dto = new ProductData();
         Collection<String> input = Arrays.asList("1", "2", "3");
 
         Collection<String> output = dto.getDependentProductIds();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setDependentProductIds(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getDependentProductIds();
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
     }
 
     @Test
-    public void testAddDependentProductId() {
+    void addDependentProductId() {
         ProductData dto = new ProductData();
 
         Collection<String> pids = dto.getDependentProductIds();
-        assertNull(pids);
+        assertThat(pids).isNull();
 
         boolean output = dto.addDependentProductId("1");
         pids = dto.getDependentProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1"), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1"), pids)).isTrue();
 
         output = dto.addDependentProductId("2");
         pids = dto.getDependentProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids)).isTrue();
 
         output = dto.addDependentProductId("1");
         pids = dto.getDependentProductIds();
 
-        assertFalse(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids));
+        assertThat(output).isFalse();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids)).isTrue();
     }
 
     @Test
-    public void testRemoveDependentProductId() {
+    void removeDependentProductId() {
         ProductData dto = new ProductData();
 
         Collection<String> pids = dto.getDependentProductIds();
-        assertNull(pids);
+        assertThat(pids).isNull();
 
         boolean output = dto.removeDependentProductId("1");
         pids = dto.getDependentProductIds();
 
-        assertFalse(output);
-        assertNull(pids);
+        assertThat(output).isFalse();
+        assertThat(pids).isNull();
 
         dto.setDependentProductIds(Arrays.asList("1", "2"));
         pids = dto.getDependentProductIds();
 
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids));
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("1", "2"), pids)).isTrue();
 
         output = dto.removeDependentProductId("1");
         pids = dto.getDependentProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("2"), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("2"), pids)).isTrue();
 
         output = dto.removeDependentProductId("3");
         pids = dto.getDependentProductIds();
 
-        assertFalse(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList("2"), pids));
+        assertThat(output).isFalse();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList("2"), pids)).isTrue();
 
         output = dto.removeDependentProductId("2");
         pids = dto.getDependentProductIds();
 
-        assertTrue(output);
-        assertNotNull(pids);
-        assertTrue(Util.collectionsAreEqual(Arrays.<String>asList(), pids));
+        assertThat(output).isTrue();
+        assertThat(pids).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.<String>asList(), pids)).isTrue();
     }
 
     @Test
-    public void testGetSetBranding() {
+    void getSetBranding() {
         ProductData dto = new ProductData();
         Collection<Branding> input = Arrays.asList(
             new Branding("eng_id_1", "brand_name_1", "OS"),
@@ -871,160 +865,160 @@ public class ProductDataTest {
             new Branding("eng_id_3", "brand_name_3", "OS"));
 
         Collection<Branding> output = dto.getBranding();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setBranding(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getBranding();
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
     }
 
     @Test
-    public void testAddBranding() {
+    void addBranding() {
         ProductData dto = new ProductData();
 
         Collection<Branding> brandings = dto.getBranding();
-        assertNull(brandings);
+        assertThat(brandings).isNull();
 
         boolean output = dto.addBranding(new Branding("eng_id_1", "brand_name_1", "OS"));
         brandings = dto.getBranding();
 
-        assertTrue(output);
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
-            new Branding("eng_id_1", "brand_name_1", "OS")), brandings));
+        assertThat(output).isTrue();
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
+            new Branding("eng_id_1", "brand_name_1", "OS")), brandings)).isTrue();
 
         output = dto.addBranding(new Branding("eng_id_2", "brand_name_2", "OS"));
         brandings = dto.getBranding();
 
-        assertTrue(output);
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
+        assertThat(output).isTrue();
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
             new Branding("eng_id_1", "brand_name_1", "OS"),
-            new Branding("eng_id_2", "brand_name_2", "OS")), brandings));
+            new Branding("eng_id_2", "brand_name_2", "OS")), brandings)).isTrue();
 
         output = dto.addBranding(new Branding("eng_id_1", "brand_name_1", "OS"));
         brandings = dto.getBranding();
 
-        assertFalse(output);
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
+        assertThat(output).isFalse();
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
             new Branding("eng_id_1", "brand_name_1", "OS"),
-            new Branding("eng_id_2", "brand_name_2", "OS")), brandings));
+            new Branding("eng_id_2", "brand_name_2", "OS")), brandings)).isTrue();
     }
 
     @Test
-    public void testRemoveBranding() {
+    void removeBranding() {
         ProductData dto = new ProductData();
 
         Collection<Branding> brandings = dto.getBranding();
-        assertNull(brandings);
+        assertThat(brandings).isNull();
 
         boolean output = dto.removeBranding(new Branding("eng_id_1", "brand_name_1", "OS"));
         brandings = dto.getBranding();
 
-        assertFalse(output);
-        assertNull(brandings);
+        assertThat(output).isFalse();
+        assertThat(brandings).isNull();
 
         dto.setBranding(Arrays.asList(
             new Branding("eng_id_1", "brand_name_1", "OS"),
             new Branding("eng_id_2", "brand_name_2", "OS")));
         brandings = dto.getBranding();
 
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
             new Branding("eng_id_1", "brand_name_1", "OS"),
-            new Branding("eng_id_2", "brand_name_2", "OS")), brandings));
+            new Branding("eng_id_2", "brand_name_2", "OS")), brandings)).isTrue();
 
         output = dto.removeBranding(new Branding("eng_id_1", "brand_name_1", "OS"));
         brandings = dto.getBranding();
 
-        assertTrue(output);
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
-            new Branding("eng_id_2", "brand_name_2", "OS")), brandings));
+        assertThat(output).isTrue();
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
+            new Branding("eng_id_2", "brand_name_2", "OS")), brandings)).isTrue();
 
         output = dto.removeBranding(new Branding("eng_id_3", "brand_name_3", "OS"));
         brandings = dto.getBranding();
 
-        assertFalse(output);
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
-            new Branding("eng_id_2", "brand_name_2", "OS")), brandings));
+        assertThat(output).isFalse();
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
+            new Branding("eng_id_2", "brand_name_2", "OS")), brandings)).isTrue();
 
         output = dto.removeBranding(new Branding("eng_id_2", "brand_name_2", "OS"));
         brandings = dto.getBranding();
 
-        assertTrue(output);
-        assertNotNull(brandings);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(), brandings));
+        assertThat(output).isTrue();
+        assertThat(brandings).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(), brandings)).isTrue();
     }
 
     @Test
-    public void testGetSetProvidedProducts() {
+    void getSetProvidedProducts() {
         ProductData dto = new ProductData();
         Collection<ProductData> input = Arrays.asList(
             new ProductData("eng_id_1", "name_1"),
             new ProductData("eng_id_2", "name_2"));
 
         Collection<ProductData> output = dto.getProvidedProducts();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setProvidedProducts(input);
-        assertSame(dto, output2);
+        assertThat(output2).isSameAs(dto);
 
         output = dto.getProvidedProducts();
-        assertTrue(Util.collectionsAreEqual(input, output));
+        assertThat(Util.collectionsAreEqual(input, output)).isTrue();
     }
 
     @Test
-    public void testAddProvidedProducts() {
+    void addProvidedProducts() {
         ProductData dto = new ProductData();
         Collection<ProductData> providedProducts = dto.getProvidedProducts();
 
-        assertNull(providedProducts);
+        assertThat(providedProducts).isNull();
 
         boolean output = dto.addProvidedProduct(new ProductData("eng_id_1", "name_1"));
         providedProducts = dto.getProvidedProducts();
 
-        assertTrue(output);
-        assertNotNull(providedProducts);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
-            new ProductData("eng_id_1", "name_1")), providedProducts));
+        assertThat(output).isTrue();
+        assertThat(providedProducts).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
+            new ProductData("eng_id_1", "name_1")), providedProducts)).isTrue();
 
         output = dto.addProvidedProduct(new ProductData("eng_id_2", "name_2"));
         providedProducts = dto.getProvidedProducts();
 
-        assertTrue(output);
-        assertNotNull(providedProducts);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
+        assertThat(output).isTrue();
+        assertThat(providedProducts).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
             new ProductData("eng_id_1", "name_1"),
-            new ProductData("eng_id_2", "name_2")), providedProducts));
+            new ProductData("eng_id_2", "name_2")), providedProducts)).isTrue();
 
         output = dto.addProvidedProduct(new ProductData("eng_id_1", "name_1"));
         providedProducts = dto.getProvidedProducts();
 
-        assertFalse(output);
-        assertNotNull(providedProducts);
-        assertTrue(Util.collectionsAreEqual(Arrays.asList(
+        assertThat(output).isFalse();
+        assertThat(providedProducts).isNotNull();
+        assertThat(Util.collectionsAreEqual(Arrays.asList(
             new ProductData("eng_id_1", "name_1"),
-            new ProductData("eng_id_2", "name_2")), providedProducts));
+            new ProductData("eng_id_2", "name_2")), providedProducts)).isTrue();
     }
 
     @Test
-    public void testGetSetHref() {
+    void getSetHref() {
         ProductData dto = new ProductData();
         String input = "test_value";
 
         String output = dto.getHref();
-        assertNull(output);
+        assertThat(output).isNull();
 
         ProductData output2 = dto.setHref(input);
-        assertSame(output2, dto);
+        assertThat(dto).isSameAs(output2);
 
         output = dto.getHref();
-        assertEquals(input, output);
+        assertThat(output).isEqualTo(input);
     }
 
     protected static Stream<Object[]> getValuesForEqualityAndReplication() {
@@ -1120,20 +1114,20 @@ public class ProductDataTest {
     }
 
     @Test
-    public void testBaseEquality() {
+    void baseEquality() {
         ProductData lhs = new ProductData();
         ProductData rhs = new ProductData();
 
-        assertNotEquals(null, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
-        assertEquals(lhs, rhs);
-        assertEquals(rhs, lhs);
+        assertThat(lhs).isNotEqualTo(null);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testEquality(String valueName, Object value1, Object value2) throws Exception {
+    void equality(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -1145,38 +1139,38 @@ public class ProductDataTest {
         mutator.invoke(rhs, value1);
 
         if (value1 instanceof Collection) {
-            assertTrue(Util.collectionsAreEqual(
-                (Collection) accessor.invoke(lhs), (Collection) accessor.invoke(rhs)));
+            assertThat(Util.collectionsAreEqual(
+                (Collection) accessor.invoke(lhs), (Collection) accessor.invoke(rhs))).isTrue();
         }
         else {
-            assertEquals(accessor.invoke(lhs), accessor.invoke(rhs));
+            assertThat(accessor.invoke(rhs)).isEqualTo(accessor.invoke(lhs));
         }
 
-        assertEquals(lhs, rhs);
-        assertEquals(rhs, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
 
         mutator.invoke(rhs, value2);
 
         if (value2 instanceof Collection) {
-            assertFalse(Util.collectionsAreEqual(
-                (Collection) accessor.invoke(lhs), (Collection) accessor.invoke(rhs)));
+            assertThat(Util.collectionsAreEqual(
+                (Collection) accessor.invoke(lhs), (Collection) accessor.invoke(rhs))).isFalse();
         }
         else {
-            assertNotEquals(accessor.invoke(lhs), accessor.invoke(rhs));
+            assertThat(accessor.invoke(rhs)).isNotEqualTo(accessor.invoke(lhs));
         }
 
-        assertNotEquals(lhs, rhs);
-        assertNotEquals(rhs, lhs);
-        assertEquals(lhs, lhs);
-        assertEquals(rhs, rhs);
+        assertThat(rhs).isNotEqualTo(lhs);
+        assertThat(lhs).isNotEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testClone(String valueName, Object value1, Object value2) throws Exception {
+    void testClone(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -1188,20 +1182,20 @@ public class ProductDataTest {
         ProductData clone = (ProductData) base.clone();
 
         if (value1 instanceof Collection) {
-            assertTrue(Util.collectionsAreEqual(
-                (Collection) accessor.invoke(base), (Collection) accessor.invoke(clone)));
+            assertThat(Util.collectionsAreEqual(
+                (Collection) accessor.invoke(base), (Collection) accessor.invoke(clone))).isTrue();
         }
         else {
-            assertEquals(accessor.invoke(base), accessor.invoke(clone));
+            assertThat(accessor.invoke(clone)).isEqualTo(accessor.invoke(base));
         }
 
-        assertEquals(base, clone);
-        assertEquals(base.hashCode(), clone.hashCode());
+        assertThat(clone).isEqualTo(base);
+        assertThat(clone).hasSameHashCodeAs(base);
     }
 
     @ParameterizedTest
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testPopulateWithDTO(String valueName, Object value1, Object value2) throws Exception {
+    void populateWithDTO(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -1219,15 +1213,15 @@ public class ProductDataTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (value1 instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) value1, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) value1, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(value1, output);
+                        assertThat(output).isEqualTo(value1);
                     }
                 }
                 else {
-                    assertNull(output);
+                    assertThat(output).isNull();
                 }
             }
         }
@@ -1252,7 +1246,7 @@ public class ProductDataTest {
 
     @ParameterizedTest
     @MethodSource("getValuesPopulationByEntity")
-    public void testPopulateWithEntity(String valueName, Object input, Object defaultValue) throws Exception {
+    void populateWithEntity(String valueName, Object input, Object defaultValue) throws Exception {
         Method accessor = null;
         Method mutator = null;
 
@@ -1294,23 +1288,23 @@ public class ProductDataTest {
 
                 if (method.getName().equals(accessor.getName())) {
                     if (input instanceof Collection) {
-                        assertTrue(output instanceof Collection);
-                        assertTrue(Util.collectionsAreEqual((Collection) input, (Collection) output));
+                        assertThat(output).isInstanceOf(Collection.class);
+                        assertThat(Util.collectionsAreEqual((Collection) input, (Collection) output)).isTrue();
                     }
                     else {
-                        assertEquals(input, output);
+                        assertThat(output).isEqualTo(input);
                     }
                 }
                 else {
                     ProductDataTest.getValuesPopulationByEntity().forEach(value -> {
                         if (method.getName().endsWith((String) value[0])) {
                             if (value[2] instanceof Collection) {
-                                assertTrue(output instanceof Collection);
-                                assertTrue(Util.collectionsAreEqual((Collection) value[2],
-                                    (Collection) output));
+                                assertThat(output).isInstanceOf(Collection.class);
+                                assertThat(Util.collectionsAreEqual((Collection) value[2],
+                                    (Collection) output)).isTrue();
                             }
                             else {
-                                assertEquals(value[2], output);
+                                assertThat(output).isEqualTo(value[2]);
                             }
                         }
                     });
@@ -1323,7 +1317,7 @@ public class ProductDataTest {
     // others, so reflection gets too messy for a single test method.
 
     @Test
-    public void testPopulateByEntityWithAttributes() {
+    void populateByEntityWithAttributes() {
         ProductData base = new ProductData();
         Product source = new Product();
 
@@ -1335,37 +1329,37 @@ public class ProductDataTest {
         source.setAttributes(attributes1);
 
         // Verify base state
-        assertNull(base.getUuid());
-        assertNull(base.getId());
-        assertNull(base.getName());
-        assertNull(base.getMultiplier());
-        assertNull(base.getAttributes());
-        assertNull(base.getProductContent());
-        assertNull(base.getDependentProductIds());
-        assertNull(base.getHref());
+        assertThat(base.getUuid()).isNull();
+        assertThat(base.getId()).isNull();
+        assertThat(base.getName()).isNull();
+        assertThat(base.getMultiplier()).isNull();
+        assertThat(base.getAttributes()).isNull();
+        assertThat(base.getProductContent()).isNull();
+        assertThat(base.getDependentProductIds()).isNull();
+        assertThat(base.getHref()).isNull();
 
         base.populate(source);
 
         // Verify populated state
-        assertNull(base.getUuid());
-        assertNull(base.getId());
-        assertNull(base.getName());
-        assertNull(base.getMultiplier());
-        assertNull(base.getHref());
+        assertThat(base.getUuid()).isNull();
+        assertThat(base.getId()).isNull();
+        assertThat(base.getName()).isNull();
+        assertThat(base.getMultiplier()).isNull();
+        assertThat(base.getHref()).isNull();
 
         // Note: by default, entities have empty collections (NOT null, as was the case before
         // DTOs). As a result, these will never be null after a populate.
-        assertNotNull(base.getProductContent());
-        assertTrue(base.getProductContent().isEmpty());
-        assertNotNull(base.getDependentProductIds());
-        assertTrue(base.getDependentProductIds().isEmpty());
+        assertThat(base.getProductContent()).isNotNull();
+        assertThat(base.getProductContent()).isEmpty();
+        assertThat(base.getDependentProductIds()).isNotNull();
+        assertThat(base.getDependentProductIds()).isEmpty();
 
-        assertNotNull(base.getAttributes());
-        assertEquals(attributes1, base.getAttributes());
+        assertThat(base.getAttributes()).isNotNull();
+        assertThat(base.getAttributes()).containsExactlyInAnyOrderEntriesOf(attributes1);
     }
 
     @Test
-    public void testPopulateByEntityWithContent() {
+    void populateByEntityWithContent() {
         ProductData base = new ProductData();
         Product source = new Product();
 
@@ -1385,38 +1379,38 @@ public class ProductDataTest {
         source.setProductContent(Arrays.asList(pcentity1, pcentity2, pcentity3));
 
         // Verify base state
-        assertNull(base.getUuid());
-        assertNull(base.getId());
-        assertNull(base.getName());
-        assertNull(base.getMultiplier());
-        assertNull(base.getAttributes());
-        assertNull(base.getProductContent());
-        assertNull(base.getDependentProductIds());
-        assertNull(base.getHref());
+        assertThat(base.getUuid()).isNull();
+        assertThat(base.getId()).isNull();
+        assertThat(base.getName()).isNull();
+        assertThat(base.getMultiplier()).isNull();
+        assertThat(base.getAttributes()).isNull();
+        assertThat(base.getProductContent()).isNull();
+        assertThat(base.getDependentProductIds()).isNull();
+        assertThat(base.getHref()).isNull();
 
         base.populate(source);
 
         // Verify populated state
-        assertNull(base.getUuid());
-        assertNull(base.getId());
-        assertNull(base.getName());
-        assertNull(base.getMultiplier());
-        assertNull(base.getHref());
+        assertThat(base.getUuid()).isNull();
+        assertThat(base.getId()).isNull();
+        assertThat(base.getName()).isNull();
+        assertThat(base.getMultiplier()).isNull();
+        assertThat(base.getHref()).isNull();
 
         // Note: by default, entities have empty collections (NOT null, as was the case before
         // DTOs). As a result, these will never be null after a populate.
-        assertNotNull(base.getAttributes());
-        assertTrue(base.getAttributes().isEmpty());
-        assertNotNull(base.getDependentProductIds());
-        assertTrue(base.getDependentProductIds().isEmpty());
+        assertThat(base.getAttributes()).isNotNull();
+        assertThat(base.getAttributes()).isEmpty();
+        assertThat(base.getDependentProductIds()).isNotNull();
+        assertThat(base.getDependentProductIds()).isEmpty();
 
-        assertNotNull(base.getProductContent());
-        assertTrue(Util.collectionsAreEqual(
-            Arrays.asList(pcdata1, pcdata2, pcdata3), base.getProductContent()));
+        assertThat(base.getProductContent()).isNotNull();
+        assertThat(Util.collectionsAreEqual(
+            Arrays.asList(pcdata1, pcdata2, pcdata3), base.getProductContent())).isTrue();
     }
 
     @Test
-    public void testPopulateByEntityWithUUID() {
+    void populateByEntityWithUUID() {
         ProductData base = new ProductData();
         Product source = new Product();
 
@@ -1425,40 +1419,40 @@ public class ProductDataTest {
         source.setUuid(uuid);
 
         // Verify base state
-        assertNull(base.getUuid());
-        assertNull(base.getId());
-        assertNull(base.getName());
-        assertNull(base.getMultiplier());
-        assertNull(base.getAttributes());
-        assertNull(base.getProductContent());
-        assertNull(base.getDependentProductIds());
-        assertNull(base.getHref());
+        assertThat(base.getUuid()).isNull();
+        assertThat(base.getId()).isNull();
+        assertThat(base.getName()).isNull();
+        assertThat(base.getMultiplier()).isNull();
+        assertThat(base.getAttributes()).isNull();
+        assertThat(base.getProductContent()).isNull();
+        assertThat(base.getDependentProductIds()).isNull();
+        assertThat(base.getHref()).isNull();
 
         base.populate(source);
 
         // Verify populated state
-        assertNull(base.getId());
-        assertNull(base.getName());
-        assertNull(base.getMultiplier());
+        assertThat(base.getId()).isNull();
+        assertThat(base.getName()).isNull();
+        assertThat(base.getMultiplier()).isNull();
 
         // Note: by default, entities have empty collections (NOT null, as was the case before
         // DTOs). As a result, these will never be null after a populate.
-        assertNotNull(base.getAttributes());
-        assertTrue(base.getAttributes().isEmpty());
-        assertNotNull(base.getProductContent());
-        assertTrue(base.getProductContent().isEmpty());
-        assertNotNull(base.getDependentProductIds());
-        assertTrue(base.getDependentProductIds().isEmpty());
+        assertThat(base.getAttributes()).isNotNull();
+        assertThat(base.getAttributes()).isEmpty();
+        assertThat(base.getProductContent()).isNotNull();
+        assertThat(base.getProductContent()).isEmpty();
+        assertThat(base.getDependentProductIds()).isNotNull();
+        assertThat(base.getDependentProductIds()).isEmpty();
 
-        assertEquals(uuid, base.getUuid());
+        assertThat(base.getUuid()).isEqualTo(uuid);
 
         // Setting the UUID is the only way to influence the HREF from an entity. This should be
         // reflected by a populate with an entity that has a UUID.
-        assertEquals("/products/" + uuid, base.getHref());
+        assertThat(base.getHref()).isEqualTo("/products/" + uuid);
     }
 
     @Test
-    public void testProductAttributeJsonDeserializationV1() throws Exception {
+    void productAttributeJsonDeserializationV1() throws Exception {
         String attributes = "\"attributes\": [ " +
             "  {" +
             "    \"name\" : \"attrib-1\"," +
@@ -1487,11 +1481,11 @@ public class ProductDataTest {
         ProductData dto = this.mapper.readValue(
             PRODUCT_JSON_BASE + "," + attributes + "}", ProductData.class);
 
-        assertEquals(expectedAttrib, dto.getAttributes());
+        assertThat(dto.getAttributes()).containsExactlyInAnyOrderEntriesOf(expectedAttrib);
     }
 
     @Test
-    public void testProductAttributeJsonDeserializationV2() throws Exception {
+    void productAttributeJsonDeserializationV2() throws Exception {
         String attributes = "\"attributes\": { " +
             "  \"attrib-1\": \"value-1\"," +
             "  \"attrib-2\": \"value-2\"," +
@@ -1506,11 +1500,11 @@ public class ProductDataTest {
         ProductData dto = this.mapper.readValue(
             PRODUCT_JSON_BASE + "," + attributes + "}", ProductData.class);
 
-        assertEquals(expectedAttrib, dto.getAttributes());
+        assertThat(dto.getAttributes()).containsExactlyInAnyOrderEntriesOf(expectedAttrib);
     }
 
     @Test
-    public void testSerializeProductAttributes() throws Exception {
+    void serializeProductAttributes() throws Exception {
         String expectedHeader = "\"attributes\":[{";
         String expectedValue1 = "\"name\":\"attrib-1\",\"value\":\"value-1\"";
         String expectedValue2 = "\"name\":\"attrib-2\",\"value\":\"value-2\"";
@@ -1528,9 +1522,10 @@ public class ProductDataTest {
 
         // Since the attributes are stored as a map, we can't guarantee any specific printed order.
         // To deal with this, we separate the value and each header, then verify them individually.
-        assertTrue(output.contains(expectedHeader));
-        assertTrue(output.contains(expectedValue1));
-        assertTrue(output.contains(expectedValue2));
-        assertTrue(output.contains(expectedValue3));
+        assertThat(output)
+                .contains(expectedHeader)
+                .contains(expectedValue1)
+                .contains(expectedValue2)
+                .contains(expectedValue3);
     }
 }

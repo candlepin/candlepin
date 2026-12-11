@@ -14,7 +14,7 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -29,24 +29,24 @@ import jakarta.ws.rs.core.Response;
 public class FailureExceptionMapperTest extends TestExceptionMapperBase {
 
     @Test
-    public void handleExceptionWithoutResponse() {
+    void handleExceptionWithoutResponse() {
         Failure nfe = new Failure("unacceptable");
         FailureExceptionMapper nfem =
             injector.getInstance(FailureExceptionMapper.class);
         Response r = nfem.toResponse(nfe);
-        assertEquals(400, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(400);
         verifyMessage(r, rtmsg("unacceptable"));
     }
 
     @Test
-    public void handleExceptionWithResponse() {
+    void handleExceptionWithResponse() {
         Response mockr = mock(Response.class);
         when(mockr.getStatus()).thenReturn(500);
         Failure nfe = new Failure("unacceptable", mockr);
         FailureExceptionMapper nfem =
             injector.getInstance(FailureExceptionMapper.class);
         Response r = nfem.toResponse(nfe);
-        assertEquals(500, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(500);
         verifyMessage(r, rtmsg("unacceptable"));
     }
     public Class<?> getMapperClass() {

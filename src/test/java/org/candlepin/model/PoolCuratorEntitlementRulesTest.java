@@ -14,9 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.controller.PoolManager;
 import org.candlepin.policy.EntitlementRefusedException;
@@ -36,11 +35,10 @@ import java.util.List;
 import java.util.Map;
 
 
-
 /**
  * PoolCuratorEntitlementRulesTest
  */
-public class PoolCuratorEntitlementRulesTest extends DatabaseTestFixture {
+class PoolCuratorEntitlementRulesTest extends DatabaseTestFixture {
 
     private PoolManager poolManager;
 
@@ -49,7 +47,7 @@ public class PoolCuratorEntitlementRulesTest extends DatabaseTestFixture {
     private Consumer consumer;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         poolManager = injector.getInstance(PoolManager.class);
 
         owner = this.createOwner();
@@ -66,7 +64,7 @@ public class PoolCuratorEntitlementRulesTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void concurrentCreationOfEntitlementsShouldWorkIfUnderMaxMemberLimit() throws Exception {
+    void concurrentCreationOfEntitlementsShouldWorkIfUnderMaxMemberLimit() throws Exception {
         Long numAvailEntitlements = 2L;
 
         Product newProduct = TestUtil.createProduct();
@@ -86,11 +84,11 @@ public class PoolCuratorEntitlementRulesTest extends DatabaseTestFixture {
         poolQuantities.put(consumerPool.getId(), 1);
         anotherEntitler.entitleByPools(consumer, poolQuantities);
 
-        assertFalse(poolCurator.get(consumerPool.getId()).entitlementsAvailable(1));
+        assertThat(poolCurator.get(consumerPool.getId()).entitlementsAvailable(1)).isFalse();
     }
 
     @Test
-    public void concurrentCreationOfEntitlementsShouldFailIfOverMaxMemberLimit() throws Exception {
+    void concurrentCreationOfEntitlementsShouldFailIfOverMaxMemberLimit() throws Exception {
         Long numAvailEntitlements = 1L;
 
         Product newProduct = this.createProduct();
@@ -104,10 +102,9 @@ public class PoolCuratorEntitlementRulesTest extends DatabaseTestFixture {
         Map<String, Integer> poolQuantities = new HashMap<>();
         poolQuantities.put(consumerPool.getId(), 1);
         List<Entitlement> e1 = poolManager.entitleByPools(consumer, poolQuantities);
-        assertEquals(1, e1.size());
+        assertThat(e1).hasSize(1);
         poolQuantities.put(consumerPool.getId(), 1);
-        assertThrows(EntitlementRefusedException.class,
-            () -> anotherEntitler.entitleByPools(consumer, poolQuantities));
+        assertThatExceptionOfType(EntitlementRefusedException.class).isThrownBy(() -> anotherEntitler.entitleByPools(consumer, poolQuantities));
     }
 
     @Override

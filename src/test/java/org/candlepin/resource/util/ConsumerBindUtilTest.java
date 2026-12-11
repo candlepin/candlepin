@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
@@ -58,9 +58,8 @@ import java.util.Locale;
 import java.util.Set;
 
 
-
 @ExtendWith(MockitoExtension.class)
-public class ConsumerBindUtilTest {
+class ConsumerBindUtilTest {
 
     @Mock
     private ConsumerContentOverrideCurator consumerContentOverrideCurator;
@@ -79,7 +78,7 @@ public class ConsumerBindUtilTest {
     private Owner owner;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
 
         this.systemConsumerType = new ConsumerType(ConsumerTypeEnum.SYSTEM);
@@ -114,7 +113,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerWithKeyWithPoolAndInstalledProductsAutoAttach() throws Exception {
+    void registerWithKeyWithPoolAndInstalledProductsAutoAttach() throws Exception {
         Product prod = TestUtil.createProduct();
         Set<String> prodIds = Set.of(prod.getId());
 
@@ -148,7 +147,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerWithKeyWithInstalledProductsAutoAttach() throws Exception {
+    void registerWithKeyWithInstalledProductsAutoAttach() throws Exception {
         Product prod = TestUtil.createProduct();
         Set<String> prodIds = Set.of(prod.getId());
 
@@ -175,7 +174,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerWithKeyWithInstalledProductsPlusAutoAttach() throws Exception {
+    void registerWithKeyWithInstalledProductsPlusAutoAttach() throws Exception {
         // installed product
         Product prod1 = TestUtil.createProduct();
         // key product
@@ -206,7 +205,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerFailWithKeyServiceLevelNotExist() throws Exception {
+    void registerFailWithKeyServiceLevelNotExist() throws Exception {
         List<ActivationKey> keys = new ArrayList<>();
         ActivationKey key1 = new ActivationKey("key1", owner);
         keys.add(key1);
@@ -221,12 +220,11 @@ public class ConsumerBindUtilTest {
         doThrow(new BadRequestException("exception")).when(serviceLevelValidator)
             .validate(eq(owner.getId()), eq(key1.getServiceLevel()));
 
-        assertThrows(BadRequestException.class,
-            () -> consumerBindUtil.handleActivationKeys(consumer, keys, false));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerBindUtil.handleActivationKeys(consumer, keys, false));
     }
 
     @Test
-    public void registerPassWithKeyServiceLevelNotExistOtherKeysSucceed() throws Exception {
+    void registerPassWithKeyServiceLevelNotExistOtherKeysSucceed() throws Exception {
         List<ActivationKey> keys = mockActivationKeys();
         ActivationKey key1 = new ActivationKey("key1", owner);
         keys.add(key1);
@@ -244,7 +242,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerFailWithNoGoodKeyPool() throws Exception {
+    void registerFailWithNoGoodKeyPool() throws Exception {
         List<ActivationKey> keys = new ArrayList<>();
         ActivationKey key1 = new ActivationKey("key1", owner);
         keys.add(key1);
@@ -263,12 +261,11 @@ public class ConsumerBindUtilTest {
         when(entitler.bindByPoolQuantity(eq(consumer), eq(ghost.getId()), eq(10)))
             .thenThrow(new ForbiddenException("fail"));
 
-        assertThrows(BadRequestException.class,
-            () -> consumerBindUtil.handleActivationKeys(consumer, keys, false));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerBindUtil.handleActivationKeys(consumer, keys, false));
     }
 
     @Test
-    public void registerPassWithOneGoodKeyPool() throws Exception {
+    void registerPassWithOneGoodKeyPool() throws Exception {
         List<ActivationKey> keys = new ArrayList<>();
         ActivationKey key1 = new ActivationKey("key1", owner);
         keys.add(key1);
@@ -301,7 +298,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerPassWithOneGoodKey() throws Exception {
+    void registerPassWithOneGoodKey() throws Exception {
         List<ActivationKey> keys = new ArrayList<>();
         ActivationKey key1 = new ActivationKey("key1", owner);
         ActivationKey key2 = new ActivationKey("key2", owner);
@@ -336,7 +333,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void registerPassWhenAutobindDisabledForOwnerAndKeyHasAutobindEnabled() throws Exception {
+    void registerPassWhenAutobindDisabledForOwnerAndKeyHasAutobindEnabled() throws Exception {
         List<ActivationKey> keys = new ArrayList<>();
         ActivationKey key1 = new ActivationKey("key1", owner);
         key1.setAutoAttach(true);
@@ -357,7 +354,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void handleActivationKeysWithoutAutoAttachUsingSCA() throws Exception {
+    void handleActivationKeysWithoutAutoAttachUsingSCA() throws Exception {
         this.owner.setContentAccessModeList(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
         this.owner.setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
 
@@ -379,7 +376,7 @@ public class ConsumerBindUtilTest {
     }
 
     @Test
-    public void handleActivationKeysWithAutoAttachUsingSCA() throws Exception {
+    void handleActivationKeysWithAutoAttachUsingSCA() throws Exception {
         this.owner.setContentAccessModeList(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
         this.owner.setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
 

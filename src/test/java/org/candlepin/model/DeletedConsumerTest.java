@@ -14,115 +14,113 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-public class DeletedConsumerTest {
+class DeletedConsumerTest {
 
     @Test
-    public void testGetSetConsumerUuid() {
+    void getSetConsumerUuid() {
         DeletedConsumer deletedConsumer = new DeletedConsumer();
 
         // Verify initial state is as we expect
-        assertNull(deletedConsumer.getConsumerUuid());
+        assertThat(deletedConsumer.getConsumerUuid()).isNull();
 
         String expectedConsumerUuid = UUID.randomUUID().toString();
 
         // Update the field, and ensure we're returning a self-ref
         DeletedConsumer out = deletedConsumer.setConsumerUuid(expectedConsumerUuid);
-        assertSame(out, deletedConsumer);
+        assertThat(deletedConsumer).isSameAs(out);
 
         //Verify final state is as expected
-        assertEquals(expectedConsumerUuid, deletedConsumer.getConsumerUuid());
+        assertThat(deletedConsumer.getConsumerUuid()).isEqualTo(expectedConsumerUuid);
     }
 
     @Test
-    public void testGetSetConsumerName() {
+    void getSetConsumerName() {
         DeletedConsumer deletedConsumer = new DeletedConsumer();
 
         // Verify initial state is as we expect
-        assertNull(deletedConsumer.getConsumerName());
+        assertThat(deletedConsumer.getConsumerName()).isNull();
 
         String expectedConsumerName = "test-consumer-name";
 
         // Update the field, and ensure we're returning a self-ref
         DeletedConsumer out = deletedConsumer.setConsumerName(expectedConsumerName);
-        assertSame(out, deletedConsumer);
+        assertThat(deletedConsumer).isSameAs(out);
 
         //Verify final state is as expected
-        assertEquals(expectedConsumerName, deletedConsumer.getConsumerName());
+        assertThat(deletedConsumer.getConsumerName()).isEqualTo(expectedConsumerName);
     }
 
     @Test
-    public void testGetSetOwnerId() {
+    void getSetOwnerId() {
         DeletedConsumer deletedConsumer = new DeletedConsumer();
 
         // Verify initial state is as we expect
-        assertNull(deletedConsumer.getOwnerId());
+        assertThat(deletedConsumer.getOwnerId()).isNull();
 
         String expectedOwnerId = "test-owner-id";
 
         // Update the field, and ensure we're returning a self-ref
         DeletedConsumer out = deletedConsumer.setOwnerId(expectedOwnerId);
-        assertSame(out, deletedConsumer);
+        assertThat(deletedConsumer).isSameAs(out);
 
         //Verify final state is as expected
-        assertEquals(expectedOwnerId, deletedConsumer.getOwnerId());
+        assertThat(deletedConsumer.getOwnerId()).isEqualTo(expectedOwnerId);
     }
 
     @Test
-    public void testGetSetOwnerKey() {
+    void getSetOwnerKey() {
         DeletedConsumer deletedConsumer = new DeletedConsumer();
 
         // Verify initial state is as we expect
-        assertNull(deletedConsumer.getOwnerKey());
+        assertThat(deletedConsumer.getOwnerKey()).isNull();
 
         String expectedOwnerKey = "test-owner-key";
 
         // Update the field, and ensure we're returning a self-ref
         DeletedConsumer out = deletedConsumer.setOwnerKey(expectedOwnerKey);
-        assertSame(out, deletedConsumer);
+        assertThat(deletedConsumer).isSameAs(out);
 
         //Verify final state is as expected
-        assertEquals(expectedOwnerKey, deletedConsumer.getOwnerKey());
+        assertThat(deletedConsumer.getOwnerKey()).isEqualTo(expectedOwnerKey);
     }
 
     @Test
-    public void testGetSetOwnerDisplayName() {
+    void getSetOwnerDisplayName() {
         DeletedConsumer deletedConsumer = new DeletedConsumer();
 
         // Verify initial state is as we expect
-        assertNull(deletedConsumer.getOwnerDisplayName());
+        assertThat(deletedConsumer.getOwnerDisplayName()).isNull();
 
         String expectedOwnerDisplayName = "test-owner-display-name";
 
         // Update the field, and ensure we're returning a self-ref
         DeletedConsumer out = deletedConsumer.setOwnerDisplayName(expectedOwnerDisplayName);
-        assertSame(out, deletedConsumer);
+        assertThat(deletedConsumer).isSameAs(out);
 
         //Verify final state is as expected
-        assertEquals(expectedOwnerDisplayName, deletedConsumer.getOwnerDisplayName());
+        assertThat(deletedConsumer.getOwnerDisplayName()).isEqualTo(expectedOwnerDisplayName);
     }
 
     @Test
-    public void testGetSetPrincipalName() {
+    void getSetPrincipalName() {
         DeletedConsumer deletedConsumer = new DeletedConsumer();
 
         // Verify initial state is as we expect
-        assertNull(deletedConsumer.getPrincipalName());
+        assertThat(deletedConsumer.getPrincipalName()).isNull();
 
         String expectedPrincipalName = "test-principal-name";
 
         // Update the field, and ensure we're returning a self-ref
         DeletedConsumer out = deletedConsumer.setPrincipalName(expectedPrincipalName);
-        assertSame(out, deletedConsumer);
+        assertThat(deletedConsumer).isSameAs(out);
 
         //Verify final state is as expected
-        assertEquals(expectedPrincipalName, deletedConsumer.getPrincipalName());
+        assertThat(deletedConsumer.getPrincipalName()).isEqualTo(expectedPrincipalName);
     }
 }

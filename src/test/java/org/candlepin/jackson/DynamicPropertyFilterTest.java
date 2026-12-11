@@ -14,8 +14,7 @@
  */
 package org.candlepin.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.anyList;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -37,7 +36,7 @@ import java.util.Arrays;
 
 
 @ExtendWith(MockitoExtension.class)
-public class DynamicPropertyFilterTest {
+class DynamicPropertyFilterTest {
 
     @Mock
     private DynamicFilterData dynamicFilterData;
@@ -52,21 +51,21 @@ public class DynamicPropertyFilterTest {
     private TokenStreamContext context;
 
     @BeforeEach
-    public void prepareMocks() {
+    void prepareMocks() {
 
     }
 
     @Test
-    public void emptyFilterData() {
+    void emptyFilterData() {
         ResteasyContext.pushContext(DynamicFilterData.class, null);
         DynamicPropertyFilter propertyFilter = new DynamicPropertyFilter();
-        assertTrue(propertyFilter.isSerializable(null, jsonGenerator, null, writer));
+        assertThat(propertyFilter.isSerializable(null, jsonGenerator, null, writer)).isTrue();
         verifyNoInteractions(jsonGenerator, writer);
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void nonEmptyIsSerializable() {
+    void nonEmptyIsSerializable() {
         //Implicitly return true
         when(dynamicFilterData.isAttributeExcluded(anyList()))
             .thenReturn(true);
@@ -78,14 +77,14 @@ public class DynamicPropertyFilterTest {
         when(writer.getName()).thenReturn("WRITER_NAME");
         ResteasyContext.pushContext(DynamicFilterData.class, dynamicFilterData);
         DynamicPropertyFilter propertyFilter = new DynamicPropertyFilter();
-        assertTrue(propertyFilter.isSerializable(null, jsonGenerator, null, writer));
+        assertThat(propertyFilter.isSerializable(null, jsonGenerator, null, writer)).isTrue();
         verify(jsonGenerator).streamWriteContext();
         verify(context, times(2)).getParent();
         verify(context).currentName();
     }
 
     @Test
-    public void nonEmptyIsNotSerializable() {
+    void nonEmptyIsNotSerializable() {
         when(dynamicFilterData.isAttributeExcluded(Arrays.asList("CONTEXT_NAME_1", "WRITER_NAME")))
             .thenReturn(true);
         when(jsonGenerator.streamWriteContext()).thenReturn(context);
@@ -94,7 +93,7 @@ public class DynamicPropertyFilterTest {
         when(writer.getName()).thenReturn("WRITER_NAME");
         ResteasyContext.pushContext(DynamicFilterData.class, dynamicFilterData);
         DynamicPropertyFilter propertyFilter = new DynamicPropertyFilter();
-        assertFalse(propertyFilter.isSerializable(null, jsonGenerator, null, writer));
+        assertThat(propertyFilter.isSerializable(null, jsonGenerator, null, writer)).isFalse();
         verify(jsonGenerator).streamWriteContext();
         verify(context, times(2)).getParent();
         verify(context).currentName();

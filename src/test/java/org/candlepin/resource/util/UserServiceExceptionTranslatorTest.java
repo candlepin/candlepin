@@ -15,7 +15,7 @@
 package org.candlepin.resource.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -49,7 +49,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 
-public class UserServiceExceptionTranslatorTest {
+class UserServiceExceptionTranslatorTest {
     private final I18n i18n = I18nFactory.getI18n(this.getClass(), Locale.US, I18nFactory.FALLBACK);
 
     private static Stream<Arguments> expectedFailures() {
@@ -67,7 +67,7 @@ public class UserServiceExceptionTranslatorTest {
 
     @ParameterizedTest
     @MethodSource("expectedFailures")
-    public void testLogsExpectedFailuresWithoutStackTrace(UserServiceException failure, String message) {
+    void logsExpectedFailuresWithoutStackTrace(UserServiceException failure, String message) {
         Logger logger = mock(Logger.class);
 
         CandlepinException result = UserServiceExceptionTranslator.translate(failure, this.i18n, logger);
@@ -83,7 +83,7 @@ public class UserServiceExceptionTranslatorTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "backend-secret")
-    public void testLogsUnexpectedFailuresWithCauseAndUnauthorizedStatus(String serviceMessage) {
+    void logsUnexpectedFailuresWithCauseAndUnauthorizedStatus(String serviceMessage) {
         Logger logger = mock(Logger.class);
         RuntimeException cause = new RuntimeException("nested-secret");
         UserServiceException failure = new UserServiceException(serviceMessage, cause);
@@ -114,8 +114,8 @@ public class UserServiceExceptionTranslatorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "<invalid>"})
-    public void testRetainsUnauthorizedStatusForInvalidUsernames(String username) {
+    @ValueSource(strings = { " ", "<invalid>" })
+    void retainsUnauthorizedStatusForInvalidUsernames(String username) {
         Logger logger = mock(Logger.class);
 
         CandlepinException result = UserServiceExceptionTranslator.translate(new UserInvalidException(username),
@@ -127,18 +127,14 @@ public class UserServiceExceptionTranslatorTest {
     }
 
     @Test
-    public void testRejectsMissingTranslationDependencies() {
+    void rejectsMissingTranslationDependencies() {
         Logger logger = mock(Logger.class);
         UserServiceException failure = new UserServiceException();
 
-        assertThrows(NullPointerException.class,
-            () -> UserServiceExceptionTranslator.translate(null, this.i18n, logger));
-        assertThrows(NullPointerException.class,
-            () -> UserServiceExceptionTranslator.translate(failure, null, logger));
-        assertThrows(NullPointerException.class,
-            () -> UserServiceExceptionTranslator.translate(failure, this.i18n, null));
-        assertThrows(NullPointerException.class,
-            () -> UserServiceExceptionTranslator.translate(failure, this.i18n, logger, null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> UserServiceExceptionTranslator.translate(null, this.i18n, logger));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> UserServiceExceptionTranslator.translate(failure, null, logger));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> UserServiceExceptionTranslator.translate(failure, this.i18n, null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> UserServiceExceptionTranslator.translate(failure, this.i18n, logger, null));
         verifyNoMoreInteractions(logger);
     }
 }

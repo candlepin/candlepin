@@ -14,7 +14,7 @@
  */
 package org.candlepin.servlet.filter;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -34,7 +34,7 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * CandlepinScopeFilterTest
  */
-public class CandlepinScopeFilterTest {
+class CandlepinScopeFilterTest {
 
     private HttpServletRequest request;
     private HttpServletResponse response;
@@ -43,7 +43,7 @@ public class CandlepinScopeFilterTest {
     private FilterChain chain;
 
     @BeforeEach
-    public void init() {
+    void init() {
         request = mock(HttpServletRequest.class);
         response = mock(HttpServletResponse.class);
         chain = mock(FilterChain.class);
@@ -52,29 +52,22 @@ public class CandlepinScopeFilterTest {
     }
 
     @Test
-    public void ensureFilterEntersAndExitsScope() throws Exception {
+    void ensureFilterEntersAndExitsScope() throws Exception {
         filter.doFilter(request, response, chain);
         verify(scope).enter();
         verify(scope).exit();
     }
 
     @Test
-    public void ensureFilterExitsScopeOnError() throws Exception {
+    void ensureFilterExitsScopeOnError() throws Exception {
         doThrow(new ServletException()).when(chain).doFilter(request, response);
-        try {
-            filter.doFilter(request, response, chain);
-            fail("Expected an exception to be thrown.");
-        }
-        catch (ServletException e) {
-            // Expected. We want to make sure that our scope is properly
-            // exited.
-        }
+        assertThatThrownBy(() -> filter.doFilter(request, response, chain)).isInstanceOf(ServletException.class);
         verify(scope).enter();
         verify(scope).exit();
     }
 
     @Test
-    public void ensureAlreadyCommitedResponsesSafelyExit() throws Exception {
+    void ensureAlreadyCommitedResponsesSafelyExit() throws Exception {
         doReturn(true).when(response).isCommitted();
 
         filter.doFilter(request, response, chain);

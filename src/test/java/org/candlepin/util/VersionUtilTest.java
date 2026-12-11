@@ -14,9 +14,7 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Rules;
 import org.candlepin.version.VersionUtil;
@@ -32,51 +30,53 @@ import java.util.Map;
 public class VersionUtilTest {
 
     @AfterEach
-    public void tearDown() throws Exception {
+    void tearDown() throws Exception {
         writeoutVersion("${version}", "${release}");
     }
 
     @Test
-    public void normalVersion() throws Exception {
+    void normalVersion() throws Exception {
         writeoutVersion("1.3.0", "1");
 
         Map<String, String> map = VersionUtil.getVersionMap();
-        assertEquals("1.3.0", map.get("version"));
-        assertEquals("1", map.get("release"));
+        assertThat(map)
+                .containsEntry("version", "1.3.0")
+                .containsEntry("release", "1");
     }
 
     @Test
-    public void unknown() throws Exception {
+    void unknown() throws Exception {
         PrintStream ps = new PrintStream(new File(this.getClass()
             .getClassLoader().getResource("version.properties").toURI()));
         ps.println("corrupted");
         ps.close();
 
         Map<String, String> map = VersionUtil.getVersionMap();
-        assertEquals("Unknown", map.get("version"));
-        assertEquals("Unknown", map.get("release"));
+        assertThat(map)
+                .containsEntry("version", "Unknown")
+                .containsEntry("release", "Unknown");
     }
 
     @Test
-    public void rulesCompatibility() {
-        assertTrue(VersionUtil.getRulesVersionCompatibility("0.4.0", "0.4.0"));
-        assertTrue(VersionUtil.getRulesVersionCompatibility("0.4.0", "0.5.1"));
-        assertFalse(VersionUtil.getRulesVersionCompatibility("0.4.0", "0.3.99"));
+    void rulesCompatibility() {
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.4.0", "0.4.0")).isTrue();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.4.0", "0.5.1")).isTrue();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.4.0", "0.3.99")).isFalse();
     }
 
     @Test
-    public void rulesCompatibilityComplex() {
-        assertFalse(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.2"));
-        assertFalse(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.5.2-1"));
-        assertFalse(VersionUtil.getRulesVersionCompatibility("0.5.15", "adf25d9c"));
-        assertFalse(VersionUtil.getRulesVersionCompatibility("0.5.15", "0a4d52b0"));
-        assertTrue(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.15-1hotfix"));
-        assertTrue(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.20"));
+    void rulesCompatibilityComplex() {
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.2")).isFalse();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.5.2-1")).isFalse();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", "adf25d9c")).isFalse();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", "0a4d52b0")).isFalse();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.15-1hotfix")).isTrue();
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", "0.5.20")).isTrue();
     }
 
     @Test
-    public void rulesCompatibilityVsNull() {
-        assertFalse(VersionUtil.getRulesVersionCompatibility("0.5.15", null));
+    void rulesCompatibilityVsNull() {
+        assertThat(VersionUtil.getRulesVersionCompatibility("0.5.15", null)).isFalse();
     }
 
     public static void writeoutVersion(String version, String release) throws Exception {

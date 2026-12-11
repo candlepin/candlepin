@@ -15,7 +15,7 @@
 package org.candlepin.sync;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.pki.Scheme;
 import org.candlepin.test.CryptoUtil;
@@ -28,7 +28,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.Base64;
 import java.util.stream.Stream;
 
-public class SchemeFileTest {
+class SchemeFileTest {
     private static Stream<Arguments> schemeSource() {
         return CryptoUtil.SUPPORTED_SCHEMES.values()
             .stream()
@@ -36,14 +36,13 @@ public class SchemeFileTest {
     }
 
     @Test
-    public void testFromWithNullScheme() {
-        assertThrows(IllegalArgumentException.class,
-            () -> SchemeFile.from(null));
+    void fromWithNullScheme() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> SchemeFile.from(null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testFrom(Scheme scheme) throws Exception {
+    void from(Scheme scheme) throws Exception {
         String encodedCert = Base64.getEncoder().encodeToString(scheme.certificate().getEncoded());
 
         SchemeFile schemeFile = SchemeFile.from(scheme);

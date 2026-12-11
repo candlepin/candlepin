@@ -14,12 +14,8 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
@@ -47,19 +43,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.container.ContainerRequestContext;
 
 
-
 /**
  * PageRequestFilterTest
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class PageRequestFilterTest {
+class PageRequestFilterTest {
 
     private DevConfig config;
     private Provider<I18n> i18nProvider;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
 
         HttpServletRequest mockServletRequest = mock(HttpServletRequest.class);
@@ -80,7 +75,7 @@ public class PageRequestFilterTest {
     }
 
     @Test
-    public void testNoAnything() throws Exception {
+    void noAnything() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status");
 
@@ -88,11 +83,11 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertNull(p);
+        assertThat(p).isNull();
     }
 
     @Test
-    public void testBothLimitAndPage() throws Exception {
+    void bothLimitAndPage() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?per_page=10&page=4");
 
@@ -100,14 +95,14 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertEquals(Integer.valueOf(10), p.getPerPage());
-        assertEquals(Integer.valueOf(4), p.getPage());
-        assertEquals(PageRequest.DEFAULT_ORDER, p.getOrder());
-        assertNull(p.getSortBy());
+        assertThat(p.getPerPage()).isEqualTo(Integer.valueOf(10));
+        assertThat(p.getPage()).isEqualTo(Integer.valueOf(4));
+        assertThat(p.getOrder()).isEqualTo(PageRequest.DEFAULT_ORDER);
+        assertThat(p.getSortBy()).isNull();
     }
 
     @Test
-    public void testNoLimitButPage() throws Exception {
+    void noLimitButPage() throws Exception {
         int defaultPageSize = 15;
         this.config.setProperty(ConfigProperties.PAGING_DEFAULT_PAGE_SIZE, String.valueOf(defaultPageSize));
 
@@ -118,14 +113,14 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertEquals(defaultPageSize, p.getPerPage());
-        assertEquals(Integer.valueOf(5), p.getPage());
-        assertEquals(PageRequest.DEFAULT_ORDER, p.getOrder());
-        assertNull(p.getSortBy());
+        assertThat(p.getPerPage()).isEqualTo(defaultPageSize);
+        assertThat(p.getPage()).isEqualTo(Integer.valueOf(5));
+        assertThat(p.getOrder()).isEqualTo(PageRequest.DEFAULT_ORDER);
+        assertThat(p.getSortBy()).isNull();
     }
 
     @Test
-    public void testLimitButNoPage() throws Exception {
+    void limitButNoPage() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?per_page=10");
 
@@ -133,32 +128,32 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertEquals(Integer.valueOf(10), p.getPerPage());
-        assertEquals(PageRequest.DEFAULT_PAGE, p.getPage());
-        assertEquals(PageRequest.DEFAULT_ORDER, p.getOrder());
-        assertNull(p.getSortBy());
+        assertThat(p.getPerPage()).isEqualTo(Integer.valueOf(10));
+        assertThat(p.getPage()).isEqualTo(PageRequest.DEFAULT_PAGE);
+        assertThat(p.getOrder()).isEqualTo(PageRequest.DEFAULT_ORDER);
+        assertThat(p.getSortBy()).isNull();
     }
 
     @Test
-    public void testBadIntegerValue() throws Exception {
+    void badIntegerValue() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?page=foo&per_page=456");
 
         PageRequestFilter interceptor = this.buildPageRequestFilter();
-        assertThrows(BadRequestException.class, () -> interceptor.filter(mockRequestContext));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> interceptor.filter(mockRequestContext));
     }
 
     @Test
-    public void testDoesNotAllowPageZero() throws Exception {
+    void doesNotAllowPageZero() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?page=0&per_page=456");
 
         PageRequestFilter interceptor = this.buildPageRequestFilter();
-        assertThrows(BadRequestException.class, () -> interceptor.filter(mockRequestContext));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> interceptor.filter(mockRequestContext));
     }
 
     @Test
-    public void testNoPagingIfJustOrderAndSortBy() throws Exception {
+    void noPagingIfJustOrderAndSortBy() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?order=asc&sort_by=id");
 
@@ -166,13 +161,13 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertFalse(p.isPaging());
-        assertEquals(PageRequest.Order.ASCENDING, p.getOrder());
-        assertEquals("id", p.getSortBy());
+        assertThat(p.isPaging()).isFalse();
+        assertThat(p.getOrder()).isEqualTo(PageRequest.Order.ASCENDING);
+        assertThat(p.getSortBy()).isEqualTo("id");
     }
 
     @Test
-    public void testUsesDefaultOrderIfNoOrderProvided() throws Exception {
+    void usesDefaultOrderIfNoOrderProvided() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?sort_by=id");
 
@@ -180,13 +175,13 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertFalse(p.isPaging());
-        assertEquals(PageRequest.DEFAULT_ORDER, p.getOrder());
-        assertEquals("id", p.getSortBy());
+        assertThat(p.isPaging()).isFalse();
+        assertThat(p.getOrder()).isEqualTo(PageRequest.DEFAULT_ORDER);
+        assertThat(p.getSortBy()).isEqualTo("id");
     }
 
     @Test
-    public void testDescendingOrder() throws Exception {
+    void descendingOrder() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?order=descending&sort_by=id");
 
@@ -194,29 +189,29 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest p = ResteasyContext.getContextData(PageRequest.class);
-        assertFalse(p.isPaging());
-        assertEquals(PageRequest.Order.DESCENDING, p.getOrder());
-        assertEquals("id", p.getSortBy());
+        assertThat(p.isPaging()).isFalse();
+        assertThat(p.getOrder()).isEqualTo(PageRequest.Order.DESCENDING);
+        assertThat(p.getSortBy()).isEqualTo("id");
     }
 
     @Test
-    public void testFilterEnforcesMaxPageSize() throws Exception {
+    void filterEnforcesMaxPageSize() throws Exception {
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
             "http://localhost/candlepin/status?per_page=35");
 
         this.config.setProperty(ConfigProperties.PAGING_MAX_PAGE_SIZE, "30");
 
         PageRequestFilter interceptor = this.buildPageRequestFilter();
-        BadRequestException exception = assertThrows(BadRequestException.class, () ->
-            interceptor.filter(mockRequestContext));
+        BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            interceptor.filter(mockRequestContext)).actual();
 
         String errmsg = exception.getMessage();
-        assertNotNull(errmsg);
-        assertTrue(errmsg.contains("page size cannot exceed"));
+        assertThat(errmsg)
+                .contains("page size cannot exceed");
     }
 
     @Test
-    public void testFilterAllowsMaxPageSize() throws Exception {
+    void filterAllowsMaxPageSize() throws Exception {
         int maxPageSize = this.config.getInt(ConfigProperties.PAGING_MAX_PAGE_SIZE);
 
         ContainerRequestContext mockRequestContext = this.mockRequestContext("GET",
@@ -226,8 +221,8 @@ public class PageRequestFilterTest {
         interceptor.filter(mockRequestContext);
 
         PageRequest pageRequest = ResteasyContext.getContextData(PageRequest.class);
-        assertNotNull(pageRequest);
-        assertEquals(maxPageSize, pageRequest.getPerPage());
+        assertThat(pageRequest).isNotNull();
+        assertThat(pageRequest.getPerPage()).isEqualTo(maxPageSize);
     }
 
 }

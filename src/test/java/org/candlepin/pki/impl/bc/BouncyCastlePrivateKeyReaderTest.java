@@ -22,7 +22,7 @@ import org.candlepin.pki.PrivateKeyReaderTest;
 /**
  * PrivateKeyReader test suite for the Bouncy Castle security provider
  */
-public class BouncyCastlePrivateKeyReaderTest extends PrivateKeyReaderTest {
+class BouncyCastlePrivateKeyReaderTest extends PrivateKeyReaderTest {
 
     private static final BouncyCastleSecurityProvider SECURITY_PROVIDER = new BouncyCastleSecurityProvider();
 

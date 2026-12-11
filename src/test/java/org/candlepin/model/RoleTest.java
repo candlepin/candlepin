@@ -14,8 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.permissions.PermissionFactory.PermissionType;
@@ -29,24 +28,23 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 
-
-public class RoleTest extends DatabaseTestFixture {
+class RoleTest extends DatabaseTestFixture {
 
     private Owner owner;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         owner = createOwner();
     }
 
     @Test
-    public void testCreate() throws Exception {
+    void create() throws Exception {
 
         Role r = createRole(owner);
 
         Role lookedUp = roleCurator.get(r.getId());
-        assertEquals(1, lookedUp.getPermissions().size());
-        assertEquals(1, lookedUp.getUsers().size());
+        assertThat(lookedUp.getPermissions()).hasSize(1);
+        assertThat(lookedUp.getUsers()).hasSize(1);
     }
 
     private Role createRole(Owner o) {
@@ -64,30 +62,30 @@ public class RoleTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListForOwner() {
+    void listForOwner() {
         Owner o2 = createOwner();
 
         Role r1 = createRole(owner);
         createRole(o2);
 
         List<Role> roles = roleCurator.listForOwner(owner);
-        assertEquals(1, roles.size());
-        assertEquals(r1, roles.get(0));
-        assertEquals(1, roles.get(0).getUsers().size());
-        assertEquals(1, roles.get(0).getPermissions().size());
+        assertThat(roles).hasSize(1);
+        assertThat(roles.get(0)).isEqualTo(r1);
+        assertThat(roles.get(0).getUsers()).hasSize(1);
+        assertThat(roles.get(0).getPermissions()).hasSize(1);
     }
 
     @Test
-    public void testAddPermission() {
+    void addPermission() {
         Role role = new Role("myrole");
         roleCurator.create(role);
         role.addPermission(new PermissionBlueprint(PermissionType.OWNER, owner, Access.ALL));
         roleCurator.flush();
 
         role = roleCurator.get(role.getId());
-        assertEquals(1, role.getPermissions().size());
+        assertThat(role.getPermissions()).hasSize(1);
         PermissionBlueprint perm = role.getPermissions().iterator().next();
-        assertNotNull(perm.getId());
+        assertThat(perm.getId()).isNotNull();
     }
 
 }

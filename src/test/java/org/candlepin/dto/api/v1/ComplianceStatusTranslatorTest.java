@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -31,6 +28,7 @@ import org.candlepin.policy.js.compliance.ComplianceStatus;
 import org.candlepin.util.Util;
 
 import java.util.Arrays;
+
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
@@ -40,12 +38,10 @@ import java.util.Map;
 import java.util.Set;
 
 
-
-
 /**
  * Test suite for the ComplianceStatusTranslator class
  */
-public class ComplianceStatusTranslatorTest extends
+class ComplianceStatusTranslatorTest extends
     AbstractTranslatorTest<ComplianceStatus, ComplianceStatusDTO, ComplianceStatusTranslator> {
 
     protected ComplianceStatusTranslator translator;
@@ -152,11 +148,11 @@ public class ComplianceStatusTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getStatus(), dest.getStatus());
-            assertEquals(source.getDate(), Util.toDate(dest.getDate()));
-            assertEquals(source.getCompliantUntil(), Util.toDate(dest.getCompliantUntil()));
-            assertEquals(source.getNonCompliantProducts(), dest.getNonCompliantProducts());
-            assertEquals(source.getProductComplianceDateRanges(), dest.getProductComplianceDateRanges());
+            assertThat(dest.getStatus()).isEqualTo(source.getStatus());
+            assertThat(Util.toDate(dest.getDate())).isEqualTo(source.getDate());
+            assertThat(Util.toDate(dest.getCompliantUntil())).isEqualTo(source.getCompliantUntil());
+            assertThat(dest.getNonCompliantProducts()).hasSameElementsAs(source.getNonCompliantProducts());
+            assertThat(dest.getProductComplianceDateRanges()).isEqualTo(source.getProductComplianceDateRanges());
 
             if (childrenGenerated) {
                 this.compareEntitlementMaps(source.getCompliantProducts(), dest.getCompliantProducts());
@@ -167,32 +163,32 @@ public class ComplianceStatusTranslatorTest extends
                 Set<ComplianceReason> reasons = source.getReasons();
                 if (reasons != null) {
                     Set<ComplianceReasonDTO> reasonDTOs = dest.getReasons();
-                    assertNotNull(reasonDTOs);
-                    assertEquals(reasons.size(), reasonDTOs.size());
+                    assertThat(reasonDTOs).isNotNull();
+                    assertThat(reasonDTOs).hasSize(reasons.size());
 
                     for (ComplianceReason reason : reasons) {
                         if (reason != null) {
                             ComplianceReasonDTO expected = this.reasonTranslator.translate(reason);
-                            assertTrue(reasonDTOs.contains(expected));
+                            assertThat(reasonDTOs).contains(expected);
                         }
                         else {
-                            assertTrue(reasonDTOs.contains(null));
+                            assertThat(reasonDTOs).contains(null);
                         }
                     }
                 }
                 else {
-                    assertNull(dest.getReasons());
+                    assertThat(dest.getReasons()).isNull();
                 }
             }
             else {
-                assertNull(dest.getCompliantProducts());
-                assertNull(dest.getPartiallyCompliantProducts());
-                assertNull(dest.getPartialStacks());
-                assertNull(dest.getReasons());
+                assertThat(dest.getCompliantProducts()).isNull();
+                assertThat(dest.getPartiallyCompliantProducts()).isNull();
+                assertThat(dest.getPartialStacks()).isNull();
+                assertThat(dest.getReasons()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 
@@ -200,17 +196,17 @@ public class ComplianceStatusTranslatorTest extends
         Map<String, Set<EntitlementDTO>> dest) {
 
         if (src != null) {
-            assertNotNull(dest);
+            assertThat(dest).isNotNull();
 
             for (Map.Entry<String, Set<Entitlement>> entry : src.entrySet()) {
-                assertTrue(dest.containsKey(entry.getKey()));
+                assertThat(dest).containsKey(entry.getKey());
 
                 Set<Entitlement> srcEnts = entry.getValue();
                 Set<EntitlementDTO> destEnts = dest.get(entry.getKey());
 
                 if (srcEnts != null) {
-                    assertNotNull(destEnts);
-                    assertEquals(srcEnts.size(), destEnts.size());
+                    assertThat(destEnts).isNotNull();
+                    assertThat(destEnts).hasSize(srcEnts.size());
 
                     for (Entitlement entitlement : srcEnts) {
                         if (entitlement != null) {
@@ -220,21 +216,20 @@ public class ComplianceStatusTranslatorTest extends
                             // collections to empty collections manually
                             expected.setCertificates(Collections.emptySet());
 
-                            assertTrue(destEnts.contains(expected),
-                                expected + " is not contained in collection: " + destEnts);
+                            assertThat(destEnts).as(expected + " is not contained in collection: " + destEnts).contains(expected);
                         }
                         else {
-                            assertTrue(destEnts.contains(null));
+                            assertThat(destEnts).contains(null);
                         }
                     }
                 }
                 else {
-                    assertNull(destEnts);
+                    assertThat(destEnts).isNull();
                 }
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

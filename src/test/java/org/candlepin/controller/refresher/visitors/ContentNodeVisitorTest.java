@@ -14,12 +14,7 @@
  */
 package org.candlepin.controller.refresher.visitors;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.hasItem;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
@@ -44,7 +39,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -153,37 +147,37 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
             Collection<Object> expCollection = (Collection<Object>) expected;
             Collection<Object> actCollection = (Collection<Object>) actual;
 
-            assertNotNull(expCollection);
-            assertEquals(expCollection.size(), actCollection.size());
+            assertThat(expCollection).isNotNull();
+            assertThat(actCollection).hasSameSizeAs(expCollection);
 
             for (Object item : expCollection) {
-                assertThat(actCollection, hasItem(item));
+                assertThat(actCollection).contains(item);
             }
         }
         else if (actual instanceof Map) {
             Map<Object, Object> expMap = (Map<Object, Object>) expected;
             Map<Object, Object> actMap = (Map<Object, Object>) actual;
 
-            assertNotNull(expMap);
-            assertEquals(expMap.size(), actMap.size());
+            assertThat(expMap).isNotNull();
+            assertThat(actMap).hasSameSizeAs(expMap);
 
             for (Map.Entry<Object, Object> entry : expMap.entrySet()) {
-                assertThat(actMap, hasEntry(entry.getKey(), entry.getValue()));
+                assertThat(actMap).containsEntry(entry.getKey(), entry.getValue());
             }
         }
         else {
-            assertEquals(expected, actual);
+            assertThat(actual).isEqualTo(expected);
         }
     }
 
     @Test
-    public void testGetEntityClassReturnsProperClass() {
+    void getEntityClassReturnsProperClass() {
         ContentNodeVisitor visitor = this.buildNodeVisitor();
-        assertEquals(Content.class, visitor.getEntityClass());
+        assertThat(visitor.getEntityClass()).isEqualTo(Content.class);
     }
 
     @Test
-    public void testProcessNodeFlagsCreatedNodeCorrectly() {
+    void processNodeFlagsCreatedNodeCorrectly() {
         Owner owner = this.createOwner();
         ContentInfo importedEntity = new Content("test_content-1")
             .setName("Test Content");
@@ -191,16 +185,16 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
         EntityNode<Content, ContentInfo> pnode = new ContentNode(owner, importedEntity.getId())
             .setImportedEntity(importedEntity);
 
-        assertNull(pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isNull();
 
         ContentNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.CREATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.CREATED);
     }
 
     @Test
-    public void testProcessNodeFlagsUnchangedNodesCorrectly() {
+    void processNodeFlagsUnchangedNodesCorrectly() {
         Owner owner = this.createOwner();
         Content existingEntity = this.createContent("test_content-1", "Test Content");
         ContentInfo importedEntity = (ContentInfo) existingEntity.clone();
@@ -209,17 +203,17 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
             .setExistingEntity(existingEntity)
             .setImportedEntity(importedEntity);
 
-        assertNull(pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isNull();
 
         ContentNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.UNCHANGED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UNCHANGED);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("simpleContentDataProvider")
-    public void testProcessNodeDoesNotFlagUnchangedNodeForUpdate(String field, Object value) {
+    void processNodeDoesNotFlagUnchangedNodeForUpdate(String field, Object value) {
         String id = "test_content-1";
 
         Owner owner = this.createOwner();
@@ -236,11 +230,11 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
         ContentNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.UNCHANGED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UNCHANGED);
     }
 
     @Test
-    public void testApplyChangesCreatesNewInstances() {
+    void applyChangesCreatesNewInstances() {
         Owner owner = this.createOwner();
         ContentInfo importedEntity = new Content("test_content")
             .setName("test content")
@@ -251,20 +245,20 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
         EntityNode<Content, ContentInfo> pnode = new ContentNode(owner, importedEntity.getId())
             .setImportedEntity(importedEntity);
 
-        assertNull(pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isNull();
 
         ContentNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.CREATED, pnode.getNodeState());
-        assertNotNull(pnode.getExistingEntity());
-        assertEquals(importedEntity.getName(), pnode.getExistingEntity().getName());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.CREATED);
+        assertThat(pnode.getExistingEntity()).isNotNull();
+        assertThat(pnode.getExistingEntity().getName()).isEqualTo(importedEntity.getName());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("simpleContentDataProvider")
-    public void testApplyChangesUpdatedNodeCorrectly(String field, Object value) {
+    void applyChangesUpdatedNodeCorrectly(String field, Object value) {
         Owner owner = this.createOwner();
         Content existingEntity = this.createContent("test_content-1", "test content");
 
@@ -278,12 +272,12 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
         this.validateContentField(pnode.getExistingEntity(), field, value);
     }
 
     @Test
-    public void testFullCyclePersistsNewEntity() {
+    void fullCyclePersistsNewEntity() {
         Owner owner = this.createOwner();
 
         Content content = new Content("test_content")
@@ -295,27 +289,27 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
         EntityNode<Content, ContentInfo> pnode = new ContentNode(owner, content.getId())
             .setImportedEntity(content);
 
-        assertNull(this.contentCurator.getContentById(null, content.getId()));
+        assertThat(this.contentCurator.getContentById(null, content.getId())).isNull();
 
         ContentNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.CREATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.CREATED);
 
         Content updatedEntity = pnode.getExistingEntity();
-        assertNotNull(updatedEntity);
-        assertNotNull(updatedEntity.getUuid());
+        assertThat(updatedEntity).isNotNull();
+        assertThat(updatedEntity.getUuid()).isNotNull();
 
         this.contentCurator.flush();
         this.contentCurator.clear();
 
         Content fetchedEntity = this.contentCurator.getContentById(null, content.getId());
-        assertNotNull(fetchedEntity);
+        assertThat(fetchedEntity).isNotNull();
     }
 
     @Test
-    public void testFullCyclePersistsUpdatedEntity() {
+    void fullCyclePersistsUpdatedEntity() {
         Owner owner = this.createOwner();
 
         Content existing = this.createContent("test_content", "content name");
@@ -331,19 +325,19 @@ public class ContentNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
 
         Content updatedEntity = pnode.getExistingEntity();
-        assertNotNull(updatedEntity);
-        assertNotNull(updatedEntity.getUuid());
-        assertEquals(imported.getName(), updatedEntity.getName());
+        assertThat(updatedEntity).isNotNull();
+        assertThat(updatedEntity.getUuid()).isNotNull();
+        assertThat(updatedEntity.getName()).isEqualTo(imported.getName());
 
         this.contentCurator.flush();
         this.contentCurator.clear();
 
         Content fetchedEntity = this.contentCurator.getContentById(null, existing.getId());
-        assertNotNull(fetchedEntity);
-        assertEquals(imported.getName(), fetchedEntity.getName());
+        assertThat(fetchedEntity).isNotNull();
+        assertThat(fetchedEntity.getName()).isEqualTo(imported.getName());
     }
 
 }

@@ -15,16 +15,9 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.candlepin.model.SourceSubscription.DERIVED_POOL_SUB_KEY;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -135,8 +128,6 @@ import org.candlepin.util.ContentOverrideValidator;
 import org.candlepin.util.NonNullLinkedHashSet;
 import org.candlepin.util.ServiceLevelValidator;
 import org.candlepin.util.Util;
-
-import org.assertj.core.api.Assertions;
 import org.hibernate.exception.ConstraintViolationException;
 import org.jboss.resteasy.core.ResteasyContext;
 import org.jboss.resteasy.plugins.providers.multipart.InputPart;
@@ -173,8 +164,7 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedMap;
 
 
-
-public class OwnerResourceTest extends DatabaseTestFixture {
+class OwnerResourceTest extends DatabaseTestFixture {
     private static final String OWNER_NAME = "Jar Jar Binks";
     private PoolManager poolManager;
     private OwnerResource ownerResource;
@@ -223,7 +213,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     private Product product;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         poolManager = this.injector.getInstance(PoolManager.class);
         poolService = this.injector.getInstance(PoolService.class);
         ownerResource = this.injector.getInstance(OwnerResource.class);
@@ -321,22 +311,22 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateOwner() {
-        assertNotNull(owner);
-        assertNotNull(ownerCurator.get(owner.getId()));
-        assertTrue(owner.getPools().isEmpty());
+    void testCreateOwner() {
+        assertThat(owner).isNotNull();
+        assertThat(ownerCurator.get(owner.getId())).isNotNull();
+        assertThat(owner.getPools()).isEmpty();
     }
 
     @Test
-    public void testSimpleDeleteOwner() {
+    void simpleDeleteOwner() {
         String id = owner.getId();
         ownerResource.deleteOwner(owner.getKey(), true, true);
         owner = ownerCurator.get(id);
-        assertNull(owner);
+        assertThat(owner).isNull();
     }
 
     @Test
-    public void testComplexDeleteOwner() throws Exception {
+    void complexDeleteOwner() throws Exception {
         // Create some consumers:
         Consumer c1 = createConsumer(owner);
         Consumer c2 = createConsumer(owner);
@@ -349,8 +339,8 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Map<String, Integer> pQs = new HashMap<>();
         pQs.put(pool.getId(), 1);
         poolManager.entitleByPools(c1, pQs);
-        assertEquals(1, poolCurator.listByOwner(owner).size());
-        assertEquals(1, entitlementCurator.listByOwner(owner).size());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(1);
+        assertThat(entitlementCurator.listByOwner(owner)).hasSize(1);
 
         // Generate an ueber certificate for the Owner. This will need to
         // be cleaned up along with the owner deletion.
@@ -360,29 +350,29 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .getUsername();
 
         UeberCertificate cert = this.ueberCertGenerator.generate(scheme, owner, username);
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         ownerResource.deleteOwner(owner.getKey(), true, true);
 
-        assertNull(consumerCurator.findByUuid(c1.getUuid()));
-        assertNull(consumerCurator.findByUuid(c2.getUuid()));
-        assertEquals(0, poolCurator.listByOwner(owner).size());
-        assertEquals(0, entitlementCurator.listByOwner(owner).size());
-        assertNull(ueberCertificateCurator.findForOwner(owner));
+        assertThat(consumerCurator.findByUuid(c1.getUuid())).isNull();
+        assertThat(consumerCurator.findByUuid(c2.getUuid())).isNull();
+        assertThat(poolCurator.listByOwner(owner)).hasSize(0);
+        assertThat(entitlementCurator.listByOwner(owner)).hasSize(0);
+        assertThat(ueberCertificateCurator.findForOwner(owner)).isNull();
     }
 
     @Test
-    public void testConsumerRoleCannotGetOwner() {
+    void consumerRoleCannotGetOwner() {
         Consumer c = createConsumer(owner);
         Principal principal = setupPrincipal(new ConsumerPrincipal(c, owner));
         when(this.principalProvider.get()).thenReturn(principal);
         securityInterceptor.enable();
 
-        assertThrows(ForbiddenException.class, () -> ownerResource.getOwner(owner.getKey()));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> ownerResource.getOwner(owner.getKey()));
     }
 
     @Test
-    public void testConsumerCanListPools() {
+    void consumerCanListPools() {
         ResteasyContext.popContextData(PageRequest.class);
         Consumer c = createConsumer(owner);
         Principal principal = setupPrincipal(new ConsumerPrincipal(c, owner));
@@ -394,7 +384,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUnmappedGuestConsumerCanListPoolsForFuture() {
+    void unmappedGuestConsumerCanListPoolsForFuture() {
         Consumer c = this.createConsumer(owner);
         c.setFact("virt.is_guest", "true");
         c.setFact("virt.uuid", "system_uuid");
@@ -427,10 +417,10 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             false, Util.toDateTime(new Date()), null, new ArrayList<>(),
             false, false, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<PoolDTO> nowList = result.collect(Collectors.toList());
 
-        assertEquals(1, nowList.size());
+        assertThat(nowList).hasSize(1);
         assert (nowList.get(0).getId().equals(pool1.getId()));
 
         Date activeOn = new Date(pool2.getStartDate().getTime() + 1000L * 60 * 60 * 24);
@@ -438,15 +428,15 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             Util.toDateTime(activeOn), null, new ArrayList<>(),
             false, false, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<PoolDTO> futureList = result.collect(Collectors.toList());
 
-        assertEquals(1, futureList.size());
+        assertThat(futureList).hasSize(1);
         assert (futureList.get(0).getId().equals(pool2.getId()));
     }
 
     @Test
-    public void testOwnerAdminCanGetPools() {
+    void ownerAdminCanGetPools() {
         ResteasyContext.popContextData(PageRequest.class);
         Principal principal = setupPrincipal(owner, Access.ALL);
 
@@ -461,13 +451,13 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Stream<PoolDTO> result = ownerResource.listOwnerPools(owner.getKey(), null, null, null, null, true,
             null, null, new ArrayList<>(), false, false, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<PoolDTO> pools = result.collect(Collectors.toList());
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
     }
 
     @Test
-    public void testCanFilterPoolsByAttribute() {
+    void canFilterPoolsByAttribute() {
         ResteasyContext.popContextData(PageRequest.class);
         Principal principal = setupPrincipal(owner, Access.ALL);
 
@@ -488,10 +478,10 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Stream<PoolDTO> result = ownerResource.listOwnerPools(owner.getKey(), null,
             null, null, null, true, null, null, params, false, false, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<PoolDTO> pools = result.collect(Collectors.toList());
 
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         assertModelEqualsDTO(pool2, pools.get(0));
 
         params = List.of("virt_only:true");
@@ -499,23 +489,23 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         result = ownerResource.listOwnerPools(owner.getKey(), null, null,
             null, null, true, null, null, params, false, false, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         pools = result.collect(Collectors.toList());
 
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         assertModelEqualsDTO(pool1, pools.get(0));
     }
 
     private void assertModelEqualsDTO(Pool model, PoolDTO dto) {
-        assertEquals(model.getId(), dto.getId());
-        assertEquals(model.getType().toString(), dto.getType());
-        assertEquals(model.getProductId(), dto.getProductId());
-        assertEquals(model.getProductName(), dto.getProductName());
-        assertEquals(model.getQuantity(), dto.getQuantity());
+        assertThat(dto.getId()).isEqualTo(model.getId());
+        assertThat(dto.getType()).isEqualTo(model.getType().toString());
+        assertThat(dto.getProductId()).isEqualTo(model.getProductId());
+        assertThat(dto.getProductName()).isEqualTo(model.getProductName());
+        assertThat(dto.getQuantity()).isEqualTo(model.getQuantity());
     }
 
     @Test
-    public void ownerAdminCannotAccessAnotherOwnersPools() {
+    void ownerAdminCannotAccessAnotherOwnersPools() {
         Owner evilOwner = new Owner()
             .setKey("evilowner")
             .setDisplayName("evilowner");
@@ -533,23 +523,21 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         when(this.principalProvider.get()).thenReturn(principal);
 
         // Filtering should just cause this to return no results:
-        assertThrows(NotFoundException.class,
-            () -> ownerResource.listOwnerPools(owner.getKey(), null, null, null, null, true, null,
-                null, new ArrayList<>(), false, false, null, null, null, null, null, null));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> ownerResource.listOwnerPools(owner.getKey(), null, null, null, null, true, null,
+            null, new ArrayList<>(), false, false, null, null, null, null, null, null));
     }
 
     @Test
-    public void testOwnerAdminCannotListAllOwners() {
+    void ownerAdminCannotListAllOwners() {
         Principal principal = setupPrincipal(owner, Access.ALL);
         when(this.principalProvider.get()).thenReturn(principal);
         securityInterceptor.enable();
 
-        assertThrows(ForbiddenException.class,
-            () -> ownerResource.listOwners(null, null, null, null, null));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> ownerResource.listOwners(null, null, null, null, null));
     }
 
     @Test
-    public void testListOwnersWithKeys() {
+    void listOwnersWithKeys() {
         OwnerResource resource = buildOwnerResource();
         when(mockOwnerCurator.listAll(any(OwnerQueryArguments.class))).
             thenReturn(new LinkedList<>());
@@ -564,51 +552,51 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetOwnersOverMaxNoPaging() {
+    void getOwnersOverMaxNoPaging() {
         ResteasyContext.popContextData(PageRequest.class);
         OwnerResource resource = buildOwnerResource();
         config.setProperty(ConfigProperties.PAGING_MAX_PAGE_SIZE, "7");
         when(mockOwnerCurator.getOwnerCount(any(OwnerQueryArguments.class)))
             .thenReturn(10L);
-        assertThrows(BadRequestException.class, () -> resource.listOwners(
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.listOwners(
             null, null, null, null, null));
     }
 
     @Test
-    public void testGetOwnersNoPaging() {
+    void getOwnersNoPaging() {
         ResteasyContext.popContextData(PageRequest.class);
         OwnerResource resource = buildOwnerResource();
         when(mockOwnerCurator.getOwnerCount(any(OwnerQueryArguments.class)))
             .thenReturn(1L);
         when(mockOwnerCurator.listAll(any(OwnerQueryArguments.class)))
             .thenReturn(List.of(new Owner()));
-        assertEquals(1, resource.listOwners(null, null, null, null, null).toList().size());
+        assertThat(resource.listOwners(null, null, null, null, null).toList()).hasSize(1);
     }
 
     @Test
-    public void testOwnerAdminCannotDelete() {
+    void ownerAdminCannotDelete() {
         Principal principal = setupPrincipal(owner, Access.ALL);
         when(this.principalProvider.get()).thenReturn(principal);
         securityInterceptor.enable();
 
-        assertThrows(ForbiddenException.class, () -> ownerResource.deleteOwner(owner.getKey(), true, false));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> ownerResource.deleteOwner(owner.getKey(), true, false));
     }
 
     @Test
-    public void consumerCannotListAllConsumersInOwner() {
+    void consumerCannotListAllConsumersInOwner() {
         Consumer c = createConsumer(owner);
 
         Principal principal = setupPrincipal(new ConsumerPrincipal(c, owner));
         when(this.principalProvider.get()).thenReturn(principal);
         securityInterceptor.enable();
 
-        assertThrows(ForbiddenException.class, () -> ownerResource
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> ownerResource
             .listConsumers(owner.getKey(), null, null, new ArrayList<>(),
                 null, null, null, null, null, null));
     }
 
     @Test
-    public void consumerCanListConsumersByIdWhenOtherParametersPresent() {
+    void consumerCanListConsumersByIdWhenOtherParametersPresent() {
         Consumer c = createConsumer(owner);
         List<String> uuids = new ArrayList<>();
         uuids.add(c.getUuid());
@@ -623,14 +611,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Stream<ConsumerDTOArrayElement> result = ownerResource
             .listConsumers(owner.getKey(), "username", types, uuids, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<ConsumerDTOArrayElement> consumers = result.collect(Collectors.toList());
 
-        assertEquals(0, consumers.size());
+        assertThat(consumers).hasSize(0);
     }
 
     @Test
-    public void consumerCannotListConsumersFromAnotherOwner() {
+    void consumerCannotListConsumersFromAnotherOwner() {
         Consumer c = createConsumer(owner);
 
         Owner owner2 = this.createOwner("Owner2");
@@ -646,10 +634,10 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Stream<ConsumerDTOArrayElement> result = ownerResource
             .listConsumers(owner.getKey(), null, null, uuids, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<ConsumerDTOArrayElement> consumers = result.collect(Collectors.toList());
 
-        assertEquals(1, consumers.size());
+        assertThat(consumers).hasSize(1);
     }
 
     /**
@@ -657,18 +645,18 @@ public class OwnerResourceTest extends DatabaseTestFixture {
      * message that is returned correctly concats the invalid type name.
      */
     @Test
-    public void failWhenListingByBadConsumerType() {
+    void failWhenListingByBadConsumerType() {
         Set<String> types = new HashSet<>();
         types.add("unknown");
 
-        BadRequestException ex = assertThrows(BadRequestException.class, () -> ownerResource
+        BadRequestException ex = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource
             .listConsumers(owner.getKey(), null, types, new ArrayList<>(),
-                null, null, null, null, null, null));
-        assertEquals("No such unit type(s): unknown", ex.getMessage());
+                null, null, null, null, null, null)).actual();
+        assertThat(ex.getMessage()).isEqualTo("No such unit type(s): unknown");
     }
 
     @Test
-    public void consumerCanListMultipleConsumers() {
+    void consumerCanListMultipleConsumers() {
         Consumer c = createConsumer(owner);
         Consumer c2 = createConsumer(owner);
 
@@ -682,10 +670,10 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Stream<ConsumerDTOArrayElement> result = ownerResource
             .listConsumers(owner.getKey(), null, null, uuids, null, null, null, null, null, null);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         List<ConsumerDTOArrayElement> consumers = result.collect(Collectors.toList());
 
-        assertEquals(2, consumers.size());
+        assertThat(consumers).hasSize(2);
     }
 
     protected ConsumerType mockConsumerType() {
@@ -754,7 +742,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListConsumersDoesNotRequirePagingForSmallResultSets() {
+    void listConsumersDoesNotRequirePagingForSmallResultSets() {
         ResteasyContext.pushContext(PageRequest.class, null);
         Owner owner = this.mockOwner("test_owner");
         ConsumerType ctype = this.mockConsumerType();
@@ -770,24 +758,24 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Stream<ConsumerDTOArrayElement> result = resource.listConsumers(owner.getKey(), "username", null,
             null, null, null, null, null, null, null);
 
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
     }
 
     @Test
-    public void testListConsumersRequiresPagingForLargeResultSets() {
+    void listConsumersRequiresPagingForLargeResultSets() {
         ResteasyContext.pushContext(PageRequest.class, null);
         String ownerKey = "test_owner";
         this.mockOwner(ownerKey);
         OwnerResource resource = this.buildOwnerResource();
         doReturn(12000L).when(this.mockConsumerCurator).getConsumerCount(any(ConsumerQueryArguments.class));
 
-        assertThrows(BadRequestException.class, () -> resource.listConsumers(ownerKey, "username", null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.listConsumers(ownerKey, "username", null, null,
             null, null, null, null, null, null));
     }
 
     @Test
-    public void testListConsumersByOwner() {
+    void listConsumersByOwner() {
         Owner owner = this.mockOwner("test_owner");
         ConsumerType ctype = this.mockConsumerType();
 
@@ -806,24 +794,24 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         verify(this.mockConsumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertSame(owner, builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isSameAs(owner);
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testListConsumersByUsername() {
+    void listConsumersByUsername() {
         String username = "test_user";
         Owner owner = this.mockOwner("test_owner");
         ConsumerType ctype = this.mockConsumerType();
@@ -843,24 +831,24 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         verify(this.mockConsumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertEquals(owner, builder.getOwner());
-        assertEquals(username, builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isEqualTo(owner);
+        assertThat(builder.getUsername()).isEqualTo(username);
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testListConsumersByUuid() {
+    void listConsumersByUuid() {
         List<String> uuids = Arrays.asList("uuid-1", "uuid-2", "uuid-3");
         Owner owner = this.mockOwner("test_owner");
         ConsumerType ctype = this.mockConsumerType();
@@ -880,24 +868,24 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         verify(this.mockConsumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertEquals(owner, builder.getOwner());
-        assertNull(builder.getUsername());
-        assertEquals(uuids, builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isEqualTo(owner);
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isEqualTo(uuids);
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testListConsumersByType() {
+    void listConsumersByType() {
         List<ConsumerType> types = Stream.generate(this::mockConsumerType)
             .limit(3)
             .collect(Collectors.toList());
@@ -939,26 +927,26 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         verify(this.mockConsumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertEquals(owner, builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isEqualTo(owner);
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
         // We need an order-agnostic check here, and Hamcrest's matcher is busted, so we have to
         // do this one manually.
-        assertTrue(Util.collectionsAreEqual(types, builder.getTypes()));
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(Util.collectionsAreEqual(types, builder.getTypes())).isTrue();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testListConsumersByHypervisorId() {
+    void listConsumersByHypervisorId() {
         List<String> hids = Arrays.asList("hypervisor-1", "hypervisor-2", "hypervisor-3");
         Owner owner = this.mockOwner("test_owner");
         ConsumerType ctype = this.mockConsumerType();
@@ -978,24 +966,24 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         verify(this.mockConsumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertEquals(owner, builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertEquals(hids, builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isEqualTo(owner);
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isEqualTo(hids);
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testListConsumersByFact() {
+    void listConsumersByFact() {
         List<String> factsParam = List.of(
             "fact-1:value-1a",
             "fact-1:value-1b",
@@ -1025,17 +1013,17 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         verify(this.mockConsumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertEquals(owner, builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertEquals(factsMap, builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isEqualTo(owner);
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).containsExactlyInAnyOrderEntriesOf(factsMap);
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
@@ -1043,40 +1031,37 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
     // copied from consumerCannotListAllConsumersInOwner
     @Test
-    public void consumerCannotCountAllConsumersInOwner() {
+    void consumerCannotCountAllConsumersInOwner() {
         Consumer c = createConsumer(owner);
         Principal principal = setupPrincipal(new ConsumerPrincipal(c, owner));
         when(this.principalProvider.get()).thenReturn(principal);
         securityInterceptor.enable();
 
-        assertThrows(ForbiddenException.class,
-            () -> ownerResource.countConsumers(owner.getKey(), null, null, null, null));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> ownerResource.countConsumers(owner.getKey(), null, null, null, null));
     }
 
     // copied from failWhenListingByBadConsumerType
     @Test
-    public void failWhenCountingByBadConsumerType() {
+    void failWhenCountingByBadConsumerType() {
         Set<String> types = new HashSet<>();
         types.add("unknown");
 
-        BadRequestException ex = assertThrows(BadRequestException.class,
-            () -> ownerResource.countConsumers(owner.getKey(), null, types, null, null));
+        BadRequestException ex = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.countConsumers(owner.getKey(), null, types, null, null)).actual();
 
-        assertEquals("No such unit type(s): unknown", ex.getMessage());
+        assertThat(ex.getMessage()).isEqualTo("No such unit type(s): unknown");
     }
 
     @Test
-    public void countShouldThrowExceptionIfUnknownOwner() {
+    void countShouldThrowExceptionIfUnknownOwner() {
         String key = "unknown";
         createConsumer(owner);
 
-        NotFoundException ex = assertThrows(NotFoundException.class,
-            () -> ownerResource.countConsumers(key, null, null, null, null));
-        assertEquals(i18n.tr("Owner with key \"{0}\" was not found", key), ex.getMessage());
+        NotFoundException ex = assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> ownerResource.countConsumers(key, null, null, null, null)).actual();
+        assertThat(ex.getMessage()).isEqualTo(i18n.tr("Owner with key \"{0}\" was not found", key));
     }
 
     @Test
-    public void consumerListPoolsGetCalculatedAttributes() {
+    void consumerListPoolsGetCalculatedAttributes() {
         ResteasyContext.popContextData(PageRequest.class);
         Product p = this.createProduct();
         Pool pool1 = TestUtil.createPool(owner, p);
@@ -1093,16 +1078,16 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             p.getId(), null, true, null, null, new ArrayList<>(),
             false, false, null, null, null, null, null, null);
 
-        assertNotNull(poolStream);
+        assertThat(poolStream).isNotNull();
         List<PoolDTO> pools = poolStream.collect(Collectors.toList());
 
-        assertEquals(1, pools.size());
+        assertThat(pools).hasSize(1);
         PoolDTO returnedPool = pools.get(0);
-        assertNotNull(returnedPool.getCalculatedAttributes());
+        assertThat(returnedPool.getCalculatedAttributes()).isNotNull();
     }
 
     @Test
-    public void testConsumerListPoolsCannotAccessOtherConsumer() {
+    void consumerListPoolsCannotAccessOtherConsumer() {
         Product p = this.createProduct();
         Pool pool1 = TestUtil.createPool(owner, p);
         poolCurator.create(pool1);
@@ -1117,7 +1102,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Principal principal = setupPrincipal(owner2, Access.NONE);
         when(this.principalProvider.get()).thenReturn(principal);
 
-        assertThrows(NotFoundException.class, () -> ownerResource.listOwnerPools(
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> ownerResource.listOwnerPools(
             owner.getKey(), c.getUuid(), null, p.getUuid(), null, true, null, null,
             new ArrayList<>(), false, false, null, null, null, null, null, null));
     }
@@ -1128,7 +1113,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @MethodSource("testOrderSource")
-    public void testListOwnerPoolsWithPaging(Order order) {
+    void listOwnerPoolsWithPaging(Order order) {
         int numberOfPools = 9;
         int pageSize = 3;
 
@@ -1168,7 +1153,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListOwnerPoolsWithPagingWithOrderByNotSpecified() {
+    void listOwnerPoolsWithPagingWithOrderByNotSpecified() {
         int numberOfPools = 9;
         int pageSize = 3;
 
@@ -1202,7 +1187,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListOwnerPoolsWithPagingWithOrderNotSpecified() {
+    void listOwnerPoolsWithPagingWithOrderNotSpecified() {
         int numberOfPools = 9;
         int pageSize = 3;
 
@@ -1236,7 +1221,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListOwnerPoolsWithInvalidOrderKeyException() {
+    void listOwnerPoolsWithInvalidOrderKeyException() {
         ResteasyContext.pushContext(PageRequest.class,
             new PageRequest()
                 .setPage(1)
@@ -1246,15 +1231,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         String ownerKey = owner.getKey();
 
-        assertThrows(BadRequestException.class, () -> {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             ownerResource.listOwnerPools(ownerKey, null, null, null, null, true, null, null,
-                List.of(), false, false, null, null, null, null, null, null);
-        });
+                List.of(), false, false, null, null, null, null, null, null));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @ValueSource(ints = { -1, 0 })
-    public void testListOwnerPoolsWithInvalidPageParameters(int value) {
+    void listOwnerPoolsWithInvalidPageParameters(int value) {
         Product product = this.createProduct();
         poolCurator.create(TestUtil.createPool(owner, product));
 
@@ -1267,10 +1251,9 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         String ownerKey = owner.getKey();
 
-        assertThrows(BadRequestException.class, () -> {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             ownerResource.listOwnerPools(ownerKey, null, null, null, null, true, null, null,
-                List.of(), false, false, null, null, null, null, null, null);
-        });
+                List.of(), false, false, null, null, null, null, null, null));
 
         ResteasyContext.pushContext(PageRequest.class,
             new PageRequest()
@@ -1279,57 +1262,56 @@ public class OwnerResourceTest extends DatabaseTestFixture {
                 .setSortBy(TestUtil.randomString())
                 .setOrder(Order.ASCENDING));
 
-        assertThrows(BadRequestException.class, () -> {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             ownerResource.listOwnerPools(ownerKey, null, null, null, null, true, null, null,
-                List.of(), false, false, null, null, null, null, null, null);
-        });
+                List.of(), false, false, null, null, null, null, null, null));
     }
 
     @Test
-    public void testActivationKeyCreateRead() {
+    void activationKeyCreateRead() {
         ActivationKeyDTO key = new ActivationKeyDTO()
             .name("dd")
             .releaseVer(new ReleaseVerDTO().releaseVer("release1"));
 
         key = ownerResource.createActivationKey(owner.getKey(), key);
-        assertNotNull(key.getId());
-        assertEquals(key.getOwner().getId(), owner.getId());
-        assertEquals(key.getReleaseVer().getReleaseVer(), "release1");
+        assertThat(key.getId()).isNotNull();
+        assertThat(owner.getId()).isEqualTo(key.getOwner().getId());
+        assertThat(key.getReleaseVer().getReleaseVer()).isEqualTo("release1");
         List<ActivationKeyDTO> result = ownerResource.ownerActivationKeys(owner.getKey(), null).toList();
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
     }
 
     @Test
-    public void testSearchActivationsKeysByName() {
+    void searchActivationsKeysByName() {
         ActivationKeyDTO key = new ActivationKeyDTO()
             .name("dd")
             .releaseVer(new ReleaseVerDTO().releaseVer("release1"));
         key = ownerResource.createActivationKey(owner.getKey(), key);
-        assertNotNull(key.getId());
-        assertEquals(key.getOwner().getId(), owner.getId());
-        assertEquals(key.getReleaseVer().getReleaseVer(), "release1");
+        assertThat(key.getId()).isNotNull();
+        assertThat(owner.getId()).isEqualTo(key.getOwner().getId());
+        assertThat(key.getReleaseVer().getReleaseVer()).isEqualTo("release1");
 
         key = new ActivationKeyDTO()
             .name("blah")
             .releaseVer(new ReleaseVerDTO().releaseVer("release2"));
         key = ownerResource.createActivationKey(owner.getKey(), key);
-        assertNotNull(key.getId());
-        assertEquals(key.getOwner().getId(), owner.getId());
-        assertEquals(key.getReleaseVer().getReleaseVer(), "release2");
+        assertThat(key.getId()).isNotNull();
+        assertThat(owner.getId()).isEqualTo(key.getOwner().getId());
+        assertThat(key.getReleaseVer().getReleaseVer()).isEqualTo("release2");
 
         List<ActivationKeyDTO> result = ownerResource.ownerActivationKeys(owner.getKey(), "dd").toList();
-        assertNotNull(result);
-        assertEquals(1, result.size());
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(1);
 
         result = ownerResource.ownerActivationKeys(owner.getKey(), null).toList();
-        assertNotNull(result);
-        assertEquals(2, result.size());
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
     }
 
     @Test
-    public void testActivationKeyRequiresName() {
+    void activationKeyRequiresName() {
         OwnerCurator oc = mock(OwnerCurator.class);
         Owner o = new Owner();
         o.setKey("owner-key");
@@ -1340,11 +1322,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         OwnerResource resource = this.buildOwnerResource();
 
         ActivationKeyDTO key = new ActivationKeyDTO();
-        assertThrows(BadRequestException.class, () -> resource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testActivationKeyTooLongRelease() {
+    void activationKeyTooLongRelease() {
         Owner o = new Owner();
         o.setKey("owner-key");
         o.setKey("owner-key");
@@ -1356,11 +1338,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         ActivationKeyDTO key = new ActivationKeyDTO();
         key.releaseVer(new ReleaseVerDTO().releaseVer(TestUtil.getStringOfSize(256)));
 
-        assertThrows(BadRequestException.class, () -> resource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithEmptyProductId() {
+    void validationCreateActivationKeyWithEmptyProductId() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1372,12 +1354,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         products.add(new ActivationKeyProductDTO().productId(""));
         key.products(products);
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithNullProduct() {
+    void validationCreateActivationKeyWithNullProduct() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1389,12 +1370,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         products.add(null);
         key.products(products);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithNullPoolId() {
+    void validationCreateActivationKeyWithNullPoolId() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1406,12 +1386,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         pools.add(new ActivationKeyPoolDTO().poolId(null));
         key.pools(pools);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithEmptyPoolId() {
+    void validationCreateActivationKeyWithEmptyPoolId() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1423,12 +1402,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         pools.add(new ActivationKeyPoolDTO().poolId(""));
         key.pools(pools);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithNullPool() {
+    void validationCreateActivationKeyWithNullPool() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1440,12 +1418,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         pools.add(null);
         key.pools(pools);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithNullContentOverrideName() {
+    void validationCreateActivationKeyWithNullContentOverrideName() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1457,12 +1434,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         contentOverrideDTOS.add(new ContentOverrideDTO().name(null).contentLabel("a label"));
         key.contentOverrides(contentOverrideDTOS);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithEmptyContentOverrideName() {
+    void validationCreateActivationKeyWithEmptyContentOverrideName() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1474,12 +1450,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         contentOverrideDTOS.add(new ContentOverrideDTO().name("").contentLabel("a label"));
         key.contentOverrides(contentOverrideDTOS);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithNullContentOverrideLabel() {
+    void validationCreateActivationKeyWithNullContentOverrideLabel() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1491,12 +1466,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         contentOverrideDTOS.add(new ContentOverrideDTO().name("a name").contentLabel(null));
         key.contentOverrides(contentOverrideDTOS);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithEmptyContentOverrideLabel() {
+    void validationCreateActivationKeyWithEmptyContentOverrideLabel() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1508,12 +1482,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         contentOverrideDTOS.add(new ContentOverrideDTO().name("a name").contentLabel(""));
         key.contentOverrides(contentOverrideDTOS);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void testValidationCreateActivationKeyWithNullContentOverride() {
+    void validationCreateActivationKeyWithNullContentOverride() {
         NestedOwnerDTO nestedOwnerDTO = new NestedOwnerDTO();
         nestedOwnerDTO.key(owner.getKey());
 
@@ -1525,12 +1498,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         contentOverrideDTOS.add(null);
         key.contentOverrides(contentOverrideDTOS);
 
-        assertThrows(BadRequestException.class,
-            () -> this.ownerResource.createActivationKey(owner.getKey(), key));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.ownerResource.createActivationKey(owner.getKey(), key));
     }
 
     @Test
-    public void ownerWithParentOwnerCanBeCreated() {
+    void ownerWithParentOwnerCanBeCreated() {
         OwnerDTO parent = new OwnerDTO();
         parent.setKey("parent");
         parent.setDisplayName("parent");
@@ -1543,25 +1515,25 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO pout = this.ownerResource.createOwner(parent);
 
-        assertNotNull(pout);
-        assertNotNull(pout.getId());
-        assertNotNull(this.ownerCurator.get(pout.getId()));
+        assertThat(pout).isNotNull();
+        assertThat(pout.getId()).isNotNull();
+        assertThat(this.ownerCurator.get(pout.getId())).isNotNull();
 
         OwnerDTO cout = this.ownerResource.createOwner(child);
 
-        assertNotNull(cout);
-        assertNotNull(cout.getId());
+        assertThat(cout).isNotNull();
+        assertThat(cout.getId()).isNotNull();
 
         Owner owner = this.ownerCurator.get(cout.getId());
 
-        assertNotNull(owner);
-        assertNotNull(owner.getParentOwner());
+        assertThat(owner).isNotNull();
+        assertThat(owner.getParentOwner()).isNotNull();
 
-        assertEquals(pout.getId(), owner.getParentOwner().getId());
+        assertThat(owner.getParentOwner().getId()).isEqualTo(pout.getId());
     }
 
     @Test
-    public void ownerWithInvalidParentIdCannotBeCreated() {
+    void ownerWithInvalidParentIdCannotBeCreated() {
         OwnerDTO child = new OwnerDTO();
         child.setKey("child");
         child.setDisplayName("child");
@@ -1572,11 +1544,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         child.setParentOwner(parent);
 
-        assertThrows(NotFoundException.class, () -> this.ownerResource.createOwner(child));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.ownerResource.createOwner(child));
     }
 
     @Test
-    public void ownerWithInvalidParentKeyCannotBeCreated() {
+    void ownerWithInvalidParentKeyCannotBeCreated() {
         OwnerDTO child = new OwnerDTO();
         child.setKey("child");
         child.setDisplayName("child");
@@ -1587,11 +1559,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         child.setParentOwner(parent);
 
-        assertThrows(NotFoundException.class, () -> this.ownerResource.createOwner(child));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.ownerResource.createOwner(child));
     }
 
     @Test
-    public void ownerWithInvalidParentWhoseIdAndKeyIsNullCannotBeCreated() {
+    void ownerWithInvalidParentWhoseIdAndKeyIsNullCannotBeCreated() {
         OwnerDTO child = new OwnerDTO();
         child.setKey("child");
         child.setDisplayName("child");
@@ -1601,11 +1573,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         child.setParentOwner(parent);
 
-        assertThrows(NotFoundException.class, () -> this.ownerResource.createOwner(child));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.ownerResource.createOwner(child));
     }
 
     @Test
-    public void cleanupWithOutstandingPermissions() {
+    void cleanupWithOutstandingPermissions() {
         PermissionBlueprint p = new PermissionBlueprint(PermissionType.OWNER, owner, Access.ALL);
         Role r = new Role("rolename");
         r.addPermission(p);
@@ -1614,18 +1586,18 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void undoImportforOwnerWithNoImports() {
+    void undoImportforOwnerWithNoImports() {
         OwnerDTO dto = new OwnerDTO();
         dto.setKey("owner-with-no-imports");
         dto.setDisplayName("foo");
 
         dto = ownerResource.createOwner(dto);
         OwnerDTO finalDto = dto;
-        assertThrows(NotFoundException.class, () -> ownerResource.undoImports(finalDto.getKey()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> ownerResource.undoImports(finalDto.getKey()));
     }
 
     @Test
-    public void testConflictOnDelete() {
+    void conflictOnDelete() {
         Owner o = mock(Owner.class);
 
         when(this.mockOwnerCurator.getByKey("testOwner")).thenReturn(o);
@@ -1635,12 +1607,12 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(ConflictException.class, () -> resource.deleteOwner("testOwner",
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> resource.deleteOwner("testOwner",
             true, true));
     }
 
     @Test
-    public void testActivationKeyNameUnique() {
+    void activationKeyNameUnique() {
         ActivationKeyDTO ak = mock(ActivationKeyDTO.class);
         ActivationKey akOld = mock(ActivationKey.class);
         Owner o = mock(Owner.class);
@@ -1651,11 +1623,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(BadRequestException.class, () -> resource.createActivationKey("testOwner", ak));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createActivationKey("testOwner", ak));
     }
 
     @Test
-    public void testUpdateOwner() {
+    void updateOwner() {
         config.setProperty(ConfigProperties.STANDALONE, "false");
         Owner owner = new Owner()
             .setKey("Test Owner")
@@ -1703,20 +1675,20 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         dto.setDisplayName("New Name");
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertEquals("New Name", owner.getDisplayName());
-        assertEquals(parentOwner1, owner.getParentOwner());
-        assertEquals("premium", owner.getDefaultServiceLevel());
-        assertFalse(owner.isAutobindDisabled());
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner1);
+        assertThat(owner.getDefaultServiceLevel()).isEqualTo("premium");
+        assertThat(owner.isAutobindDisabled()).isFalse();
 
         // Update with Default Service Level only
         dto = new OwnerDTO();
         dto.setDefaultServiceLevel("standard");
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertEquals("standard", owner.getDefaultServiceLevel());
-        assertEquals("New Name", owner.getDisplayName());
-        assertEquals(parentOwner1, owner.getParentOwner());
-        assertFalse(owner.isAutobindDisabled());
+        assertThat(owner.getDefaultServiceLevel()).isEqualTo("standard");
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner1);
+        assertThat(owner.isAutobindDisabled()).isFalse();
 
         // Update with Parent Owner only
         NestedOwnerDTO parentDto = new NestedOwnerDTO();
@@ -1726,50 +1698,50 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         dto.setParentOwner(parentDto);
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertEquals(parentOwner2, owner.getParentOwner());
-        assertEquals("standard", owner.getDefaultServiceLevel());
-        assertEquals("New Name", owner.getDisplayName());
-        assertFalse(owner.isAutobindDisabled());
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner2);
+        assertThat(owner.getDefaultServiceLevel()).isEqualTo("standard");
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.isAutobindDisabled()).isFalse();
 
         // Update with empty Service Level only
         dto = new OwnerDTO();
         dto.setDefaultServiceLevel("");
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertNull(owner.getDefaultServiceLevel());
-        assertEquals("New Name", owner.getDisplayName());
-        assertEquals(parentOwner2, owner.getParentOwner());
-        assertFalse(owner.isAutobindDisabled());
+        assertThat(owner.getDefaultServiceLevel()).isNull();
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner2);
+        assertThat(owner.isAutobindDisabled()).isFalse();
 
         // Update autobind with disabled value.
         dto = new OwnerDTO();
         dto.setAutobindDisabled(true);
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertNull(owner.getDefaultServiceLevel());
-        assertEquals("New Name", owner.getDisplayName());
-        assertEquals(parentOwner2, owner.getParentOwner());
-        assertTrue(owner.isAutobindDisabled());
+        assertThat(owner.getDefaultServiceLevel()).isNull();
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner2);
+        assertThat(owner.isAutobindDisabled()).isTrue();
 
         // Update autobind with enabled value.
         dto = new OwnerDTO();
         dto.setAutobindDisabled(false);
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertNull(owner.getDefaultServiceLevel());
-        assertEquals("New Name", owner.getDisplayName());
-        assertEquals(parentOwner2, owner.getParentOwner());
-        assertFalse(owner.isAutobindDisabled());
+        assertThat(owner.getDefaultServiceLevel()).isNull();
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner2);
+        assertThat(owner.isAutobindDisabled()).isFalse();
 
         // Unset autobindDisabled results in no update.
         dto = new OwnerDTO();
         dto.setAutobindDisabled(null);
 
         ownerResource.updateOwner(owner.getKey(), dto);
-        assertNull(owner.getDefaultServiceLevel());
-        assertEquals("New Name", owner.getDisplayName());
-        assertEquals(parentOwner2, owner.getParentOwner());
-        assertFalse(owner.isAutobindDisabled());
+        assertThat(owner.getDefaultServiceLevel()).isNull();
+        assertThat(owner.getDisplayName()).isEqualTo("New Name");
+        assertThat(owner.getParentOwner()).isEqualTo(parentOwner2);
+        assertThat(owner.isAutobindDisabled()).isFalse();
     }
 
     private Entitlement buildEntitlementForOwner(Owner owner) {
@@ -1782,7 +1754,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateOwnerWithContentPrefixChangeTriggersEntitlementRegeneration() {
+    void updateOwnerWithContentPrefixChangeTriggersEntitlementRegeneration() {
         Owner owner = new Owner()
             .setKey("test_org")
             .setDisplayName("test org")
@@ -1801,16 +1773,16 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         this.entitlementCurator.clear();
 
-        assertEquals(update.getContentPrefix(), owner.getContentPrefix());
+        assertThat(owner.getContentPrefix()).isEqualTo(update.getContentPrefix());
 
         for (Entitlement entitlement : this.entitlementCurator.listByOwner(owner)) {
-            assertNotNull(entitlement);
-            assertTrue(entitlement.isDirty());
+            assertThat(entitlement).isNotNull();
+            assertThat(entitlement.isDirty()).isTrue();
         }
     }
 
     @Test
-    public void testUpdateOwnerWithContentPrefixChangeTriggersLastContentUpdateSync() throws Exception {
+    void updateOwnerWithContentPrefixChangeTriggersLastContentUpdateSync() throws Exception {
         Owner owner = new Owner()
             .setKey("test_org")
             .setDisplayName("test org")
@@ -1828,11 +1800,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         this.ownerResource.updateOwner(owner.getKey(), update);
 
-        assertNotEquals(initialContentUpdate, owner.getLastContentUpdate());
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialContentUpdate);
     }
 
     @Test
-    public void testUpdateOwnerWithoutContentPrefixChangeDoesNotTriggerEntitlementRegeneration() {
+    void updateOwnerWithoutContentPrefixChangeDoesNotTriggerEntitlementRegeneration() {
         Owner owner = new Owner()
             .setKey("test_org")
             .setDisplayName("test org")
@@ -1849,16 +1821,16 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         this.ownerResource.updateOwner(owner.getKey(), update);
 
-        assertEquals(update.getDisplayName(), owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo(update.getDisplayName());
 
         for (Entitlement entitlement : this.entitlementCurator.listByOwner(owner)) {
-            assertNotNull(entitlement);
-            assertFalse(entitlement.isDirty());
+            assertThat(entitlement).isNotNull();
+            assertThat(entitlement.isDirty()).isFalse();
         }
     }
 
     @Test
-    public void testUpdateOwnerWithContentPrefixChangeDoesNotTriggerLastContentUpdateSync() {
+    void updateOwnerWithContentPrefixChangeDoesNotTriggerLastContentUpdateSync() {
         Owner owner = new Owner()
             .setKey("test_org")
             .setDisplayName("test org")
@@ -1873,13 +1845,13 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         this.ownerResource.updateOwner(owner.getKey(), update);
 
-        assertEquals(update.getDisplayName(), owner.getDisplayName());
+        assertThat(owner.getDisplayName()).isEqualTo(update.getDisplayName());
 
-        assertEquals(initialContentUpdate, owner.getLastContentUpdate());
+        assertThat(owner.getLastContentUpdate()).isEqualTo(initialContentUpdate);
     }
 
     @Test
-    public void testImportManifestAsyncSuccess() throws Exception {
+    void importManifestAsyncSuccess() throws Exception {
         OwnerResource thisOwnerResource = new OwnerResource(
             this.mockOwnerCurator, this.activationKeyCurator, this.consumerCurator, this.mockConsumerManager,
             this.i18n, this.mockEventSink, this.mockEventFactory, this.contentAccessManager,
@@ -1920,15 +1892,15 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         AsyncJobStatusDTO dto = thisOwnerResource
             .importManifestAsync(owner.getKey(), new ArrayList<>(), input);
-        assertNotNull(dto);
-        assertEquals(job.getJobName(), dto.getName());
+        assertThat(dto).isNotNull();
+        assertThat(dto.getName()).isEqualTo(job.getJobName());
 
         verify(this.mockManifestManager, never()).importManifest(eq(owner), any(File.class),
             any(String.class), any(ConflictOverrides.class));
     }
 
     @Test
-    public void upstreamConsumers() {
+    void upstreamConsumers() {
         Owner owner = mock(Owner.class);
         Principal p = mock(Principal.class);
         UpstreamConsumer upstream = mock(UpstreamConsumer.class);
@@ -1940,12 +1912,12 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         when(this.principalProvider.get()).thenReturn(p);
         List<UpstreamConsumerDTOArrayElement> results = resource.getUpstreamConsumers("admin");
 
-        assertNotNull(results);
-        assertEquals(1, results.size());
+        assertThat(results).isNotNull();
+        assertThat(results).hasSize(1);
     }
 
     @Test
-    public void shouldGetOwnerHypervisors() {
+    void shouldGetOwnerHypervisors() {
         Owner owner = createOwner();
         Consumer hypervisor1 = createHypervisor(owner);
         Consumer hypervisor2 = createHypervisor(owner);
@@ -1957,9 +1929,9 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .getHypervisors(owner.getKey(), null, null, null, null, null)
             .toList();
 
-        assertNotNull(results);
-        assertEquals(2, results.size());
-        Assertions.assertThat(results)
+        assertThat(results).isNotNull();
+        assertThat(results).hasSize(2);
+        assertThat(results)
             .map(ConsumerDTOArrayElement::getHypervisorId)
             .map(HypervisorIdDTO::getHypervisorId)
             .containsExactlyInAnyOrder(
@@ -1969,7 +1941,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void shouldGetHypervisorsById() {
+    void shouldGetHypervisorsById() {
         Owner owner = createOwner();
         Consumer hypervisor1 = createHypervisor(owner);
         Consumer hypervisor2 = createHypervisor(owner);
@@ -1984,8 +1956,8 @@ public class OwnerResourceTest extends DatabaseTestFixture {
                 hypervisor3.getHypervisorId().getHypervisorId()
             ), null, null, null, null);
 
-        assertNotNull(results);
-        assertEquals(2, results.toList().size());
+        assertThat(results).isNotNull();
+        assertThat(results.toList()).hasSize(2);
     }
 
     private Consumer createHypervisor(Owner owner) {
@@ -1997,7 +1969,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetAndDeleteOwnerLogLevel() {
+    void setAndDeleteOwnerLogLevel() {
         Owner owner = new Owner()
             .setKey("Test Owner")
             .setKey("Test Owner")
@@ -2006,26 +1978,25 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         ownerResource.setLogLevel(owner.getKey(), "ALL");
 
         owner = ownerCurator.getByKey(owner.getKey());
-        assertEquals("ALL", owner.getLogLevel());
+        assertThat(owner.getLogLevel()).isEqualTo("ALL");
 
         ownerResource.deleteLogLevel(owner.getKey());
         owner = ownerCurator.getByKey(owner.getKey());
-        assertNull(owner.getLogLevel());
+        assertThat(owner.getLogLevel()).isNull();
     }
 
     @Test
-    public void testSetBadLogLevel() {
+    void setBadLogLevel() {
         Owner owner = new Owner()
             .setKey("Test Owner")
             .setKey("Test Owner")
             .setDisplayName("test");
         ownerCurator.create(owner);
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setLogLevel(owner.getKey(), "THISLEVELISBAD"));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setLogLevel(owner.getKey(), "THISLEVELISBAD"));
     }
 
     @Test
-    public void createPool() {
+    void createPool() {
         Product prod = TestUtil.createProduct()
             .setNamespace(owner.getKey());
         this.createProduct(prod);
@@ -2033,37 +2004,37 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         Pool pool = TestUtil.createPool(owner, prod);
         PoolDTO poolDto = this.modelTranslator.translate(pool, PoolDTO.class);
 
-        assertEquals(0, poolCurator.listByOwner(owner).size());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(0);
 
         PoolDTO createdPoolDto = ownerResource.createPool(owner.getKey(), poolDto);
-        assertEquals(1, poolCurator.listByOwner(owner).size());
-        assertNotNull(createdPoolDto.getId());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(1);
+        assertThat(createdPoolDto.getId()).isNotNull();
     }
 
     @Test
-    public void testCreatePoolRequiresExistingProduct() {
+    void createPoolRequiresExistingProduct() {
         Pool pool = TestUtil.createPool(owner);
         PoolDTO poolDto = this.modelTranslator.translate(pool, PoolDTO.class)
             .productId("invalid_product_id");
 
-        assertEquals(0, poolCurator.listByOwner(owner).size());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(0);
 
-        assertThrows(NotFoundException.class, () -> ownerResource.createPool(owner.getKey(), poolDto));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> ownerResource.createPool(owner.getKey(), poolDto));
     }
 
     @Test
-    public void testCreatePoolIsLimitedToNamespacedProducts() {
+    void createPoolIsLimitedToNamespacedProducts() {
         Product prod = this.createProduct();
         Pool pool = TestUtil.createPool(owner, prod);
         PoolDTO poolDto = this.modelTranslator.translate(pool, PoolDTO.class);
 
-        assertEquals(0, poolCurator.listByOwner(owner).size());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(0);
 
-        assertThrows(ForbiddenException.class, () -> ownerResource.createPool(owner.getKey(), poolDto));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> ownerResource.createPool(owner.getKey(), poolDto));
     }
 
     @Test
-    public void updatePool() {
+    void updatePool() {
         Product prod = TestUtil.createProduct()
             .setNamespace(owner.getKey());
         this.createProduct(prod);
@@ -2074,14 +2045,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         poolDto = ownerResource.createPool(owner.getKey(), poolDto);
         List<Pool> createdPools = poolCurator.listByOwner(owner);
-        assertEquals(1, createdPools.size());
-        assertEquals(pool.getQuantity(), createdPools.get(0).getQuantity());
+        assertThat(createdPools).hasSize(1);
+        assertThat(createdPools.get(0).getQuantity()).isEqualTo(pool.getQuantity());
 
         poolDto.setQuantity(10L);
         ownerResource.updatePool(owner.getKey(), poolDto);
         List<Pool> updatedPools = poolCurator.listByOwner(owner);
-        assertEquals(1, updatedPools.size());
-        assertEquals(10L, updatedPools.get(0).getQuantity().longValue());
+        assertThat(updatedPools).hasSize(1);
+        assertThat(updatedPools.get(0).getQuantity().longValue()).isEqualTo(10L);
     }
 
     // TODO: FIXME: Apparently we don't permit updating the product on a pool? The code has comments
@@ -2114,7 +2085,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     // }
 
     @Test
-    public void createBonusPool() {
+    void createBonusPool() {
         Product prod = TestUtil.createProduct()
             .setNamespace(owner.getKey())
             .setAttribute(Product.Attributes.VIRT_LIMIT, "2");
@@ -2122,21 +2093,21 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         Pool pool = TestUtil.createPool(owner, prod);
         pool.setUpstreamPoolId("upstream-" + pool.getId());
-        assertEquals(0, poolCurator.listByOwner(owner).size());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(0);
 
         PoolDTO poolDto = this.modelTranslator.translate(pool, PoolDTO.class);
         ownerResource.createPool(owner.getKey(), poolDto);
 
         List<Pool> pools = poolCurator.listByOwner(owner);
-        assertEquals(2, pools.size());
-        assertTrue(pools.get(0).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
-            pools.get(1).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
-        assertTrue(pools.get(0).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
-            pools.get(1).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
+        assertThat(pools).hasSize(2);
+        assertThat(pools.get(0).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
+            pools.get(1).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY)).isTrue();
+        assertThat(pools.get(0).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+            pools.get(1).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY)).isTrue();
     }
 
     @Test
-    public void createBonusPoolForUpdate() {
+    void createBonusPoolForUpdate() {
         Product prod = TestUtil.createProduct()
             .setNamespace(owner.getKey())
             .setAttribute(Product.Attributes.VIRT_LIMIT, "3");
@@ -2152,17 +2123,17 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         ownerResource.updatePool(owner.getKey(), poolDto);
 
         List<Pool> pools = poolCurator.listByOwner(owner);
-        assertEquals(2, pools.size());
-        assertTrue(pools.get(0).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
-            pools.get(1).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY));
-        assertTrue(pools.get(0).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
-            pools.get(1).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY));
-        assertEquals(100L, pools.get(0).getQuantity().longValue());
-        assertEquals(300L, pools.get(1).getQuantity().longValue());
+        assertThat(pools).hasSize(2);
+        assertThat(pools.get(0).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY) ||
+            pools.get(1).getSubscriptionSubKey().startsWith(PRIMARY_POOL_SUB_KEY)).isTrue();
+        assertThat(pools.get(0).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY) ||
+            pools.get(1).getSubscriptionSubKey().equals(DERIVED_POOL_SUB_KEY)).isTrue();
+        assertThat(pools.get(0).getQuantity().longValue()).isEqualTo(100L);
+        assertThat(pools.get(1).getQuantity().longValue()).isEqualTo(300L);
     }
 
     @Test
-    public void removePoolsForExpiredUpdate() {
+    void removePoolsForExpiredUpdate() {
         Product prod = new Product("foo", "bar")
             .setNamespace(owner.getKey())
             .setAttribute(Product.Attributes.VIRT_LIMIT, "3");
@@ -2175,17 +2146,17 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         poolDto = ownerResource.createPool(owner.getKey(), poolDto);
 
         List<Pool> pools = poolCurator.listByOwner(owner);
-        assertEquals(2, pools.size());
+        assertThat(pools).hasSize(2);
 
         poolDto.setStartDate(Util.toDateTime(new Date(System.currentTimeMillis() - 5 * 24 * 60 * 60 * 1000)));
         poolDto.setEndDate(Util.toDateTime(new Date(System.currentTimeMillis() - 3 * 24 * 60 * 60 * 1000)));
         ownerResource.updatePool(owner.getKey(), poolDto);
         pools = poolCurator.listByOwner(owner);
-        assertEquals(0, pools.size());
+        assertThat(pools).hasSize(0);
     }
 
     @Test
-    public void cantUpdateBonusPool() {
+    void cantUpdateBonusPool() {
         Product prod = TestUtil.createProduct()
             .setNamespace(owner.getKey())
             .setAttribute(Product.Attributes.VIRT_LIMIT, "3");
@@ -2206,15 +2177,15 @@ public class OwnerResourceTest extends DatabaseTestFixture {
                 break;
             }
         }
-        assertNotNull(bonusPool);
+        assertThat(bonusPool).isNotNull();
 
         poolDto = this.modelTranslator.translate(bonusPool, PoolDTO.class);
         PoolDTO finalPoolDto = poolDto;
-        assertThrows(BadRequestException.class, () -> ownerResource.updatePool(owner.getKey(), finalPoolDto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.updatePool(owner.getKey(), finalPoolDto));
     }
 
     @Test
-    public void enrichPool() {
+    void enrichPool() {
         Product prod = TestUtil.createProduct()
             .setNamespace(owner.getKey())
             .setAttribute(Product.Attributes.VIRT_ONLY, "true")
@@ -2223,18 +2194,18 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         Pool pool = TestUtil.createPool(owner, prod);
         pool.setQuantity(100L);
-        assertEquals(0, poolCurator.listByOwner(owner).size());
+        assertThat(poolCurator.listByOwner(owner)).hasSize(0);
 
         PoolDTO poolDto = this.modelTranslator.translate(pool, PoolDTO.class);
         ownerResource.createPool(owner.getKey(), poolDto);
         List<Pool> pools = poolCurator.listByOwner(owner);
-        assertEquals(1, pools.size());
-        assertTrue(Boolean.parseBoolean(pools.get(0).getAttributeValue(Product.Attributes.VIRT_ONLY)));
-        assertEquals(200L, pools.get(0).getQuantity().intValue());
+        assertThat(pools).hasSize(1);
+        assertThat(Boolean.parseBoolean(pools.get(0).getAttributeValue(Product.Attributes.VIRT_ONLY))).isTrue();
+        assertThat(pools.get(0).getQuantity().intValue()).isEqualTo(200L);
     }
 
     @Test
-    public void getAllEntitlementsForOwner() {
+    void getAllEntitlementsForOwner() {
         PageRequest req = new PageRequest();
         req.setPage(1);
         req.setPerPage(10);
@@ -2254,12 +2225,12 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         List<EntitlementDTO> result = this.ownerResource
             .ownerEntitlements(owner.getKey(), null, null, null, null, null, null);
 
-        assertEquals(1, result.size());
-        assertEquals(e.getId(), result.get(0).getId());
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getId()).isEqualTo(e.getId());
     }
 
     @Test
-    public void getEntitlementsForNonExistantOwner() {
+    void getEntitlementsForNonExistantOwner() {
         PageRequest req = new PageRequest();
         req.setPage(1);
         req.setPerPage(10);
@@ -2268,12 +2239,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(NotFoundException.class,
-            () -> resource.ownerEntitlements("Taylor Swift", null, null, null, null, null, null));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.ownerEntitlements("Taylor Swift", null, null, null, null, null, null));
     }
 
     @Test
-    public void testReturnProductSysPurposeValuesForOwner() {
+    void returnProductSysPurposeValuesForOwner() {
         Owner owner = TestUtil.createOwner();
 
         OwnerResource resource = this.buildOwnerResource();
@@ -2299,20 +2269,20 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         SystemPurposeAttributesDTO result = resource.getSyspurpose(owner.getKey());
 
-        assertEquals(modelTranslator.translate(owner, NestedOwnerDTO.class), result.getOwner());
+        assertThat(result.getOwner()).isEqualTo(modelTranslator.translate(owner, NestedOwnerDTO.class));
         Set<String> addons = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.ADDONS.toString());
         Set<String> expectedAddOns = new HashSet<>(Arrays.asList("hello", "earth", "world"));
-        assertEquals(expectedAddOns, addons);
+        assertThat(addons).isEqualTo(expectedAddOns);
 
         Set<String> usage = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.USAGE.toString());
         Set<String> expectedUsage = new HashSet<>(Arrays.asList("production", "development"));
-        assertEquals(expectedUsage, usage);
+        assertThat(usage).isEqualTo(expectedUsage);
     }
 
     @Test
-    public void testReturnNoProductSysPurposeValuesForOwner() {
+    void returnNoProductSysPurposeValuesForOwner() {
         Owner owner = TestUtil.createOwner();
         OwnerResource resource = this.buildOwnerResource();
         when(this.mockOwnerCurator.getByKey(owner.getKey()))
@@ -2323,24 +2293,24 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .thenReturn(mockMap);
         SystemPurposeAttributesDTO result = resource.getSyspurpose(owner.getKey());
         Map<String, Set<String>> returned = result.getSystemPurposeAttributes();
-        assertEquals(returned, new HashMap<>());
+        assertThat(new HashMap<>()).containsExactlyInAnyOrderEntriesOf(returned);
     }
 
     @Test
-    public void testReturnProductSysPurposeValuesForNoOwnerForId() {
+    void returnProductSysPurposeValuesForNoOwnerForId() {
         OwnerResource resource = this.buildOwnerResource();
         when(this.mockOwnerCurator.getByKey(any(String.class))).thenReturn(null);
-        assertThrows(NotFoundException.class, () -> resource.getSyspurpose(owner.getKey()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getSyspurpose(owner.getKey()));
     }
 
     @Test
-    public void testReturnProductSysPurposeValuesForNoOwnerId() {
+    void returnProductSysPurposeValuesForNoOwnerId() {
         OwnerResource resource = this.buildOwnerResource();
-        assertThrows(BadRequestException.class, () -> resource.getSyspurpose(""));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getSyspurpose(""));
     }
 
     @Test
-    public void testReturnConsumerSysPurposeValuesForOwner() {
+    void returnConsumerSysPurposeValuesForOwner() {
         Owner owner = TestUtil.createOwner();
 
         when(this.mockOwnerCurator.getByKey(owner.getKey()))
@@ -2386,38 +2356,38 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         SystemPurposeAttributesDTO result = resource.getConsumersSyspurpose(owner.getKey());
 
-        assertEquals(modelTranslator.translate(owner, NestedOwnerDTO.class), result.getOwner());
+        assertThat(result.getOwner()).isEqualTo(modelTranslator.translate(owner, NestedOwnerDTO.class));
         Set<String> addons = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.ADDONS.toString());
         Set<String> expectedAddOns = new HashSet<>(Arrays.asList("addon1", "addon2", "addon3"));
-        assertEquals(expectedAddOns, addons);
+        assertThat(addons).isEqualTo(expectedAddOns);
 
         Set<String> usage = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.USAGE.toString());
 
         Set<String> expectedUsage = new HashSet<>(Arrays.asList("usage1", "usage2", "usage3"));
-        assertEquals(expectedUsage, usage);
+        assertThat(usage).isEqualTo(expectedUsage);
 
         Set<String> roles = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.ROLES.toString());
         Set<String> expectedRoles = new HashSet<>(Arrays.asList("role1", "role2", "role3"));
-        assertEquals(expectedRoles, roles);
+        assertThat(roles).isEqualTo(expectedRoles);
 
         Set<String> serviceLevelAgreements = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.SERVICE_LEVEL.toString());
         Set<String> expectedSLAs = new HashSet<>(Arrays.asList("sla1", "sla2", "sla3"));
-        assertEquals(expectedSLAs, serviceLevelAgreements);
+        assertThat(serviceLevelAgreements).isEqualTo(expectedSLAs);
 
         Set<String> serviceType = result.getSystemPurposeAttributes()
             .get(SystemPurposeAttributeType.SERVICE_TYPE.toString());
 
         Set<String> expectedServiceType = Util.asSet("serviceType1",
             "serviceType2", "serviceType3");
-        assertEquals(expectedServiceType, serviceType);
+        assertThat(serviceType).isEqualTo(expectedServiceType);
     }
 
     @Test
-    public void testCreateOwnerSetContentAccessListAndMode() {
+    void createOwnerSetContentAccessListAndMode() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2429,14 +2399,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO output = this.ownerResource.createOwner(changes);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
-        assertEquals(entitlementMode + "," + orgEnvMode, output.getContentAccessModeList());
-        assertEquals(orgEnvMode, output.getContentAccessMode());
+        assertThat(output.getContentAccessModeList()).isEqualTo(entitlementMode + "," + orgEnvMode);
+        assertThat(output.getContentAccessMode()).isEqualTo(orgEnvMode);
     }
 
     @Test
-    public void testCreateOwnerSetContentAccessList() {
+    void createOwnerSetContentAccessList() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2447,13 +2417,13 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO output = this.ownerResource.createOwner(changes);
 
-        assertNotNull(output);
-        assertEquals(entitlementMode + "," + orgEnvMode, output.getContentAccessModeList());
-        assertEquals(orgEnvMode, output.getContentAccessMode());
+        assertThat(output).isNotNull();
+        assertThat(output.getContentAccessModeList()).isEqualTo(entitlementMode + "," + orgEnvMode);
+        assertThat(output.getContentAccessMode()).isEqualTo(orgEnvMode);
     }
 
     @Test
-    public void testCreateOwnerSetContentAccessModeCannotUseInvalidModeInList() {
+    void createOwnerSetContentAccessModeCannotUseInvalidModeInList() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
 
         OwnerDTO changes = new OwnerDTO()
@@ -2461,11 +2431,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .displayName("test_owner")
             .contentAccessModeList(entitlementMode + ",unsupported_mode");
 
-        assertThrows(BadRequestException.class, () -> ownerResource.createOwner(changes));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.createOwner(changes));
     }
 
     @Test
-    public void testCreateOwnerSetContentAccessModeCannotUseInvalidMode() {
+    void createOwnerSetContentAccessModeCannotUseInvalidMode() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2475,11 +2445,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .contentAccessModeList(entitlementMode)
             .contentAccessMode(orgEnvMode);
 
-        assertThrows(BadRequestException.class, () -> ownerResource.createOwner(changes));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.createOwner(changes));
     }
 
     @Test
-    public void testCreateOwnerSetContentAccessModeCannotUseImpliedDefault() {
+    void createOwnerSetContentAccessModeCannotUseImpliedDefault() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2492,11 +2462,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         // values are defaults. As such, the default value of entitlement should not be allowed
         // at this point.
 
-        assertThrows(BadRequestException.class, () -> ownerResource.createOwner(changes));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.createOwner(changes));
     }
 
     @Test
-    public void testCreateOwnerCanUseNonDefaultContentAccessMode() {
+    void createOwnerCanUseNonDefaultContentAccessMode() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
 
         OwnerDTO changes = new OwnerDTO()
@@ -2506,11 +2476,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .contentAccessMode(entitlementMode);
 
         OwnerDTO output = ownerResource.createOwner(changes);
-        assertNotNull(output);
+        assertThat(output).isNotNull();
     }
 
     @Test
-    public void testCreateOwnerCanSetNonDefaultContentAccessModeList() {
+    void createOwnerCanSetNonDefaultContentAccessModeList() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2521,14 +2491,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO output = this.ownerResource.createOwner(changes);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
-        assertEquals(entitlementMode + "," + orgEnvMode, output.getContentAccessModeList());
-        assertEquals(orgEnvMode, output.getContentAccessMode());
+        assertThat(output.getContentAccessModeList()).isEqualTo(entitlementMode + "," + orgEnvMode);
+        assertThat(output.getContentAccessMode()).isEqualTo(orgEnvMode);
     }
 
     @Test
-    public void testSetContentAccessModeList() {
+    void setContentAccessModeList() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2543,14 +2513,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO output = this.ownerResource.updateOwner(owner.getKey(), changes);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
-        assertEquals(entitlementMode + "," + orgEnvMode, output.getContentAccessModeList());
-        assertEquals(entitlementMode, output.getContentAccessMode());
+        assertThat(output.getContentAccessModeList()).isEqualTo(entitlementMode + "," + orgEnvMode);
+        assertThat(output.getContentAccessMode()).isEqualTo(entitlementMode);
     }
 
     @Test
-    public void testSetContentAccessMode() {
+    void setContentAccessMode() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2565,14 +2535,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO output = this.ownerResource.updateOwner(owner.getKey(), changes);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
-        assertEquals(entitlementMode + "," + orgEnvMode, output.getContentAccessModeList());
-        assertEquals(orgEnvMode, output.getContentAccessMode());
+        assertThat(output.getContentAccessModeList()).isEqualTo(entitlementMode + "," + orgEnvMode);
+        assertThat(output.getContentAccessMode()).isEqualTo(orgEnvMode);
     }
 
     @Test
-    public void testSetContentAccessModeListAndMode() {
+    void setContentAccessModeListAndMode() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2588,14 +2558,14 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         OwnerDTO output = this.ownerResource.updateOwner(owner.getKey(), changes);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
-        assertEquals(entitlementMode + "," + orgEnvMode, output.getContentAccessModeList());
-        assertEquals(orgEnvMode, output.getContentAccessMode());
+        assertThat(output.getContentAccessModeList()).isEqualTo(entitlementMode + "," + orgEnvMode);
+        assertThat(output.getContentAccessMode()).isEqualTo(orgEnvMode);
     }
 
     @Test
-    public void testSetContentAccessModeCannotUseInvalidModeInList() {
+    void setContentAccessModeCannotUseInvalidModeInList() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2608,11 +2578,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         OwnerDTO changes = new OwnerDTO()
             .contentAccessModeList(entitlementMode + ",unsupported_mode");
 
-        assertThrows(BadRequestException.class, () -> ownerResource.updateOwner(owner.getKey(), changes));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.updateOwner(owner.getKey(), changes));
     }
 
     @Test
-    public void testSetContentAccessModeCannotUseInvalidMode() {
+    void setContentAccessModeCannotUseInvalidMode() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2625,11 +2595,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         OwnerDTO changes = new OwnerDTO()
             .contentAccessMode(orgEnvMode);
 
-        assertThrows(BadRequestException.class, () -> ownerResource.updateOwner(owner.getKey(), changes));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.updateOwner(owner.getKey(), changes));
     }
 
     @Test
-    public void testUpdateCannotChangeContentAccessModeIfNotPresentInContentAccessList() {
+    void updateCannotChangeContentAccessModeIfNotPresentInContentAccessList() {
         String entitlementMode = ContentAccessMode.ENTITLEMENT.toDatabaseValue();
         String orgEnvMode = ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue();
 
@@ -2642,22 +2612,21 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         OwnerDTO changes = new OwnerDTO()
             .contentAccessMode(orgEnvMode);
 
-        assertThrows(BadRequestException.class, () -> ownerResource.updateOwner(owner.getKey(), changes));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.updateOwner(owner.getKey(), changes));
     }
 
     @Test
-    public void shouldThrowWhenOwnerNotFound() {
+    void shouldThrowWhenOwnerNotFound() {
         when(mockOwnerCurator.getOwnerContentAccess(anyString()))
             .thenThrow(OwnerNotFoundException.class);
 
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(NotFoundException.class,
-            () -> resource.getOwnerContentAccess("test_owner_key"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getOwnerContentAccess("test_owner_key"));
     }
 
     @Test
-    public void usesOwnersCAModeWhenAvailable() {
+    void usesOwnersCAModeWhenAvailable() {
         String ownerKey = "test-owner-key";
         String expectedMode = "owner-ca-mode";
         List<String> expectedModeList = Collections.singletonList(expectedMode);
@@ -2668,12 +2637,12 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         OwnerResource resource = this.buildOwnerResource();
         ContentAccessDTO contentAccess = resource.getOwnerContentAccess(ownerKey);
 
-        assertEquals(expectedMode, contentAccess.getContentAccessMode());
-        assertEquals(expectedModeList, contentAccess.getContentAccessModeList());
+        assertThat(contentAccess.getContentAccessMode()).isEqualTo(expectedMode);
+        assertThat(contentAccess.getContentAccessModeList()).containsExactlyElementsOf(expectedModeList);
     }
 
     @Test
-    public void usesDefaultWhenOwnerCANotAvailable() {
+    void usesDefaultWhenOwnerCANotAvailable() {
         String expectedMode = ContentAccessMode.getDefault().toDatabaseValue();
         List<String> expectedModeList = List.of(
             ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
@@ -2683,29 +2652,27 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         OwnerResource resource = this.buildOwnerResource();
         ContentAccessDTO contentAccess = resource.getOwnerContentAccess("test_owner_key");
 
-        assertEquals(expectedMode, contentAccess.getContentAccessMode());
-        assertEquals(expectedModeList, contentAccess.getContentAccessModeList());
+        assertThat(contentAccess.getContentAccessMode()).isEqualTo(expectedMode);
+        assertThat(contentAccess.getContentAccessModeList()).containsExactlyElementsOf(expectedModeList);
     }
 
     @Test
-    public void returns404WhenOwnerNotFound() {
+    void returns404WhenOwnerNotFound() {
         when(mockOwnerCurator.getOwnerContentAccess(anyString()))
             .thenThrow(OwnerNotFoundException.class);
 
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(NotFoundException.class,
-            () -> resource.getOwnerContentAccess("test_owner"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getOwnerContentAccess("test_owner"));
     }
 
     @Test
-    public void refreshPoolsBadOwner() {
-        assertThrows(NotFoundException.class,
-            () -> ownerResource.refreshPools("This_key_does_not_exist", false));
+    void refreshPoolsBadOwner() {
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> ownerResource.refreshPools("This_key_does_not_exist", false));
     }
 
     @Test
-    public void testCreateActivationKeyWithPoolsFailsInSCAMode() {
+    void createActivationKeyWithPoolsFailsInSCAMode() {
         Owner owner = new Owner()
             .setId("test_id")
             .setKey("test-org")
@@ -2724,10 +2691,9 @@ public class OwnerResourceTest extends DatabaseTestFixture {
 
         ActivationKeyDTO input = this.modelTranslator.translate(key, ActivationKeyDTO.class);
 
-        BadRequestException exception = assertThrows(BadRequestException.class,
-            () -> resource.createActivationKey(owner.getKey(), input));
+        BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createActivationKey(owner.getKey(), input)).actual();
 
-        assertTrue(exception.getMessage().contains("simple content access"));
+        assertThat(exception.getMessage()).contains("simple content access");
     }
 
     private SetConsumerEnvironmentsDTO createConsumerEnvsDTO(List<String> consumerUuids,
@@ -2739,34 +2705,31 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithNullConsumerUuids() {
+    void setConsumersToEnvironmentsWithNullConsumerUuids() {
         OwnerResource ownerResource = buildOwnerResource();
         SetConsumerEnvironmentsDTO dto = createConsumerEnvsDTO(null, List.of("env-id"));
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments("owner-key", dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments("owner-key", dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithEmptyConsumerUuids() {
+    void setConsumersToEnvironmentsWithEmptyConsumerUuids() {
         OwnerResource ownerResource = buildOwnerResource();
         SetConsumerEnvironmentsDTO dto = createConsumerEnvsDTO(List.of(), List.of("env-id"));
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments("owner-key", dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments("owner-key", dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithNullEnvironmentIds() {
+    void setConsumersToEnvironmentsWithNullEnvironmentIds() {
         OwnerResource ownerResource = buildOwnerResource();
         SetConsumerEnvironmentsDTO dto = createConsumerEnvsDTO(List.of("consumer-uuid"), null);
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments("owner-key", dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments("owner-key", dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithExceedingConsumerUuidsLimitSize() {
+    void setConsumersToEnvironmentsWithExceedingConsumerUuidsLimitSize() {
         List<String> consumerUuids = new ArrayList<>();
         for (int i = 0; i < TestConfig.BULK_SET_CONSUMER_ENV_MAX_CONSUMER_LIMIT + 1; i++) {
             consumerUuids.add("uuid-" + i);
@@ -2782,12 +2745,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
         doReturn(owner).when(this.mockOwnerCurator).getByKey(owner.getKey());
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithExceedingEnvironmentIdsLimitSize() {
+    void setConsumersToEnvironmentsWithExceedingEnvironmentIdsLimitSize() {
         List<String> envIds = new ArrayList<>();
         for (int i = 0; i < TestConfig.BULK_SET_CONSUMER_ENV_MAX_ENV_LIMIT + 1; i++) {
             envIds.add("env-id-" + i);
@@ -2803,12 +2765,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
         doReturn(owner).when(this.mockOwnerCurator).getByKey(owner.getKey());
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithNonSCAOwner() {
+    void setConsumersToEnvironmentsWithNonSCAOwner() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -2834,12 +2795,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         SetConsumerEnvironmentsDTO dto =
             createConsumerEnvsDTO(List.of(consumerUuid), envIds);
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithUnknownConsumerUuids() {
+    void setConsumersToEnvironmentsWithUnknownConsumerUuids() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -2866,12 +2826,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         SetConsumerEnvironmentsDTO dto =
             createConsumerEnvsDTO(List.of(consumerUuid), envIds);
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithUnknownEnvIds() {
+    void setConsumersToEnvironmentsWithUnknownEnvIds() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -2897,12 +2856,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         SetConsumerEnvironmentsDTO dto =
             createConsumerEnvsDTO(List.of(consumerUuid), envIds);
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithDuplicateEnvId() {
+    void setConsumersToEnvironmentsWithDuplicateEnvId() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -2930,12 +2888,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         SetConsumerEnvironmentsDTO dto =
             createConsumerEnvsDTO(List.of(consumerUuid), envIds);
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithNullEnvId() {
+    void setConsumersToEnvironmentsWithNullEnvId() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -2963,12 +2920,11 @@ public class OwnerResourceTest extends DatabaseTestFixture {
         SetConsumerEnvironmentsDTO dto =
             createConsumerEnvsDTO(List.of(consumerUuid), envIds);
 
-        assertThrows(BadRequestException.class,
-            () -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> ownerResource.setConsumersToEnvironments(ownerKey, dto));
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsWithEmptyEnvironmentIds() {
+    void setConsumersToEnvironmentsWithEmptyEnvironmentIds() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -2999,7 +2955,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersToEnvironments() {
+    void setConsumersToEnvironments() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -3035,7 +2991,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsEmitsBulkEnvironmentEvents() {
+    void setConsumersToEnvironmentsEmitsBulkEnvironmentEvents() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -3082,7 +3038,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsDeduplicatesEventPayload() {
+    void setConsumersToEnvironmentsDeduplicatesEventPayload() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()
@@ -3130,7 +3086,7 @@ public class OwnerResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersToEnvironmentsSkipsEventsWhenNoConsumersUpdated() {
+    void setConsumersToEnvironmentsSkipsEventsWhenNoConsumersUpdated() {
         String ownerKey = TestUtil.randomString("owner-");
         String ownerId = TestUtil.randomString("owner-");
         Owner owner = new Owner()

@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -48,7 +45,7 @@ import java.util.Set;
 /**
  * Test suite for the ConsumerArrayElementTranslator class
  */
-public class ConsumerArrayElementTranslatorTest extends
+class ConsumerArrayElementTranslatorTest extends
     AbstractTranslatorTest<Consumer, ConsumerDTOArrayElement, ConsumerArrayElementTranslator> {
 
     protected ConsumerTypeCurator mockConsumerTypeCurator;
@@ -178,82 +175,82 @@ public class ConsumerArrayElementTranslatorTest extends
     protected void verifyOutput(Consumer source, ConsumerDTOArrayElement dest, boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getUsername(), dest.getUsername());
-            assertEquals(source.getEntitlementStatus(), dest.getEntitlementStatus());
-            assertEquals(source.getServiceLevel(), dest.getServiceLevel());
-            assertEquals(source.getRole(), dest.getRole());
-            assertEquals(source.getUsage(), dest.getUsage());
-            assertEquals(source.getAddOns(), dest.getAddOns());
-            assertEquals(source.getSystemPurposeStatus(), dest.getSystemPurposeStatus());
-            assertEquals(source.getServiceType(), dest.getServiceType());
-            assertEquals(source.getEntitlementCount(), (long) dest.getEntitlementCount());
-            assertEquals(source.getLastCheckin(), Util.toDate(dest.getLastCheckin()));
-            assertEquals(source.getContentTags(), dest.getContentTags());
-            assertEquals(source.isAutoheal(), dest.getAutoheal());
-            assertEquals(source.getAnnotations(), dest.getAnnotations());
-            assertEquals(source.getContentAccessMode(), dest.getContentAccessMode());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getUsername()).isEqualTo(source.getUsername());
+            assertThat(dest.getEntitlementStatus()).isEqualTo(source.getEntitlementStatus());
+            assertThat(dest.getServiceLevel()).isEqualTo(source.getServiceLevel());
+            assertThat(dest.getRole()).isEqualTo(source.getRole());
+            assertThat(dest.getUsage()).isEqualTo(source.getUsage());
+            assertThat(dest.getAddOns()).isEqualTo(source.getAddOns());
+            assertThat(dest.getSystemPurposeStatus()).isEqualTo(source.getSystemPurposeStatus());
+            assertThat(dest.getServiceType()).isEqualTo(source.getServiceType());
+            assertThat((long) dest.getEntitlementCount()).isEqualTo(source.getEntitlementCount());
+            assertThat(Util.toDate(dest.getLastCheckin())).isEqualTo(source.getLastCheckin());
+            assertThat(dest.getContentTags()).isEqualTo(source.getContentTags());
+            assertThat(dest.getAutoheal()).isEqualTo(source.isAutoheal());
+            assertThat(dest.getAnnotations()).isEqualTo(source.getAnnotations());
+            assertThat(dest.getContentAccessMode()).isEqualTo(source.getContentAccessMode());
 
             if (childrenGenerated) {
                 ConsumerType ctype = this.mockConsumerTypeCurator.getConsumerType(source);
                 this.consumerTypeTranslatorTest.verifyOutput(ctype, dest.getType(), true);
 
-                assertEquals(source.getReleaseVer().getReleaseVer(), dest.getReleaseVer().getReleaseVer());
+                assertThat(dest.getReleaseVer().getReleaseVer()).isEqualTo(source.getReleaseVer().getReleaseVer());
                 String destOwnerId = null;
                 if (dest.getOwner() != null) {
                     destOwnerId = dest.getOwner().getId();
                 }
-                assertEquals(source.getOwnerId(), destOwnerId);
+                assertThat(destOwnerId).isEqualTo(source.getOwnerId());
                 this.hypervisorIdTranslatorTest.verifyOutput(source.getHypervisorId(), dest.getHypervisorId(),
                     childrenGenerated);
 
                 if (source.getInstalledProducts() != null) {
                     for (ConsumerInstalledProduct cip : source.getInstalledProducts()) {
                         for (ConsumerInstalledProductDTO cipDTO : dest.getInstalledProducts()) {
-                            assertNotNull(cip);
-                            assertNotNull(cipDTO);
+                            assertThat(cip).isNotNull();
+                            assertThat(cipDTO).isNotNull();
                             this.cipTranslatorTest.verifyOutput(cip, cipDTO, childrenGenerated);
                         }
                     }
                 }
                 else {
-                    assertNull(dest.getInstalledProducts());
+                    assertThat(dest.getInstalledProducts()).isNull();
                 }
 
                 if (source.getCapabilities() != null) {
                     for (ConsumerCapability cc : source.getCapabilities()) {
                         boolean verified = false;
                         for (CapabilityDTO ccDTO : dest.getCapabilities()) {
-                            assertNotNull(cc);
-                            assertNotNull(ccDTO);
+                            assertThat(cc).isNotNull();
+                            assertThat(ccDTO).isNotNull();
                             if (cc.getName().contentEquals(ccDTO.getName())) {
                                 this.capabilityTranslatorTest.verifyOutput(cc, ccDTO, childrenGenerated);
                                 verified = true;
                             }
                         }
-                        assertTrue(verified);
+                        assertThat(verified).isTrue();
                     }
                 }
                 else {
-                    assertNull(dest.getCapabilities());
+                    assertThat(dest.getCapabilities()).isNull();
                 }
 
-                assertEquals(0, dest.getGuestIds().size());
+                assertThat(dest.getGuestIds()).hasSize(0);
             }
             else {
-                assertNull(dest.getReleaseVer());
-                assertNull(dest.getOwner());
-                assertNull(dest.getHypervisorId());
-                assertNull(dest.getType());
-                assertNull(dest.getInstalledProducts());
-                assertNull(dest.getCapabilities());
-                assertNull(dest.getGuestIds());
+                assertThat(dest.getReleaseVer()).isNull();
+                assertThat(dest.getOwner()).isNull();
+                assertThat(dest.getHypervisorId()).isNull();
+                assertThat(dest.getType()).isNull();
+                assertThat(dest.getInstalledProducts()).isNull();
+                assertThat(dest.getCapabilities()).isNull();
+                assertThat(dest.getGuestIds()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

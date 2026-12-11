@@ -16,7 +16,6 @@
 package org.candlepin.pki.impl.jca;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import org.candlepin.pki.Scheme;
 import org.candlepin.test.CryptoUtil;
@@ -35,19 +34,19 @@ import java.security.cert.CertificateException;
 // - the test should be made generic, moved to an abstract test suite, with this class simply providing the
 //   BC implementation to test without providing any additional tests for the interface methods
 
-public class JcaSignerTest {
+class JcaSignerTest {
     private Scheme scheme;
     private JcaSigner signer;
 
     @BeforeEach
-    public void setUp() throws CertificateException, KeyException {
+    void setUp() throws CertificateException, KeyException {
         // Temporary. We need to be testing all supported schemes, not just RSA.
         this.scheme = CryptoUtil.generateRsaScheme();
         this.signer = new JcaSigner(CryptoUtil.getSecurityProvider(), scheme);
     }
 
     @Test
-    public void testGetCryptoScheme() {
+    void getCryptoScheme() {
         Scheme actual = this.signer.getCryptoScheme();
         Scheme expected = this.scheme;
 
@@ -61,12 +60,12 @@ public class JcaSignerTest {
     }
 
     @Test
-    public void shouldCalculateSignature() throws Exception {
+    void shouldCalculateSignature() throws Exception {
         byte[] data = "Hello, World!".getBytes(StandardCharsets.UTF_8);
         byte[] expected = CryptoUtil.sign(data, this.scheme);
 
         byte[] signature = this.signer.sign(new ByteArrayInputStream(data));
-        assertArrayEquals(expected, signature);
+        assertThat(signature).containsExactly(expected);
     }
 
 }

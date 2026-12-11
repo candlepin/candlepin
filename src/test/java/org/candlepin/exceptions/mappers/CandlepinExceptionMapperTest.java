@@ -15,8 +15,6 @@
 package org.candlepin.exceptions.mappers;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -52,20 +50,20 @@ import jakarta.ws.rs.core.Response.Status;
 /**
  * CandlepinExceptionMapperTest
  */
-public class CandlepinExceptionMapperTest {
+class CandlepinExceptionMapperTest {
 
     private Injector injector;
     private CandlepinExceptionMapper cem;
 
     @BeforeEach
-    public void init() {
+    void init() {
         MapperTestModule mtm = new MapperTestModule();
         injector = Guice.createInjector(mtm);
         cem = injector.getInstance(CandlepinExceptionMapper.class);
     }
 
     @Test
-    public void defaultBuilder() {
+    void defaultBuilder() {
         IOException ioe = new IOException("fake io exception");
         RuntimeException re = new RuntimeException("oops", ioe);
         ResponseBuilder bldr = cem.getDefaultBuilder(re, null,
@@ -73,14 +71,13 @@ public class CandlepinExceptionMapperTest {
         Response r = bldr.build();
         ExceptionMessage em = (ExceptionMessage) r.getEntity();
 
-        assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
-        assertEquals(MediaType.APPLICATION_ATOM_XML_TYPE,
-            r.getMetadata().get("Content-Type").get(0));
-        assertTrue(em.getDisplayMessage().startsWith("Runtime Error " + re.getMessage()));
+        assertThat(r.getStatus()).isEqualTo(Status.INTERNAL_SERVER_ERROR.getStatusCode());
+        assertThat(r.getMetadata().get("Content-Type").get(0)).isEqualTo(MediaType.APPLICATION_ATOM_XML_TYPE);
+        assertThat(em.getDisplayMessage()).startsWith("Runtime Error " + re.getMessage());
     }
 
     @Test
-    public void testDefaultBuilderLogsRootCauseLocationAndException() {
+    void defaultBuilderLogsRootCauseLocationAndException() {
         IOException cause = new IOException("fake io exception");
         cause.setStackTrace(new StackTraceElement[] {
             new StackTraceElement("org.example.Service", "load", "Service.java", 42),
@@ -102,7 +99,7 @@ public class CandlepinExceptionMapperTest {
     }
 
     @Test
-    public void handleArrayIndexException() {
+    void handleArrayIndexException() {
         // Java 7 has a nice constructor where you can pass in false to not
         // fill in the stacktrace, but Java 6 does not have such a facility.
         // No amount of combination of creating Throwable without a stack
@@ -118,10 +115,9 @@ public class CandlepinExceptionMapperTest {
             MediaType.APPLICATION_JSON_TYPE).build();
         ExceptionMessage em = (ExceptionMessage) r.getEntity();
 
-        assertEquals(Status.INTERNAL_SERVER_ERROR.getStatusCode(), r.getStatus());
-        assertEquals("Runtime Error no stack trace", em.getDisplayMessage());
-        assertEquals(MediaType.APPLICATION_JSON_TYPE,
-            r.getMetadata().get("Content-Type").get(0));
+        assertThat(r.getStatus()).isEqualTo(Status.INTERNAL_SERVER_ERROR.getStatusCode());
+        assertThat(em.getDisplayMessage()).isEqualTo("Runtime Error no stack trace");
+        assertThat(r.getMetadata().get("Content-Type").get(0)).isEqualTo(MediaType.APPLICATION_JSON_TYPE);
     }
 
     public static class MapperTestModule extends AbstractModule {

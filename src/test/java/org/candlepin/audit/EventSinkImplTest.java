@@ -14,8 +14,7 @@
  */
 package org.candlepin.audit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.anyByte;
@@ -75,7 +74,7 @@ import java.util.List;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EventSinkImplTest {
+class EventSinkImplTest {
     @Mock
     private ClientSessionFactory mockSessionFactory;
     @Mock
@@ -105,7 +104,7 @@ public class EventSinkImplTest {
     private Owner o;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.mapper = ObjectMapperFactory.getObjectMapper();
         this.principal = TestUtil.createOwnerPrincipal();
         when(mockPrincipalProvider.get()).thenReturn(this.principal);
@@ -147,7 +146,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void sendEventShouldSendMessageOnProperEventInput() throws Exception {
+    void sendEventShouldSendMessageOnProperEventInput() throws Exception {
         String content = "Simple String";
         doReturn(content).when(mapper).writeValueAsString(any(Object.class));
 
@@ -157,18 +156,18 @@ public class EventSinkImplTest {
         verify(mockClientProducer).send(argumentCaptor.capture());
 
         ClientMessage message = argumentCaptor.getValue();
-        assertNotNull(message);
+        assertThat(message).isNotNull();
 
         ActiveMQBuffer buffer = message.getBodyBuffer();
-        assertNotNull(buffer);
+        assertThat(buffer).isNotNull();
 
         SimpleString sstr = buffer.readNullableSimpleString();
-        assertNotNull(sstr);
-        assertEquals(content, sstr.toString());
+        assertThat(sstr).isNotNull();
+        assertThat(sstr).hasToString(content);
     }
 
     @Test
-    public void sendEventShouldNotFailWhenObjectMapperThrowsException() throws Exception {
+    void sendEventShouldNotFailWhenObjectMapperThrowsException() throws Exception {
         doThrow(mock(StreamWriteException.class))
             .when(mapper).writeValueAsString(any());
         Event event = mock(Event.class);
@@ -178,7 +177,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void consumerCreatedShouldEmitSuccessfully() throws Exception {
+    void consumerCreatedShouldEmitSuccessfully() throws Exception {
         Consumer consumer = TestUtil.createConsumer();
         eventSinkImpl.emitConsumerCreated(consumer);
         eventSinkImpl.sendEvents();
@@ -186,14 +185,14 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void ownerCreatedShouldEmitSuccessfully() throws Exception {
+    void ownerCreatedShouldEmitSuccessfully() throws Exception {
         eventSinkImpl.emitOwnerCreated(o);
         eventSinkImpl.sendEvents();
         verify(mockClientProducer).send(any(ClientMessage.class));
     }
 
     @Test
-    public void poolCreatedShouldEmitSuccessfully() throws Exception {
+    void poolCreatedShouldEmitSuccessfully() throws Exception {
         Pool pool = TestUtil.createPool(o, TestUtil.createProduct());
 
         eventSinkImpl.emitPoolCreated(pool);
@@ -202,7 +201,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void exportCreatedShouldEmitSuccessfully() throws Exception {
+    void exportCreatedShouldEmitSuccessfully() throws Exception {
         Consumer consumer = TestUtil.createConsumer();
         eventSinkImpl.emitExportCreated(consumer);
         eventSinkImpl.sendEvents();
@@ -210,7 +209,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void importCreatedShouldEmitSuccessfully() throws Exception {
+    void importCreatedShouldEmitSuccessfully() throws Exception {
         Owner owner = new Owner()
             .setKey("Import guy")
             .setDisplayName("Import guy");
@@ -221,7 +220,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void emptyKeyShouldEmitSuccessfully() throws Exception {
+    void emptyKeyShouldEmitSuccessfully() throws Exception {
         ActivationKey key = TestUtil.createActivationKey(this.o, null);
         eventSinkImpl.emitActivationKeyCreated(key);
         eventSinkImpl.sendEvents();
@@ -229,7 +228,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void keyWithPoolsShouldEmitSuccessfully() throws Exception {
+    void keyWithPoolsShouldEmitSuccessfully() throws Exception {
         Pool pool1 = TestUtil.createPool(this.o, TestUtil.createProduct());
         Pool pool2 = TestUtil.createPool(this.o, TestUtil.createProduct());
 
@@ -240,7 +239,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void rulesUpdatedShouldEmitSuccessfully() throws Exception {
+    void rulesUpdatedShouldEmitSuccessfully() throws Exception {
         Rules oldRules = new Rules(TestUtil.createRulesBlob(1));
         Rules newRules = new Rules(TestUtil.createRulesBlob(2));
         eventSinkImpl.emitRulesModified(oldRules, newRules);
@@ -249,7 +248,7 @@ public class EventSinkImplTest {
     }
 
     @Test
-    public void rulesDeletedShouldEmitSuccessfully() throws Exception {
+    void rulesDeletedShouldEmitSuccessfully() throws Exception {
         Rules oldRules = new Rules(TestUtil.createRulesBlob(1));
         eventSinkImpl.emitRulesDeleted(oldRules);
         eventSinkImpl.sendEvents();

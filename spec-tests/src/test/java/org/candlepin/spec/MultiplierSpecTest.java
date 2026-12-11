@@ -15,8 +15,6 @@
 package org.candlepin.spec;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.OwnerDTO;
@@ -34,7 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-public class MultiplierSpecTest {
+class MultiplierSpecTest {
     private static final long DEFAULT_MULTIPLIER = 1L;
 
     private ApiClient adminClient;
@@ -42,14 +40,14 @@ public class MultiplierSpecTest {
     private String ownerKey;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
         ownerKey = owner.getKey();
     }
 
     @Test
-    public void shouldHaveTheCorrectQuantity() {
+    void shouldHaveTheCorrectQuantity() {
         long multiplier = 25L;
         ProductDTO product = adminClient.ownerProducts()
             .createProduct(ownerKey, Products.random().multiplier(multiplier));
@@ -65,10 +63,10 @@ public class MultiplierSpecTest {
     }
 
     @Test
-    public void shouldDefaultTheMultiplierIfItIsNegative() {
+    void shouldDefaultTheMultiplierIfItIsNegative() {
         ProductDTO product = adminClient.ownerProducts()
             .createProduct(ownerKey, Products.random().multiplier(-10L));
-        assertEquals(DEFAULT_MULTIPLIER, product.getMultiplier());
+        assertThat(product.getMultiplier()).isEqualTo(DEFAULT_MULTIPLIER);
 
         long quantity = 34L;
         PoolDTO pool = adminClient.owners().createPool(ownerKey, Pools.random(product).quantity(quantity));
@@ -81,10 +79,10 @@ public class MultiplierSpecTest {
     }
 
     @Test
-    public void shouldDefaultTheMultiplierIfItIsZero() {
+    void shouldDefaultTheMultiplierIfItIsZero() {
         ProductDTO product = adminClient.ownerProducts()
             .createProduct(ownerKey, Products.random().multiplier(0L));
-        assertEquals(DEFAULT_MULTIPLIER, product.getMultiplier());
+        assertThat(product.getMultiplier()).isEqualTo(DEFAULT_MULTIPLIER);
 
         long quantity = 34L;
         PoolDTO pool = adminClient.owners().createPool(ownerKey, Pools.random(product).quantity(quantity));
@@ -98,7 +96,7 @@ public class MultiplierSpecTest {
 
     @Test
     @OnlyInHosted
-    public void shouldHaveTheCorrectQuantityAfterARefresh() {
+    void shouldHaveTheCorrectQuantityAfterARefresh() {
         long multiplier = 100L;
         ProductDTO product = adminClient.ownerProducts()
             .createProduct(ownerKey, Products.random().multiplier(multiplier));
@@ -117,9 +115,9 @@ public class MultiplierSpecTest {
 
     private AsyncJobStatusDTO refreshPools(ApiClient client, String ownerKey) {
         AsyncJobStatusDTO job = adminClient.owners().refreshPools(ownerKey, true);
-        assertNotNull(job);
+        assertThat(job).isNotNull();
         job = adminClient.jobs().waitForJob(job);
-        assertEquals("FINISHED", job.getState());
+        assertThat(job.getState()).isEqualTo("FINISHED");
 
         return job;
     }

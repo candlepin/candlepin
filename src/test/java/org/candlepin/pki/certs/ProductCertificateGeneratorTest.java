@@ -15,8 +15,7 @@
 
 package org.candlepin.pki.certs;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -34,13 +33,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
 class ProductCertificateGeneratorTest {
     private ProductCertificateCurator productCertificateCurator;
     private ProductCertificateGenerator productCertificateGenerator;
 
     @BeforeEach
-    public void init() {
+    void init() {
         CryptoManager cryptoManager = CryptoUtil.getCryptoManager();
         X509ExtensionUtil extensionUtil = mock(X509ExtensionUtil.class);
 
@@ -55,7 +53,7 @@ class ProductCertificateGeneratorTest {
 
     @Test
     void shouldHandleNullGracefully() {
-        assertNull(this.productCertificateGenerator.generate(null));
+        assertThat(this.productCertificateGenerator.generate(null)).isNull();
     }
 
     @Test
@@ -66,7 +64,7 @@ class ProductCertificateGeneratorTest {
 
         ProductCertificate certificate = this.productCertificateGenerator.generate(product);
 
-        assertNotNull(certificate);
+        assertThat(certificate).isNotNull();
         verify(this.productCertificateCurator).findForProduct(any(Product.class));
         verifyNoMoreInteractions(this.productCertificateCurator);
     }
@@ -77,7 +75,7 @@ class ProductCertificateGeneratorTest {
 
         ProductCertificate certificate = this.productCertificateGenerator.generate(product);
 
-        assertNotNull(certificate);
+        assertThat(certificate).isNotNull();
         verify(this.productCertificateCurator).create(any(ProductCertificate.class));
     }
 }

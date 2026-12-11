@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import java.util.Date;
 /**
  * Test suite for the HypervisorIdTranslator class
  */
-public class HypervisorIdTranslatorTest extends
+class HypervisorIdTranslatorTest extends
     AbstractTranslatorTest<HypervisorId, HypervisorIdDTO, HypervisorIdTranslator> {
 
     protected HypervisorIdTranslator hypervisorIdTranslator = new HypervisorIdTranslator();
@@ -66,14 +65,14 @@ public class HypervisorIdTranslatorTest extends
     @Override
     protected void verifyOutput(HypervisorId source, HypervisorIdDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(Util.toDateTime(source.getCreated()), dto.getCreated());
-            assertEquals(Util.toDateTime(source.getUpdated()), dto.getUpdated());
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getHypervisorId(), dto.getHypervisorId());
-            assertEquals(source.getReporterId(), dto.getReporterId());
+            assertThat(dto.getCreated()).isEqualTo(Util.toDateTime(source.getCreated()));
+            assertThat(dto.getUpdated()).isEqualTo(Util.toDateTime(source.getUpdated()));
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getHypervisorId()).isEqualTo(source.getHypervisorId());
+            assertThat(dto.getReporterId()).isEqualTo(source.getReporterId());
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

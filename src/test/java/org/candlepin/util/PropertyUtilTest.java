@@ -14,11 +14,10 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,12 +29,13 @@ public class PropertyUtilTest {
     public static final String NULL = null;
 
     @Test
-    public void testStaticPropertyClassName() {
+    void staticPropertyClassName() {
         try {
             String v = PropertyUtil.getStaticPropertyAsString(
                 getClass().getName(), "FOO");
-            assertNotNull(v);
-            assertEquals("foobar", v);
+            assertThat(v)
+                    .isNotNull()
+                    .isEqualTo("foobar");
         }
         catch (NoSuchFieldException e) {
             fail(e.getMessage());
@@ -45,37 +45,29 @@ public class PropertyUtilTest {
         }
 
     }
+
     @Test
-    public void testStaticProperty() {
-        try {
+    void staticProperty() {
+        assertDoesNotThrow(() -> {
             String v = PropertyUtil.getStaticPropertyAsString(getClass(), "FOO");
-            assertNotNull(v);
-            assertEquals("foobar", v);
-        }
-        catch (NoSuchFieldException e) {
-            fail(e.getMessage());
-        }
+            assertThat(v)
+                    .isNotNull()
+                    .isEqualTo("foobar");
+        });
     }
 
     @Test
-    public void testStaticPropertyNonExistent() {
-        try {
-            PropertyUtil.getStaticPropertyAsString(getClass(), "BAR");
-            fail("BAR should've thrown exception");
-        }
-        catch (NoSuchFieldException e) {
-            assertTrue(true);
-        }
+    void staticPropertyNonExistent() {
+        assertThatThrownBy(() -> PropertyUtil.getStaticPropertyAsString(getClass(), "BAR")).isInstanceOf(NoSuchFieldException.class);
     }
 
     @Test
-    public void testStaticPropertyNull() {
+    void staticPropertyNull() {
         try {
             PropertyUtil.getStaticPropertyAsString((Class) null, "FOO");
             fail("Should've thrown NPE");
         }
         catch (NullPointerException npe) {
-            assertTrue(true);
         }
         catch (NoSuchFieldException e) {
             fail("should've thrown NPE");
@@ -86,7 +78,6 @@ public class PropertyUtilTest {
             fail("Should've thrown NPE");
         }
         catch (NullPointerException npe) {
-            assertTrue(true);
         }
         catch (NoSuchFieldException e) {
             fail("should've thrown NPE");
@@ -94,17 +85,15 @@ public class PropertyUtilTest {
     }
 
     @Test
-    public void testStaticPropertyConversion() {
-        try {
+    void staticPropertyConversion() {
+        assertDoesNotThrow(() -> {
             String v = PropertyUtil.getStaticPropertyAsString(getClass(), "TRYME");
-            assertNotNull(v);
-            assertEquals("10", v);
+            assertThat(v)
+                    .isNotNull()
+                    .isEqualTo("10");
 
             v = PropertyUtil.getStaticPropertyAsString(getClass(), "NULL");
-            assertNull(v);
-        }
-        catch (NoSuchFieldException e) {
-            fail("TRYME should've been found");
-        }
+            assertThat(v).isNull();
+        }, "TRYME should've been found");
     }
 }

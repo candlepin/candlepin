@@ -14,11 +14,7 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -27,108 +23,108 @@ import org.junit.jupiter.api.Test;
 /**
  * ValidationResultTest
  */
-public class ValidationResultTest {
+class ValidationResultTest {
     private ValidationResult vr;
 
     @BeforeEach
-    public void init() {
+    void init() {
         vr = new ValidationResult();
     }
 
     @Test
-    public void emptyErrors() {
-        assertNotNull(vr.getErrors());
-        assertTrue(vr.getErrors().isEmpty());
+    void emptyErrors() {
+        assertThat(vr.getErrors()).isNotNull();
+        assertThat(vr.getErrors()).isEmpty();
     }
 
     @Test
-    public void addErrorsNull() {
+    void addErrorsNull() {
         vr.addError((ValidationError) null);
-        assertFalse(vr.getErrors().isEmpty());
-        assertTrue(null == vr.getErrors().get(0));
+        assertThat(vr.getErrors()).isNotEmpty();
+        assertThat(vr.getErrors().get(0)).isNull();
     }
 
     @Test
-    public void addErrorString() {
+    void addErrorString() {
         vr.addError("error1");
-        assertFalse(vr.getErrors().isEmpty());
-        assertFalse(vr.getErrors().isEmpty());
+        assertThat(vr.getErrors()).isNotEmpty();
+        assertThat(vr.getErrors()).isNotEmpty();
     }
 
     @Test
-    public void addError() {
+    void addError() {
         ValidationError ve = mock(ValidationError.class);
         vr.addError(ve);
-        assertFalse(vr.getErrors().isEmpty());
-        assertEquals(ve, vr.getErrors().get(0));
+        assertThat(vr.getErrors()).isNotEmpty();
+        assertThat(vr.getErrors().get(0)).isEqualTo(ve);
     }
 
     @Test
-    public void emptyErrorKeys() {
-        assertNotNull(vr.getErrorKeys());
-        assertTrue(vr.getErrorKeys().isEmpty());
+    void emptyErrorKeys() {
+        assertThat(vr.getErrorKeys()).isNotNull();
+        assertThat(vr.getErrorKeys()).isEmpty();
     }
 
     @Test
-    public void addErrorKeyNull() {
+    void addErrorKeyNull() {
         vr.addError((RulesValidationError) null);
-        assertFalse(vr.getErrorKeys().isEmpty());
-        assertNull(vr.getErrorKeys().get(0));
+        assertThat(vr.getErrorKeys()).isNotEmpty();
+        assertThat(vr.getErrorKeys().get(0)).isNull();
     }
 
     @Test
-    public void addErrorKey() {
+    void addErrorKey() {
         RulesValidationError ve = mock(RulesValidationError.class);
         vr.addError(ve);
-        assertFalse(vr.getErrorKeys().isEmpty());
-        assertEquals(ve, vr.getErrorKeys().get(0));
+        assertThat(vr.getErrorKeys()).isNotEmpty();
+        assertThat(vr.getErrorKeys().get(0)).isEqualTo(ve);
     }
 
     @Test
-    public void hasErrorKeys() {
-        assertFalse(vr.hasErrorKeys());
+    void hasErrorKeys() {
+        assertThat(vr.hasErrorKeys()).isFalse();
         vr.addError(mock(RulesValidationError.class));
-        assertTrue(vr.hasErrorKeys());
+        assertThat(vr.hasErrorKeys()).isTrue();
     }
 
     @Test
-    public void getWarnings() {
-        assertTrue(vr.getWarnings().isEmpty());
+    void getWarnings() {
+        assertThat(vr.getWarnings()).isEmpty();
     }
 
     @Test
-    public void addWarning() {
+    void addWarning() {
         ValidationWarning vw = mock(ValidationWarning.class);
         vr.addWarning(vw);
-        assertFalse(vr.getWarnings().isEmpty());
-        assertEquals(vw, vr.getWarnings().get(0));
+        assertThat(vr.getWarnings()).isNotEmpty();
+        assertThat(vr.getWarnings().get(0)).isEqualTo(vw);
     }
 
     @Test
-    public void addWarningString() {
+    void addWarningString() {
         vr.addWarning("warning");
-        assertFalse(vr.getWarnings().isEmpty());
-        assertEquals("warning", vr.getWarnings().get(0).getResourceKey());
+        assertThat(vr.getWarnings()).isNotEmpty();
+        assertThat(vr.getWarnings().get(0).getResourceKey()).isEqualTo("warning");
     }
 
     @Test
-    public void hasErrors() {
-        assertFalse(vr.hasErrors());
+    void hasErrors() {
+        assertThat(vr.hasErrors()).isFalse();
         vr.addError("error");
-        assertTrue(vr.hasErrors());
+        assertThat(vr.hasErrors()).isTrue();
     }
 
     @Test
-    public void hasWarnings() {
-        assertFalse(vr.hasWarnings());
+    void hasWarnings() {
+        assertThat(vr.hasWarnings()).isFalse();
         vr.addWarning("warning");
-        assertTrue(vr.hasWarnings());
+        assertThat(vr.hasWarnings()).isTrue();
     }
 
     @Test
-    public void isSuccessful() {
-        assertTrue(vr.isSuccessful());
+    void isSuccessful() {
+        assertThat(vr.isSuccessful()).isTrue();
         vr.addError("unsuccessful");
-        assertFalse(vr.isSuccessful());
+        assertThat(vr.isSuccessful()).isFalse();
     }
 }

@@ -14,18 +14,15 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-
 
 
 /**
  * Test suite for the ConsumerContentOverride class
  */
-public class ConsumerContentOverrideTest extends ContentOverrideTest<ConsumerContentOverride> {
+class ConsumerContentOverrideTest extends ContentOverrideTest<ConsumerContentOverride> {
 
     /**
      * {@inheritDoc}
@@ -36,34 +33,34 @@ public class ConsumerContentOverrideTest extends ContentOverrideTest<ConsumerCon
     }
 
     @Test
-    public void testGetSetConsumer() {
+    void getSetConsumer() {
         Consumer consumer = new Consumer();
         ConsumerContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the consumer for EnvContentOverrides
-        assertNull(override.getConsumer());
-        assertNull(override.getParent());
+        assertThat(override.getConsumer()).isNull();
+        assertThat(override.getParent()).isNull();
 
         ConsumerContentOverride output = override.setConsumer(consumer);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertEquals(consumer, output.getConsumer());
-        assertEquals(consumer, output.getParent());
+        assertThat(output.getConsumer()).isEqualTo(consumer);
+        assertThat(output.getParent()).isEqualTo(consumer);
     }
 
     @Test
-    public void testGetSetNullConsumer() {
+    void getSetNullConsumer() {
         ConsumerContentOverride override = this.getTestInstance();
 
         // The getParent method is synonymous with fetching the consumer for EnvContentOverrides
-        assertNull(override.getConsumer());
-        assertNull(override.getParent());
+        assertThat(override.getConsumer()).isNull();
+        assertThat(override.getParent()).isNull();
 
         ConsumerContentOverride output = override.setConsumer(null);
-        assertSame(override, output);
+        assertThat(output).isSameAs(override);
 
-        assertNull(output.getConsumer());
-        assertNull(output.getParent());
+        assertThat(output.getConsumer()).isNull();
+        assertThat(output.getParent()).isNull();
     }
 
 }

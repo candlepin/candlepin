@@ -15,12 +15,7 @@
 package org.candlepin.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.eq;
@@ -37,6 +32,7 @@ import org.candlepin.service.exception.user.UserUnauthorizedException;
 
 import org.jboss.resteasy.specimpl.MultivaluedMapImpl;
 import org.jboss.resteasy.spi.HttpRequest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -52,7 +48,8 @@ import jakarta.inject.Provider;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response.Status;
 
-public class TrustedUserAuthTest {
+class TrustedUserAuthTest {
+    private AutoCloseable mocks;
 
     @Mock
     private HttpRequest request;
@@ -71,8 +68,8 @@ public class TrustedUserAuthTest {
     private static final String USERNAME = "myusername";
 
     @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    void setUp() {
+        mocks = MockitoAnnotations.openMocks(this);
         headerMap = new MultivaluedMapImpl<>();
         when(mockHeaders.getRequestHeaders()).thenReturn(headerMap);
         when(mockHeaders.getRequestHeader(anyString())).then((Answer<List<String>>) invocation -> {
@@ -88,23 +85,23 @@ public class TrustedUserAuthTest {
     }
 
     @Test
-    public void missingUsernameHeader() {
+    void missingUsernameHeader() {
         Principal p = auth.getPrincipal(request);
-        assertNull(p);
+        assertThat(p).isNull();
     }
 
     @Test
-    public void normalTrustedAuth() throws Exception {
+    void normalTrustedAuth() throws Exception {
         User u = new User(USERNAME, "pass");
         when(userService.findByLogin(eq(USERNAME))).thenReturn(u);
         headerMap.add(TrustedUserAuth.USER_HEADER, USERNAME);
         TrustedUserPrincipal p = (TrustedUserPrincipal) auth.getPrincipal(request);
         verify(userService, never()).validateUser(any(String.class), any(String.class));
-        assertTrue(p.hasFullAccess());
+        assertThat(p.hasFullAccess()).isTrue();
     }
 
     @Test
-    public void trustedAuthWithPermissionsLookup() throws Exception {
+    void trustedAuthWithPermissionsLookup() throws Exception {
         headerMap.add(TrustedUserAuth.USER_HEADER, USERNAME);
 
         // Adding this header should cause the user to be loaded from the adapter:
@@ -121,37 +118,40 @@ public class TrustedUserAuthTest {
         // It *should* ask for a user object which carries roles and thus, permissions:
         verify(userService).findByLogin(eq(USERNAME));
 
-        assertFalse(p.hasFullAccess());
-        assertEquals(USERNAME, p.getUsername());
+        assertThat(p.hasFullAccess()).isFalse();
+        assertThat(p.getUsername()).isEqualTo(USERNAME);
     }
 
     @Test
-    public void testUnexpectedPermissionsLookupFailureReturnsUnauthorized() {
+    void unexpectedPermissionsLookupFailureReturnsUnauthorized() {
         this.headerMap.add(TrustedUserAuth.USER_HEADER, USERNAME);
         this.headerMap.add(TrustedUserAuth.LOOKUP_PERMISSIONS_HEADER, "true");
         UserServiceException failure = new UserServiceException("unavailable");
         when(this.userService.findByLogin(USERNAME)).thenThrow(failure);
 
-        CandlepinException result = assertThrows(CandlepinException.class,
-            () -> this.auth.getPrincipal(this.request));
+        CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(this.request)).actual();
 
         assertThat(result)
             .returns(Status.UNAUTHORIZED, CandlepinException::httpReturnCode)
             .returns("Error contacting user service", CandlepinException::getMessage);
-        assertSame(failure, result.getCause());
+        assertThat(result.getCause()).isSameAs(failure);
     }
 
     @Test
-    public void testRejectedPermissionsLookupReturnsUnauthorized() {
+    void rejectedPermissionsLookupReturnsUnauthorized() {
         this.headerMap.add(TrustedUserAuth.USER_HEADER, USERNAME);
         this.headerMap.add(TrustedUserAuth.LOOKUP_PERMISSIONS_HEADER, "true");
         when(this.userService.findByLogin(USERNAME)).thenThrow(new UserUnauthorizedException(USERNAME));
 
-        CandlepinException result = assertThrows(CandlepinException.class,
-            () -> this.auth.getPrincipal(this.request));
+        CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.auth.getPrincipal(this.request)).actual();
 
-        assertEquals(Status.UNAUTHORIZED, result.httpReturnCode());
-        assertEquals("Invalid username or password. To create a login, please visit " +
-            "https://www.redhat.com/wapps/ugc/register.html", result.getMessage());
+        assertThat(result.httpReturnCode()).isEqualTo(Status.UNAUTHORIZED);
+        assertThat(result.getMessage()).isEqualTo("Invalid username or password. To create a login, please visit " +
+            "https://www.redhat.com/wapps/ugc/register.html");
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        mocks.close();
     }
 }

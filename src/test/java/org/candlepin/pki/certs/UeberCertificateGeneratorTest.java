@@ -15,9 +15,7 @@
 package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.Configuration;
 import org.candlepin.config.TestConfig;
@@ -47,8 +45,7 @@ import java.util.Date;
 import java.util.stream.Stream;
 
 
-
-public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
+class UeberCertificateGeneratorTest extends DatabaseTestFixture {
 
     private static Stream<Arguments> schemeSource() {
         return CryptoUtil.SUPPORTED_SCHEMES.values()
@@ -72,11 +69,11 @@ public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateCertificate(Scheme scheme) throws Exception {
+    void generateCertificate(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         String username = "username";
 
-        assertNull(this.ueberCertificateCurator.findForOwner(owner));
+        assertThat(this.ueberCertificateCurator.findForOwner(owner)).isNull();
 
         UeberCertificateGenerator generator = this.buildGenerator();
         UeberCertificate output = generator.generate(scheme, owner, username);
@@ -97,7 +94,7 @@ public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
         String sigAlgorithmOid = oidUtil.getSignatureAlgorithmOid(scheme.signatureAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert algorithm name to an OID"));
 
-        assertEquals(sigAlgorithmOid, x509cert.getSigAlgOID());
+        assertThat(x509cert.getSigAlgOID()).isEqualTo(sigAlgorithmOid);
 
         PrivateKey pkey = CryptoUtil.extractPrivateKeyFromContainer(output);
         String keyAlgorithmOid = oidUtil.getKeyAlgorithmOid(scheme.keyAlgorithm())
@@ -106,7 +103,7 @@ public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
         String receivedKeyAlgorithmOid = oidUtil.getKeyAlgorithmOid(pkey.getAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert algorithm name to an OID"));
 
-        assertEquals(keyAlgorithmOid, receivedKeyAlgorithmOid);
+        assertThat(receivedKeyAlgorithmOid).isEqualTo(keyAlgorithmOid);
 
         // Verify the cert was issued by the scheme's CA cert, and isn't self-signed
         assertThat(x509cert.getIssuerX500Principal())
@@ -127,29 +124,29 @@ public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
     // TODO: Add a test that validates the cert has the correct extensions and content >:(
 
     @Test
-    public void testGenerateCertificateRequiresScheme() throws Exception {
+    void generateCertificateRequiresScheme() throws Exception {
         Owner owner = this.createOwner();
         String username = "username";
 
         UeberCertificateGenerator generator = this.buildGenerator();
 
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(null, owner, username));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> generator.generate(null, owner, username));
     }
 
     @Test
-    public void testGenerateCertificateRequiresOwner() throws Exception {
+    void generateCertificateRequiresOwner() throws Exception {
         Scheme scheme = CryptoUtil.SUPPORTED_SCHEMES.values().stream().findAny().get();
         String username = "username";
 
         UeberCertificateGenerator generator = this.buildGenerator();
 
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(scheme, null, username));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> generator.generate(scheme, null, username));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { " ", "\t", "\n" })
-    public void testGenerateCertificateDoesNotRequireUsername(String username) throws Exception {
+    void generateCertificateDoesNotRequireUsername(String username) throws Exception {
         // The username isn't guaranteed to be populated by every principal, and the existing implementation
         // performs no validation or checks on its presence. This test codifies this behavior to avoid any
         // regressions on this going forward.
@@ -168,7 +165,7 @@ public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateCertificateRevokesPreviousOwnerUeberCert(Scheme scheme) throws Exception {
+    void generateCertificateRevokesPreviousOwnerUeberCert(Scheme scheme) throws Exception {
         // This test verifies that any previous ueber certificate for the owner is revoked as part of the
         // operation to generate a new one
 
@@ -207,7 +204,7 @@ public class UeberCertificateGeneratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateCertificateDoesNotRevokeOtherOwnerCert(Scheme scheme) throws Exception {
+    void generateCertificateDoesNotRevokeOtherOwnerCert(Scheme scheme) throws Exception {
         // This test verifies that any previous ueber certificate for the owner is revoked as part of the
         // operation to generate a new one
 

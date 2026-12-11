@@ -15,7 +15,7 @@
 package org.candlepin.config.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.Configuration;
 import org.candlepin.test.TestUtil;
@@ -26,16 +26,16 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 
 import java.util.Set;
 
-public class AbstractConfigurationValidatorTest {
+class AbstractConfigurationValidatorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testConstructorWithInvalidKey(String key) {
-        assertThrows(IllegalArgumentException.class, () -> new TestConfigurationValidator(key));
+    void constructorWithInvalidKey(String key) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new TestConfigurationValidator(key));
     }
 
     @Test
-    public void testGetKey() {
+    void getKey() {
         String expected = TestUtil.randomString();
 
         TestConfigurationValidator validator = new TestConfigurationValidator(expected);
@@ -47,14 +47,14 @@ public class AbstractConfigurationValidatorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testAddFailuresWithInvalidMessage(String message) {
+    void addFailuresWithInvalidMessage(String message) {
         TestConfigurationValidator validator = new TestConfigurationValidator(TestUtil.randomString());
 
-        assertThrows(IllegalArgumentException.class, () -> validator.addFailure(message));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.addFailure(message));
     }
 
     @Test
-    public void testGetFailures() {
+    void getFailures() {
         String message1 = TestUtil.randomString();
         String message2 = TestUtil.randomString();
 

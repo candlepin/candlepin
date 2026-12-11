@@ -14,9 +14,7 @@
  */
 package org.candlepin.logging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -29,14 +27,13 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 
 
-
-public class LoggerAndMDCFilterTest {
+class LoggerAndMDCFilterTest {
 
     private LoggerAndMDCFilter filter;
     private LoggerContext context;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         context = new LoggerContext();
         context.start();
         filter = new LoggerAndMDCFilter();
@@ -52,68 +49,63 @@ public class LoggerAndMDCFilterTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    void tearDown() throws Exception {
         MDC.clear();
     }
 
     @Test
-    public void testDecideWithUnStartedFilter() {
+    void decideWithUnStartedFilter() {
         filter = new LoggerAndMDCFilter();
         filter.setContext(context);
         Logger logger = context.getLogger("org.candlepin.foo");
-        assertEquals(FilterReply.NEUTRAL,
-            filter.decide(null, logger, Level.DEBUG, null, null, null));
+        assertThat(filter.decide(null, logger, Level.DEBUG, null, null, null)).isEqualTo(FilterReply.NEUTRAL);
     }
 
     @Test
-    public void testDecideWithNoKey() {
+    void decideWithNoKey() {
         Logger logger = context.getLogger("org.candlepin.foo");
 
         // The MDC doesn't have the key, so we'll return neutral
-        assertEquals(FilterReply.NEUTRAL,
-            filter.decide(null, logger, Level.DEBUG, null, null, null));
+        assertThat(filter.decide(null, logger, Level.DEBUG, null, null, null)).isEqualTo(FilterReply.NEUTRAL);
     }
 
     @Test
-    public void testDecideWithKey() {
+    void decideWithKey() {
         Logger logger = context.getLogger("org.candlepin.foo");
         MDC.put("foo", "ALL");
 
-        assertEquals(FilterReply.ACCEPT,
-            filter.decide(null, logger, Level.DEBUG, null, null, null));
+        assertThat(filter.decide(null, logger, Level.DEBUG, null, null, null)).isEqualTo(FilterReply.ACCEPT);
     }
 
     @Test
-    public void testDecideWithLevelTooHigh() {
+    void decideWithLevelTooHigh() {
         Logger logger = context.getLogger("org.candlepin.foo");
         MDC.put("foo", "NONE");
 
-        assertEquals(FilterReply.DENY,
-            filter.decide(null, logger, Level.DEBUG, null, null, null));
+        assertThat(filter.decide(null, logger, Level.DEBUG, null, null, null)).isEqualTo(FilterReply.DENY);
     }
 
     @Test
-    public void testDecideWithWrongTopLogger() {
+    void decideWithWrongTopLogger() {
         Logger logger = context.getLogger("org.someoneelse.foo");
         MDC.put("foo", "ALL");
 
-        assertEquals(FilterReply.DENY,
-            filter.decide(null, logger, Level.DEBUG, null, null, null));
+        assertThat(filter.decide(null, logger, Level.DEBUG, null, null, null)).isEqualTo(FilterReply.DENY);
     }
 
     @Test
-    public void testStart() {
+    void start() {
         filter = new LoggerAndMDCFilter();
         filter.setContext(context);
         filter.start();
-        assertFalse(filter.isStarted());
+        assertThat(filter.isStarted()).isFalse();
 
         filter.setTopLogger("org.candlepin");
         filter.start();
-        assertFalse(filter.isStarted());
+        assertThat(filter.isStarted()).isFalse();
 
         filter.setKey("foo");
         filter.start();
-        assertTrue(filter.isStarted());
+        assertThat(filter.isStarted()).isTrue();
     }
 }

@@ -15,12 +15,7 @@
 package org.candlepin.pki.impl.bc;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.pki.DistinguishedName;
 import org.candlepin.pki.OID;
@@ -76,7 +71,7 @@ import javax.security.auth.x500.X500Principal;
 //   BC implementation to test without providing any additional tests for the interface methods
 
 
-public class BouncyCastleX509CertificateBuilderTest {
+class BouncyCastleX509CertificateBuilderTest {
 
     private Scheme rsaScheme; // TODO: we need to test more schemes!
     private BouncyCastleX509CertificateBuilder builder;
@@ -93,7 +88,7 @@ public class BouncyCastleX509CertificateBuilderTest {
     }
 
     @Test
-    public void testCreateX509Certificate() throws Exception {
+    void createX509Certificate() throws Exception {
         X509Certificate caCert = this.rsaScheme.certificate();
 
         Instant start = Instant.now();
@@ -110,12 +105,11 @@ public class BouncyCastleX509CertificateBuilderTest {
             .withSubjectAltName("altName")
             .build();
 
-        assertEquals("SHA256withRSA", cert.getSigAlgName());
+        assertThat(cert.getSigAlgName()).isEqualTo("SHA256withRSA");
 
         // If this test *ever* fails, the .withRandomSerial method is broken. Even if re-running the test
         // passes. Treat any failure as catastrophic.
         assertThat(cert.getSerialNumber())
-            .isNotNull()
             .isPositive();
 
         X509CertificateHolder holder = new X509CertificateHolder(cert.getEncoded());
@@ -123,7 +117,7 @@ public class BouncyCastleX509CertificateBuilderTest {
 
         // Verify the DN is set as intended
         X500Principal principal = cert.getSubjectX500Principal();
-        assertNotNull(principal);
+        assertThat(principal).isNotNull();
 
         String dnstr = principal.getName(X500Principal.RFC2253);
         assertThat(dnstr)
@@ -133,38 +127,38 @@ public class BouncyCastleX509CertificateBuilderTest {
 
         // Verify key usage extension is present and critical
         Extension keyUsageExt = bcExtensions.getExtension(Extension.keyUsage);
-        assertNotNull(keyUsageExt);
-        assertTrue(keyUsageExt.isCritical());
+        assertThat(keyUsageExt).isNotNull();
+        assertThat(keyUsageExt.isCritical()).isTrue();
 
         KeyUsage keyUsage = KeyUsage.fromExtensions(bcExtensions);
 
         // The key usage extension should only set the digital signature bit
-        assertTrue(keyUsage.hasUsages(KeyUsage.digitalSignature));
+        assertThat(keyUsage.hasUsages(KeyUsage.digitalSignature)).isTrue();
 
         // Impl note: these *could* be OR'd together to do this check in a single call, but this is probably
         // clearer, and will be easier to port away from BC-specific test logic.
-        assertFalse(keyUsage.hasUsages(KeyUsage.cRLSign));
-        assertFalse(keyUsage.hasUsages(KeyUsage.dataEncipherment));
-        assertFalse(keyUsage.hasUsages(KeyUsage.decipherOnly));
-        assertFalse(keyUsage.hasUsages(KeyUsage.encipherOnly));
-        assertFalse(keyUsage.hasUsages(KeyUsage.keyAgreement));
-        assertFalse(keyUsage.hasUsages(KeyUsage.keyCertSign));
-        assertFalse(keyUsage.hasUsages(KeyUsage.keyEncipherment));
-        assertFalse(keyUsage.hasUsages(KeyUsage.nonRepudiation));
+        assertThat(keyUsage.hasUsages(KeyUsage.cRLSign)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.dataEncipherment)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.decipherOnly)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.encipherOnly)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.keyAgreement)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.keyCertSign)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.keyEncipherment)).isFalse();
+        assertThat(keyUsage.hasUsages(KeyUsage.nonRepudiation)).isFalse();
 
         // Verify the extended key usage is present, non-critical, and is configured correctly
         Extension exKeyUsageExt = bcExtensions.getExtension(Extension.extendedKeyUsage);
-        assertNotNull(exKeyUsageExt);
-        assertFalse(exKeyUsageExt.isCritical());
+        assertThat(exKeyUsageExt).isNotNull();
+        assertThat(exKeyUsageExt.isCritical()).isFalse();
 
-        assertTrue(ExtendedKeyUsage.fromExtensions(bcExtensions)
-            .hasKeyPurposeId(KeyPurposeId.id_kp_clientAuth));
+        assertThat(ExtendedKeyUsage.fromExtensions(bcExtensions)
+            .hasKeyPurposeId(KeyPurposeId.id_kp_clientAuth)).isTrue();
 
         // Verify we aren't generating any CA certs with this builder
         Extension basicConstraintExt = bcExtensions.getExtension(Extension.basicConstraints);
-        assertNotNull(basicConstraintExt);
+        assertThat(basicConstraintExt).isNotNull();
 
-        assertFalse(BasicConstraints.fromExtensions(bcExtensions).isCA());
+        assertThat(BasicConstraints.fromExtensions(bcExtensions).isCA()).isFalse();
 
         // Verify the cert type extensions
         NetscapeCertType expected = new NetscapeCertType(
@@ -174,7 +168,7 @@ public class BouncyCastleX509CertificateBuilderTest {
             (DERBitString) bcExtensions.getExtension(MiscObjectIdentifiers.netscapeCertType)
                 .getParsedValue());
 
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
 
         // Verify the SKI is built from the provided public key
         byte[] expectedSKI = new JcaX509ExtensionUtils()
@@ -182,9 +176,9 @@ public class BouncyCastleX509CertificateBuilderTest {
             .getEncoded();
 
         Extension ski = bcExtensions.getExtension(Extension.subjectKeyIdentifier);
-        assertNotNull(ski);
+        assertThat(ski).isNotNull();
 
-        assertArrayEquals(expectedSKI, SubjectKeyIdentifier.fromExtensions(bcExtensions).getEncoded());
+        assertThat(SubjectKeyIdentifier.fromExtensions(bcExtensions).getEncoded()).containsExactly(expectedSKI);
 
         // Verify the AKI only contains the keyid field, referencing our CA cert
         // Note: at the time of writing, adding the issuer causes problems with various cert
@@ -194,9 +188,9 @@ public class BouncyCastleX509CertificateBuilderTest {
             .getEncoded();
 
         Extension aki = bcExtensions.getExtension(Extension.authorityKeyIdentifier);
-        assertNotNull(aki);
+        assertThat(aki).isNotNull();
 
-        assertArrayEquals(expectedAKI, AuthorityKeyIdentifier.fromExtensions(bcExtensions).getEncoded());
+        assertThat(AuthorityKeyIdentifier.fromExtensions(bcExtensions).getEncoded()).containsExactly(expectedAKI);
     }
 
     // TODO: FIXME: Add more tests for the expected default properties of certs built with the builder
@@ -207,7 +201,7 @@ public class BouncyCastleX509CertificateBuilderTest {
     //  - verifying the field itself resulted in the expected change
 
     @Test
-    public void testCustomExtensions() throws Exception {
+    void customExtensions() throws Exception {
         Instant start = Instant.now();
         Instant end = LocalDate.now().plusDays(365).atStartOfDay(ZoneId.systemDefault()).toInstant();
         KeyPair keyPair = createKeyPair();
@@ -231,16 +225,16 @@ public class BouncyCastleX509CertificateBuilderTest {
             .withExtensions(extensions)
             .build();
 
-        assertNotNull(cert.getExtensionValue(extOid));
+        assertThat(cert.getExtensionValue(extOid)).isNotNull();
 
         ASN1OctetString value = (ASN1OctetString) ASN1OctetString
             .fromByteArray(cert.getExtensionValue(extOid));
         ASN1UTF8String actual = ASN1UTF8String.getInstance(value.getOctets());
-        assertEquals("OrgLevel", actual.getString());
+        assertThat(actual.getString()).isEqualTo("OrgLevel");
 
         value = (ASN1OctetString) ASN1OctetString.fromByteArray(cert.getExtensionValue(byteExtOid));
         ASN1OctetString actualBytes = ASN1OctetString.getInstance(value.getOctets());
-        assertArrayEquals(someBytes, actualBytes.getOctets());
+        assertThat(actualBytes.getOctets()).containsExactly(someBytes);
     }
 
     // TODO: FIXME: Add more tests for custom extensions:
@@ -252,7 +246,7 @@ public class BouncyCastleX509CertificateBuilderTest {
     //  - calling .withExtensions and then changing the collection before calling build
 
     @Test
-    public void testNonLatin1CharactersInDistinguishedNameAreEncoded() throws Exception {
+    void nonLatin1CharactersInDistinguishedNameAreEncoded() throws Exception {
         Instant start = Instant.now();
         Instant end = LocalDate.now().plusDays(365).atStartOfDay(ZoneId.systemDefault()).toInstant();
         KeyPair keyPair = this.createKeyPair();
@@ -272,10 +266,10 @@ public class BouncyCastleX509CertificateBuilderTest {
             .withKeyPair(keyPair)
             .build();
 
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         X500Principal principal = cert.getSubjectX500Principal();
-        assertNotNull(principal);
+        assertThat(principal).isNotNull();
 
         String dnstr = principal.getName(X500Principal.RFC2253);
 
@@ -304,7 +298,7 @@ public class BouncyCastleX509CertificateBuilderTest {
     }
 
     @Test
-    public void testNonLatin1CharacterInSubjectAltNameAreEncoded() throws Exception {
+    void nonLatin1CharacterInSubjectAltNameAreEncoded() throws Exception {
         Instant start = Instant.now();
         Instant end = LocalDate.now().plusDays(365).atStartOfDay(ZoneId.systemDefault()).toInstant();
         KeyPair keyPair = this.createKeyPair();
@@ -323,23 +317,22 @@ public class BouncyCastleX509CertificateBuilderTest {
             .withSubjectAltName(junkChars)
             .build();
 
-        assertNotNull(cert);
+        assertThat(cert).isNotNull();
 
         Collection<List<?>> sans = cert.getSubjectAlternativeNames();
-        assertNotNull(sans);
+        assertThat(sans).isNotNull();
 
         List<String> sanList = new ArrayList<>();
         sans.forEach(elem -> sanList.add((String) elem.get(1)));
 
         assertThat(sanList)
-            .isNotNull()
             .hasSize(2)
             .contains(expectedDN)
             .contains(expectedSAN);
     }
 
     @Test
-    public void testGetCryptoScheme() {
+    void getCryptoScheme() {
         Scheme actual = this.builder.getCryptoScheme();
         Scheme expected = this.rsaScheme;
 
@@ -354,15 +347,14 @@ public class BouncyCastleX509CertificateBuilderTest {
 
     @ParameterizedTest
     @ValueSource(longs = { 0, -1, Byte.MIN_VALUE, Short.MIN_VALUE, Integer.MIN_VALUE, Long.MIN_VALUE })
-    public void testWithSerialLongDisallowsNonPositiveValues(long input) {
-        assertThrows(IllegalArgumentException.class, () -> this.builder.withSerial(input));
+    void withSerialLongDisallowsNonPositiveValues(long input) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.builder.withSerial(input));
     }
 
     @ParameterizedTest
     @ValueSource(longs = { 0, -1, Byte.MIN_VALUE, Short.MIN_VALUE, Integer.MIN_VALUE, Long.MIN_VALUE })
-    public void testWithSerialBigIntegerDisallowsNonPositiveValues(long input) {
-        assertThrows(IllegalArgumentException.class,
-            () -> this.builder.withSerial(BigInteger.valueOf(input)));
+    void withSerialBigIntegerDisallowsNonPositiveValues(long input) {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.builder.withSerial(BigInteger.valueOf(input)));
     }
 
     // TODO: More tests will be added after the conversion of this test suite

@@ -33,7 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @SpecTest
-public class PersonConsumerSpecTest {
+class PersonConsumerSpecTest {
 
     private static ApiClient admin;
     private OwnerDTO owner;
@@ -41,19 +41,19 @@ public class PersonConsumerSpecTest {
     private ApiClient userClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.owner = admin.owners().createOwner(Owners.random());
         this.user = UserUtil.createUser(admin, this.owner);
         this.userClient = ApiClients.basic(this.user);
     }
 
     @Test
-    public void shouldCreatePersonConsumer() {
+    void shouldCreatePersonConsumer() {
         ConsumerDTO consumer = this.userClient.consumers()
             .createConsumer(Consumers.random(this.owner, ConsumerTypes.Person));
 
@@ -63,7 +63,7 @@ public class PersonConsumerSpecTest {
     }
 
     @Test
-    public void shouldAllowOnlyOnePersonConsumerPerUser() {
+    void shouldAllowOnlyOnePersonConsumerPerUser() {
         this.userClient.consumers()
             .createConsumer(Consumers.random(this.owner, ConsumerTypes.Person));
 

@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Owner;
 import org.candlepin.model.dto.Subscription;
@@ -26,19 +25,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-public class SubscriptionTest {
+class SubscriptionTest {
 
     @Test
-    public void testIsOwnerAnonymousWithNullOwner() {
+    void isOwnerAnonymousWithNullOwner() {
         Subscription subscription = new Subscription();
 
-        assertFalse(subscription.isOwnerAnonymous());
+        assertThat(subscription.isOwnerAnonymous()).isFalse();
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testIsOwnerAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void isOwnerAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(null)
             .setAnonymous(anonymous);
@@ -47,7 +46,7 @@ public class SubscriptionTest {
             .setOwner(owner);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, subscription.isOwnerAnonymous());
+        assertThat(subscription.isOwnerAnonymous()).isEqualTo(expected);
     }
 
 }

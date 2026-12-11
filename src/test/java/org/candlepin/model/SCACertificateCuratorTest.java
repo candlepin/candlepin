@@ -14,15 +14,12 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
 import org.candlepin.util.Util;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -65,40 +62,40 @@ class SCACertificateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void getByConsumer() {
+    void getByConsumer() {
         SCACertificate contentAccess = caCertCurator
             .getForConsumer(consumer1);
 
-        assertEquals(CERT_1, contentAccess.getCert());
+        assertThat(contentAccess.getCert()).isEqualTo(CERT_1);
     }
 
     @Test
-    public void removeByOwner() {
+    void removeByOwner() {
         caCertCurator.deleteForOwner(owner1);
 
-        assertNull(caCertCurator.getForConsumer(consumer1));
-        assertNotNull(caCertCurator.getForConsumer(consumer2));
+        assertThat(caCertCurator.getForConsumer(consumer1)).isNull();
+        assertThat(caCertCurator.getForConsumer(consumer2)).isNotNull();
     }
 
     @Test
-    public void shouldListExpiredCerts() {
+    void shouldListExpiredCerts() {
         List<CertSerial> expiredCertificates = this.caCertCurator.listAllExpired();
 
-        assertEquals(1, expiredCertificates.size());
-        assertEquals(consumer1.getContentAccessCert().getId(), expiredCertificates.get(0).certId());
+        assertThat(expiredCertificates).hasSize(1);
+        assertThat(expiredCertificates.get(0).certId()).isEqualTo(consumer1.getContentAccessCert().getId());
     }
 
     @Test
-    public void noExpiredCerts() {
+    void noExpiredCerts() {
         List<CertSerial> expiredCertificates = this.caCertCurator.listAllExpired();
 
-        assertEquals(1, expiredCertificates.size());
-        assertEquals(consumer1.getContentAccessCert().getId(), expiredCertificates.get(0).certId());
+        assertThat(expiredCertificates).hasSize(1);
+        assertThat(expiredCertificates.get(0).certId()).isEqualTo(consumer1.getContentAccessCert().getId());
     }
 
 
     @Test
-    public void deleteById() {
+    void deleteById() {
         Set<String> certIds = Set.of(
             consumer1.getContentAccessCert().getId()
         );
@@ -107,18 +104,18 @@ class SCACertificateCuratorTest extends DatabaseTestFixture {
 
         int deletedCerts = this.caCertCurator.deleteByIds(certIds);
 
-        assertEquals(1, deletedCerts);
+        assertThat(deletedCerts).isOne();
     }
 
     @Test
-    public void nothingToDelete() {
-        assertEquals(0, this.caCertCurator.deleteByIds(null));
-        assertEquals(0, this.caCertCurator.deleteByIds(List.of()));
-        assertEquals(0, this.caCertCurator.deleteByIds(List.of("UnknownId")));
+    void nothingToDelete() {
+        assertThat(this.caCertCurator.deleteByIds(null)).isZero();
+        assertThat(this.caCertCurator.deleteByIds(List.of())).isZero();
+        assertThat(this.caCertCurator.deleteByIds(List.of("UnknownId"))).isZero();
     }
 
     @Test
-    public void shouldFetchCACertSerials() {
+    void shouldFetchCACertSerials() {
         Owner owner = createOwner();
         Consumer consumer1 = createConsumerWithCACert(owner);
         Consumer consumer2 = createConsumerWithCACert(owner);
@@ -129,8 +126,7 @@ class SCACertificateCuratorTest extends DatabaseTestFixture {
             consumer1.getUuid(), consumer2.getUuid(), consumer3.getUuid()
         ));
 
-        Assertions.assertThat(serials)
-            .hasSize(3)
+        assertThat(serials)
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 

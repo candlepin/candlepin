@@ -15,10 +15,8 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -63,11 +61,10 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 
-
 /**
  * ProductResourceTest
  */
-public class ProductResourceTest extends DatabaseTestFixture {
+class ProductResourceTest extends DatabaseTestFixture {
 
     @BeforeEach
     public void init() throws Exception {
@@ -78,7 +75,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @AfterEach
-    public void cleanup() throws Exception {
+    void cleanup() throws Exception {
         // Also cleanup after ourselves for other tests
         ResteasyContext.clearContextData();
     }
@@ -115,7 +112,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void getProduct() {
+    void getProduct() {
         Owner owner = this.createOwner("Example-Corporation");
         Product entity = this.createProduct("test_product", "test_product");
         ProductDTO expected = this.modelTranslator.translate(entity, ProductDTO.class);
@@ -125,8 +122,8 @@ public class ProductResourceTest extends DatabaseTestFixture {
         ProductResource resource = this.buildResource();
         ProductDTO result = resource.getProductByUuid(entity.getUuid());
 
-        assertNotNull(result);
-        assertEquals(result, expected);
+        assertThat(result).isNotNull();
+        assertThat(expected).isEqualTo(result);
     }
 
     private List<Owner> setupDBForOwnerProdTests() {
@@ -162,16 +159,16 @@ public class ProductResourceTest extends DatabaseTestFixture {
 
     private void verifyRefreshPoolsJobsWereQueued(List<AsyncJobStatusDTO> jobs) {
         for (AsyncJobStatusDTO job : jobs) {
-            assertEquals(RefreshPoolsJob.JOB_NAME, job.getName());
-            assertEquals(AsyncJobStatus.JobState.CREATED.toString(), job.getState());
-            assertEquals(AsyncJobStatus.JobState.CREATED.toString(), job.getPreviousState());
-            assertEquals(Integer.valueOf(0), job.getAttempts());
-            assertEquals(Integer.valueOf(1), job.getMaxAttempts());
+            assertThat(job.getName()).isEqualTo(RefreshPoolsJob.JOB_NAME);
+            assertThat(job.getState()).isEqualTo(AsyncJobStatus.JobState.CREATED.toString());
+            assertThat(job.getPreviousState()).isEqualTo(AsyncJobStatus.JobState.CREATED.toString());
+            assertThat(job.getAttempts()).isEqualTo(Integer.valueOf(0));
+            assertThat(job.getMaxAttempts()).isEqualTo(Integer.valueOf(1));
         }
     }
 
     @Test
-    public void testRefreshPoolsByProduct() throws JobException {
+    void refreshPoolsByProduct() throws Exception {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
 
         JobManager mockJobManager = this.mockJobManager();
@@ -182,13 +179,13 @@ public class ProductResourceTest extends DatabaseTestFixture {
         List<AsyncJobStatusDTO> jobs = resource.refreshPoolsForProducts(List.of("p1"), true)
             .toList();
 
-        assertNotNull(jobs);
-        assertEquals(2, jobs.size());
+        assertThat(jobs).isNotNull();
+        assertThat(jobs).hasSize(2);
         this.verifyRefreshPoolsJobsWereQueued(jobs);
     }
 
     @Test
-    public void testRefreshPoolsByProductForMultipleProducts() throws JobException {
+    void refreshPoolsByProductForMultipleProducts() throws Exception {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
 
         JobManager mockJobManager = this.mockJobManager();
@@ -199,13 +196,13 @@ public class ProductResourceTest extends DatabaseTestFixture {
         List<AsyncJobStatusDTO> jobs = resource.refreshPoolsForProducts(List.of("p1", "p2"), false)
             .toList();
 
-        assertNotNull(jobs);
-        assertEquals(3, jobs.size());
+        assertThat(jobs).isNotNull();
+        assertThat(jobs).hasSize(3);
         this.verifyRefreshPoolsJobsWereQueued(jobs);
     }
 
     @Test
-    public void testRefreshPoolsByProductWithoutLazyOffload() throws JobException {
+    void refreshPoolsByProductWithoutLazyOffload() throws Exception {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
 
         JobManager mockJobManager = this.mockJobManager();
@@ -216,13 +213,13 @@ public class ProductResourceTest extends DatabaseTestFixture {
         List<AsyncJobStatusDTO> jobs = resource.refreshPoolsForProducts(List.of("p3"), false)
             .toList();
 
-        assertNotNull(jobs);
-        assertEquals(1, jobs.size());
+        assertThat(jobs).isNotNull();
+        assertThat(jobs).hasSize(1);
         this.verifyRefreshPoolsJobsWereQueued(jobs);
     }
 
     @Test
-    public void testRefreshPoolsByProductWithBadProductId() throws JobException {
+    void refreshPoolsByProductWithBadProductId() throws Exception {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
 
         JobManager mockJobManager = this.mockJobManager();
@@ -233,18 +230,18 @@ public class ProductResourceTest extends DatabaseTestFixture {
         List<AsyncJobStatusDTO> jobs = resource.refreshPoolsForProducts(List.of("nope"), false)
             .toList();
 
-        assertNotNull(jobs);
-        assertEquals(0, jobs.size());
+        assertThat(jobs).isNotNull();
+        assertThat(jobs).hasSize(0);
     }
 
     @Test
-    public void testRefreshPoolsByProductInputValidation() {
+    void refreshPoolsByProductInputValidation() {
         ProductResource resource = this.buildResource();
-        assertThrows(BadRequestException.class, () -> resource.refreshPoolsForProducts(List.of(), true));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.refreshPoolsForProducts(List.of(), true));
     }
 
     @Test
-    public void testRefreshPoolsByProductJobQueueingErrorsShouldBeHandled() throws JobException {
+    void refreshPoolsByProductJobQueueingErrorsShouldBeHandled() throws Exception {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
 
         AsyncJobStatus status1 = new AsyncJobStatus()
@@ -273,24 +270,24 @@ public class ProductResourceTest extends DatabaseTestFixture {
                 "by the endpoint, not thrown!");
         }
 
-        assertNotNull(jobs);
-        assertEquals(2, jobs.size());
+        assertThat(jobs).isNotNull();
+        assertThat(jobs).hasSize(2);
 
         // assert first job succeeded in queueing
         AsyncJobStatusDTO statusDTO1 = jobs.get(0);
-        assertEquals(RefreshPoolsJob.JOB_NAME, statusDTO1.getName());
-        assertEquals(AsyncJobStatus.JobState.CREATED.toString(), statusDTO1.getState());
-        assertEquals(AsyncJobStatus.JobState.CREATED.toString(), statusDTO1.getPreviousState());
-        assertEquals(Integer.valueOf(0), statusDTO1.getAttempts());
-        assertEquals(Integer.valueOf(1), statusDTO1.getMaxAttempts());
+        assertThat(statusDTO1.getName()).isEqualTo(RefreshPoolsJob.JOB_NAME);
+        assertThat(statusDTO1.getState()).isEqualTo(AsyncJobStatus.JobState.CREATED.toString());
+        assertThat(statusDTO1.getPreviousState()).isEqualTo(AsyncJobStatus.JobState.CREATED.toString());
+        assertThat(statusDTO1.getAttempts()).isEqualTo(Integer.valueOf(0));
+        assertThat(statusDTO1.getMaxAttempts()).isEqualTo(Integer.valueOf(1));
 
         // assert second job failed validation
         AsyncJobStatusDTO statusDTO2 = jobs.get(1);
-        assertEquals(RefreshPoolsJob.JOB_NAME, statusDTO2.getName());
-        assertEquals(AsyncJobStatus.JobState.FAILED.toString(), statusDTO2.getState());
-        assertEquals(AsyncJobStatus.JobState.CREATED.toString(), statusDTO2.getPreviousState());
-        assertEquals(Integer.valueOf(0), statusDTO2.getAttempts());
-        assertEquals(Integer.valueOf(1), statusDTO2.getMaxAttempts());
+        assertThat(statusDTO2.getName()).isEqualTo(RefreshPoolsJob.JOB_NAME);
+        assertThat(statusDTO2.getState()).isEqualTo(AsyncJobStatus.JobState.FAILED.toString());
+        assertThat(statusDTO2.getPreviousState()).isEqualTo(AsyncJobStatus.JobState.CREATED.toString());
+        assertThat(statusDTO2.getAttempts()).isEqualTo(Integer.valueOf(0));
+        assertThat(statusDTO2.getMaxAttempts()).isEqualTo(Integer.valueOf(1));
     }
 
     /**
@@ -340,7 +337,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithNoFiltering() {
+    void getProductsFetchesWithNoFiltering() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("g-prod-1", "g-prod-2", "g-prod-3", "o1-prod-1", "o1-prod-2",
@@ -357,7 +354,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsDefaultsToActiveOnly() {
+    void getProductsDefaultsToActiveOnly() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("g-prod-1", "o1-prod-1", "o2-prod-1", "o3-prod-1");
@@ -372,7 +369,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithOwnerFilter() {
+    void getProductsFetchesWithOwnerFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> ownerKeys = List.of("owner2", "owner3");
@@ -392,19 +389,19 @@ public class ProductResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_owner" })
     @NullAndEmptySource
-    public void testGetProductsErrorsWithInvalidOwners(String invalidOwnerKey) {
+    void getProductsErrorsWithInvalidOwners(String invalidOwnerKey) {
         this.createDataForEndpointQueryTesting();
 
         List<String> ownerKeys = Arrays.asList("owner1", invalidOwnerKey);
 
         ProductResource resource = this.buildResource();
 
-        assertThrows(NotFoundException.class, () -> resource.getProducts(ownerKeys, null, null,
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getProducts(ownerKeys, null, null,
             Inclusion.INCLUDE.name(), Inclusion.INCLUDE.name()));
     }
 
     @Test
-    public void testGetProductsFetchesWithIDFilter() {
+    void getProductsFetchesWithIDFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> productIds = List.of("g-prod-2", "o1-prod-1", "o3-prod-1");
@@ -423,7 +420,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_prod_id" })
     @NullAndEmptySource
-    public void testGetProductsFetchesWithInvalidIDs(String invalidProductId) {
+    void getProductsFetchesWithInvalidIDs(String invalidProductId) {
         this.createDataForEndpointQueryTesting();
 
         List<String> productIds = Arrays.asList("o1-prod-1", invalidProductId);
@@ -440,7 +437,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithNameFilter() {
+    void getProductsFetchesWithNameFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> productNames = Arrays.asList("owner1 product 2", "global product 3", "owner3 product 1");
@@ -459,7 +456,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_prod_name" })
     @NullAndEmptySource
-    public void testGetProductsFetchesWithInvalidNames(String invalidProductName) {
+    void getProductsFetchesWithInvalidNames(String invalidProductName) {
         this.createDataForEndpointQueryTesting();
 
         List<String> productNames = Arrays.asList("owner1 product 2", invalidProductName);
@@ -476,7 +473,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithOmitActiveFilter() {
+    void getProductsFetchesWithOmitActiveFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("g-prod-2", "g-prod-3", "o1-prod-2", "o2-prod-2", "o3-prod-2");
@@ -492,7 +489,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithOnlyActiveFilter() {
+    void getProductsFetchesWithOnlyActiveFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("g-prod-1", "o1-prod-1", "o2-prod-1", "o3-prod-1");
@@ -508,7 +505,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithIncludeActiveFilter() {
+    void getProductsFetchesWithIncludeActiveFilter() {
         this.createDataForEndpointQueryTesting();
 
         // active = "include" with no other filters is effectively a "fetch the world" kind of option.
@@ -526,15 +523,15 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsErrorsWithInvalidActiveFilter() {
+    void getProductsErrorsWithInvalidActiveFilter() {
         ProductResource resource = this.buildResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getProducts(null, null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getProducts(null, null, null,
             "invalid_type", Inclusion.INCLUDE.name()));
     }
 
     @Test
-    public void testGetProductsFetchesWithOmitCustomFilter() {
+    void getProductsFetchesWithOmitCustomFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("g-prod-1", "g-prod-2", "g-prod-3");
@@ -550,7 +547,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithOnlyCustomFilter() {
+    void getProductsFetchesWithOnlyCustomFilter() {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("o1-prod-1", "o1-prod-2", "o2-prod-1", "o2-prod-2",
@@ -567,7 +564,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsFetchesWithIncludeCustomFilter() {
+    void getProductsFetchesWithIncludeCustomFilter() {
         this.createDataForEndpointQueryTesting();
 
         // custom = "include" with no other filters is effectively a "fetch the world" kind of option.
@@ -585,15 +582,15 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsErrorsWithInvalidCustomFilter() {
+    void getProductsErrorsWithInvalidCustomFilter() {
         ProductResource resource = this.buildResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getProducts(null, null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getProducts(null, null, null,
             Inclusion.INCLUDE.name(), "invalid_type"));
     }
 
     @Test
-    public void testGetProductsFetchesWithMultipleFilters() {
+    void getProductsFetchesWithMultipleFilters() {
         this.createDataForEndpointQueryTesting();
 
         // This test configures a bunch of filters which loosely resolve to the following:
@@ -625,7 +622,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-    public void testGetProductsFetchesPagedResults(int pageSize) {
+    void getProductsFetchesPagedResults(int pageSize) {
         this.createDataForEndpointQueryTesting();
 
         List<String> expectedPids = List.of("g-prod-1", "g-prod-2", "g-prod-3", "o1-prod-1", "o1-prod-2",
@@ -649,7 +646,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
             Stream<ProductDTO> output = resource.getProducts(null, null, null, Inclusion.INCLUDE.name(),
                 Inclusion.INCLUDE.name());
 
-            assertNotNull(output);
+            assertThat(output).isNotNull();
             List<String> receivedPids = output.map(ProductDTO::getId)
                 .toList();
 
@@ -660,14 +657,14 @@ public class ProductResourceTest extends DatabaseTestFixture {
             found.addAll(receivedPids);
         }
 
-        assertEquals(expectedPages, pages);
+        assertThat(pages).isEqualTo(expectedPages);
         assertThat(found)
             .containsExactlyInAnyOrderElementsOf(expectedPids);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testGetProductsFetchesOrderedResults(String field) {
+    void getProductsFetchesOrderedResults(String field) {
         this.createDataForEndpointQueryTesting();
 
         Map<String, Comparator<Product>> comparatorMap = Map.of(
@@ -695,13 +692,13 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductsErrorsWithInvalidOrderingRequest() {
+    void getProductsErrorsWithInvalidOrderingRequest() {
         this.createDataForEndpointQueryTesting();
 
         ResteasyContext.pushContext(PageRequest.class, new PageRequest().setSortBy("invalid_field_name"));
 
         ProductResource resource = this.buildResource();
-        assertThrows(BadRequestException.class, () -> resource.getProducts(null, null, null, null, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getProducts(null, null, null, null, null));
     }
 
     // These tests verify the definition of "active" is properly implemented, ensuring "active" is defined
@@ -712,7 +709,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     // is a descendant of a product attached to a non-future pool that hasn't yet expired.
 
     @Test
-    public void testGetActiveProductsOnlyConsidersActivePools() {
+    void getActiveProductsOnlyConsidersActivePools() {
         // - "active" only considers pools which have started but not expired (start time < now() < end time)
         Owner owner = this.createOwner("test_org");
 
@@ -740,7 +737,7 @@ public class ProductResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
+    void getActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
         // - "active" includes descendants of products attached to a pool
         Owner owner = this.createOwner("test_org");
 

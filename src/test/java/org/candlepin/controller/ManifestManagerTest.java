@@ -15,10 +15,9 @@
 package org.candlepin.controller;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.anyCollection;
@@ -83,7 +82,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ManifestManagerTest {
+class ManifestManagerTest {
 
     @Mock private ManifestFileService fileService;
     @Mock private Exporter exporter;
@@ -102,7 +101,7 @@ public class ManifestManagerTest {
     private ManifestManager manager;
 
     @BeforeEach
-    public void setupTest() {
+    void setupTest() {
         i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
         manager = new ManifestManager(fileService, exporter, importer, consumerCurator, consumerTypeCurator,
             entitlementCurator, cdnCurator, poolManager, principalProvider, i18n, eventSink, eventFactory);
@@ -132,7 +131,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void ensureGenerateAsyncManifestDoesNotRefreshEntitlementsBeforeStartingJob() throws Exception {
+    void ensureGenerateAsyncManifestDoesNotRefreshEntitlementsBeforeStartingJob() throws Exception {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = this.createMockConsumer(owner, true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
@@ -147,7 +146,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void ensureGenerateManifestRefreshesEnitlements() throws Exception {
+    void ensureGenerateManifestRefreshesEnitlements() throws Exception {
         Consumer consumer = this.createMockConsumer(true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
         String webAppPrefix = "webapp-prefix";
@@ -163,7 +162,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void ensureEventSentOnManifestGeneration() throws Exception {
+    void ensureEventSentOnManifestGeneration() throws Exception {
         Consumer consumer = this.createMockConsumer(true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
         String webAppPrefix = "webapp-prefix";
@@ -180,7 +179,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void ensureEventSentWhenManifestGeneratedAndStored() throws Exception {
+    void ensureEventSentWhenManifestGeneratedAndStored() throws Exception {
         Consumer consumer = this.createMockConsumer(true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
         String webAppPrefix = "webapp-prefix";
@@ -204,7 +203,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void testGenerateManifest() throws Exception {
+    void generateManifest() throws Exception {
         Consumer consumer = this.createMockConsumer(true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
         String webAppPrefix = "webapp-prefix";
@@ -221,7 +220,7 @@ public class ManifestManagerTest {
         when(exporter.getFullExport(eq(consumer), eq(cdn.getLabel()), eq(webAppPrefix)))
             .thenReturn(manifestFile);
         File result = manager.generateManifest(consumer.getUuid(), cdn.getLabel(), webAppPrefix);
-        assertEquals(manifestFile, result);
+        assertThat(result).isEqualTo(manifestFile);
 
         verify(exporter).getFullExport(eq(consumer), eq(cdn.getLabel()), eq(webAppPrefix));
 
@@ -232,7 +231,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void testGenerateAndStoreManifest() throws Exception {
+    void generateAndStoreManifest() throws Exception {
         Consumer consumer = this.createMockConsumer(true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
         String webAppPrefix = "webapp-prefix";
@@ -257,8 +256,8 @@ public class ManifestManagerTest {
         ExportResult result = manager
             .generateAndStoreManifest(consumer.getUuid(), cdn.getLabel(), webAppPrefix);
 
-        assertEquals(consumer.getUuid(), result.getExportedConsumer());
-        assertEquals(exportId, result.getExportId());
+        assertThat(result.getExportedConsumer()).isEqualTo(consumer.getUuid());
+        assertThat(result.getExportId()).isEqualTo(exportId);
 
         verify(entitlementCurator).listByConsumer(eq(consumer));
         verify(exporter).getFullExport(eq(consumer), eq(cdn.getLabel()), eq(webAppPrefix));
@@ -269,7 +268,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void testManifestImportAsync() throws Exception {
+    void manifestImportAsync() throws Exception {
         Owner owner = TestUtil.createOwner();
         File file = mock(File.class);
         String filename = "manifest.zip";
@@ -284,22 +283,22 @@ public class ManifestManagerTest {
 
         JobConfig job = manager.importManifestAsync(owner, file, filename, overrides);
         JobArguments jobArgs = job.getJobArguments();
-        assertEquals(ImportJob.JOB_KEY, job.getJobKey());
-        assertEquals(ImportJob.JOB_NAME, job.getJobName());
-        assertEquals(owner, job.getContextOwner());
-        assertEquals(manifest.getId(), jobArgs.getAsString("stored_manifest_file_id"));
-        assertEquals(filename, jobArgs.getAsString("uploaded_file_name"));
+        assertThat(job.getJobKey()).isEqualTo(ImportJob.JOB_KEY);
+        assertThat(job.getJobName()).isEqualTo(ImportJob.JOB_NAME);
+        assertThat(job.getContextOwner()).isEqualTo(owner);
+        assertThat(jobArgs.getAsString("stored_manifest_file_id")).isEqualTo(manifest.getId());
+        assertThat(jobArgs.getAsString("uploaded_file_name")).isEqualTo(filename);
 
         ConflictOverrides retrievedOverrides =
             new ConflictOverrides(jobArgs.getAs("conflict_overrides", String[].class));
-        assertTrue(retrievedOverrides.isForced(Conflict.DISTRIBUTOR_CONFLICT));
+        assertThat(retrievedOverrides.isForced(Conflict.DISTRIBUTOR_CONFLICT)).isTrue();
 
         verify(fileService).store(eq(ManifestFileType.IMPORT), eq(file), eq(principal.getName()),
             eq(owner.getKey()));
     }
 
     @Test
-    public void testManifestImport() throws Exception {
+    void manifestImport() throws Exception {
         Owner owner = TestUtil.createOwner();
         File file = mock(File.class);
         String filename = "manifest.zip";
@@ -311,7 +310,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void testImportStoredManifest() throws Exception {
+    void importStoredManifest() throws Exception {
         Owner owner = TestUtil.createOwner();
         String fileId = "1234";
         String filename = "manifest.zip";
@@ -328,38 +327,37 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void testImportStoredManifestThrowsBadRequestWhenManifestNotFound() throws Exception {
+    void importStoredManifestThrowsBadRequestWhenManifestNotFound() throws Exception {
         Owner owner = TestUtil.createOwner();
         String fileId = "1234";
         String filename = "manifest.zip";
         ConflictOverrides overrides = new ConflictOverrides(Conflict.DISTRIBUTOR_CONFLICT);
 
         when(fileService.get(eq(fileId))).thenReturn(null);
-        assertThrows(BadRequestException.class, () ->
-            manager.importStoredManifest(owner, fileId, overrides, filename)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            manager.importStoredManifest(owner, fileId, overrides, filename));
     }
 
     @Test
-    public void testManifestCleanup() throws Exception {
+    void manifestCleanup() throws Exception {
         when(fileService.deleteExpired(any(Date.class))).thenReturn(4);
         int cleaned = manager.cleanup(1);
         // Can't hook into the util class, so just verify that
         // the call was made. The file service test will cover
         // the guts of that method.
         verify(fileService).deleteExpired(any(Date.class));
-        assertEquals(4, cleaned);
+        assertThat(cleaned).isEqualTo(4);
     }
 
     @Test
-    public void testManifestCleanupDoesNoCleaningWhenmaxAgeIsLessThanZero() throws Exception {
+    void manifestCleanupDoesNoCleaningWhenmaxAgeIsLessThanZero() throws Exception {
         int cleaned = manager.cleanup(-1);
-        assertEquals(0, cleaned);
+        assertThat(cleaned).isZero();
         verifyNoMoreInteractions(fileService);
     }
 
     @Test
-    public void testWriteStoredExportToResponse() throws Exception {
+    void writeStoredExportToResponse() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
         ServletOutputStream responseOutputStream = mock(ServletOutputStream.class);
         when(response.getOutputStream()).thenReturn(responseOutputStream);
@@ -388,7 +386,7 @@ public class ManifestManagerTest {
     }
 
     @Test
-    public void testWriteStoredExportToResponseFailsWhenManifestFileNotFound() throws Exception {
+    void writeStoredExportToResponseFailsWhenManifestFileNotFound() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
         Consumer exportedConsumer = this.createMockConsumer(true);
         String manifestId = "124";
@@ -397,13 +395,12 @@ public class ManifestManagerTest {
         when(manifest.getTargetId()).thenReturn(exportedConsumer.getUuid());
 
         when(fileService.get(eq(manifestId))).thenReturn(null);
-        assertThrows(NotFoundException.class, () ->
-            manager.writeStoredExportToResponse(manifestId, exportedConsumer.getUuid(), response)
-        );
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() ->
+            manager.writeStoredExportToResponse(manifestId, exportedConsumer.getUuid(), response));
     }
 
     @Test
-    public void testWriteStoredExportToResponseFailsWhenConsumerIdDoesntMatchManifest() throws Exception {
+    void writeStoredExportToResponseFailsWhenConsumerIdDoesntMatchManifest() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
         Consumer exportedConsumer = this.createMockConsumer(true);
         String manifestId = "124";
@@ -415,20 +412,19 @@ public class ManifestManagerTest {
         when(manifest.getTargetId()).thenReturn("another-consumer-uuid");
         when(fileService.get(eq(manifestId))).thenReturn(manifest);
 
-        assertThrows(BadRequestException.class, () ->
-            manager.writeStoredExportToResponse(manifestId, exportedConsumer.getUuid(), response)
-        );
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            manager.writeStoredExportToResponse(manifestId, exportedConsumer.getUuid(), response));
     }
 
     @Test
-    public void deleteStoredManifest() throws Exception {
+    void deleteStoredManifest() throws Exception {
         String manifestFileId = "1234";
         manager.deleteStoredManifest(manifestFileId);
         verify(fileService).delete(eq(manifestFileId));
     }
 
     @Test
-    public void verifyConsumerIsDistributorBeforeGeneratingManifest() throws Exception {
+    void verifyConsumerIsDistributorBeforeGeneratingManifest() throws Exception {
         Consumer consumer = this.createMockConsumer(false);
         ConsumerType ctype = consumerTypeCurator.getConsumerType(consumer);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
@@ -442,15 +438,15 @@ public class ManifestManagerTest {
             fail("Expected ForbiddenException not thrown");
         }
         catch (Exception e) {
-            assertTrue(e instanceof ForbiddenException);
+            assertThat(e).isInstanceOf(ForbiddenException.class);
             String expectedMsg = String.format("Unit %s cannot be exported. A manifest cannot be made for " +
                 "units of type \"%s\".", consumer.getUuid(), ctype.getLabel());
-            assertEquals(e.getMessage(), expectedMsg);
+            assertThat(expectedMsg).isEqualTo(e.getMessage());
         }
     }
 
     @Test
-    public void verifyConsumerIsDistributorBeforeSchedulingManifestGeneration() throws Exception {
+    void verifyConsumerIsDistributorBeforeSchedulingManifestGeneration() throws Exception {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = this.createMockConsumer(owner, false);
         ConsumerType ctype = consumerTypeCurator.getConsumerType(consumer);
@@ -465,15 +461,15 @@ public class ManifestManagerTest {
             fail("Expected ForbiddenException not thrown");
         }
         catch (Exception e) {
-            assertTrue(e instanceof ForbiddenException);
+            assertThat(e).isInstanceOf(ForbiddenException.class);
             String expectedMsg = String.format("Unit %s cannot be exported. A manifest cannot be made for " +
                 "units of type \"%s\".", consumer.getUuid(), ctype.getLabel());
-            assertEquals(e.getMessage(), expectedMsg);
+            assertThat(expectedMsg).isEqualTo(e.getMessage());
         }
     }
 
     @Test
-    public void verifyCdnExistsBeforeGeneratingManifest() throws Exception {
+    void verifyCdnExistsBeforeGeneratingManifest() throws Exception {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = this.createMockConsumer(owner, true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
@@ -487,15 +483,15 @@ public class ManifestManagerTest {
             fail("Expected ForbiddenException not thrown");
         }
         catch (Exception e) {
-            assertTrue(e instanceof ForbiddenException);
+            assertThat(e).isInstanceOf(ForbiddenException.class);
             String expectedMsg = String.format("A CDN with label %s does not exist on this system.",
                 cdn.getLabel());
-            assertEquals(e.getMessage(), expectedMsg);
+            assertThat(expectedMsg).isEqualTo(e.getMessage());
         }
     }
 
     @Test
-    public void verifyCdnExistsBeforeSchedulingManifestGeneration() throws Exception {
+    void verifyCdnExistsBeforeSchedulingManifestGeneration() throws Exception {
         Owner owner = TestUtil.createOwner();
         Consumer consumer = this.createMockConsumer(owner, true);
         Cdn cdn = new Cdn("test-cdn", "Test CDN", "");
@@ -509,10 +505,10 @@ public class ManifestManagerTest {
             fail("Expected ForbiddenException not thrown");
         }
         catch (Exception e) {
-            assertTrue(e instanceof ForbiddenException);
+            assertThat(e).isInstanceOf(ForbiddenException.class);
             String expectedMsg = String.format("A CDN with label %s does not exist on this system.",
                 cdn.getLabel());
-            assertEquals(e.getMessage(), expectedMsg);
+            assertThat(expectedMsg).isEqualTo(e.getMessage());
         }
     }
 

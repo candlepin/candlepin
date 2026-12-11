@@ -14,17 +14,11 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
 
-import org.hamcrest.MatcherAssert;
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -39,10 +33,10 @@ import java.util.stream.Stream;
 /**
  * ContentTest
  */
-public class ContentTest extends DatabaseTestFixture {
+class ContentTest extends DatabaseTestFixture {
 
     @Test
-    public void testContent() {
+    void content() {
         Owner owner = this.createOwner("Example-Corporation");
 
         Content content = TestUtil.createContent("test-content");
@@ -58,14 +52,14 @@ public class ContentTest extends DatabaseTestFixture {
         contentCurator.create(content);
 
         Content lookedUp = contentCurator.get(content.getUuid());
-        assertEquals(content.getContentUrl(), lookedUp.getContentUrl());
+        assertThat(lookedUp.getContentUrl()).isEqualTo(content.getContentUrl());
 
-        MatcherAssert.assertThat(lookedUp.getModifiedProductIds(), Matchers.hasItem("ProductB"));
-        assertEquals(metadataExpire, lookedUp.getMetadataExpiration());
+        assertThat(lookedUp.getModifiedProductIds()).contains("ProductB");
+        assertThat(lookedUp.getMetadataExpiration()).isEqualTo(metadataExpire);
     }
 
     @Test
-    public void testContentWithArches() {
+    void contentWithArches() {
         Owner owner = this.createOwner("Example-Corporation");
 
         String arches = "x86_64, i386";
@@ -74,7 +68,7 @@ public class ContentTest extends DatabaseTestFixture {
         contentCurator.create(content);
 
         Content lookedUp = contentCurator.get(content.getUuid());
-        assertEquals(lookedUp.getArches(), arches);
+        assertThat(arches).isEqualTo(lookedUp.getArches());
     }
 
     protected static Stream<Arguments> getValuesForEqualityAndReplication() {
@@ -124,20 +118,20 @@ public class ContentTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testBaseEquality() {
+    void baseEquality() {
         Content lhs = new Content();
         Content rhs = new Content();
 
-        assertFalse(lhs.equals(null));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
-        assertTrue(lhs.equals(rhs));
-        assertTrue(rhs.equals(lhs));
+        assertThat(lhs).isNotEqualTo(null);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("getValuesForEqualityAndReplication")
-    public void testEquality(String valueName, Object value1, Object value2) throws Exception {
+    void equality(String valueName, Object value1, Object value2) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, value1.getClass());
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -148,19 +142,19 @@ public class ContentTest extends DatabaseTestFixture {
         mutator.invoke(lhs, value1);
         mutator.invoke(rhs, value1);
 
-        assertEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertTrue(lhs.equals(rhs));
-        assertTrue(rhs.equals(lhs));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
+        assertThat(accessor.invoke(rhs)).isEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(lhs).isEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
 
         mutator.invoke(rhs, value2);
 
-        assertNotEquals(accessor.invoke(lhs), accessor.invoke(rhs));
-        assertFalse(lhs.equals(rhs));
-        assertFalse(rhs.equals(lhs));
-        assertTrue(lhs.equals(lhs));
-        assertTrue(rhs.equals(rhs));
+        assertThat(accessor.invoke(rhs)).isNotEqualTo(accessor.invoke(lhs));
+        assertThat(rhs).isNotEqualTo(lhs);
+        assertThat(lhs).isNotEqualTo(rhs);
+        assertThat(lhs).isEqualTo(lhs);
+        assertThat(rhs).isEqualTo(rhs);
     }
 
     protected static Stream<Arguments> getValueNamesForNullConversion() {
@@ -174,21 +168,21 @@ public class ContentTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("getValueNamesForNullConversion")
-    public void testEmptyToNullConversion(String valueName) throws Exception {
+    void emptyToNullConversion(String valueName) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, String.class);
         Method accessor = methods[0];
         Method mutator = methods[1];
 
         Content content = new Content();
 
-        assertNull(accessor.invoke(content));
+        assertThat(accessor.invoke(content)).isNull();
         mutator.invoke(content, "");
-        assertNull(accessor.invoke(content));
+        assertThat(accessor.invoke(content)).isNull();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("getValueNamesForNullConversion")
-    public void testEmptyToNullConversionMaintainsEquality(String valueName) throws Exception {
+    void emptyToNullConversionMaintainsEquality(String valueName) throws Exception {
         Method[] methods = this.getAccessorAndMutator(valueName, String.class);
         Method accessor = methods[0];
         Method mutator = methods[1];
@@ -196,14 +190,14 @@ public class ContentTest extends DatabaseTestFixture {
         Content lhs = new Content();
         Content rhs = new Content();
 
-        assertEquals(lhs, rhs);
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
 
         // Put an empty value in the rhs and verify that the conversion to null maintains
         // equality with the unmodified lhs (which should default to nulls)
         mutator.invoke(rhs, "");
 
-        assertEquals(lhs, rhs);
-        assertEquals(lhs.hashCode(), rhs.hashCode());
+        assertThat(rhs).isEqualTo(lhs);
+        assertThat(rhs).hasSameHashCodeAs(lhs);
     }
 }

@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import java.util.Date;
 /**
  * Test suite for the ImportUpstreamConsumerTranslator class
  */
-public class ImportUpstreamConsumerTranslatorTest extends
+class ImportUpstreamConsumerTranslatorTest extends
     AbstractTranslatorTest<ImportUpstreamConsumer, ImportUpstreamConsumerDTO,
     ImportUpstreamConsumerTranslator> {
 
@@ -79,24 +78,24 @@ public class ImportUpstreamConsumerTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getApiUrl(), dest.getApiUrl());
-            assertEquals(source.getWebUrl(), dest.getWebUrl());
-            assertEquals(source.getOwnerId(), dest.getOwnerId());
-            assertEquals(Util.toDateTime(source.getCreated()), dest.getCreated());
-            assertEquals(Util.toDateTime(source.getUpdated()), dest.getUpdated());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getApiUrl()).isEqualTo(source.getApiUrl());
+            assertThat(dest.getWebUrl()).isEqualTo(source.getWebUrl());
+            assertThat(dest.getOwnerId()).isEqualTo(source.getOwnerId());
+            assertThat(dest.getCreated()).isEqualTo(Util.toDateTime(source.getCreated()));
+            assertThat(dest.getUpdated()).isEqualTo(Util.toDateTime(source.getUpdated()));
 
             if (childrenGenerated) {
                 this.consumerTypeTranslatorTest.verifyOutput(source.getType(), dest.getType(), true);
             }
             else {
-                assertNull(dest.getType());
+                assertThat(dest.getType()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

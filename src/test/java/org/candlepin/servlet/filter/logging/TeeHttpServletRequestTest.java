@@ -14,8 +14,7 @@
  */
 package org.candlepin.servlet.filter.logging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.util.Util;
@@ -45,11 +44,11 @@ import jakarta.ws.rs.core.MediaType;
  * TeeHttpServletRequestTest
  */
 @ExtendWith(MockitoExtension.class)
-public class TeeHttpServletRequestTest {
+class TeeHttpServletRequestTest {
     @Mock private HttpServletRequest request;
 
     @BeforeEach
-    public void setUp() throws IOException {
+    void setUp() throws IOException {
         final ByteArrayInputStream bais =
             new ByteArrayInputStream("this is my body".getBytes());
         when(request.getInputStream()).thenReturn(new ServletInputStream() {
@@ -81,16 +80,16 @@ public class TeeHttpServletRequestTest {
     }
 
     @Test
-    public void testCtor() throws IOException {
+    void ctor() throws Exception {
         TeeHttpServletRequest tee = new TeeHttpServletRequest(request);
-        assertNotNull(tee);
-        assertNotNull(tee.getInputStream());
-        assertEquals("this is my body", readData(tee.getInputStream()));
-        assertEquals("this is my body", readData(tee.getReader()));
+        assertThat(tee).isNotNull();
+        assertThat(tee.getInputStream()).isNotNull();
+        assertThat(readData(tee.getInputStream())).isEqualTo("this is my body");
+        assertThat(readData(tee.getReader())).isEqualTo("this is my body");
     }
 
     @Test
-    public void getBodyTest() throws IOException {
+    void getBodyTest() throws Exception {
         TeeHttpServletRequest tee = new TeeHttpServletRequest(request);
 
         // Map content types to whether they should be logged as text or base64 encoded
@@ -108,10 +107,10 @@ public class TeeHttpServletRequestTest {
         for (String type : types.keySet()) {
             when(request.getContentType()).thenReturn(type);
             if (types.get(type)) {
-                assertEquals("this is my body", tee.getBody());
+                assertThat(tee.getBody()).isEqualTo("this is my body");
             }
             else {
-                assertEquals(Util.toBase64("this is my body".getBytes()), tee.getBody());
+                assertThat(tee.getBody()).isEqualTo(Util.toBase64("this is my body".getBytes()));
             }
         }
     }

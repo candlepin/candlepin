@@ -41,7 +41,7 @@ import java.time.OffsetDateTime;
 import java.util.Set;
 
 @SpecTest
-public class SystemPurposeComplianceSpecTest {
+class SystemPurposeComplianceSpecTest {
 
     private ApiClient adminClient;
     private OwnerDTO owner;
@@ -53,7 +53,7 @@ public class SystemPurposeComplianceSpecTest {
     private static final OffsetDateTime TWO_YEAR_IN_FUTURE = OffsetDateTime.now().plusYears(2);
 
     @BeforeEach
-    public void beforeAll() {
+    void beforeAll() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner);
@@ -61,7 +61,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeNotSpecifiedForAConsumerSansPurposePreference() {
+    void shouldBeNotSpecifiedForAConsumerSansPurposePreference() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(
             Consumers.random(owner).type(ConsumerTypes.System.value()));
         SystemPurposeComplianceStatusDTO status =
@@ -73,7 +73,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldBeMismatchedForUnsatisfiedRole() {
+    void shouldBeMismatchedForUnsatisfiedRole() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(
             Consumers.random(owner).type(ConsumerTypes.System.value()).role("unsatisfied-role"));
         SystemPurposeComplianceStatusDTO status =
@@ -88,7 +88,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeMatchedOnAFutureDateForAFutureEntitlement() {
+    void shouldBeMatchedOnAFutureDateForAFutureEntitlement() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Roles.withValue("myrole")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(),
@@ -122,7 +122,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldNotRecalculateConsumerStatusDuringStatusCallWithSpecifiedDate() {
+    void shouldNotRecalculateConsumerStatusDuringStatusCallWithSpecifiedDate() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Roles.withValue("myrole")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(),
@@ -161,7 +161,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldChangeToMatchedAfterSatisfyingRole() {
+    void shouldChangeToMatchedAfterSatisfyingRole() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Roles.withValue("myrole")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -179,7 +179,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeNotSpecifiedForAnySLAWhenConsumerHasNullSLA() {
+    void shouldBeNotSpecifiedForAnySLAWhenConsumerHasNullSLA() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("mysla")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -197,7 +197,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeNotSpecifiedForAnyUsageWhenConsumerHasNullUsage() {
+    void shouldBeNotSpecifiedForAnyUsageWhenConsumerHasNullUsage() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Usage.withValue("myusage")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -215,7 +215,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeNotSpecifiedForAnyRoleWhenConsumerHasNullRole() {
+    void shouldBeNotSpecifiedForAnyRoleWhenConsumerHasNullRole() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Roles.withValue("myrole")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -234,7 +234,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldBeNotSpecifiedForAnyAddonsWhenConsumerHasNullAddons() {
+    void shouldBeNotSpecifiedForAnyAddonsWhenConsumerHasNullAddons() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Addons.withValue("myaddon"),
                 ProductAttributes.Addons.withValue("myotheraddon")));
@@ -254,7 +254,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldBeMismatchedForUnsatisfiedUsage() {
+    void shouldBeMismatchedForUnsatisfiedUsage() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(
             Consumers.random(owner).type(ConsumerTypes.System.value()).usage("taylor"));
         SystemPurposeComplianceStatusDTO status = userClient.consumers()
@@ -269,7 +269,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldChangeToMatchedAfterSatisfyingUsage() {
+    void shouldChangeToMatchedAfterSatisfyingUsage() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Usage.withValue("myusage")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -292,7 +292,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldBeMismatchedForUnsatisfiedAddon() {
+    void shouldBeMismatchedForUnsatisfiedAddon() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(
             Consumers.random(owner).addOns(Set.of("addons1", "addons2")));
         SystemPurposeComplianceStatusDTO status = userClient.consumers()
@@ -302,7 +302,6 @@ public class SystemPurposeComplianceSpecTest {
             .extracting(SystemPurposeComplianceStatusDTO::getNonCompliantAddOns)
             .isEqualTo(Set.of("addons1", "addons2"));
         assertThat(status.getReasons())
-            .isNotNull()
             .hasSize(2)
             .contains(
                 "The requested add-on \"addons1\" is not provided by a currently consumed subscription.",
@@ -310,7 +309,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldChangeToMatchedAfterSatisfyingAllAddons() {
+    void shouldChangeToMatchedAfterSatisfyingAllAddons() {
         ProductDTO product1 = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Addons.withValue("addons1")));
         PoolDTO pool1 = adminClient.owners().createPool(owner.getKey(), Pools.random(product1));
@@ -348,7 +347,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldBeMismatchedForUnsatisfiedSLA() {
+    void shouldBeMismatchedForUnsatisfiedSLA() {
         ProductDTO product1 = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("mysla")));
         adminClient.owners().createPool(owner.getKey(), Pools.random(product1));
@@ -381,7 +380,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldChangeToMatchedAfterSatisfyingSLA() {
+    void shouldChangeToMatchedAfterSatisfyingSLA() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("mysla")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -401,7 +400,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeMatchedForMixedSLAs() {
+    void shouldBeMatchedForMixedSLAs() {
         ProductDTO product1 = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("mysla")));
         PoolDTO pool1 = adminClient.owners().createPool(owner.getKey(), Pools.random(product1));
@@ -416,12 +415,11 @@ public class SystemPurposeComplianceSpecTest {
             .getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertStatus(status, "matched");
         assertPoolIdCompliantSLA(pool1, status);
-        assertThat(status.getReasons())
-            .hasSize(0);
+        assertThat(status.getReasons()).isEmpty();
     }
 
     @Test
-    public void shouldBeMatchedForMixedUsages() {
+    void shouldBeMatchedForMixedUsages() {
         ProductDTO product1 = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Usage.withValue("myusage")));
         PoolDTO pool1 = adminClient.owners().createPool(owner.getKey(), Pools.random(product1));
@@ -436,12 +434,11 @@ public class SystemPurposeComplianceSpecTest {
             .getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertStatus(status, "matched");
         assertPoolIdComplianceUsage(pool1, status);
-        assertThat(status.getReasons())
-            .hasSize(0);
+        assertThat(status.getReasons()).isEmpty();
     }
 
     @Test
-    public void shouldChangeToMismatchedAfterRevokingPools() {
+    void shouldChangeToMismatchedAfterRevokingPools() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.Usage.withValue("myusage")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -466,7 +463,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldAllowSettingSystemPurposePropertiesOnRegistration() {
+    void shouldAllowSettingSystemPurposePropertiesOnRegistration() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("premium")));
         adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -488,7 +485,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldAllowUpdatingSystemPurposePropertiesOnConsumer() {
+    void shouldAllowUpdatingSystemPurposePropertiesOnConsumer() {
         ProductDTO product1 = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("basic"),
                 ProductAttributes.SupportType.withValue("basic_support")));
@@ -536,7 +533,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldAllowClearingSystemPurposePropertiesOnConsumer() {
+    void shouldAllowClearingSystemPurposePropertiesOnConsumer() {
         // Create a product and pool so the service level is available.
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportLevel.withValue("basic")));
@@ -578,7 +575,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeNotSpecifiedForAnyServiceTypeWhenConsumerHasNullServiceType() {
+    void shouldBeNotSpecifiedForAnyServiceTypeWhenConsumerHasNullServiceType() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportType.withValue("test_support")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -597,7 +594,7 @@ public class SystemPurposeComplianceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldBeMismatchedForUnsatisfiedServiceType() {
+    void shouldBeMismatchedForUnsatisfiedServiceType() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(
             Consumers.random(owner).serviceType("test_service_type"));
         SystemPurposeComplianceStatusDTO status = userClient.consumers()
@@ -613,7 +610,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldChangeToMatchedAfterSatisfyingServiceType() {
+    void shouldChangeToMatchedAfterSatisfyingServiceType() {
         ProductDTO product = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportType.withValue("test_service_type")));
         PoolDTO pool = adminClient.owners().createPool(owner.getKey(), Pools.random(product));
@@ -634,7 +631,7 @@ public class SystemPurposeComplianceSpecTest {
     }
 
     @Test
-    public void shouldBeMatchedForMixedServiceType() {
+    void shouldBeMatchedForMixedServiceType() {
         ProductDTO product1 = adminClient.ownerProducts().createProduct(owner.getKey(),
             Products.withAttributes(ProductAttributes.SupportType.withValue("L1")));
         PoolDTO pool1 = adminClient.owners().createPool(owner.getKey(), Pools.random(product1));
@@ -650,9 +647,7 @@ public class SystemPurposeComplianceSpecTest {
             .getSystemPurposeComplianceStatus(consumer.getUuid(), null);
         assertStatus(status, "matched");
         assertPoolIdCompliantServiceType(pool1, status, "L1");
-        assertThat(status.getReasons())
-            .isNotNull()
-            .hasSize(0);
+        assertThat(status.getReasons()).isEmpty();
     }
 
     private static void assertPoolIdComplianceRole(PoolDTO pool, SystemPurposeComplianceStatusDTO status) {

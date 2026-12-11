@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -60,14 +59,14 @@ public class BrandingTranslatorTest extends
     @Override
     public void verifyOutput(Branding source, BrandingDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getProductId(), dest.getProductId());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getType(), dest.getType());
-            assertEquals(Util.toDateTime(source.getCreated()), dest.getCreated());
-            assertEquals(Util.toDateTime(source.getUpdated()), dest.getUpdated());
+            assertThat(dest.getProductId()).isEqualTo(source.getProductId());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getType()).isEqualTo(source.getType());
+            assertThat(dest.getCreated()).isEqualTo(Util.toDateTime(source.getCreated()));
+            assertThat(dest.getUpdated()).isEqualTo(Util.toDateTime(source.getUpdated()));
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

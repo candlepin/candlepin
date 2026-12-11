@@ -14,8 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -71,7 +70,7 @@ import java.util.stream.Stream;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EntitlementImporterTest {
+class EntitlementImporterTest {
 
     // TODO: FIXME:
     // Brittle mocks are brittle. If/when the importer factor happens, rip out all these mocks
@@ -97,7 +96,7 @@ public class EntitlementImporterTest {
 
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.owner = new Owner();
         this.owner.setId("test-owner-id");
 
@@ -166,7 +165,7 @@ public class EntitlementImporterTest {
     }
 
     @Test
-    public void fullImport() throws Exception {
+    void fullImport() throws Exception {
         Product derivedProvided1 = TestUtil.createProduct();
         Product derived = TestUtil.createProduct()
             .setProvidedProducts(List.of(derivedProvided1));
@@ -197,43 +196,41 @@ public class EntitlementImporterTest {
 
         SubscriptionDTO sub = importer.importObject(om, reader, owner, consumer.getUuid(), meta);
 
-        assertEquals(pool.getId(), sub.getUpstreamPoolId());
-        assertEquals(consumer.getUuid(), sub.getUpstreamConsumerId());
-        assertEquals(ent.getId(), sub.getUpstreamEntitlementId());
+        assertThat(sub.getUpstreamPoolId()).isEqualTo(pool.getId());
+        assertThat(sub.getUpstreamConsumerId()).isEqualTo(consumer.getUuid());
+        assertThat(sub.getUpstreamEntitlementId()).isEqualTo(ent.getId());
 
-        assertEquals(owner.getKey(), sub.getOwner().getKey());
-        assertEquals(ent.getStartDate(), sub.getStartDate());
-        assertEquals(ent.getEndDate(), sub.getEndDate());
+        assertThat(sub.getOwner().getKey()).isEqualTo(owner.getKey());
+        assertThat(sub.getStartDate()).isEqualTo(ent.getStartDate());
+        assertThat(sub.getEndDate()).isEqualTo(ent.getEndDate());
 
-        assertEquals(pool.getAccountNumber(), sub.getAccountNumber());
-        assertEquals(pool.getContractNumber(), sub.getContractNumber());
-        assertEquals(pool.getOrderNumber(), sub.getOrderNumber());
+        assertThat(sub.getAccountNumber()).isEqualTo(pool.getAccountNumber());
+        assertThat(sub.getContractNumber()).isEqualTo(pool.getContractNumber());
+        assertThat(sub.getOrderNumber()).isEqualTo(pool.getOrderNumber());
 
-        assertEquals(ent.getQuantity().intValue(), sub.getQuantity().intValue());
+        assertThat(sub.getQuantity().intValue()).isEqualTo(ent.getQuantity().intValue());
 
         ProductDTO subProd = sub.getProduct();
-        assertNotNull(subProd);
-        assertEquals(product.getId(), subProd.getId());
-        assertEquals(product.getProvidedProducts().size(), subProd.getProvidedProducts().size());
-        assertEquals(this.collectProductIds(product.getProvidedProducts()),
-            this.collectProductIds(subProd.getProvidedProducts()));
+        assertThat(subProd).isNotNull();
+        assertThat(subProd.getId()).isEqualTo(product.getId());
+        assertThat(subProd.getProvidedProducts()).hasSize(product.getProvidedProducts().size());
+        assertThat(this.collectProductIds(subProd.getProvidedProducts())).hasSameElementsAs(this.collectProductIds(product.getProvidedProducts()));
 
         ProductDTO subDerivedProd = subProd.getDerivedProduct();
-        assertNotNull(subDerivedProd);
-        assertEquals(derived.getId(), subDerivedProd.getId());
-        assertEquals(derived.getProvidedProducts().size(), subDerivedProd.getProvidedProducts().size());
-        assertEquals(this.collectProductIds(derived.getProvidedProducts()),
-            this.collectProductIds(subDerivedProd.getProvidedProducts()));
+        assertThat(subDerivedProd).isNotNull();
+        assertThat(subDerivedProd.getId()).isEqualTo(derived.getId());
+        assertThat(subDerivedProd.getProvidedProducts()).hasSize(derived.getProvidedProducts().size());
+        assertThat(this.collectProductIds(subDerivedProd.getProvidedProducts())).hasSameElementsAs(this.collectProductIds(derived.getProvidedProducts()));
 
-        assertNotNull(sub.getCertificate());
+        assertThat(sub.getCertificate()).isNotNull();
         CertificateSerialDTO serial = sub.getCertificate().getSerial();
-        assertEquals(cert.getSerial().getExpiration(), serial.getExpiration());
-        assertEquals(cert.getSerial().getCreated(), serial.getCreated());
-        assertEquals(cert.getSerial().getUpdated(), serial.getUpdated());
+        assertThat(serial.getExpiration()).isEqualTo(cert.getSerial().getExpiration());
+        assertThat(serial.getCreated()).isEqualTo(cert.getSerial().getCreated());
+        assertThat(serial.getUpdated()).isEqualTo(cert.getSerial().getUpdated());
 
-        assertEquals(sub.getCdn().getLabel(), meta.getCdnLabel());
+        assertThat(meta.getCdnLabel()).isEqualTo(sub.getCdn().getLabel());
 
-        assertEquals(brandingDTO, sub.getProduct().getBranding().toArray()[0]);
+        assertThat(sub.getProduct().getBranding().toArray()[0]).isEqualTo(brandingDTO);
     }
 
     /**
@@ -248,7 +245,7 @@ public class EntitlementImporterTest {
      * match on all branding properties.
      */
     @Test
-    public void testImportEntitlementMergesPoolBrandingData() throws Exception {
+    void importEntitlementMergesPoolBrandingData() throws Exception {
         Branding branding1 = TestUtil.createBranding("pid1", "test_branding-1");
         Branding branding2 = TestUtil.createBranding("pid2", "test_branding-2");
         Branding branding3 = TestUtil.createBranding("pid3", "test_branding-3");
@@ -280,8 +277,8 @@ public class EntitlementImporterTest {
         SubscriptionDTO sub2 = importer.importObject(this.om, this.reader, this.owner,
             this.consumer.getUuid(), this.meta);
 
-        assertNotNull(sub1);
-        assertNotNull(sub2);
+        assertThat(sub1).isNotNull();
+        assertThat(sub2).isNotNull();
 
         BrandingDTO bdto1 = this.translator.translate(branding1, BrandingDTO.class);
         BrandingDTO bdto2 = this.translator.translate(branding2, BrandingDTO.class);
@@ -294,9 +291,9 @@ public class EntitlementImporterTest {
         ProductDTO pdto1 = sub1.getProduct();
         ProductDTO pdto2 = sub2.getProduct();
 
-        assertEquals(pdto1, pdto2);
-        assertEquals(expectedBrandingDTOs, pdto1.getBranding());
-        assertEquals(expectedBrandingDTOs, pdto2.getBranding());
+        assertThat(pdto2).isEqualTo(pdto1);
+        assertThat(pdto1.getBranding()).isEqualTo(expectedBrandingDTOs);
+        assertThat(pdto2.getBranding()).isEqualTo(expectedBrandingDTOs);
     }
 
     /**
@@ -304,7 +301,7 @@ public class EntitlementImporterTest {
      * the pool's product, following the rule of "product definition wins"
      */
     @Test
-    public void testImportEntitlementMergesPoolProductData() throws Exception {
+    void importEntitlementMergesPoolProductData() throws Exception {
         Product derivedProvided1 = TestUtil.createProduct();
         Product derivedProvided2 = TestUtil.createProduct();
         Product derivedProvided3 = TestUtil.createProduct();
@@ -344,26 +341,24 @@ public class EntitlementImporterTest {
             this.consumer.getUuid(), this.meta);
 
         ProductDTO subProd = sub1.getProduct();
-        assertNotNull(subProd);
-        assertEquals(product1b.getId(), subProd.getId());
-        assertEquals(product1b.getName(), subProd.getName()); // *must* be product1b
+        assertThat(subProd).isNotNull();
+        assertThat(subProd.getId()).isEqualTo(product1b.getId());
+        assertThat(subProd.getName()).isEqualTo(product1b.getName()); // *must* be product1b
 
         // We're using product1a as our source of truth from here down, as that is our origin of
         // children products, and we're expecting the serialized product1b was updated with the
         // children product information from the pool (which used 1a for serialization)
-        assertNotNull(subProd.getProvidedProducts());
-        assertEquals(product1a.getProvidedProducts().size(), subProd.getProvidedProducts().size());
-        assertEquals(this.collectProductIds(product1a.getProvidedProducts()),
-            this.collectProductIds(subProd.getProvidedProducts()));
+        assertThat(subProd.getProvidedProducts()).isNotNull();
+        assertThat(subProd.getProvidedProducts()).hasSize(product1a.getProvidedProducts().size());
+        assertThat(this.collectProductIds(subProd.getProvidedProducts())).hasSameElementsAs(this.collectProductIds(product1a.getProvidedProducts()));
 
         ProductDTO subDerivedProd = subProd.getDerivedProduct();
-        assertNotNull(subDerivedProd);
-        assertEquals(derived.getId(), subDerivedProd.getId());
+        assertThat(subDerivedProd).isNotNull();
+        assertThat(subDerivedProd.getId()).isEqualTo(derived.getId());
 
-        assertNotNull(subDerivedProd.getProvidedProducts());
-        assertEquals(product1a.getProvidedProducts().size(), subDerivedProd.getProvidedProducts().size());
-        assertEquals(this.collectProductIds(derived.getProvidedProducts()),
-            this.collectProductIds(subDerivedProd.getProvidedProducts()));
+        assertThat(subDerivedProd.getProvidedProducts()).isNotNull();
+        assertThat(subDerivedProd.getProvidedProducts()).hasSize(product1a.getProvidedProducts().size());
+        assertThat(this.collectProductIds(subDerivedProd.getProvidedProducts())).hasSameElementsAs(this.collectProductIds(derived.getProvidedProducts()));
     }
 
     /**
@@ -372,7 +367,7 @@ public class EntitlementImporterTest {
      * product ends up with the union of child product data from all pools
      */
     @Test
-    public void testImportEntitlementsWithDivergentPoolProductDataCreatesProductWithDataUnion()
+    void importEntitlementsWithDivergentPoolProductDataCreatesProductWithDataUnion()
         throws Exception {
 
         Product derivedProvided1 = TestUtil.createProduct();
@@ -425,8 +420,8 @@ public class EntitlementImporterTest {
             this.consumer.getUuid(), this.meta);
 
         ProductDTO subProd = sub1.getProduct();
-        assertNotNull(subProd);
-        assertEquals(product1a.getId(), subProd.getId());
+        assertThat(subProd).isNotNull();
+        assertThat(subProd.getId()).isEqualTo(product1a.getId());
 
         // We expect the product to contain the union of all provided and derived provided products
         // found across all the pools defining whatever weird set of provided product info they may
@@ -435,17 +430,17 @@ public class EntitlementImporterTest {
         Set<String> expectedDerivedPPIDs = this.collectProductIds(List.of(derivedProvided1, derivedProvided2,
             derivedProvided3));
 
-        assertNotNull(subProd.getProvidedProducts());
-        assertEquals(expectedProvidedPIDs.size(), subProd.getProvidedProducts().size());
-        assertEquals(expectedProvidedPIDs, this.collectProductIds(subProd.getProvidedProducts()));
+        assertThat(subProd.getProvidedProducts()).isNotNull();
+        assertThat(subProd.getProvidedProducts()).hasSize(expectedProvidedPIDs.size());
+        assertThat(this.collectProductIds(subProd.getProvidedProducts())).hasSameElementsAs(expectedProvidedPIDs);
 
         ProductDTO subDerivedProd = subProd.getDerivedProduct();
-        assertNotNull(subDerivedProd);
-        assertEquals(derived1a.getId(), subDerivedProd.getId());
+        assertThat(subDerivedProd).isNotNull();
+        assertThat(subDerivedProd.getId()).isEqualTo(derived1a.getId());
 
-        assertNotNull(subDerivedProd.getProvidedProducts());
-        assertEquals(expectedDerivedPPIDs.size(), subDerivedProd.getProvidedProducts().size());
-        assertEquals(expectedDerivedPPIDs, this.collectProductIds(subDerivedProd.getProvidedProducts()));
+        assertThat(subDerivedProd.getProvidedProducts()).isNotNull();
+        assertThat(subDerivedProd.getProvidedProducts()).hasSize(expectedDerivedPPIDs.size());
+        assertThat(this.collectProductIds(subDerivedProd.getProvidedProducts())).hasSameElementsAs(expectedDerivedPPIDs);
     }
 
 }

@@ -34,7 +34,7 @@ import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ArtemisSessionFactoryTest extends DatabaseTestFixture {
+class ArtemisSessionFactoryTest extends DatabaseTestFixture {
 
     private ArtemisSessionFactory sessionFactory;
 
@@ -42,12 +42,12 @@ public class ArtemisSessionFactoryTest extends DatabaseTestFixture {
     private ServerLocator locator;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         this.sessionFactory = this.injector.getInstance(ArtemisSessionFactory.class);
     }
 
     @Test
-    public void shouldSetConsumerWindowSizeDuringInitialization() throws Exception {
+    void shouldSetConsumerWindowSizeDuringInitialization() throws Exception {
         try (MockedStatic<ActiveMQClient> mocked = mockStatic(ActiveMQClient.class)) {
             mocked.when(() -> ActiveMQClient.createServerLocator(any(String.class)))
                 .thenReturn(locator);

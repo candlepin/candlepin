@@ -15,11 +15,9 @@
 package org.candlepin.async.tasks;
 
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.instanceOf;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.anySet;
 import static org.mockito.Mockito.doReturn;
@@ -59,7 +57,7 @@ import java.util.List;
 import java.util.Locale;
 
 
-public class EntitlerJobTest {
+class EntitlerJobTest {
 
     private Consumer consumer;
     private Owner owner;
@@ -72,7 +70,7 @@ public class EntitlerJobTest {
     private static final int LIMIT = 5;
 
     @BeforeEach
-    public void init() {
+    void init() {
 
         final ConsumerType ctype = new ConsumerType("system");
         ctype.setId("test-ctype");
@@ -115,7 +113,7 @@ public class EntitlerJobTest {
             .setOwner(owner)
             .setPoolQuantity(POOL_ID, 1);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
@@ -127,7 +125,7 @@ public class EntitlerJobTest {
             .setConsumer(consumer)
             .setPoolQuantity(POOL_ID, 1);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
@@ -136,23 +134,21 @@ public class EntitlerJobTest {
             .setOwner(owner)
             .setConsumer(consumer);
 
-        assertThrows(JobConfigValidationException.class, config::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(config::validate);
     }
 
     @Test
     void poolQuantityIdCannotBeBlank() {
-        assertThrows(IllegalArgumentException.class,
-            () -> EntitlerJob.createConfig(LIMIT).setPoolQuantity("", 1));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> EntitlerJob.createConfig(LIMIT).setPoolQuantity("", 1));
     }
 
     @Test
     void poolQuantitiesCannotNegative() {
-        assertThrows(IllegalArgumentException.class,
-            () -> EntitlerJob.createConfig(LIMIT).setPoolQuantity(POOL_ID, -1));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> EntitlerJob.createConfig(LIMIT).setPoolQuantity(POOL_ID, -1));
     }
 
     @Test
-    public void bindByPoolExec() throws JobExecutionException, EntitlementRefusedException {
+    void bindByPoolExec() throws Exception {
         final JobConfig config = createJobConfig();
         final JobExecutionContext context = createJobContext(config);
         final List<Entitlement> entitlements = createEntitlements();
@@ -165,30 +161,30 @@ public class EntitlerJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertThat(result, instanceOf(List.class));
+        assertThat(result).isInstanceOf(List.class);
         List<PoolIdAndQuantity> resultQuantities = (List<PoolIdAndQuantity>) result;
 
         verify(entitler).bindByPoolQuantities(eq(CONSUMER_UUID), anyMap());
         verify(entitler).sendEvents(eq(entitlements));
-        assertEquals(1, resultQuantities.size());
-        assertEquals(POOL_ID, resultQuantities.get(0).getPoolId());
-        assertEquals(100, resultQuantities.get(0).getQuantity().intValue());
+        assertThat(resultQuantities).hasSize(1);
+        assertThat(resultQuantities.get(0).getPoolId()).isEqualTo(POOL_ID);
+        assertThat(resultQuantities.get(0).getQuantity().intValue()).isEqualTo(100);
     }
 
     @Test
-    public void handleException() throws EntitlementRefusedException {
+    void handleException() throws Exception {
         final JobConfig config = createJobConfig();
         final JobExecutionContext ctx = createJobContext(config);
         when(entitler.bindByPoolQuantities(eq(CONSUMER_UUID), anyMap()))
             .thenThrow(new ForbiddenException("job should fail"));
         final EntitlerJob job = createEntitlerJob(poolCurator, i18n);
 
-        assertThrows(JobExecutionException.class, () -> job.execute(ctx));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> job.execute(ctx));
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void respondWithValidationErrors() throws JobExecutionException, EntitlementRefusedException {
+    void respondWithValidationErrors() throws Exception {
         final JobConfig config = createJobConfig();
         final JobExecutionContext ctx = createJobContext(config);
         final String poolId = "hello";
@@ -203,15 +199,13 @@ public class EntitlerJobTest {
         verify(ctx, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertThat(result, instanceOf(List.class));
+        assertThat(result).isInstanceOf(List.class);
         List<PoolIdAndErrors> resultErrors = (List<PoolIdAndErrors>) result;
 
-        assertEquals(1, resultErrors.size());
-        assertEquals(poolId, resultErrors.get(0).getPoolId());
-        assertEquals(1, resultErrors.get(0).getErrors().size());
-        assertEquals(
-            "No subscriptions are available from the pool with ID \"" + poolId + "\".",
-            resultErrors.get(0).getErrors().get(0));
+        assertThat(resultErrors).hasSize(1);
+        assertThat(resultErrors.get(0).getPoolId()).isEqualTo(poolId);
+        assertThat(resultErrors.get(0).getErrors()).hasSize(1);
+        assertThat(resultErrors.get(0).getErrors().get(0)).isEqualTo("No subscriptions are available from the pool with ID \"" + poolId + "\".");
     }
 
     private EntitlerJob createEntitlerJob(final PoolCurator poolCurator, final I18n i18n) {

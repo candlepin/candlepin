@@ -14,10 +14,7 @@
  */
 package org.candlepin.dto.shim;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -127,24 +124,24 @@ public class ProductInfoTranslatorTest extends
     @Override
     public void verifyOutput(ProductInfo source, ProductDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getName(), dto.getName());
-            assertEquals(source.getMultiplier(), dto.getMultiplier());
-            assertEquals(source.getAttributes(), Util.toMap(dto.getAttributes()));
-            assertEquals(source.getDependentProductIds(), dto.getDependentProductIds());
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getName()).isEqualTo(source.getName());
+            assertThat(dto.getMultiplier()).isEqualTo(source.getMultiplier());
+            assertThat(Util.toMap(dto.getAttributes())).containsExactlyInAnyOrderEntriesOf(source.getAttributes());
+            assertThat(dto.getDependentProductIds()).isEqualTo(source.getDependentProductIds());
 
             if (childrenGenerated) {
-                assertNotNull(dto.getProductContent());
+                assertThat(dto.getProductContent()).isNotNull();
 
                 for (ProductContentInfo pc : source.getProductContent()) {
                     for (ProductContentDTO pcdto : dto.getProductContent()) {
                         ContentInfo content = pc.getContent();
                         ContentDTO cdto = pcdto.getContent();
 
-                        assertNotNull(cdto);
+                        assertThat(cdto).isNotNull();
 
                         if (cdto.getId().equals(content.getId())) {
-                            assertEquals(pc.isEnabled(), pcdto.getEnabled());
+                            assertThat(pcdto.getEnabled()).isEqualTo(pc.isEnabled());
 
                             // Pass the content off to the ContentTranslatorTest to verify it
                             this.contentDataTranslatorTest.verifyOutput(content, cdto, childrenGenerated);
@@ -152,13 +149,13 @@ public class ProductInfoTranslatorTest extends
                     }
                 }
 
-                assertNotNull(dto.getBranding());
-                assertEquals(dto.getBranding().size(), source.getBranding().size());
+                assertThat(dto.getBranding()).isNotNull();
+                assertThat(source.getBranding().size()).isEqualTo(dto.getBranding().size());
                 for (BrandingInfo brandingSource : source.getBranding()) {
                     for (BrandingDTO brandingDTO : dto.getBranding()) {
 
-                        assertNotNull(brandingDTO);
-                        assertNotNull(brandingDTO.getProductId());
+                        assertThat(brandingDTO).isNotNull();
+                        assertThat(brandingDTO.getProductId()).isNotNull();
 
                         if (brandingDTO.getProductId().equals(brandingSource.getProductId())) {
                             this.brandingTranslatorTest.verifyOutput(brandingSource, brandingDTO, true);
@@ -167,12 +164,12 @@ public class ProductInfoTranslatorTest extends
                 }
             }
             else {
-                assertTrue(dto.getProductContent().isEmpty());
-                assertTrue(dto.getBranding().isEmpty());
+                assertThat(dto.getProductContent()).isEmpty();
+                assertThat(dto.getBranding()).isEmpty();
             }
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

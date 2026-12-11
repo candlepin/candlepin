@@ -15,8 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
@@ -77,7 +76,6 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
-
 
 
 public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
@@ -220,7 +218,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testCreateUeberCertificate(Scheme scheme) throws Exception {
+    void createUeberCertificate(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         UserPrincipal principal = this.createUserPrincipal(owner, "test_user");
         PrincipalProvider principalProvider = this.createPrincipalProvider(principal);
@@ -260,7 +258,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateUeberCertificateWithoutCryptoCapabilities() throws Exception {
+    void createUeberCertificateWithoutCryptoCapabilities() throws Exception {
         Owner owner = this.createOwner();
         OwnerResource resource = this.buildOwnerResource();
 
@@ -279,7 +277,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testCreateUeberCertificateTreatsEmptyCapabilitiesAsAbsent(List<String> emptyAlgorithms)
+    void createUeberCertificateTreatsEmptyCapabilitiesAsAbsent(List<String> emptyAlgorithms)
         throws Exception {
 
         // This test verifies that createUeberCertificate treats both empty and null lists within a present
@@ -306,7 +304,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateUeberCertificateWithFullCryptoCapabilities() throws Exception {
+    void createUeberCertificateWithFullCryptoCapabilities() throws Exception {
         Owner owner = this.createOwner();
         OwnerResource resource = this.buildOwnerResource();
 
@@ -347,7 +345,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("supportedKeyAlgorithmsSource")
-    public void testCreateUeberCertificateWithPartialCryptoCapabilitiesHavingNullSignatureAlgorithms(
+    void createUeberCertificateWithPartialCryptoCapabilitiesHavingNullSignatureAlgorithms(
         String algorithm) throws Exception {
 
         String algorithmOid = CryptoUtil.getOidUtil().getKeyAlgorithmOid(algorithm)
@@ -358,7 +356,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("supportedKeyAlgorithmsSource")
-    public void testCreateUeberCertificateWithPartialCryptoCapabilitiesHavingEmptySignatureAlgorithms(
+    void createUeberCertificateWithPartialCryptoCapabilitiesHavingEmptySignatureAlgorithms(
         String algorithm) throws Exception {
 
         String algorithmOid = CryptoUtil.getOidUtil().getKeyAlgorithmOid(algorithm)
@@ -369,7 +367,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("supportedSignatureAlgorithmsSource")
-    public void testCreateUeberCertificateWithPartialCryptoCapabilitiesHavingNullKeyAlgorithms(
+    void createUeberCertificateWithPartialCryptoCapabilitiesHavingNullKeyAlgorithms(
         String algorithm) throws Exception {
 
         String algorithmOid = CryptoUtil.getOidUtil().getSignatureAlgorithmOid(algorithm)
@@ -380,7 +378,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("supportedSignatureAlgorithmsSource")
-    public void testCreateUeberCertificateWithPartialCryptoCapabilitiesHavingEmptyKeyAlgorithms(
+    void createUeberCertificateWithPartialCryptoCapabilitiesHavingEmptyKeyAlgorithms(
         String algorithm) throws Exception {
 
         String algorithmOid = CryptoUtil.getOidUtil().getSignatureAlgorithmOid(algorithm)
@@ -390,7 +388,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateUeberCertificateWithUnmappableCryptoCapabilitiesPreventsGeneration() {
+    void createUeberCertificateWithUnmappableCryptoCapabilitiesPreventsGeneration() {
         Owner owner = this.createOwner();
         OwnerResource resource = this.buildOwnerResource();
 
@@ -398,17 +396,16 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
             .keyAlgorithms(List.of("1", "2", "3"))
             .signatureAlgorithms(List.of("4", "5", "6"));
 
-        assertThrows(ConflictException.class,
-            () -> resource.createUeberCertificate(owner.getKey(), capabilities));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> resource.createUeberCertificate(owner.getKey(), capabilities));
     }
 
     @Test
-    public void testCreateUeberCertificateRegeneratesCertOnSubsequentInvocations() throws Exception {
+    void createUeberCertificateRegeneratesCertOnSubsequentInvocations() throws Exception {
         Owner owner = this.createOwner();
         OwnerResource resource = this.buildOwnerResource();
 
         UeberCertificateDTO output1 = resource.createUeberCertificate(owner.getKey(), null);
-        assertNotNull(output1);
+        assertThat(output1).isNotNull();
 
         UeberCertificateDTO output2 = resource.createUeberCertificate(owner.getKey(), null);
         assertThat(output1)
@@ -434,7 +431,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testCreateUeberCertificateRegeneratesCertOnSubsequentInvocationsWithSameCapabilities(
+    void createUeberCertificateRegeneratesCertOnSubsequentInvocationsWithSameCapabilities(
         Scheme scheme) throws Exception {
 
         Owner owner = this.createOwner();
@@ -448,7 +445,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
             .doesNotReturn(null, UeberCertificateDTO::getSerial);
 
         UeberCertificateDTO output2 = resource.createUeberCertificate(owner.getKey(), capabilities);
-        assertNotNull(output2);
+        assertThat(output2).isNotNull();
 
         assertThat(output1)
             .doesNotReturn(output2.getId(), UeberCertificateDTO::getId)
@@ -467,7 +464,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateUeberCertificateRegeneratesCertOnSubsequentInvocationsWithDifferentCapabilities()
+    void createUeberCertificateRegeneratesCertOnSubsequentInvocationsWithDifferentCapabilities()
         throws Exception {
 
         Owner owner = this.createOwner();
@@ -488,7 +485,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
             .doesNotReturn(null, UeberCertificateDTO::getSerial);
 
         UeberCertificateDTO output2 = resource.createUeberCertificate(owner.getKey(), caps2);
-        assertNotNull(output2);
+        assertThat(output2).isNotNull();
 
         assertThat(output1)
             .doesNotReturn(output2.getId(), UeberCertificateDTO::getId)
@@ -507,7 +504,7 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateUeberCertificateThrowsApiExceptionOnGenerationFailure() throws Exception {
+    void createUeberCertificateThrowsApiExceptionOnGenerationFailure() throws Exception {
         Owner owner = this.createOwner();
         UserPrincipal principal = this.createUserPrincipal(owner, "test_user");
         PrincipalProvider principalProvider = this.createPrincipalProvider(principal);
@@ -520,28 +517,28 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
 
         OwnerResource resource = this.buildOwnerResource(principalProvider, generator);
 
-        assertThrows(BadRequestException.class, () -> resource.createUeberCertificate(owner.getKey(), null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createUeberCertificate(owner.getKey(), null));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { " ", "\t" })
-    public void testCreateUeberCertificateRequiresValidOwner(String ownerKey) {
+    void createUeberCertificateRequiresValidOwner(String ownerKey) {
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(BadRequestException.class, () -> resource.createUeberCertificate(ownerKey, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createUeberCertificate(ownerKey, null));
     }
 
     @Test
-    public void testCreateUeberCertificateReturnsNotFoundWhenOwnerDoesntExist() {
+    void createUeberCertificateReturnsNotFoundWhenOwnerDoesntExist() {
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(NotFoundException.class, () -> resource.createUeberCertificate("404owner", null));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.createUeberCertificate("404owner", null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetUeberCertificate(Scheme scheme) throws Exception {
+    void getUeberCertificate(Scheme scheme) throws Exception {
         Owner owner = this.createOwner();
         OwnerResource resource = this.buildOwnerResource();
 
@@ -564,27 +561,27 @@ public class OwnerResourceUeberCertificateTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetUeberCertificateReturnsNotFoundWhenOwnerLacksCertificate() {
+    void getUeberCertificateReturnsNotFoundWhenOwnerLacksCertificate() {
         Owner owner = this.createOwner();
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(NotFoundException.class, () -> resource.getUeberCertificate(owner.getKey()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getUeberCertificate(owner.getKey()));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { " ", "\t" })
-    public void testGetUeberCertificateRequiresValidOwner(String ownerKey) {
+    void getUeberCertificateRequiresValidOwner(String ownerKey) {
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getUeberCertificate(ownerKey));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getUeberCertificate(ownerKey));
     }
 
     @Test
-    public void testGetUeberCertificateReturnsNotFoundWhenOwnerDoesntExist() {
+    void getUeberCertificateReturnsNotFoundWhenOwnerDoesntExist() {
         OwnerResource resource = this.buildOwnerResource();
 
-        assertThrows(NotFoundException.class, () -> resource.getUeberCertificate("404owner"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getUeberCertificate("404owner"));
     }
 
 }

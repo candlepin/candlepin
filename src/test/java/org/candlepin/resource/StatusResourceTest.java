@@ -14,10 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -44,7 +41,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -57,7 +53,7 @@ import java.util.LinkedList;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class StatusResourceTest {
+class StatusResourceTest {
 
     @Mock private RulesCurator rulesCurator;
     @Mock private Configuration config;
@@ -67,8 +63,7 @@ public class StatusResourceTest {
     @Mock private CandlepinModeManager modeManager;
 
     @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    void setUp() {
 
         when(rulesCurator.listAll()).thenReturn(new LinkedList<>());
         when(rulesCurator.getRules()).thenReturn(new Rules("// Version: 2.0\nBLAH"));
@@ -85,7 +80,7 @@ public class StatusResourceTest {
     }
 
     @Test
-    public void status() throws Exception {
+    void status() throws Exception {
         PrintStream ps = new PrintStream(new File(this.getClass()
             .getClassLoader().getResource("version.properties").toURI()));
         ps.println("version=${version}");
@@ -93,28 +88,28 @@ public class StatusResourceTest {
         StatusResource sr = this.createResource();
         StatusDTO s = sr.status();
         ps.close();
-        assertNotNull(s);
-        assertEquals("${release}", s.getRelease());
-        assertEquals("${version}", s.getVersion());
-        assertTrue(s.getResult());
+        assertThat(s).isNotNull();
+        assertThat(s.getRelease()).isEqualTo("${release}");
+        assertThat(s.getVersion()).isEqualTo("${version}");
+        assertThat(s.getResult()).isTrue();
     }
 
     @Test
-    public void unknown() throws Exception {
+    void unknown() throws Exception {
         PrintStream ps = new PrintStream(new File(this.getClass()
             .getClassLoader().getResource("version.properties").toURI()));
         ps.println("foo");
         StatusResource sr = this.createResource();
         StatusDTO s = sr.status();
         ps.close();
-        assertNotNull(s);
-        assertEquals("Unknown", s.getRelease());
-        assertEquals("Unknown", s.getVersion());
-        assertTrue(s.getResult());
+        assertThat(s).isNotNull();
+        assertThat(s.getRelease()).isEqualTo("Unknown");
+        assertThat(s.getVersion()).isEqualTo("Unknown");
+        assertThat(s.getResult()).isTrue();
     }
 
     @Test
-    public void testDBDown() throws Exception {
+    void dBDown() throws Exception {
         PrintStream ps = new PrintStream(new File(this.getClass()
             .getClassLoader().getResource("version.properties").toURI()));
         ps.println("version=${version}");
@@ -123,14 +118,14 @@ public class StatusResourceTest {
         StatusResource sr = this.createResource();
         StatusDTO s = sr.status();
         ps.close();
-        assertNotNull(s);
-        assertEquals("${release}", s.getRelease());
-        assertEquals("${version}", s.getVersion());
-        assertFalse(s.getResult());
+        assertThat(s).isNotNull();
+        assertThat(s.getRelease()).isEqualTo("${release}");
+        assertThat(s.getVersion()).isEqualTo("${version}");
+        assertThat(s.getResult()).isFalse();
     }
 
     @Test
-    public void simulateVersionFilter() throws Exception {
+    void simulateVersionFilter() throws Exception {
         // setup logger to see if we actually log anything
         LoggerContext lc = (LoggerContext) LoggerFactory.getILoggerFactory();
         Logger srLogger = lc.getLogger(StatusResource.class);
@@ -150,10 +145,10 @@ public class StatusResourceTest {
         // make sure we did not log anything which indicates
         // an exception
         verify(mockapp, never()).doAppend(message.capture());
-        assertEquals("${release}", s.getRelease());
-        assertEquals("${version}", s.getVersion());
-        assertTrue(s.getResult());
-        assertFalse(s.getStandalone());
+        assertThat(s.getRelease()).isEqualTo("${release}");
+        assertThat(s.getVersion()).isEqualTo("${version}");
+        assertThat(s.getResult()).isTrue();
+        assertThat(s.getStandalone()).isFalse();
     }
 
 }

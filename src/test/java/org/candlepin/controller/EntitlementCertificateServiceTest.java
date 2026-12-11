@@ -15,11 +15,8 @@
 package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -72,8 +69,6 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.xnap.commons.i18n.I18nFactory;
 
-import java.io.IOException;
-import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -86,10 +81,9 @@ import java.util.Map;
 import java.util.Set;
 
 
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EntitlementCertificateServiceTest {
+class EntitlementCertificateServiceTest {
     @Mock private ContentAccessManager mockContentAccessManager;
     @Mock private EntitlementCertServiceAdapter mockEntCertAdapter;
     @Mock private EntitlementCertificateCurator mockEntCertCurator;
@@ -106,7 +100,7 @@ public class EntitlementCertificateServiceTest {
     private EntitlementCertificateService ecService;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.ecService = new EntitlementCertificateService(
             this.mockEntCertCurator, this.mockEntCertAdapter, this.mockEntitlementCurator,
             this.mockPoolCurator, this.mockEventSink, this.mockEventFactory,
@@ -115,7 +109,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testGenerateEntitlementCertificate() throws GeneralSecurityException, IOException {
+    void generateEntitlementCertificate() throws Exception {
         this.ecService = new EntitlementCertificateService(this.mockEntCertCurator,
             this.mockEntCertAdapter, this.mockEntitlementCurator, this.mockPoolCurator,
             this.mockEventSink, this.mockEventFactory,
@@ -141,7 +135,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testGenerateEntitlementCertificates() throws GeneralSecurityException, IOException {
+    void generateEntitlementCertificates() throws Exception {
         this.ecService = new EntitlementCertificateService(this.mockEntCertCurator,
             this.mockEntCertAdapter, this.mockEntitlementCurator, this.mockPoolCurator,
             this.mockEventSink, this.mockEventFactory,
@@ -163,15 +157,15 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testLazyRegenerateForEntitlement() {
+    void lazyRegenerateForEntitlement() {
         Entitlement entitlement = new Entitlement();
         this.ecService.regenerateCertificatesOf(entitlement, true);
-        assertTrue(entitlement.isDirty());
+        assertThat(entitlement.isDirty()).isTrue();
         verifyNoInteractions(this.mockEntCertAdapter);
     }
 
     @Test
-    public void testLazyRegenerateForEntitlementCollection() {
+    void lazyRegenerateForEntitlementCollection() {
         List<Entitlement> entitlements = Arrays.asList(
             new Entitlement(), new Entitlement(), new Entitlement()
         );
@@ -179,7 +173,7 @@ public class EntitlementCertificateServiceTest {
         this.ecService.regenerateCertificatesOf(entitlements, true);
 
         for (Entitlement entitlement : entitlements) {
-            assertTrue(entitlement.isDirty());
+            assertThat(entitlement.isDirty()).isTrue();
         }
 
         verifyNoInteractions(this.mockEntCertAdapter);
@@ -245,7 +239,7 @@ public class EntitlementCertificateServiceTest {
 
 
     @Test
-    public void testLazyRegnerateForEnvironmentContent() {
+    void lazyRegnerateForEnvironmentContent() {
         String environmentId = "env_id_1";
         List<Entitlement> entitlements = this.generateEntitlements();
         List<String> entitlementIds = new ArrayList<>();
@@ -261,7 +255,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testNonLazyRegenerateForEnvironmentContent() throws Exception {
+    void nonLazyRegenerateForEnvironmentContent() throws Exception {
         String environmentId = "env_id_1";
         List<Entitlement> entitlements = this.generateEntitlements();
         List<String> entitlementIds = new ArrayList<>();
@@ -284,9 +278,9 @@ public class EntitlementCertificateServiceTest {
         }
         this.ecService.regenerateCertificatesOf(environmentId, Arrays.asList("c1", "c2", "c4"), false);
 
-        assertFalse(entitlements.get(0).isDirty());
-        assertFalse(entitlements.get(1).isDirty());
-        assertFalse(entitlements.get(2).isDirty());
+        assertThat(entitlements.get(0).isDirty()).isFalse();
+        assertThat(entitlements.get(1).isDirty()).isFalse();
+        assertThat(entitlements.get(2).isDirty()).isFalse();
 
         verify(this.mockEntCertAdapter, times(3)).generateEntitlementCerts(any(Consumer.class),
             this.poolQuantityMapCaptor.capture(), this.entMapCaptor.capture(), this.productMapCaptor
@@ -296,7 +290,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testLazyRegenerationForProductById() {
+    void lazyRegenerationForProductById() {
         Owner owner = TestUtil.createOwner("test-owner", "Test Owner");
         Consumer consumer = TestUtil.createConsumer(owner);
         Product product = TestUtil.createProduct();
@@ -314,13 +308,13 @@ public class EntitlementCertificateServiceTest {
         when(mockEventFactory.entitlementChanged(any(Entitlement.class))).thenReturn(mock(Event.class));
         this.ecService.regenerateCertificatesOf(owner, product.getId(), true);
 
-        assertTrue(entitlement.isDirty());
+        assertThat(entitlement.isDirty()).isTrue();
 
         verifyNoInteractions(this.mockEntCertAdapter);
     }
 
     @Test
-    public void testNonLazyRegenerationForProductById() throws Exception {
+    void nonLazyRegenerationForProductById() throws Exception {
         Owner owner = TestUtil.createOwner("test-owner", "Test Owner");
         Consumer consumer = TestUtil.createConsumer(owner);
         Product product = TestUtil.createProduct();
@@ -344,7 +338,7 @@ public class EntitlementCertificateServiceTest {
         when(mockEventFactory.entitlementChanged(any(Entitlement.class))).thenReturn(mock(Event.class));
         this.ecService.regenerateCertificatesOf(owner, product.getId(), false);
 
-        assertFalse(entitlement.isDirty());
+        assertThat(entitlement.isDirty()).isFalse();
 
         verify(this.mockEntCertAdapter, times(1)).generateEntitlementCerts(any(Consumer.class),
             this.poolQuantityMapCaptor.capture(), this.entMapCaptor.capture(),
@@ -354,7 +348,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testLazyRegenerateForConsumer() {
+    void lazyRegenerateForConsumer() {
         Entitlement entitlement = new Entitlement();
         Consumer consumer = new Consumer();
         Owner owner = new Owner();
@@ -365,12 +359,12 @@ public class EntitlementCertificateServiceTest {
         when(mockOwnerCurator.findOwnerById("test-owner")).thenReturn(owner);
         this.ecService.regenerateCertificatesOf(consumer, true);
 
-        assertTrue(entitlement.isDirty());
+        assertThat(entitlement.isDirty()).isTrue();
         verifyNoInteractions(this.mockEntCertAdapter);
     }
 
     @Test
-    public void testNonLazyRegenerate() throws Exception {
+    void nonLazyRegenerate() throws Exception {
         Owner owner = TestUtil.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct();
 
@@ -388,21 +382,21 @@ public class EntitlementCertificateServiceTest {
         entitlement.setDirty(true);
 
         this.ecService.regenerateCertificatesOf(entitlement, false);
-        assertFalse(entitlement.isDirty());
+        assertThat(entitlement.isDirty()).isFalse();
 
         verify(this.mockEntCertAdapter).generateEntitlementCerts(eq(consumer),
             this.poolQuantityMapCaptor.capture(), this.entMapCaptor.capture(), this.productMapCaptor
             .capture(), eq(false));
 
-        assertEquals(entitlement, this.entMapCaptor.getValue().get(pool.getId()));
-        assertEquals(product, this.productMapCaptor.getValue().get(pool.getId()));
+        assertThat(this.entMapCaptor.getValue().get(pool.getId())).isEqualTo(entitlement);
+        assertThat(this.productMapCaptor.getValue().get(pool.getId())).isEqualTo(product);
 
         verify(this.mockEventSink, times(1)).queueEvent(any(Event.class));
     }
 
 
     @Test
-    public void testLazyRegenerationByEntitlementId() {
+    void lazyRegenerationByEntitlementId() {
         Owner owner = TestUtil.createOwner("test-owner", "Test Owner");
         Consumer consumer = TestUtil.createConsumer(owner);
         Product product = TestUtil.createProduct();
@@ -424,7 +418,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testNonLazyRegenerationByEntitlementId() throws Exception {
+    void nonLazyRegenerationByEntitlementId() throws Exception {
         Owner owner = TestUtil.createOwner("test-owner", "Test Owner");
         Consumer consumer = TestUtil.createConsumer(owner);
         Product product = TestUtil.createProduct();
@@ -443,7 +437,7 @@ public class EntitlementCertificateServiceTest {
         when(mockEventFactory.entitlementChanged(any(Entitlement.class))).thenReturn(mock(Event.class));
         this.ecService.regenerateCertificatesByEntitlementIds(entitlements, false);
 
-        assertFalse(entitlement.isDirty());
+        assertThat(entitlement.isDirty()).isFalse();
 
         verify(this.mockEntCertAdapter, times(1)).generateEntitlementCerts(any(Consumer.class),
             this.poolQuantityMapCaptor.capture(), this.entMapCaptor.capture(), this.productMapCaptor
@@ -453,7 +447,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testRegenerateCertificatesOfWithNullOrEmptyOwners() {
+    void regenerateCertificatesOfWithNullOrEmptyOwners() {
         Product product = TestUtil.createProduct();
         List<Owner> owners = new ArrayList<>();
 
@@ -469,7 +463,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testRegenerateCertificatesOfWithNullOrEmptyProducts() {
+    void regenerateCertificatesOfWithNullOrEmptyProducts() {
         Owner owner = TestUtil.createOwner();
         List<Product> products = new ArrayList<>();
 
@@ -485,7 +479,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testRegenerateCertificatesOfWithLazyGeneration() {
+    void regenerateCertificatesOfWithLazyGeneration() {
         Owner owner = TestUtil.createOwner();
         Product product = TestUtil.createProduct();
 
@@ -496,7 +490,7 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testRegenerateCertificatesOfWithoutLazyGeneration() {
+    void regenerateCertificatesOfWithoutLazyGeneration() {
         Owner owner = TestUtil.createOwner();
         Product product = TestUtil.createProduct();
 
@@ -520,15 +514,14 @@ public class EntitlementCertificateServiceTest {
     }
 
     @Test
-    public void testTranslatesCryptoFailureAndLogsItsCause() throws Exception {
+    void translatesCryptoFailureAndLogsItsCause() throws Exception {
         CryptoCapabilitiesException failure = new CryptoCapabilitiesException("no compatible scheme");
         when(this.mockEntCertAdapter.generateEntitlementCerts(any(), anyMap(), anyMap(), anyMap(), anyBoolean()))
             .thenThrow(failure);
         try (TestLogCapture logs = new TestLogCapture(EntitlementCertificateService.class)) {
             Consumer consumer = new Consumer();
-            ConflictException result = assertThrows(ConflictException.class,
-                () -> this.ecService.generateEntitlementCertificates(consumer, Map.of(), Map.of(),
-                    Map.of(), true));
+            ConflictException result = assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> this.ecService.generateEntitlementCertificates(consumer, Map.of(), Map.of(),
+                Map.of(), true)).actual();
             assertThat(result.getCause()).isSameAs(failure);
             assertThat(result.getMessage()).isEqualTo(
                 "Unable to generate a usable certificate from Entitlement Certificate Service");

@@ -14,7 +14,7 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,7 +30,7 @@ import jakarta.ws.rs.core.Response.Status;
 public class WebApplicationExceptionMapperTest extends TestExceptionMapperBase {
 
     @Test
-    public void handleExceptionWithResponse() {
+    void handleExceptionWithResponse() {
         Response mockr = mock(Response.class);
         when(mockr.getStatus()).thenReturn(500);
         when(mockr.getStatusInfo()).thenReturn(Status.INTERNAL_SERVER_ERROR);
@@ -39,7 +39,7 @@ public class WebApplicationExceptionMapperTest extends TestExceptionMapperBase {
         WebApplicationExceptionMapper nfem =
             injector.getInstance(WebApplicationExceptionMapper.class);
         Response r = nfem.toResponse(nfe);
-        assertEquals(500, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(500);
         verifyMessage(r, rtmsg(""));
     }
 

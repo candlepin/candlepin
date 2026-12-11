@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -31,7 +30,7 @@ import org.candlepin.model.OwnerCurator;
 /**
  * Test suite for the HypervisorConsumerTranslator class
  */
-public class HypervisorConsumerTranslatorTest extends
+class HypervisorConsumerTranslatorTest extends
     AbstractTranslatorTest<Consumer, HypervisorConsumerDTO, HypervisorConsumerTranslator> {
 
     private OwnerCurator mockOwnerCurator;
@@ -79,22 +78,22 @@ public class HypervisorConsumerTranslatorTest extends
     protected void verifyOutput(Consumer source, HypervisorConsumerDTO dest, boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getName(), dest.getName());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getName()).isEqualTo(source.getName());
 
             if (childrenGenerated) {
                 Owner sourceOwner = this.mockOwnerCurator.findOwnerById(source.getOwnerId());
                 if (dest.getOwner() != null) {
                     String destOwnerKey = dest.getOwner().getKey();
-                    assertEquals(sourceOwner.getKey(), destOwnerKey);
+                    assertThat(destOwnerKey).isEqualTo(sourceOwner.getKey());
                 }
                 else {
-                    assertNull(sourceOwner);
+                    assertThat(sourceOwner).isNull();
                 }
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

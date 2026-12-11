@@ -14,9 +14,9 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.doReturn;
@@ -40,7 +40,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 
-public class RefreshPoolsForProductJobTest {
+class RefreshPoolsForProductJobTest {
 
     private static final String VALID_ID = "valid_id";
     private static final String VALID_NAME = "valid_name";
@@ -50,14 +50,14 @@ public class RefreshPoolsForProductJobTest {
     private RefresherFactory refresherFactory;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         productCurator = mock(ProductCurator.class);
         subAdapter = mock(SubscriptionServiceAdapter.class);
         refresherFactory = mock(RefresherFactory.class);
     }
 
     @Test
-    public void shouldSucceed() throws Exception {
+    void shouldSucceed() throws Exception {
         final String expected = "Pools refreshed for product: " + VALID_ID + "\n";
         final AsyncJob job = new RefreshPoolsForProductJob(productCurator, subAdapter, refresherFactory);
         final Product product = new Product(INVALID_ID, VALID_NAME);
@@ -81,11 +81,11 @@ public class RefreshPoolsForProductJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
-    public void productAndLazyFlagMustBePresent() {
+    void productAndLazyFlagMustBePresent() {
         final Product product = new Product(INVALID_ID, VALID_NAME);
         product.setUuid(VALID_ID);
 
@@ -93,16 +93,13 @@ public class RefreshPoolsForProductJobTest {
             .setProduct(product)
             .setLazy(false);
 
-        try {
+        assertDoesNotThrow(() -> {
             jobConfig.validate();
-        }
-        catch (JobConfigValidationException e) {
-            fail("Validation should pass!");
-        }
+        }, "Validation should pass!");
     }
 
     @Test
-    public void shouldFailWhenProductNotFound() throws Exception {
+    void shouldFailWhenProductNotFound() throws Exception {
         final AsyncJob job = new RefreshPoolsForProductJob(productCurator, subAdapter, refresherFactory);
         final Product product = new Product(INVALID_ID, VALID_NAME);
         final JobConfig jobConfig = RefreshPoolsForProductJob.createJobConfig()
@@ -118,39 +115,37 @@ public class RefreshPoolsForProductJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals(
-            "Unable to refresh pools for product \"null\": Could not find a product with the specified UUID",
-            result);
+        assertThat(result).isEqualTo("Unable to refresh pools for product \"null\": Could not find a product with the specified UUID");
     }
 
     @Test
-    public void productMustBePresent() {
+    void productMustBePresent() {
         final JobConfig jobConfig = RefreshPoolsForProductJob.createJobConfig()
             .setLazy(false);
 
-        assertThrows(JobConfigValidationException.class, jobConfig::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(jobConfig::validate);
     }
 
     @Test
-    public void productUuidMustBePresent() {
+    void productUuidMustBePresent() {
         final Product product = new Product(INVALID_ID, VALID_NAME);
 
         final JobConfig jobConfig = RefreshPoolsForProductJob.createJobConfig()
             .setProduct(product)
             .setLazy(false);
 
-        assertThrows(JobConfigValidationException.class, jobConfig::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(jobConfig::validate);
     }
 
     @Test
-    public void lazyFlagMustBePresent() {
+    void lazyFlagMustBePresent() {
         final Product product = new Product(VALID_ID, VALID_NAME);
         product.setUuid(VALID_ID);
 
         final JobConfig jobConfig = RefreshPoolsForProductJob.createJobConfig()
             .setProduct(product);
 
-        assertThrows(JobConfigValidationException.class, jobConfig::validate);
+        assertThatExceptionOfType(JobConfigValidationException.class).isThrownBy(jobConfig::validate);
     }
 
 }

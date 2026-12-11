@@ -15,10 +15,9 @@
 package org.candlepin.spec.consumers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertUnauthorized;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import org.candlepin.dto.api.client.v1.ActivationKeyDTO;
 import org.candlepin.dto.api.client.v1.ConsumerActivationKeyDTO;
@@ -63,9 +62,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 
 
-
 @SpecTest
-public class ConsumerResourceActivationKeySpecTest {
+class ConsumerResourceActivationKeySpecTest {
 
     static ApiClient client;
     static OwnerClient ownerClient;
@@ -83,7 +81,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToRegisterWithActivationKeys() {
+    void shouldAllowConsumerToRegisterWithActivationKeys() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.random()
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
@@ -105,7 +103,7 @@ public class ConsumerResourceActivationKeySpecTest {
 
     @Test
     @NotWithMySql
-    public void shouldAllowConcurrentReregistrations() throws Exception {
+    void shouldAllowConcurrentReregistrations() throws Exception {
         int keyCount = 3;
         int poolCount = 21;
         int threadCount = 10;
@@ -194,7 +192,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToRegisterWithActivationKeyAuth() {
+    void shouldAllowConsumerToRegisterWithActivationKeyAuth() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.random()
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
@@ -216,7 +214,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void activationKeyShouldNotRegisterConsumerWithDifferentOwner() {
+    void activationKeyShouldNotRegisterConsumerWithDifferentOwner() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         OwnerDTO otherOwner = ownerClient.createOwner(Owners.random());
         ActivationKeyDTO activationKey = ownerClient.createActivationKey(owner.getKey(),
@@ -227,7 +225,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowPhysicalConsumerToRegisterWithActivationKeys() {
+    void shouldAllowPhysicalConsumerToRegisterWithActivationKeys() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.random()
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
@@ -250,7 +248,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowPhysicalConsumerToRegisterWithAnActivationKeyWithAutoAttach() {
+    void shouldAllowPhysicalConsumerToRegisterWithAnActivationKeyWithAutoAttach() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         // create extra product/pool to show selectivity
         ProductDTO prod1 = Products.randomEng();
@@ -275,7 +273,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAutoAttachAConsumerWithAutoHealTrueWithAnActivationKeyWithAnAutoAttach() {
+    void shouldAutoAttachAConsumerWithAutoHealTrueWithAnActivationKeyWithAnAutoAttach() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         // create extra product/pool to show selectivity
         ProductDTO prod1 = Products.randomEng();
@@ -305,7 +303,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAutoAttachAConsumerWithAutoHealFalseWithAnActivationKeyWithAnAutoAttach() {
+    void shouldNotAutoAttachAConsumerWithAutoHealFalseWithAnActivationKeyWithAnAutoAttach() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         // create extra product/pool to show selectivity
         ProductDTO prod1 = Products.randomEng();
@@ -335,7 +333,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterWithActivationKeysWithContentOverrides() {
+    void shouldAllowAConsumerToRegisterWithActivationKeysWithContentOverrides() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         ContentOverrideDTO override = ContentOverrides.random();
@@ -354,7 +352,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterWithActivationKeysWithRelease() {
+    void shouldAllowAConsumerToRegisterWithActivationKeysWithRelease() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(), ActivationKeys.random(owner));
         ReleaseVerDTO releaseVer = new ReleaseVerDTO().releaseVer("Registration Release");
@@ -371,7 +369,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterWithActivationKeysWithServiceLevel() {
+    void shouldAllowAConsumerToRegisterWithActivationKeysWithServiceLevel() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.randomEng()
             .addAttributesItem(ProductAttributes.SupportLevel.withValue("VIP"));
@@ -398,7 +396,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterWithActivationKeysWithSyspurposeAtts() {
+    void shouldAllowAConsumerToRegisterWithActivationKeysWithSyspurposeAtts() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
@@ -424,7 +422,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldOverrideConsumerSyspurposeAttsWithAttsOnActivationKeys() {
+    void shouldOverrideConsumerSyspurposeAttsWithAttsOnActivationKeys() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
@@ -454,7 +452,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterWithSyspurposeAttsOnActivationKeyAndConsumer() {
+    void shouldAllowAConsumerToRegisterWithSyspurposeAttsOnActivationKeyAndConsumer() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = ownerProductApi.createProduct(owner.getKey(), Products.randomEng());
         ownerClient.createPool(owner.getKey(), Pools.random(prod1));
@@ -487,7 +485,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToRegisterWithMultipleActivationKeysAndRetainOrder() {
+    void shouldAllowConsumerToRegisterWithMultipleActivationKeysAndRetainOrder() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         String contentName = StringUtil.random("name");
         String contentLabel = StringUtil.random("label");
@@ -518,7 +516,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToRegisterWithActivationKeysWithNullQuantity() throws Exception {
+    void shouldAllowConsumerToRegisterWithActivationKeysWithNullQuantity() throws Exception {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.random()
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"))
@@ -544,7 +542,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowAConsumerToRegisterWithAnActivationKeyWithAnAutoAttachAcrossPools() {
+    void shouldAllowAConsumerToRegisterWithAnActivationKeyWithAnAutoAttachAcrossPools() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         // create extra product/pool to show selectivity
         ProductDTO prod1 = ownerProductApi.createProduct(owner.getKey(), Products.random());
@@ -571,7 +569,7 @@ public class ConsumerResourceActivationKeySpecTest {
 
         pools.stream().forEach(pool -> {
             PoolDTO getPool = client.pools().getPool(pool.getId(), null, null);
-            assertEquals(getPool.getQuantity(), getPool.getConsumed());
+            assertThat(getPool.getConsumed()).isEqualTo(getPool.getQuantity());
         });
 
         // None left
@@ -584,7 +582,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldBindToSubsWhenServiceLevelVaries() {
+    void shouldBindToSubsWhenServiceLevelVaries() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO rhelProduct = Products.random()
             .addAttributesItem(ProductAttributes.SupportLevel.withValue("VIP"));
@@ -621,7 +619,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowACConsumerToRegisterWithNoAvailabilityPool() {
+    void shouldNotAllowACConsumerToRegisterWithNoAvailabilityPool() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.random()
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));
@@ -638,7 +636,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldStoreActivationKeysNameAndIDIfConsumerIsRegisteredViaActivationKeys() {
+    void shouldStoreActivationKeysNameAndIDIfConsumerIsRegisteredViaActivationKeys() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ActivationKeyDTO key1 = ownerClient.createActivationKey(owner.getKey(),
             ActivationKeys.random(owner));
@@ -668,7 +666,7 @@ public class ConsumerResourceActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToRegisterWithActivationKeyAuthWithoutConsumedSubscriptionInSCA() {
+    void shouldAllowConsumerToRegisterWithActivationKeyAuthWithoutConsumedSubscriptionInSCA() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ProductDTO prod1 = Products.random()
             .addAttributesItem(ProductAttributes.MultiEntitlement.withValue("yes"));

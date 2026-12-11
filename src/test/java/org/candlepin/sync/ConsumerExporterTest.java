@@ -14,9 +14,8 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.config.ConfigProperties;
@@ -39,13 +38,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Map;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ConsumerExporterTest {
+class ConsumerExporterTest {
 
     @Mock
     private ConsumerTypeCurator mockConsumerTypeCurator;
@@ -55,7 +53,7 @@ public class ConsumerExporterTest {
     private OwnerCurator ownerCurator;
 
     @Test
-    public void testConsumerExport() throws IOException {
+    void consumerExport() throws Exception {
         DevConfig config = TestConfig.custom(Map.of(
             ConfigProperties.FAIL_ON_UNKNOWN_IMPORT_PROPERTIES, "false"));
         ObjectMapper mapper = ObjectMapperFactory.getSyncObjectMapper(config);
@@ -90,8 +88,7 @@ public class ConsumerExporterTest {
         json.append("\"urlApi\":\"/candlepin\",");
         json.append("\"urlCdn\":\"/cdn-url\",");
         json.append("\"contentAccessMode\":\"access_mode\"}");
-        assertTrue(TestUtil.isJsonEqual(json.toString(), writer.toString()),
-            json.toString() + "\n" + writer.toString());
+        assertThat(TestUtil.isJsonEqual(json.toString(), writer.toString())).as(json.toString() + "\n" + writer.toString()).isTrue();
 
         // change sibling order to ensure that isJsonEqual can reconcile
         json = new StringBuffer();
@@ -106,6 +103,6 @@ public class ConsumerExporterTest {
         json.append("\"urlCdn\":\"/cdn-url\",");
         json.append("\"urlWeb\":\"/subscriptions\",");
         json.append("\"contentAccessMode\":\"access_mode\"}");
-        assertTrue(TestUtil.isJsonEqual(json.toString(), writer.toString()));
+        assertThat(TestUtil.isJsonEqual(json.toString(), writer.toString())).isTrue();
     }
 }

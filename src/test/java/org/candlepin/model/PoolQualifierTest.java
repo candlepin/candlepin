@@ -15,7 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.model.activationkeys.ActivationKey;
 import org.candlepin.test.TestUtil;
@@ -31,11 +30,11 @@ import java.util.Date;
 import java.util.List;
 
 @Execution(ExecutionMode.CONCURRENT)
-public class PoolQualifierTest {
+class PoolQualifierTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddIdWithInvalidId(String invalidId) {
+    void addIdWithInvalidId(String invalidId) {
         String id = TestUtil.randomString();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -49,7 +48,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testAddId() {
+    void addId() {
         String id1 = TestUtil.randomString();
         String id2 = TestUtil.randomString();
 
@@ -58,33 +57,30 @@ public class PoolQualifierTest {
             .addId(id2);
 
         assertThat(qualifier.getIds())
-            .isNotNull()
-            .hasSize(2)
             .containsExactlyInAnyOrder(id1, id2);
     }
 
     @Test
-    public void testAddIdsWithNullCollection() {
+    void addIdsWithNullCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addIds(null);
 
         assertThat(qualifier.getIds())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddIdsWithEmptyCollection() {
+    void addIdsWithEmptyCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addIds(new ArrayList<>());
 
         assertThat(qualifier.getIds())
-            .isNotNull()
             .isEmpty();
     }
+
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddIdsWithNullAndEmptyCollectionEntry(String entry) {
+    void addIdsWithNullAndEmptyCollectionEntry(String entry) {
         String id1 = TestUtil.randomString();
         String id2 = TestUtil.randomString();
         List<String> ids = new ArrayList<>();
@@ -95,7 +91,6 @@ public class PoolQualifierTest {
             .addIds(ids);
 
         assertThat(qualifier.getIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(id1, id2);
 
         String id3 = TestUtil.randomString();
@@ -106,19 +101,17 @@ public class PoolQualifierTest {
         qualifier.addIds(ids2);
 
         assertThat(qualifier.getIds())
-            .hasSize(3)
             .containsExactlyInAnyOrder(id1, id2, id3);
     }
 
     @Test
-    public void testAddIds() {
+    void addIds() {
         String id1 = TestUtil.randomString();
         String id2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
             .addIds(List.of(id1, id2));
 
         assertThat(qualifier.getIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(id1, id2);
 
         String id3 = TestUtil.randomString();
@@ -126,13 +119,12 @@ public class PoolQualifierTest {
         qualifier.addIds(List.of(id3, id4));
 
         assertThat(qualifier.getIds())
-            .hasSize(4)
             .containsExactlyInAnyOrder(id1, id2, id3, id4);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testRemoveIdWithInvalidId(String invalidId) {
+    void removeIdWithInvalidId(String invalidId) {
         String id1 = TestUtil.randomString();
         String id2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -141,12 +133,11 @@ public class PoolQualifierTest {
         qualifier.removeId(invalidId);
 
         assertThat(qualifier.getIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(id1, id2);
     }
 
     @Test
-    public void testRemoveId() {
+    void removeId() {
         String id1 = TestUtil.randomString();
         String id2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -161,7 +152,7 @@ public class PoolQualifierTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddProductIdWithInvalidProductId(String invalidProductId) {
+    void addProductIdWithInvalidProductId(String invalidProductId) {
         String productId = TestUtil.randomString();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -175,7 +166,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testAddProductId() {
+    void addProductId() {
         String productId1 = TestUtil.randomString();
         String productId2 = TestUtil.randomString();
 
@@ -184,33 +175,29 @@ public class PoolQualifierTest {
             .addProductId(productId2);
 
         assertThat(qualifier.getProductIds())
-            .isNotNull()
-            .hasSize(2)
             .containsExactlyInAnyOrder(productId1, productId2);
     }
 
     @Test
-    public void testAddProductIdsWithNullCollection() {
+    void addProductIdsWithNullCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addProductIds(null);
 
         assertThat(qualifier.getProductIds())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddProductIdsWithEmptyCollection() {
+    void addProductIdsWithEmptyCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addProductIds(new ArrayList<>());
 
         assertThat(qualifier.getProductIds())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddProductIdsWithNullCollectionEntry() {
+    void addProductIdsWithNullCollectionEntry() {
         String productId1 = TestUtil.randomString();
         String productId2 = TestUtil.randomString();
         List<String> productIds = new ArrayList<>();
@@ -221,7 +208,6 @@ public class PoolQualifierTest {
             .addProductIds(productIds);
 
         assertThat(qualifier.getProductIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(productId1, productId2);
 
         String productId3 = null;
@@ -233,19 +219,17 @@ public class PoolQualifierTest {
         qualifier.addProductIds(productIds2);
 
         assertThat(qualifier.getProductIds())
-            .hasSize(3)
             .containsExactlyInAnyOrder(productId1, productId2, productId4);
     }
 
     @Test
-    public void testAddProductIds() {
+    void addProductIds() {
         String productId1 = TestUtil.randomString();
         String productId2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
             .addProductIds(List.of(productId1, productId2));
 
         assertThat(qualifier.getProductIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(productId1, productId2);
 
         String productId3 = TestUtil.randomString();
@@ -253,13 +237,12 @@ public class PoolQualifierTest {
         qualifier.addProductIds(List.of(productId3, productId4));
 
         assertThat(qualifier.getProductIds())
-            .hasSize(4)
             .containsExactlyInAnyOrder(productId1, productId2, productId3, productId4);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testRemoveProductIdWithInvalidProductId(String invalidProductId) {
+    void removeProductIdWithInvalidProductId(String invalidProductId) {
         String productId1 = TestUtil.randomString();
         String productId2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -268,12 +251,11 @@ public class PoolQualifierTest {
         qualifier.removeProductId(invalidProductId);
 
         assertThat(qualifier.getProductIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(productId1, productId2);
     }
 
     @Test
-    public void testRemoveProductId() {
+    void removeProductId() {
         String productId1 = TestUtil.randomString();
         String productId2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -288,7 +270,7 @@ public class PoolQualifierTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddMatchWithInvalidMatch(String invalidMatch) {
+    void addMatchWithInvalidMatch(String invalidMatch) {
         String match = TestUtil.randomString();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -302,7 +284,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testAddMatch() {
+    void addMatch() {
         String match1 = TestUtil.randomString();
         String match2 = TestUtil.randomString();
 
@@ -311,33 +293,29 @@ public class PoolQualifierTest {
             .addMatch(match2);
 
         assertThat(qualifier.getMatches())
-            .isNotNull()
-            .hasSize(2)
             .containsExactlyInAnyOrder(match1, match2);
     }
 
     @Test
-    public void testAddMatchesWithNullCollection() {
+    void addMatchesWithNullCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addMatches(null);
 
         assertThat(qualifier.getMatches())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddMatchesWithEmptyCollection() {
+    void addMatchesWithEmptyCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addMatches(new ArrayList<>());
 
         assertThat(qualifier.getMatches())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddMatchesWithNullCollectionEntry() {
+    void addMatchesWithNullCollectionEntry() {
         String match1 = TestUtil.randomString();
         String match2 = TestUtil.randomString();
         List<String> matches = new ArrayList<>();
@@ -348,7 +326,6 @@ public class PoolQualifierTest {
             .addMatches(matches);
 
         assertThat(qualifier.getMatches())
-            .hasSize(2)
             .containsExactlyInAnyOrder(match1, match2);
 
         String match3 = null;
@@ -360,19 +337,17 @@ public class PoolQualifierTest {
         qualifier.addMatches(matches2);
 
         assertThat(qualifier.getMatches())
-            .hasSize(3)
             .containsExactlyInAnyOrder(match1, match2, match4);
     }
 
     @Test
-    public void testAddMatches() {
+    void addMatches() {
         String match1 = TestUtil.randomString();
         String match2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
             .addMatches(List.of(match1, match2));
 
         assertThat(qualifier.getMatches())
-            .hasSize(2)
             .containsExactlyInAnyOrder(match1, match2);
 
         String match3 = TestUtil.randomString();
@@ -380,13 +355,12 @@ public class PoolQualifierTest {
         qualifier.addMatches(List.of(match3, match4));
 
         assertThat(qualifier.getMatches())
-            .hasSize(4)
             .containsExactlyInAnyOrder(match1, match2, match3, match4);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testRemoveMatchWithInvalidMatch(String invalidMatch) {
+    void removeMatchWithInvalidMatch(String invalidMatch) {
         String match1 = TestUtil.randomString();
         String match2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -395,12 +369,11 @@ public class PoolQualifierTest {
         qualifier.removeMatch(invalidMatch);
 
         assertThat(qualifier.getMatches())
-            .hasSize(2)
             .containsExactlyInAnyOrder(match1, match2);
     }
 
     @Test
-    public void testRemoveMatch() {
+    void removeMatch() {
         String match1 = TestUtil.randomString();
         String match2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -415,7 +388,7 @@ public class PoolQualifierTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddAttributeWithInvalidKey(String key) {
+    void addAttributeWithInvalidKey(String key) {
         PoolQualifier qualifier = new PoolQualifier()
             .addAttribute(key, TestUtil.randomString());
 
@@ -424,7 +397,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testAddAttribute() {
+    void addAttribute() {
         String attKey1 = TestUtil.randomString();
         String attVal1 = TestUtil.randomString();
 
@@ -453,7 +426,7 @@ public class PoolQualifierTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testRemoveAttributeWithInvalidKey(String key) {
+    void removeAttributeWithInvalidKey(String key) {
         String attKey1 = TestUtil.randomString();
         String attVal1 = TestUtil.randomString();
 
@@ -468,7 +441,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testRemoveAttribute() {
+    void removeAttribute() {
         String attKey1 = TestUtil.randomString();
         String attVal1 = TestUtil.randomString();
 
@@ -494,7 +467,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetActiveOn() {
+    void setActiveOn() {
         Date activeOn = new Date();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -505,7 +478,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetAddFuture() {
+    void setAddFuture() {
         PoolQualifier qualifier = new PoolQualifier()
             .setAddFuture(true);
 
@@ -514,7 +487,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetOnlyFuture() {
+    void setOnlyFuture() {
         PoolQualifier qualifier = new PoolQualifier()
             .setOnlyFuture(true);
 
@@ -523,15 +496,15 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetIncludeWarnings() {
+    void setIncludeWarnings() {
         PoolQualifier qualifier = new PoolQualifier()
             .setIncludeWarnings(true);
 
-        assertTrue(qualifier.includeWarnings());
+        assertThat(qualifier.includeWarnings()).isTrue();
     }
 
     @Test
-    public void testSetAfter() {
+    void setAfter() {
         Date after = new Date();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -543,7 +516,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetConsumer() {
+    void setConsumer() {
         Consumer consumer = TestUtil.createConsumer();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -555,7 +528,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetOwnerId() {
+    void setOwnerId() {
         String ownerId = TestUtil.randomString();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -568,7 +541,7 @@ public class PoolQualifierTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testAddSubscriptionIdWithInvalidId(String invalidIdSubscriptionId) {
+    void addSubscriptionIdWithInvalidId(String invalidIdSubscriptionId) {
         String id = TestUtil.randomString();
 
         PoolQualifier qualifier = new PoolQualifier()
@@ -582,7 +555,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testAddSubscriptionId() {
+    void addSubscriptionId() {
         String subscriptionId1 = TestUtil.randomString();
         String subscriptionId2 = TestUtil.randomString();
 
@@ -591,33 +564,29 @@ public class PoolQualifierTest {
             .addSubscriptionId(subscriptionId2);
 
         assertThat(qualifier.getSubscriptionIds())
-            .isNotNull()
-            .hasSize(2)
             .containsExactlyInAnyOrder(subscriptionId1, subscriptionId2);
     }
 
     @Test
-    public void testAddSubscriptionIdsWithNullCollection() {
+    void addSubscriptionIdsWithNullCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addSubscriptionIds(null);
 
         assertThat(qualifier.getSubscriptionIds())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddSubscriptionIdsWithEmptyCollection() {
+    void addSubscriptionIdsWithEmptyCollection() {
         PoolQualifier qualifier = new PoolQualifier()
             .addSubscriptionIds(new ArrayList<>());
 
         assertThat(qualifier.getSubscriptionIds())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testAddSubscriptionIdsWithNullCollectionEntry() {
+    void addSubscriptionIdsWithNullCollectionEntry() {
         String subscriptionId1 = TestUtil.randomString();
         String subscriptionId2 = TestUtil.randomString();
         List<String> subIds = new ArrayList<>();
@@ -628,7 +597,6 @@ public class PoolQualifierTest {
             .addSubscriptionIds(subIds);
 
         assertThat(qualifier.getSubscriptionIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(subscriptionId1, subscriptionId2);
 
         String subscriptionId3 = null;
@@ -640,19 +608,17 @@ public class PoolQualifierTest {
         qualifier.addSubscriptionIds(subIds2);
 
         assertThat(qualifier.getSubscriptionIds())
-            .hasSize(3)
             .containsExactlyInAnyOrder(subscriptionId1, subscriptionId2, subscriptionId4);
     }
 
     @Test
-    public void testAddSubscriptionIds() {
+    void addSubscriptionIds() {
         String subscriptionId1 = TestUtil.randomString();
         String subscriptionId2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
             .addSubscriptionIds(List.of(subscriptionId1, subscriptionId2));
 
         assertThat(qualifier.getSubscriptionIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(subscriptionId1, subscriptionId2);
 
         String subscriptionId3 = TestUtil.randomString();
@@ -660,13 +626,12 @@ public class PoolQualifierTest {
         qualifier.addSubscriptionIds(List.of(subscriptionId3, subscriptionId4));
 
         assertThat(qualifier.getSubscriptionIds())
-            .hasSize(4)
             .containsExactlyInAnyOrder(subscriptionId1, subscriptionId2, subscriptionId3, subscriptionId4);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testRemoveSubscriptionIdWithInvalidId(String invalidIdSubscriptionId) {
+    void removeSubscriptionIdWithInvalidId(String invalidIdSubscriptionId) {
         String subscriptionId1 = TestUtil.randomString();
         String subscriptionId2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -675,12 +640,11 @@ public class PoolQualifierTest {
         qualifier.removeSubscriptionId(invalidIdSubscriptionId);
 
         assertThat(qualifier.getSubscriptionIds())
-            .hasSize(2)
             .containsExactlyInAnyOrder(subscriptionId1, subscriptionId2);
     }
 
     @Test
-    public void testRemoveSubscriptionId() {
+    void removeSubscriptionId() {
         String subscriptionId1 = TestUtil.randomString();
         String subscriptionId2 = TestUtil.randomString();
         PoolQualifier qualifier = new PoolQualifier()
@@ -694,7 +658,7 @@ public class PoolQualifierTest {
     }
 
     @Test
-    public void testSetActivationKey() {
+    void setActivationKey() {
         ActivationKey key = new ActivationKey()
             .setId(TestUtil.randomString())
             .setName(TestUtil.randomString());

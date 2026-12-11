@@ -14,8 +14,7 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.config.Configuration;
@@ -43,12 +42,12 @@ import java.util.Objects;
 import java.util.Set;
 
 
-public class X509V3ExtensionUtilTest {
+class X509V3ExtensionUtilTest {
     private X509V3ExtensionUtil util;
     private ObjectMapper mapper;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.mapper = ObjectMapperFactory.getX509V3ExtensionUtilObjectMapper();
 
         Configuration config = mock(Configuration.class);
@@ -57,7 +56,7 @@ public class X509V3ExtensionUtilTest {
     }
 
     @Test
-    public void productWithBrandName() {
+    void productWithBrandName() {
         String engProdId = "1000";
         String brandedName = "Branded Eng Product";
         Owner owner = new Owner()
@@ -76,13 +75,13 @@ public class X509V3ExtensionUtilTest {
         List<org.candlepin.model.dto.Product> certProds = util.createProducts(mktProd, prods,
             new PromotedContent(contentPathBuilder()), consumer, pool, new HashSet<>());
 
-        assertEquals(1, certProds.size());
-        assertEquals(brandedName, certProds.get(0).getBrandName());
-        assertEquals("OS", certProds.get(0).getBrandType());
+        assertThat(certProds).hasSize(1);
+        assertThat(certProds.get(0).getBrandName()).isEqualTo(brandedName);
+        assertThat(certProds.get(0).getBrandType()).isEqualTo("OS");
     }
 
     @Test
-    public void shouldFilterContentWithCorrectArches() {
+    void shouldFilterContentWithCorrectArches() {
         String expectedArch = "ppc64";
         Owner owner = new Owner()
             .setId("test-id")
@@ -100,16 +99,16 @@ public class X509V3ExtensionUtilTest {
         Set<ProductContent> filteredContent = util.filterContentByContentArch(
             new HashSet<>(product.getProductContent()), consumer, product);
 
-        assertEquals(2, filteredContent.size());
+        assertThat(filteredContent).hasSize(2);
         boolean archesMatch = filteredContent.stream()
             .map(ProductContent::getContent)
             .map(Content::getArches)
             .allMatch(expectedArch::equals);
-        assertTrue(archesMatch);
+        assertThat(archesMatch).isTrue();
     }
 
     @Test
-    public void shouldFilterByProductArchWhenContentHasNoArch() {
+    void shouldFilterByProductArchWhenContentHasNoArch() {
         String expectedArch = "ppc64";
         Owner owner = new Owner()
             .setId("test-id")
@@ -126,11 +125,11 @@ public class X509V3ExtensionUtilTest {
         Set<ProductContent> filteredContent = util.filterContentByContentArch(
             new HashSet<>(product.getProductContent()), consumer, product);
 
-        assertEquals(0, filteredContent.size());
+        assertThat(filteredContent).hasSize(0);
     }
 
     @Test
-    public void shouldNOTFilterContentWithNoSpecifiedArches() {
+    void shouldNOTFilterContentWithNoSpecifiedArches() {
         String expectedArch = "ppc64";
         Owner owner = new Owner()
             .setId("test-id")
@@ -145,12 +144,12 @@ public class X509V3ExtensionUtilTest {
         Set<ProductContent> filteredContent = util.filterContentByContentArch(
             new HashSet<>(product.getProductContent()), consumer, product);
 
-        assertEquals(1, filteredContent.size());
+        assertThat(filteredContent).hasSize(1);
         boolean archesMatch = filteredContent.stream()
             .map(ProductContent::getContent)
             .map(Content::getArches)
             .allMatch(Objects::isNull);
-        assertTrue(archesMatch);
+        assertThat(archesMatch).isTrue();
     }
 
     private void addContent(Product product) {
@@ -168,7 +167,7 @@ public class X509V3ExtensionUtilTest {
     }
 
     @Test
-    public void productWithMultipleBrandNames() {
+    void productWithMultipleBrandNames() {
         String engProdId = "1000";
         String brandedName = "Branded Eng Product";
         Owner owner = new Owner()
@@ -198,17 +197,17 @@ public class X509V3ExtensionUtilTest {
         List<org.candlepin.model.dto.Product> certProds = util.createProducts(mktProd, prods,
             new PromotedContent(contentPathBuilder()), consumer, pool, new HashSet<>());
 
-        assertEquals(1, certProds.size());
+        assertThat(certProds).hasSize(1);
         // Should get the first name we encountered
         // but they're in a set so we can't test order
         String resultBrandName = certProds.get(0).getBrandName();
         String resultBrandType = certProds.get(0).getBrandType();
-        assertTrue(possibleBrandNames.contains(resultBrandName));
-        assertEquals("OS", resultBrandType);
+        assertThat(possibleBrandNames).contains(resultBrandName);
+        assertThat(resultBrandType).isEqualTo("OS");
     }
 
     @Test
-    public void shouldOnlyIncludeContentWithCompatibleArchitecture() {
+    void shouldOnlyIncludeContentWithCompatibleArchitecture() {
         Owner owner = new Owner()
             .setId("test-id")
             .setKey("Test Corporation")
@@ -236,9 +235,9 @@ public class X509V3ExtensionUtilTest {
             new PromotedContent(contentPathBuilder()), consumer, pool,
             Set.of("content_access"));
 
-        assertEquals(1, certProds.getContent().size());
-        assertEquals(1, certProds.getContent().get(0).getArches().size());
-        assertEquals("x86_64", certProds.getContent().get(0).getArches().get(0));
+        assertThat(certProds.getContent()).hasSize(1);
+        assertThat(certProds.getContent().get(0).getArches()).hasSize(1);
+        assertThat(certProds.getContent().get(0).getArches().get(0)).isEqualTo("x86_64");
     }
 
     private static ContentPathBuilder contentPathBuilder() {

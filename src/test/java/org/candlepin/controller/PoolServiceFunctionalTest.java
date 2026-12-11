@@ -14,8 +14,7 @@
  */
 package org.candlepin.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.audit.EventSink;
 import org.candlepin.dto.manifest.v1.BrandingDTO;
@@ -55,8 +54,7 @@ import java.util.Map;
 import java.util.Set;
 
 
-
-public class PoolServiceFunctionalTest extends DatabaseTestFixture {
+class PoolServiceFunctionalTest extends DatabaseTestFixture {
     private static final String PRODUCT_MONITORING = "monitoring";
     private static final String PRODUCT_PROVISIONING = "provisioning";
     private static final String PRODUCT_VIRT_HOST = "virtualization_host";
@@ -200,26 +198,26 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeletePool() {
+    void deletePool() {
         Pool pool = createPool(o, socketLimitedProduct, 100L,
             TestUtil.createDate(2000, 3, 2), TestUtil.createDate(2050, 3, 2));
 
         List<Pool> pools = poolCurator.listByOwner(o);
-        assertEquals(5, poolCurator.listByOwner(o).size());
+        assertThat(poolCurator.listByOwner(o)).hasSize(5);
 
         this.poolService.deletePools(Arrays.asList(pool, pools.get(0)));
 
         pools = poolCurator.listByOwner(o);
-        assertEquals(3, pools.size());
+        assertThat(pools).hasSize(3);
 
         this.poolService.deletePools(pools);
 
         pools = poolCurator.listByOwner(o);
-        assertTrue(pools.isEmpty());
+        assertThat(pools).isEmpty();
     }
 
     @Test
-    public void testRevocation() throws Exception {
+    void revocation() throws Exception {
         AutobindData data = new AutobindData(parentSystem, o)
             .on(new Date())
             .forProducts(Set.of(monitoring.getId()));
@@ -228,11 +226,11 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
         this.poolService.revokeEntitlement(e);
 
         List<Entitlement> entitlements = entitlementCurator.listByConsumer(parentSystem);
-        assertTrue(entitlements.isEmpty());
+        assertThat(entitlements).isEmpty();
     }
 
     @Test
-    public void testConsumeQuantity() throws Exception {
+    void consumeQuantity() throws Exception {
         PoolQualifier qualifier = new PoolQualifier()
             .setOwnerId(o.getId())
             .addProductId(monitoring.getId());
@@ -240,20 +238,20 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
         Pool monitoringPool = poolCurator.listAvailableEntitlementPools(qualifier)
             .getPageData()
             .get(0);
-        assertEquals(Long.valueOf(5), monitoringPool.getQuantity());
+        assertThat(monitoringPool.getQuantity()).isEqualTo(Long.valueOf(5));
 
         Map<String, Integer> poolQuantities = new HashMap<>();
         poolQuantities.put(monitoringPool.getId(), 3);
         List<Entitlement> eList = poolManager.entitleByPools(parentSystem, poolQuantities);
-        assertEquals(1, eList.size());
-        assertEquals(Long.valueOf(3), monitoringPool.getConsumed());
+        assertThat(eList).hasSize(1);
+        assertThat(monitoringPool.getConsumed()).isEqualTo(Long.valueOf(3));
         consumerCurator.get(parentSystem.getId());
-        assertEquals(3, parentSystem.getEntitlementCount());
+        assertThat(parentSystem.getEntitlementCount()).isEqualTo(3);
 
         this.poolService.revokeEntitlement(eList.get(0));
-        assertEquals(Long.valueOf(0), monitoringPool.getConsumed());
+        assertThat(monitoringPool.getConsumed()).isEqualTo(Long.valueOf(0));
         consumerCurator.get(parentSystem.getId());
-        assertEquals(0, parentSystem.getEntitlementCount());
+        assertThat(parentSystem.getEntitlementCount()).isZero();
     }
 
     @Override
@@ -270,7 +268,7 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRevocationRevokesEntitlementCertSerial() throws Exception {
+    void revocationRevokesEntitlementCertSerial() throws Exception {
         AutobindData data = new AutobindData(parentSystem, o)
             .on(new Date())
             .forProducts(Set.of(monitoring.getId()));
@@ -280,10 +278,10 @@ public class PoolServiceFunctionalTest extends DatabaseTestFixture {
         this.poolService.revokeEntitlement(e);
 
         List<Entitlement> entitlements = entitlementCurator.listByConsumer(parentSystem);
-        assertTrue(entitlements.isEmpty());
+        assertThat(entitlements).isEmpty();
 
         CertificateSerial revoked = certSerialCurator.get(serial.getId());
-        assertTrue(revoked.isRevoked(), "cert serial should be marked as revoked once deleted!");
+        assertThat(revoked.isRevoked()).as("cert serial should be marked as revoked once deleted!").isTrue();
     }
 
 }

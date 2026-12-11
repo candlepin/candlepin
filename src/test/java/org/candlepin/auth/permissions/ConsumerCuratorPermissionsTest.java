@@ -14,8 +14,7 @@
  */
 package org.candlepin.auth.permissions;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.Principal;
@@ -33,14 +32,13 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-
-public class ConsumerCuratorPermissionsTest extends DatabaseTestFixture {
+class ConsumerCuratorPermissionsTest extends DatabaseTestFixture {
     private Owner owner;
     private ConsumerType consumerType;
     private static final String CONSUMER_TYPE_NAME = "test-consumer-type";
 
     @BeforeEach
-    public void setUpTestObjects() {
+    void setUpTestObjects() {
         this.owner = this.ownerCurator.create(new Owner()
             .setKey("Example Corporation")
             .setDisplayName("Example Corporation"));
@@ -50,7 +48,7 @@ public class ConsumerCuratorPermissionsTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindByUuidPermissionFiltering() {
+    void findByUuidPermissionFiltering() {
         User u = setupOnlyMyConsumersPrincipal();
 
         Consumer c1 = new Consumer()
@@ -66,8 +64,8 @@ public class ConsumerCuratorPermissionsTest extends DatabaseTestFixture {
             .setType(consumerType);
         consumerCurator.create(c2);
 
-        assertEquals(c1, consumerCurator.findByUuid(c1.getUuid()));
-        assertNull(consumerCurator.findByUuid(c2.getUuid()));
+        assertThat(consumerCurator.findByUuid(c1.getUuid())).isEqualTo(c1);
+        assertThat(consumerCurator.findByUuid(c2.getUuid())).isNull();
     }
 
     private User setupOnlyMyConsumersPrincipal() {

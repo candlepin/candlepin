@@ -14,10 +14,8 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -391,105 +389,96 @@ public class ConsumerResourceCreationTest {
     }
 
     @Test
-    public void testRejectInvalidUuidBeforeMatchingHypervisor() {
+    public void rejectInvalidUuidBeforeMatchingHypervisor() {
         ConsumerDTO consumer = TestUtil.createConsumerDTO(USER, null, null, this.systemDto)
             .uuid("invalid-uuid")
             .putFactsItem(Consumer.Facts.DMI_SYSTEM_UUID, "hypervisor-id");
         String ownerKey = this.owner.getKey();
 
-        assertThrows(BadRequestException.class,
-            () -> this.resource.createConsumer(consumer, USER, ownerKey, null, true));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.createConsumer(consumer, USER, ownerKey, null, true));
 
         verify(this.consumerCurator, never()).getHypervisor("hypervisor-id", this.owner.getId());
     }
 
     @Test
     public void allowNameWithUnderscore() {
-        assertNotNull(createConsumer("test_user"));
+        assertThat(createConsumer("test_user")).isNotNull();
     }
 
     @Test
     public void allowNameWithCamelCase() {
-        assertNotNull(createConsumer("ConsumerTest32953"));
+        assertThat(createConsumer("ConsumerTest32953")).isNotNull();
     }
 
     @Test
     public void allowNameThatStartsWithUnderscore() {
-        assertNotNull(createConsumer("__init__"));
+        assertThat(createConsumer("__init__")).isNotNull();
     }
 
     @Test
     public void allowNameThatStartsWithDash() {
-        assertNotNull(createConsumer("-dash"));
+        assertThat(createConsumer("-dash")).isNotNull();
     }
 
     @Test
     public void allowNameThatContainsNumbers() {
-        assertNotNull(createConsumer("testmachine99"));
+        assertThat(createConsumer("testmachine99")).isNotNull();
     }
 
     @Test
     public void allowNameThatStartsWithNumbers() {
-        assertNotNull(createConsumer("001test7"));
+        assertThat(createConsumer("001test7")).isNotNull();
     }
 
     @Test
     public void allowNameThatContainsPeriods() {
-        assertNotNull(createConsumer("test-system.resource.net"));
+        assertThat(createConsumer("test-system.resource.net")).isNotNull();
     }
 
     @Test
     public void allowNameThatContainsUserServiceChars() {
-        assertNotNull(createConsumer("{bob}'s_b!g_#boi.`?uestlove!x"));
+        assertThat(createConsumer("{bob}'s_b!g_#boi.`?uestlove!x")).isNotNull();
     }
 
     // These fail with the default consumer name pattern
     @Test
     public void disallowNameThatContainsMultibyteKorean() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("서브스크립션 "));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("서브스크립션 "));
     }
 
     @Test
     public void disallowNameThatContainsMultibyteOriya() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("ପରିବେଶ"));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("ପରିବେଶ"));
     }
 
     @Test
     public void disallowNameThatStartsWithPound() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("#pound"));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("#pound"));
     }
 
     @Test
     public void disallowEmptyConsumerName() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer(""));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer(""));
     }
 
     @Test
     public void disallowNameThatContainsWhitespace() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("abc123 456"));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("abc123 456"));
     }
 
     @Test
     public void disallowNullConsumerName() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer(null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer(null));
     }
 
     @Test
     public void disallowNameThatStartsWithBadCharacter() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("<foo"));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("<foo"));
     }
 
     @Test
     public void disallowNameThatContainsBadCharacter() {
-        assertThrows(BadRequestException.class,
-            () -> createConsumer("bar$%camp"));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> createConsumer("bar$%camp"));
     }
 
     private Set<String> mockActivationKeys() {
@@ -516,7 +505,7 @@ public class ConsumerResourceCreationTest {
         ConsumerDTO consumer = TestUtil.createConsumerDTO("sys.example.com", null, null, systemDto);
         when(this.principalProvider.get()).thenReturn(p);
         resource.createConsumer(consumer, null, owner.getKey(), null, true);
-        assertEquals(AuthenticationMethod.TRUSTED_USER, p.getAuthenticationMethod());
+        assertThat(p.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.TRUSTED_USER);
     }
 
     @Test
@@ -529,8 +518,7 @@ public class ConsumerResourceCreationTest {
         consumer = resource.createConsumer(consumer, null, owner.getKey(), createKeysString(keys), true);
 
         verify(activationKeyCurator).findByKeyNames(owner.getKey(), keys);
-        assertEquals(AuthenticationMethod.ACTIVATION_KEY.getDescription(),
-            consumer.getRegistrationAuthenticationMethod());
+        assertThat(consumer.getRegistrationAuthenticationMethod()).isEqualTo(AuthenticationMethod.ACTIVATION_KEY.getDescription());
     }
 
     @Test
@@ -561,8 +549,7 @@ public class ConsumerResourceCreationTest {
         ConsumerDTO consumer = TestUtil.createConsumerDTO("sys.example.com", null, null, systemDto);
         when(this.principalProvider.get()).thenReturn(p);
 
-        assertThrows(BadRequestException.class,
-            () -> resource.createConsumer(consumer, null, null, createKeysString(keys), true));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createConsumer(consumer, null, null, createKeysString(keys), true));
     }
 
     @Test
@@ -572,8 +559,7 @@ public class ConsumerResourceCreationTest {
         ConsumerDTO consumer = TestUtil.createConsumerDTO("sys.example.com", null, null, systemDto);
         when(this.principalProvider.get()).thenReturn(p);
 
-        assertThrows(BadRequestException.class,
-            () -> resource.createConsumer(consumer, USER, owner.getKey(), createKeysString(keys), true));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.createConsumer(consumer, USER, owner.getKey(), createKeysString(keys), true));
     }
 
     @Test
@@ -638,7 +624,7 @@ public class ConsumerResourceCreationTest {
         when(this.principalProvider.get()).thenReturn(p);
         ConsumerDTO consumer = TestUtil.createConsumerDTO("consumerName", null, null, systemDto);
         consumer = resource.createConsumer(consumer, USER, owner.getKey(), null, true);
-        assertNull(consumer.getEnvironments());
+        assertThat(consumer.getEnvironments()).isNull();
     }
 
     @Test
@@ -656,7 +642,7 @@ public class ConsumerResourceCreationTest {
         doReturn(List.of(environment)).when(this.environmentCurator).getConsumerEnvironments(any());
 
         consumer = resource.createConsumer(consumer, USER, owner.getKey(), null, true);
-        assertEquals(1, consumer.getEnvironments().size());
+        assertThat(consumer.getEnvironments()).hasSize(1);
     }
 
     @Test
@@ -675,7 +661,7 @@ public class ConsumerResourceCreationTest {
         doReturn(List.of(environment)).when(this.environmentCurator).getConsumerEnvironments(any());
 
         consumer = resource.createConsumer(consumer, USER, owner.getKey(), null, true);
-        assertEquals(1, consumer.getEnvironments().size());
+        assertThat(consumer.getEnvironments()).hasSize(1);
     }
 
     @Test
@@ -698,7 +684,7 @@ public class ConsumerResourceCreationTest {
             .getConsumerEnvironments(any());
 
         consumer = resource.createConsumer(consumer, USER, owner.getKey(), null, true);
-        assertEquals(2, consumer.getEnvironments().size());
+        assertThat(consumer.getEnvironments()).hasSize(2);
     }
 
     @Test
@@ -707,8 +693,7 @@ public class ConsumerResourceCreationTest {
         when(this.principalProvider.get()).thenReturn(p);
         ConsumerDTO consumer = TestUtil.createConsumerDTO("consumerName", null, null, systemDto);
         consumer = resource.createConsumer(consumer, USER, owner.getKey(), null, true);
-        assertNull(consumer.getEnvironments());
-        assertEquals(AuthenticationMethod.TRUSTED_USER.getDescription(),
-            consumer.getRegistrationAuthenticationMethod());
+        assertThat(consumer.getEnvironments()).isNull();
+        assertThat(consumer.getRegistrationAuthenticationMethod()).isEqualTo(AuthenticationMethod.TRUSTED_USER.getDescription());
     }
 }

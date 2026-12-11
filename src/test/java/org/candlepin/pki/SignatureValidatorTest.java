@@ -14,10 +14,8 @@
  */
 package org.candlepin.pki;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.test.CryptoUtil;
 
@@ -40,7 +38,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -112,29 +109,29 @@ public abstract class SignatureValidatorTest {
 
         // Ensure repeated calls also return the scheme, I guess
         for (int i = 0; i < 5; ++i) {
-            assertEquals(validator.getCryptoScheme(), scheme);
+            assertThat(scheme).isEqualTo(validator.getCryptoScheme());
         }
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testForSignatureRequiresSignature(Scheme scheme) throws Exception {
+    public void forSignatureRequiresSignature(Scheme scheme) throws Exception {
         SignatureValidator validator = this.buildSignatureValidator(scheme);
 
-        assertThrows(IllegalArgumentException.class, () -> validator.forSignature(null));
-        assertThrows(IllegalArgumentException.class, () -> validator.forSignature(new byte[0]));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.forSignature(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.forSignature(new byte[0]));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testAdditionalCertificateSilentlyIgnoresNullCollections(Scheme scheme) throws Exception {
+    public void additionalCertificateSilentlyIgnoresNullCollections(Scheme scheme) throws Exception {
         SignatureValidator validator = this.buildSignatureValidator(scheme);
         validator.withAdditionalCertificates((Collection<X509Certificate>) null);
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testAdditionalCertificateSilentlyIgnoresNullsWithinCollection(Scheme scheme)
+    public void additionalCertificateSilentlyIgnoresNullsWithinCollection(Scheme scheme)
         throws Exception {
 
         SignatureValidator validator = this.buildSignatureValidator(scheme);
@@ -145,14 +142,14 @@ public abstract class SignatureValidatorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testAdditionalCertificateSilentlyIgnoresNullArrays(Scheme scheme) throws Exception {
+    public void additionalCertificateSilentlyIgnoresNullArrays(Scheme scheme) throws Exception {
         SignatureValidator validator = this.buildSignatureValidator(scheme);
         validator.withAdditionalCertificates((X509Certificate[]) null);
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testAdditionalCertificateSilentlyIgnoresNullsWithinArray(Scheme scheme) throws Exception {
+    public void additionalCertificateSilentlyIgnoresNullsWithinArray(Scheme scheme) throws Exception {
         SignatureValidator validator = this.buildSignatureValidator(scheme);
         X509Certificate[] certs = new X509Certificate[] { null };
 
@@ -161,7 +158,7 @@ public abstract class SignatureValidatorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithBytes(Scheme scheme) throws Exception {
+    public void validateWithBytes(Scheme scheme) throws Exception {
         String data = "hello world";
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
         byte[] signature = signData(scheme.signatureAlgorithm(), scheme.privateKey().get(), bytes);
@@ -169,12 +166,12 @@ public abstract class SignatureValidatorTest {
         SignatureValidator validator = this.buildSignatureValidator(scheme)
             .forSignature(signature);
 
-        assertTrue(validator.validate(bytes));
+        assertThat(validator.validate(bytes)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithBytesAndAdditionalCertificatesAsArray(Scheme scheme) throws Exception {
+    public void validateWithBytesAndAdditionalCertificatesAsArray(Scheme scheme) throws Exception {
         Scheme altScheme = CryptoUtil.generateSchemeFromScheme(scheme);
 
         List<X509Certificate> certificates = new ArrayList<>();
@@ -195,12 +192,12 @@ public abstract class SignatureValidatorTest {
             .forSignature(signature)
             .withAdditionalCertificates(certsArray);
 
-        assertTrue(validator.validate(bytes));
+        assertThat(validator.validate(bytes)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithBytesAndAdditionalCertificatesAsCollection(Scheme scheme)
+    public void validateWithBytesAndAdditionalCertificatesAsCollection(Scheme scheme)
         throws Exception {
 
         Scheme altScheme = CryptoUtil.generateSchemeFromScheme(scheme);
@@ -221,12 +218,12 @@ public abstract class SignatureValidatorTest {
             .forSignature(signature)
             .withAdditionalCertificates(certificates);
 
-        assertTrue(validator.validate(bytes));
+        assertThat(validator.validate(bytes)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithBytesFailsWithNoMatchingCertificates(Scheme scheme) throws Exception {
+    public void validateWithBytesFailsWithNoMatchingCertificates(Scheme scheme) throws Exception {
         Scheme altScheme = CryptoUtil.generateSchemeFromScheme(scheme);
 
         List<X509Certificate> certificates = new ArrayList<>();
@@ -243,23 +240,23 @@ public abstract class SignatureValidatorTest {
             .forSignature(signature)
             .withAdditionalCertificates(certificates);
 
-        assertFalse(validator.validate(bytes));
+        assertThat(validator.validate(bytes)).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithBytesRequiresSignature(Scheme scheme) throws Exception {
+    public void validateWithBytesRequiresSignature(Scheme scheme) throws Exception {
         String data = "hello world";
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
 
         SignatureValidator validator = this.buildSignatureValidator(scheme);
 
-        assertThrows(IllegalStateException.class, () -> validator.validate(bytes));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> validator.validate(bytes));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithBytesToleratesNullArrays(Scheme scheme) throws Exception {
+    public void validateWithBytesToleratesNullArrays(Scheme scheme) throws Exception {
         String data = "hello world";
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
         byte[] signature = signData(scheme.signatureAlgorithm(), scheme.privateKey().get(), bytes);
@@ -267,12 +264,12 @@ public abstract class SignatureValidatorTest {
         SignatureValidator validator = this.buildSignatureValidator(scheme)
             .forSignature(signature);
 
-        assertFalse(validator.validate((byte[]) null));
+        assertThat(validator.validate((byte[]) null)).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFile(Scheme scheme) throws Exception {
+    public void validateWithFile(Scheme scheme) throws Exception {
         String data = "hello world";
         File file = generateTempFile(data);
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
@@ -281,12 +278,12 @@ public abstract class SignatureValidatorTest {
         SignatureValidator validator = this.buildSignatureValidator(scheme)
             .forSignature(signature);
 
-        assertTrue(validator.validate(file));
+        assertThat(validator.validate(file)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFileAndAdditionalCertificatesAsArray(Scheme scheme) throws Exception {
+    public void validateWithFileAndAdditionalCertificatesAsArray(Scheme scheme) throws Exception {
         Scheme altScheme = CryptoUtil.generateSchemeFromScheme(scheme);
 
         List<X509Certificate> certificates = new ArrayList<>();
@@ -308,12 +305,12 @@ public abstract class SignatureValidatorTest {
             .forSignature(signature)
             .withAdditionalCertificates(certsArray);
 
-        assertTrue(validator.validate(file));
+        assertThat(validator.validate(file)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFileAndAdditionalCertificatesAsCollection(Scheme scheme) throws Exception {
+    public void validateWithFileAndAdditionalCertificatesAsCollection(Scheme scheme) throws Exception {
         Scheme altScheme = CryptoUtil.generateSchemeFromScheme(scheme);
 
         List<X509Certificate> certificates = new ArrayList<>();
@@ -333,12 +330,12 @@ public abstract class SignatureValidatorTest {
             .forSignature(signature)
             .withAdditionalCertificates(certificates);
 
-        assertTrue(validator.validate(file));
+        assertThat(validator.validate(file)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFileFailsWithNoMatchingCertificates(Scheme scheme) throws Exception {
+    public void validateWithFileFailsWithNoMatchingCertificates(Scheme scheme) throws Exception {
         Scheme altScheme = CryptoUtil.generateSchemeFromScheme(scheme);
 
         List<X509Certificate> certificates = new ArrayList<>();
@@ -356,23 +353,23 @@ public abstract class SignatureValidatorTest {
             .forSignature(signature)
             .withAdditionalCertificates(certificates);
 
-        assertFalse(validator.validate(file));
+        assertThat(validator.validate(file)).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFileRequiresSignature(Scheme scheme) throws Exception {
+    public void validateWithFileRequiresSignature(Scheme scheme) throws Exception {
         String data = "hello world";
         File file = generateTempFile(data);
 
         SignatureValidator validator = this.buildSignatureValidator(scheme);
 
-        assertThrows(IllegalStateException.class, () -> validator.validate(file));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> validator.validate(file));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFileRejectsNullFileObjects(Scheme scheme) throws Exception {
+    public void validateWithFileRejectsNullFileObjects(Scheme scheme) throws Exception {
         String data = "hello world";
 
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
@@ -381,12 +378,12 @@ public abstract class SignatureValidatorTest {
         SignatureValidator validator = this.buildSignatureValidator(scheme)
             .forSignature(signature);
 
-        assertThrows(IllegalArgumentException.class, () -> validator.validate((File) null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> validator.validate((File) null));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testValidateWithFileThrowsExceptionOnFileMissing(Scheme scheme) throws Exception {
+    public void validateWithFileThrowsExceptionOnFileMissing(Scheme scheme) throws Exception {
         String data = "hello world";
 
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
@@ -395,6 +392,6 @@ public abstract class SignatureValidatorTest {
         SignatureValidator validator = this.buildSignatureValidator(scheme)
             .forSignature(signature);
 
-        assertThrows(IOException.class, () -> validator.validate(new File("this_file_shouldnt_exist.pls")));
+        assertThatExceptionOfType(IOException.class).isThrownBy(() -> validator.validate(new File("this_file_shouldnt_exist.pls")));
     }
 }

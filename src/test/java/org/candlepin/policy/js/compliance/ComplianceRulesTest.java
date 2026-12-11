@@ -14,12 +14,7 @@
  */
 package org.candlepin.policy.js.compliance;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -81,11 +76,10 @@ import java.util.Random;
 import java.util.Set;
 
 
-
 @Execution(ExecutionMode.CONCURRENT)
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ComplianceRulesTest {
+class ComplianceRulesTest {
     private Owner owner;
     private ComplianceRules compliance;
 
@@ -120,7 +114,7 @@ public class ComplianceRulesTest {
     private Map<String, String> activeGuestAttrs;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         translator = new StandardTranslator(consumerTypeCurator, environmentCurator, mockOwnerCurator);
 
         Locale locale = new Locale("en_US");
@@ -155,7 +149,7 @@ public class ComplianceRulesTest {
      * we deserialize.
      */
     @Test
-    public void additivePropertiesCanStillDeserialize() {
+    void additivePropertiesCanStillDeserialize() {
         JsRunner mockRunner = mock(JsRunner.class);
         compliance = new ComplianceRules(mockRunner, entCurator, new StatusReasonMessageGenerator(i18n),
             eventSink, consumerCurator, consumerTypeCurator, ObjectMapperFactory.getRulesObjectMapper(),
@@ -305,17 +299,17 @@ public class ComplianceRulesTest {
     }
 
     @Test
-    public void noEntitlements() {
+    void noEntitlements() {
         Consumer c = mockConsumerWithTwoProductsAndNoEntitlements();
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(2, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
     }
 
     @Test
-    public void entitledProducts() {
+    void entitledProducts() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"), PRODUCT_1));
@@ -323,33 +317,33 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(1, status.getNonCompliantProducts().size());
-        assertTrue(status.getNonCompliantProducts().contains(PRODUCT_2.getId()));
+        assertThat(status.getNonCompliantProducts()).hasSize(1);
+        assertThat(status.getNonCompliantProducts()).contains(PRODUCT_2.getId());
 
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
 
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
     }
 
     @Test
-    public void fullyEntitled() {
+    void fullyEntitled() {
         Consumer c = mockFullyEntitledConsumer();
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
 
         // Our one entitlement should cover both of these:
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
     }
 
     @Test
-    public void testArchitectureMismatch() {
+    void architectureMismatch() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("uname.machine", "x86_64");
         List<Entitlement> ents = new LinkedList<>();
@@ -363,16 +357,16 @@ public class ComplianceRulesTest {
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
         // Our one entitlement should not cover both of these:
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals("partial", status.getStatus());
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getStatus()).isEqualTo("partial");
     }
 
     @Test
-    public void testMultiArchitectureMatch() {
+    void multiArchitectureMatch() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("uname.machine", "x86_64");
         List<Entitlement> ents = new LinkedList<>();
@@ -386,12 +380,12 @@ public class ComplianceRulesTest {
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
         // Our one entitlement should not cover both of these:
-        assertEquals(2, status.getCompliantProducts().size());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals("valid", status.getStatus());
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getStatus()).isEqualTo("valid");
     }
 
     /*
@@ -399,7 +393,7 @@ public class ComplianceRulesTest {
      * product which does not cover sufficient sockets for the system.
      */
     @Test
-    public void regularEntButLackingSocketCoverage() {
+    void regularEntButLackingSocketCoverage() {
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
@@ -410,12 +404,12 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartialStacks()).hasSize(0);
 
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     /*
@@ -424,7 +418,7 @@ public class ComplianceRulesTest {
      * are not stacked together.
      */
     @Test
-    public void regularEntsOneLackingSocketCoverage() {
+    void regularEntsOneLackingSocketCoverage() {
         // Consumer with 8 sockets:
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
@@ -442,12 +436,12 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getPartialStacks()).hasSize(0);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     /*
@@ -456,7 +450,7 @@ public class ComplianceRulesTest {
      * are not stacked together.
      */
     @Test
-    public void regularEntsBothLackingSocketCoverage() {
+    void regularEntsBothLackingSocketCoverage() {
         // Consumer with 8 sockets:
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
@@ -474,12 +468,12 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartialStacks()).hasSize(0);
 
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     /*
@@ -488,7 +482,7 @@ public class ComplianceRulesTest {
      * a partial stack, but not a partially compliant product.
      */
     @Test
-    public void regularEntPlusPartialStack() {
+    void regularEntPlusPartialStack() {
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
@@ -499,17 +493,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(1, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getPartialStacks()).hasSize(1);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getPartialStacks().containsKey(STACK_ID_1));
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getPartialStacks()).containsKey(STACK_ID_1);
     }
 
     @Test
-    public void regularEntPlusArchMismatchStack() {
+    void regularEntPlusArchMismatchStack() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("uname.machine", "x86_64");
         List<Entitlement> ents = new LinkedList<>();
@@ -532,17 +526,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(1, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getPartialStacks()).hasSize(1);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals("partial", status.getStatus());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getStatus()).isEqualTo("partial");
     }
 
     @Test
-    public void testComplianceDoesNotEnforceSocketsWhenAttributeNotSet() {
+    void complianceDoesNotEnforceSocketsWhenAttributeNotSet() {
         // Consumer with 8 sockets:
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
@@ -554,16 +548,16 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getPartialStacks()).hasSize(0);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     @Test
-    public void testComplianceCountsZeroPoolSocketsAsNotSet() {
+    void complianceCountsZeroPoolSocketsAsNotSet() {
         // Consumer with 8 sockets:
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
@@ -576,16 +570,16 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getPartialStacks()).hasSize(0);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     @Test
-    public void testComplianceCountsUndefinedPoolSocketsAsInfinite() {
+    void complianceCountsUndefinedPoolSocketsAsInfinite() {
         // Consumer with 8 sockets:
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
@@ -598,17 +592,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getPartialStacks()).hasSize(0);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     // Test a fully stacked scenario:
     @Test
-    public void compliantStack() {
+    void compliantStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"),
@@ -623,19 +617,19 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     @Test
-    public void testArchMismatchStack() {
+    void archMismatchStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("uname.machine", "x86_64");
         List<Entitlement> ents = new LinkedList<>();
@@ -655,19 +649,19 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getPartiallyCompliantProducts().size());
-        assertEquals(4, status.getPartiallyCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getPartiallyCompliantProducts().get(PRODUCT_2.getId()).size());
-        assertEquals(1, status.getPartialStacks().size());
-        assertTrue(status.getPartialStacks().containsKey(STACK_ID_1));
-        assertEquals("partial", status.getStatus());
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
+        assertThat(status.getPartialStacks()).hasSize(1);
+        assertThat(status.getPartialStacks()).containsKey(STACK_ID_1);
+        assertThat(status.getStatus()).isEqualTo("partial");
     }
 
     // Test a partially stacked scenario:
     @Test
-    public void partiallyCompliantStack() {
+    void partiallyCompliantStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -682,20 +676,20 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(3, status.getPartiallyCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(3, status.getPartiallyCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_1.getId())).hasSize(3);
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_2.getId())).hasSize(3);
     }
 
     // Test having more stacked entitlements than we need:
     @Test
-    public void overCompliantStack() {
+    void overCompliantStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"),
@@ -718,19 +712,19 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(8, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(8, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(8);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(8);
     }
 
     @Test
-    public void notInstalledButPartiallyStacked() {
+    void notInstalledButPartiallyStacked() {
         // TODO: spoke to PM, this is considered invalid even though the product is
         // not technically installed. (yet)
         Consumer c = mockConsumer(); // nothing installed
@@ -743,17 +737,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getPartialStacks()).hasSize(1);
 
-        assertTrue(status.getPartialStacks().containsKey(STACK_ID_1));
-        assertEquals("partial", status.getStatus());
+        assertThat(status.getPartialStacks()).containsKey(STACK_ID_1);
+        assertThat(status.getStatus()).isEqualTo("partial");
     }
 
     @Test
-    public void partialStackProvidingDiffProducts() {
+    void partialStackProvidingDiffProducts() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2, PRODUCT_3);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -765,22 +759,22 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(0);
 
-        assertEquals(3, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(3);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(2, status.getPartiallyCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(1, status.getPartiallyCompliantProducts().get(PRODUCT_2.getId()).size());
-        assertEquals(1, status.getPartiallyCompliantProducts().get(PRODUCT_3.getId()).size());
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_1.getId())).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_2.getId())).hasSize(1);
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_3.getId())).hasSize(1);
 
-        assertEquals(1, status.getPartialStacks().size());
+        assertThat(status.getPartialStacks()).hasSize(1);
     }
 
     @Test
-    public void fullStackProvidingDiffProducts() {
+    void fullStackProvidingDiffProducts() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2, PRODUCT_3);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -794,24 +788,24 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(3, status.getCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(3);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals(2, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(2);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
-        assertEquals(3, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(3);
 
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(1, status.getCompliantProducts().get(PRODUCT_3.getId()).size());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getCompliantProducts().get(PRODUCT_3.getId())).hasSize(1);
 
-        assertEquals(0, status.getPartialStacks().size());
+        assertThat(status.getPartialStacks()).hasSize(0);
     }
 
     @Test
-    public void partialStackAndFullStack() {
+    void partialStackAndFullStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -833,33 +827,33 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
 
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(1, status.getPartialStacks().size());
+        assertThat(status.getPartialStacks()).hasSize(1);
     }
 
     @Test
-    public void compliantUntilDateIsNullWhenNoInstalledProductsAndNoEntitlements() {
+    void compliantUntilDateIsNullWhenNoInstalledProductsAndNoEntitlements() {
         Consumer consumer = mockConsumer();
         ComplianceStatus status = compliance.getStatus(consumer, new Date());
-        assertNull(status.getCompliantUntil());
+        assertThat(status.getCompliantUntil()).isNull();
     }
 
     @Test
-    public void compliantUntilDateIsOnDateWhenInstalledProductsButNoEntitlements() {
+    void compliantUntilDateIsOnDateWhenInstalledProductsButNoEntitlements() {
         Consumer consumer = mockConsumer(TestUtil.createProduct("Only One Installed Prod"));
         Date expectedOnDate = TestUtil.createDate(9999, 4, 12);
         ComplianceStatus status = compliance.getStatus(consumer, expectedOnDate);
-        assertNull(status.getCompliantUntil());
+        assertThat(status.getCompliantUntil()).isNull();
     }
 
     @Test
-    public void compliantUntilDateIsDateOfFirstEntitlementToExpireCausingNonCompliant() {
+    void compliantUntilDateIsDateOfFirstEntitlementToExpireCausingNonCompliant() {
         Consumer consumer = mockConsumer(PRODUCT_1, PRODUCT_2);
 
         Date start = TestUtil.createDate(2005, 6, 12);
@@ -890,11 +884,11 @@ public class ComplianceRulesTest {
         Date statusDate = TestUtil.createDate(2005, 6, 14);
         Date expectedDate = addSecond(ent3.getEndDate());
         ComplianceStatus status = compliance.getStatus(consumer, statusDate);
-        assertEquals(expectedDate, status.getCompliantUntil());
+        assertThat(status.getCompliantUntil()).isEqualTo(expectedDate);
     }
 
     @Test
-    public void compliantUntilDateUsesFutureEntitlements() {
+    void compliantUntilDateUsesFutureEntitlements() {
         Consumer consumer = mockConsumer(PRODUCT_1, PRODUCT_2);
 
         Date start = TestUtil.createDate(2005, 6, 12);
@@ -922,12 +916,12 @@ public class ComplianceRulesTest {
 
         Date expectedDate = addSecond(new Date(start.getTime() + interval * (iterations - 1) + interval));
         ComplianceStatus status = compliance.getStatus(consumer, start);
-        assertEquals("valid", status.getStatus());
-        assertEquals(expectedDate, status.getCompliantUntil());
+        assertThat(status.getStatus()).isEqualTo("valid");
+        assertThat(status.getCompliantUntil()).isEqualTo(expectedDate);
     }
 
     @Test
-    public void compliantUntilReturnsNullIfNoProductsInstalled() {
+    void compliantUntilReturnsNullIfNoProductsInstalled() {
         Consumer consumer = mockConsumer();
 
         Date start = TestUtil.createDate(2005, 6, 12);
@@ -954,8 +948,8 @@ public class ComplianceRulesTest {
 
         Date expectedDate = null;
         ComplianceStatus status = compliance.getStatus(consumer, start);
-        assertEquals("valid", status.getStatus());
-        assertEquals(expectedDate, status.getCompliantUntil());
+        assertThat(status.getStatus()).isEqualTo("valid");
+        assertThat(status.getCompliantUntil()).isEqualTo(expectedDate);
     }
 
     private Date addSecond(Date date) {
@@ -966,7 +960,7 @@ public class ComplianceRulesTest {
     }
 
     @Test
-    public void compliantUntilDateIsOnDateWhenPartialStack() {
+    void compliantUntilDateIsOnDateWhenPartialStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -979,15 +973,15 @@ public class ComplianceRulesTest {
 
         Date expectedOnDate = TestUtil.createDate(2011, 8, 30);
         ComplianceStatus status = compliance.getStatus(c, expectedOnDate);
-        assertEquals(1, status.getPartialStacks().size());
-        assertNull(status.getCompliantUntil());
+        assertThat(status.getPartialStacks()).hasSize(1);
+        assertThat(status.getCompliantUntil()).isNull();
     }
 
     // NOTE: This scenario should NEVER happen since listByConsumerAndDate should
     //       never return dates before the specified date. This test exists to
     //       test the guard clauses in the ComplianceRulesHelper in case it ever happened.
     @Test
-    public void expiredEntitlementIsIgnoredWhenCalculatingCompliantUntilDate() {
+    void expiredEntitlementIsIgnoredWhenCalculatingCompliantUntilDate() {
         Consumer consumer = mockConsumer(PRODUCT_1);
 
         Date start = TestUtil.createDate(2005, 6, 12);
@@ -1011,27 +1005,27 @@ public class ComplianceRulesTest {
 
         Date expectedDate = addSecond(ent.getEndDate());
         ComplianceStatus status = compliance.getStatus(consumer, start);
-        assertEquals(expectedDate, status.getCompliantUntil());
+        assertThat(status.getCompliantUntil()).isEqualTo(expectedDate);
     }
 
     @Test
-    public void statusGreenWhenConsumerHasNoInstalledProducts() {
+    void statusGreenWhenConsumerHasNoInstalledProducts() {
         Consumer c = mockConsumer();
         List<Entitlement> ents = new LinkedList<>();
         mockEntCurator(c, ents);
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void statusGreenWhenFullyEntitled() {
+    void statusGreenWhenFullyEntitled() {
         Consumer c = mockFullyEntitledConsumer();
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void statusYellowWhenNoNonCompliantAndHasPartiallyCoveredProducts() {
+    void statusYellowWhenNoNonCompliantAndHasPartiallyCoveredProducts() {
         Consumer c = mockConsumer(PRODUCT_1);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -1040,19 +1034,19 @@ public class ComplianceRulesTest {
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     @Test
-    public void statusRedWhenNonCompliantProductOnly() {
+    void statusRedWhenNonCompliantProductOnly() {
         Consumer c = mockConsumerWithTwoProductsAndNoEntitlements();
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(ComplianceStatus.RED, status.getStatus());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.RED);
     }
 
     @Test
-    public void statusRedWhenNonCompliantProductAndCompliantProduct() {
+    void statusRedWhenNonCompliantProductAndCompliantProduct() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockEntitlement(c, TestUtil.createProduct("Awesome Product"),
@@ -1060,13 +1054,13 @@ public class ComplianceRulesTest {
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(1, status.getNonCompliantProducts().size());
-        assertEquals(ComplianceStatus.RED, status.getStatus());
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getNonCompliantProducts()).hasSize(1);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.RED);
     }
 
     @Test
-    public void statusRedWhenNonCompliantProductAndPartialProduct() {
+    void statusRedWhenNonCompliantProductAndPartialProduct() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
 
@@ -1075,13 +1069,13 @@ public class ComplianceRulesTest {
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getNonCompliantProducts().size());
-        assertEquals(ComplianceStatus.RED, status.getStatus());
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getNonCompliantProducts()).hasSize(1);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.RED);
     }
 
     @Test
-    public void statusRedOneWhenNonCompliantProductAndCompliantAndPartial() {
+    void statusRedOneWhenNonCompliantProductAndCompliantAndPartial() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2, PRODUCT_3);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"),
@@ -1090,46 +1084,46 @@ public class ComplianceRulesTest {
         mockEntCurator(c, ents);
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertEquals(1, status.getNonCompliantProducts().size());
-        assertEquals(ComplianceStatus.RED, status.getStatus());
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getNonCompliantProducts()).hasSize(1);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.RED);
     }
 
     @Test
-    public void stackIsCompliant() {
+    void stackIsCompliant() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.cpu_socket(s)", "2");
 
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"), PRODUCT_1));
-        assertTrue(compliance.isStackCompliant(c, STACK_ID_1, ents));
+        assertThat(compliance.isStackCompliant(c, STACK_ID_1, ents)).isTrue();
     }
 
     @Test
-    public void stackIsNotCompliant() {
+    void stackIsNotCompliant() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.cpu_socket(s)", "4");
 
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockStackedEntitlement(c, STACK_ID_1, TestUtil.createProduct("Awesome Product"), PRODUCT_1));
         ents.add(mockEntitlement(c, TestUtil.createProduct("Another Product"), PRODUCT_3));
-        assertFalse(compliance.isStackCompliant(c, STACK_ID_1, ents));
+        assertThat(compliance.isStackCompliant(c, STACK_ID_1, ents)).isFalse();
     }
 
     @Test
-    public void entIsCompliantIfSocketsNotSetOnEntPool() {
+    void entIsCompliantIfSocketsNotSetOnEntPool() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.cpu_socket(s)", "2");
 
         Entitlement ent = mockEntitlement(c, PRODUCT_1);
         when(entCurator.listByConsumerAndDate(eq(c), any(Date.class))).thenReturn(List.of(ent));
 
-        assertTrue(compliance.isEntitlementCompliant(c, ent, new Date()));
+        assertThat(compliance.isEntitlementCompliant(c, ent, new Date())).isTrue();
     }
 
     @Test
-    public void entIsCompliantWhenSocketsAreCovered() {
+    void entIsCompliantWhenSocketsAreCovered() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.cpu_socket(s)", "4");
 
@@ -1138,11 +1132,11 @@ public class ComplianceRulesTest {
 
         when(entCurator.listByConsumerAndDate(eq(c), any(Date.class))).thenReturn(List.of(ent));
 
-        assertTrue(compliance.isEntitlementCompliant(c, ent, new Date()));
+        assertThat(compliance.isEntitlementCompliant(c, ent, new Date())).isTrue();
     }
 
     @Test
-    public void entIsNotCompliantWhenSocketsAreNotCovered() {
+    void entIsNotCompliantWhenSocketsAreNotCovered() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.cpu_socket(s)", "8");
 
@@ -1151,11 +1145,11 @@ public class ComplianceRulesTest {
 
         when(entCurator.listByConsumerAndDate(eq(c), any(Date.class))).thenReturn(List.of(ent));
 
-        assertFalse(compliance.isEntitlementCompliant(c, ent, new Date()));
+        assertThat(compliance.isEntitlementCompliant(c, ent, new Date())).isFalse();
     }
 
     @Test
-    public void entPartialStackNoProductsInstalled() {
+    void entPartialStackNoProductsInstalled() {
         Consumer c = mockConsumer();
         c.setFact("uname.machine", "x86_64");
         List<Entitlement> ents = new LinkedList<>();
@@ -1171,18 +1165,18 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(1, status.getPartialStacks().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartialStacks()).hasSize(1);
 
-        assertTrue(status.getPartialStacks().containsKey(STACK_ID_1));
-        assertEquals("partial", status.getStatus());
+        assertThat(status.getPartialStacks()).containsKey(STACK_ID_1);
+        assertThat(status.getStatus()).isEqualTo("partial");
     }
 
     // Cores with not-stackable entitlement tests
     @Test
-    public void productCoveredWhenSingleEntitlementCoversCores() {
+    void productCoveredWhenSingleEntitlementCoversCores() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.core(s)_per_socket", "4");
 
@@ -1191,15 +1185,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, List.of(ent));
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void productPartiallyCoveredWhenSingleEntitlementDoesNotCoverAllCores() {
+    void productPartiallyCoveredWhenSingleEntitlementDoesNotCoverAllCores() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.core(s)_per_socket", "8");
 
@@ -1208,16 +1202,16 @@ public class ComplianceRulesTest {
         mockEntCurator(c, List.of(ent));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     // Cores stacking tests
     @Test
-    public void productCoveredWhenStackedEntsCoverCores() {
+    void productCoveredWhenStackedEntsCoverCores() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.core(s)_per_socket", "8");
 
@@ -1230,15 +1224,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void productPartiallyCoveredWhenStackingEntsDoesNotCoverCores() {
+    void productPartiallyCoveredWhenStackingEntsDoesNotCoverCores() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.core(s)_per_socket", "8");
 
@@ -1253,16 +1247,16 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     // Multi-attribute stacking tests.
     @Test
-    public void productCoveredWhenStackedEntitlementCoversBothSocketsAndCores() {
+    void productCoveredWhenStackedEntitlementCoversBothSocketsAndCores() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.cpu_socket(s)", "4");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -1274,15 +1268,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, List.of(ent1));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void productCoveredWhenTwoStackedEntsCoversBothSocketsAndCores() {
+    void productCoveredWhenTwoStackedEntsCoversBothSocketsAndCores() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.cpu_socket(s)", "4");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -1298,15 +1292,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void productCoveredWhenTwoStackedEntsCoverBothSocketsAndCoresSeperately() {
+    void productCoveredWhenTwoStackedEntsCoverBothSocketsAndCoresSeperately() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.cpu_socket(s)", "4");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -1320,15 +1314,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
     }
 
     @Test
-    public void productPartiallyCoveredWhenTwoStackedEntsCoverOnlyCores() {
+    void productPartiallyCoveredWhenTwoStackedEntsCoverOnlyCores() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.cpu_socket(s)", "4");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -1342,15 +1336,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     @Test
-    public void productPartiallyCoveredWhenStackedEntsCoverSocketsOnly() {
+    void productPartiallyCoveredWhenStackedEntsCoverSocketsOnly() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("cpu.cpu_socket(s)", "4");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -1364,16 +1358,16 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     // RAM stacking tests
     @Test
-    public void productCoveredWhenStackedEntsCoverRam() {
+    void productCoveredWhenStackedEntsCoverRam() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("memory.memtotal", "8000000"); // 8GB RAM
 
@@ -1386,15 +1380,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_3.getId()));
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_3.getId());
     }
 
     @Test
-    public void productPartiallyCoveredWhenStackingEntsDoesNotCoverRam() {
+    void productPartiallyCoveredWhenStackingEntsDoesNotCoverRam() {
         Consumer c = mockConsumer(PRODUCT_3);
         c.setFact("memory.memtotal", "8000000"); // 8GB
 
@@ -1409,15 +1403,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, Arrays.asList(ent1, ent2));
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_3.getId()));
-        assertEquals(0, status.getCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_3.getId());
+        assertThat(status.getCompliantProducts()).hasSize(0);
     }
 
     @Test
-    public void instanceBasedPhysicalGreen() {
+    void instanceBasedPhysicalGreen() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
@@ -1427,17 +1421,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
     }
 
     @Test
-    public void singleSocketInstanceBasedPhysicalGreen() {
+    void singleSocketInstanceBasedPhysicalGreen() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("cpu.cpu_socket(s)", "1");
         List<Entitlement> ents = new LinkedList<>();
@@ -1449,17 +1443,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
     }
 
     @Test
-    public void instanceBasedPhysicalStackedGreen() {
+    void instanceBasedPhysicalStackedGreen() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
@@ -1472,17 +1466,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
     }
 
     @Test
-    public void instanceBasedPhysicalYellow() {
+    void instanceBasedPhysicalYellow() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         List<Entitlement> ents = new LinkedList<>();
         ents.add(mockInstanceEntitlement(c, STACK_ID_1, "2", TestUtil.createProduct("Awesome Product"),
@@ -1492,23 +1486,23 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertEquals(2, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_2.getId());
 
         // Should be covered for 6 of 8 sockets, not 7 because the quantity is
         // adjusted for sockets to a multiple of the instance multiplier
-        assertEquals(1, status.getReasons().size());
+        assertThat(status.getReasons()).hasSize(1);
         ComplianceReason reason = status.getReasons().iterator().next();
-        assertEquals("SOCKETS", reason.getKey());
-        assertEquals("6", reason.getAttributes().get("covered"));
+        assertThat(reason.getKey()).isEqualTo("SOCKETS");
+        assertThat(reason.getAttributes()).containsEntry("covered", "6");
     }
 
     @Test
-    public void instanceBasedVirtualGreen() {
+    void instanceBasedVirtualGreen() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("virt.is_guest", "true");
         List<Entitlement> ents = new LinkedList<>();
@@ -1519,17 +1513,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
     }
 
     @Test
-    public void hostRestrictedVirtualGreen() {
+    void hostRestrictedVirtualGreen() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("virt.is_guest", "true");
         c.setFact("cpu.core(s)_per_socket", "20");
@@ -1541,13 +1535,13 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
     }
 
     /*
@@ -1555,7 +1549,7 @@ public class ComplianceRulesTest {
      * even if they aren't stackable
      */
     @Test
-    public void hostNonStackedRestrictedVirtualGreen() {
+    void hostNonStackedRestrictedVirtualGreen() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("virt.is_guest", "true");
         c.setFact("cpu.core(s)_per_socket", "20");
@@ -1570,17 +1564,17 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.GREEN, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.GREEN);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
     }
 
     @Test
-    public void virtLimitSingleEntitlementCovered() {
+    void virtLimitSingleEntitlementCovered() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.core(s)_per_socket", "4");
         for (int i = 0; i < 5; i++) {
@@ -1594,14 +1588,14 @@ public class ComplianceRulesTest {
         mockEntCurator(c, List.of(ent));
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
     }
 
     @Test
-    public void virtLimitSingleEntitlementPartial() {
+    void virtLimitSingleEntitlementPartial() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("cpu.core(s)_per_socket", "4");
         for (int i = 0; i < 5; i++) {
@@ -1615,15 +1609,15 @@ public class ComplianceRulesTest {
         mockEntCurator(c, List.of(ent));
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     @Test
-    public void partiallyCompliantVirtLimitStack() {
+    void partiallyCompliantVirtLimitStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1645,19 +1639,19 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getPartiallyCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getPartiallyCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getPartiallyCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     @Test
-    public void fullyCompliantVirtLimitStackWithInactiveGuests() {
+    void fullyCompliantVirtLimitStackWithInactiveGuests() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c));
@@ -1679,19 +1673,19 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
 
-        assertEquals(2, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     @Test
-    public void fullyCompliantVirtLimitStack() {
+    void fullyCompliantVirtLimitStack() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1713,18 +1707,18 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     @Test
-    public void fullyCompliantVirtLimitStackVaryingLimits() {
+    void fullyCompliantVirtLimitStackVaryingLimits() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1747,18 +1741,18 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     @Test
-    public void fullyCompliantVirtLimitStackWithUnlimited() {
+    void fullyCompliantVirtLimitStackWithUnlimited() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1781,18 +1775,18 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     @Test
-    public void fullyCompliantVirtLimitStackAllUnlimited() {
+    void fullyCompliantVirtLimitStackAllUnlimited() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1814,14 +1808,14 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(4, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(4);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(4);
     }
 
     /*
@@ -1830,7 +1824,7 @@ public class ComplianceRulesTest {
      * the unrelated subscriptions virt limit, making it unlimited as well.
      */
     @Test
-    public void fullyCompliantOverriddenVirtLimit() {
+    void fullyCompliantOverriddenVirtLimit() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1850,8 +1844,8 @@ public class ComplianceRulesTest {
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
         // Should be partial
-        assertEquals("partial", status.getStatus());
-        assertEquals(2, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo("partial");
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(2);
 
         Entitlement mockHypervisorEntitlement = mockEntitlement(
             c,
@@ -1866,18 +1860,18 @@ public class ComplianceRulesTest {
         // the base guest_limit of 4 should be overridden
         status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getCompliantProducts()).hasSize(2);
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_2.getId());
 
-        assertEquals(2, status.getCompliantProducts().get(PRODUCT_1.getId()).size());
-        assertEquals(2, status.getCompliantProducts().get(PRODUCT_2.getId()).size());
+        assertThat(status.getCompliantProducts().get(PRODUCT_1.getId())).hasSize(2);
+        assertThat(status.getCompliantProducts().get(PRODUCT_2.getId())).hasSize(2);
     }
 
     @Test
-    public void isEntFullyCompliantOverriddenVirtLimit() {
+    void isEntFullyCompliantOverriddenVirtLimit() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1901,11 +1895,11 @@ public class ComplianceRulesTest {
         mockEntCurator(c, ents);
         // Now that we've added the hypervisor,
         // the base guest_limit of 4 should be overridden
-        assertTrue(compliance.isEntitlementCompliant(c, mockServerEntitlement, new Date()));
+        assertThat(compliance.isEntitlementCompliant(c, mockServerEntitlement, new Date())).isTrue();
     }
 
     @Test
-    public void isEntPartiallyCompliantNonOverriddenVirtLimit() {
+    void isEntPartiallyCompliantNonOverriddenVirtLimit() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1923,11 +1917,11 @@ public class ComplianceRulesTest {
         mockEntCurator(c, ents);
 
         // The guest limit has not been modified, should not be compliant.
-        assertFalse(compliance.isEntitlementCompliant(c, mockServerEntitlement, new Date()));
+        assertThat(compliance.isEntitlementCompliant(c, mockServerEntitlement, new Date())).isFalse();
     }
 
     @Test
-    public void isStackFullyCompliantOverriddenVirtLimit() {
+    void isStackFullyCompliantOverriddenVirtLimit() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         for (int i = 0; i < 5; i++) {
             c.addGuestId(new GuestId("" + i, c, activeGuestAttrs));
@@ -1952,11 +1946,11 @@ public class ComplianceRulesTest {
 
         // Now that we've added the hypervisor,
         // the base guest_limit of 4 should be overridden
-        assertTrue(compliance.isStackCompliant(c, "mockServerStack", ents));
+        assertThat(compliance.isStackCompliant(c, "mockServerStack", ents)).isTrue();
     }
 
     @Test
-    public void virtualSingleEntOnlyUsesVcpuAndRam() {
+    void virtualSingleEntOnlyUsesVcpuAndRam() {
         Consumer c = mockConsumer(PRODUCT_1);
         c.setFact("virt.is_guest", "true");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -1976,24 +1970,25 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(1, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
 
         // We should be partial because of ram and vcpus, nothing else
-        assertEquals(2, status.getReasons().size());
+        assertThat(status.getReasons()).hasSize(2);
         List<String> reasonKeys = new LinkedList<>();
         for (ComplianceReason r : status.getReasons()) {
             reasonKeys.add(r.getKey());
         }
-        assertTrue(reasonKeys.contains("RAM"));
-        assertTrue(reasonKeys.contains("VCPU"));
+        assertThat(reasonKeys)
+                .contains("RAM")
+                .contains("VCPU");
     }
 
     @Test
-    public void virtualStackedOnlyUsesVcpuAndRam() {
+    void virtualStackedOnlyUsesVcpuAndRam() {
         Consumer c = mockConsumer(PRODUCT_1, PRODUCT_2);
         c.setFact("virt.is_guest", "true");
         c.setFact("cpu.core(s)_per_socket", "8");
@@ -2013,28 +2008,29 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(2, status.getPartiallyCompliantProducts().size());
-        assertEquals(0, status.getCompliantProducts().size());
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertTrue(status.getPartiallyCompliantProducts().containsKey(PRODUCT_2.getId()));
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(2);
+        assertThat(status.getCompliantProducts()).hasSize(0);
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getPartiallyCompliantProducts()).containsKey(PRODUCT_2.getId());
 
         // We should be partial because of ram and vcpus, nothing else
-        assertEquals(2, status.getReasons().size());
+        assertThat(status.getReasons()).hasSize(2);
         List<String> reasonKeys = new LinkedList<>();
         for (ComplianceReason r : status.getReasons()) {
             reasonKeys.add(r.getKey());
         }
-        assertTrue(reasonKeys.contains("RAM"));
-        assertTrue(reasonKeys.contains("VCPU"));
+        assertThat(reasonKeys)
+                .contains("RAM")
+                .contains("VCPU");
     }
 
     @Test
-    public void ensureConsumerEntitlementStatusIsUpdatedWhenChanged() {
+    void ensureConsumerEntitlementStatusIsUpdatedWhenChanged() {
         Consumer c = mockFullyEntitledConsumer();
         ComplianceStatus originalStatus = compliance.getStatus(c);
-        assertEquals("valid", originalStatus.getStatus());
+        assertThat(originalStatus.getStatus()).isEqualTo("valid");
 
         verify(consumerCurator).update(eq(c), eq(false));
         String pid = "testinstalledprod";
@@ -2042,19 +2038,19 @@ public class ComplianceRulesTest {
             .setProductId(pid)
             .setProductName(pid));
         ComplianceStatus updated = compliance.getStatus(c);
-        assertNotEquals(originalStatus.getStatus(), updated.getStatus());
-        assertEquals(c.getEntitlementStatus(), updated.getStatus());
+        assertThat(updated.getStatus()).isNotEqualTo(originalStatus.getStatus());
+        assertThat(updated.getStatus()).isEqualTo(c.getEntitlementStatus());
     }
 
     @Test
-    public void ensureConsumerComplianceStatusHashIsUpdatedWhenComplianceChanges() {
+    void ensureConsumerComplianceStatusHashIsUpdatedWhenComplianceChanges() {
         Consumer c = mockFullyEntitledConsumer();
         ComplianceStatus originalStatus = compliance.getStatus(c);
-        assertEquals("valid", originalStatus.getStatus());
+        assertThat(originalStatus.getStatus()).isEqualTo("valid");
 
         String initialHash = c.getComplianceStatusHash();
-        assertNotNull(initialHash);
-        assertFalse(initialHash.isEmpty());
+        assertThat(initialHash)
+                .isNotEmpty();
 
         verify(consumerCurator).update(eq(c), eq(false));
         String pid = "testinstalledprod";
@@ -2062,16 +2058,16 @@ public class ComplianceRulesTest {
             .setProductId(pid)
             .setProductName(pid));
         ComplianceStatus updated = compliance.getStatus(c);
-        assertNotEquals(originalStatus.getStatus(), updated.getStatus());
+        assertThat(updated.getStatus()).isNotEqualTo(originalStatus.getStatus());
 
         String updatedHash = c.getComplianceStatusHash();
-        assertNotNull(updatedHash);
-        assertFalse(updatedHash.isEmpty());
-        assertNotEquals(initialHash, updatedHash);
+        assertThat(updatedHash)
+                .isNotEmpty()
+                .isNotEqualTo(initialHash);
     }
 
     @Test
-    public void unmappedGuestEntitlementYellow() {
+    void unmappedGuestEntitlementYellow() {
         Consumer c = mockConsumer(PRODUCT_1);
 
         Entitlement ent = mockEntitlement(c, PRODUCT_1);
@@ -2082,12 +2078,12 @@ public class ComplianceRulesTest {
         mockEntCurator(c, List.of(ent));
         ComplianceStatus status = compliance.getStatus(c, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(PRODUCT_1.getId()));
-        assertEquals(1, status.getReasons().size());
-        assertEquals(ComplianceStatus.YELLOW, status.getStatus());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(PRODUCT_1.getId());
+        assertThat(status.getReasons()).hasSize(1);
+        assertThat(status.getStatus()).isEqualTo(ComplianceStatus.YELLOW);
     }
 
     private void mockEntCurator(Consumer c, List<Entitlement> ents) {
@@ -2103,7 +2099,7 @@ public class ComplianceRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testRoleMismatchShouldNotAffectEntitlementComplianceStatus() {
+    void roleMismatchShouldNotAffectEntitlementComplianceStatus() {
         Product engineeringProduct = new Product();
         engineeringProduct.setId("compliant-69");
 
@@ -2119,11 +2115,11 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(myconsumer, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(status.getStatus(), "valid");
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(engineeringProduct.getId()));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo("valid");
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(engineeringProduct.getId());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
     }
 
     /*
@@ -2132,7 +2128,7 @@ public class ComplianceRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testAddonMismatchShouldNotAffectEntitlementComplianceStatus() {
+    void addonMismatchShouldNotAffectEntitlementComplianceStatus() {
         Product engineeringProduct = new Product();
         engineeringProduct.setId("compliant-69");
 
@@ -2150,10 +2146,10 @@ public class ComplianceRulesTest {
 
         ComplianceStatus status = compliance.getStatus(myconsumer, TestUtil.createDate(2011, 8, 30));
 
-        assertEquals(status.getStatus(), "valid");
-        assertEquals(1, status.getCompliantProducts().size());
-        assertTrue(status.getCompliantProducts().containsKey(engineeringProduct.getId()));
-        assertEquals(0, status.getNonCompliantProducts().size());
-        assertEquals(0, status.getPartiallyCompliantProducts().size());
+        assertThat(status.getStatus()).isEqualTo("valid");
+        assertThat(status.getCompliantProducts()).hasSize(1);
+        assertThat(status.getCompliantProducts()).containsKey(engineeringProduct.getId());
+        assertThat(status.getNonCompliantProducts()).isEmpty();
+        assertThat(status.getPartiallyCompliantProducts()).hasSize(0);
     }
 }

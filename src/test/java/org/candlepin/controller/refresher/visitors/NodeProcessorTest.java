@@ -14,14 +14,8 @@
  */
 package org.candlepin.controller.refresher.visitors;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.lessThan;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
@@ -59,13 +53,12 @@ import java.util.List;
 import java.util.Map;
 
 
-
 /**
  * Test suite for the ProductNodeVisitor class
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class NodeProcessorTest {
+class NodeProcessorTest {
 
     private NodeVisitor mockNodeVisitor(Class cls) {
         NodeVisitor visitor = mock(NodeVisitor.class);
@@ -145,54 +138,54 @@ public class NodeProcessorTest {
             tier3a, tier3b, tier3c);
 
         for (EntityNode node : nodes) {
-            assertTrue(mapper.addNode(node));
+            assertThat(mapper.addNode(node)).isTrue();
         }
 
         return List.of(tier1a, tier1b, tier1c, tier1d);
     }
 
     @Test
-    public void testSetNodeMapper() {
+    void setNodeMapper() {
         NodeProcessor processor = new NodeProcessor();
         NodeMapper mapper = new NodeMapper();
 
         NodeProcessor output = processor.setNodeMapper(mapper);
 
-        assertNotNull(output);
-        assertSame(processor, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(processor);
     }
 
     @Test
-    public void testSetNodeMapperDoesNotAcceptNull() {
+    void setNodeMapperDoesNotAcceptNull() {
         NodeProcessor processor = new NodeProcessor();
-        assertThrows(IllegalArgumentException.class, () -> processor.setNodeMapper(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> processor.setNodeMapper(null));
     }
 
     @Test
-    public void testAddNodeVisitor() {
+    void addNodeVisitor() {
         NodeProcessor processor = new NodeProcessor();
         NodeVisitor visitor = this.mockNodeVisitor(Product.class);
 
         NodeProcessor output = processor.addVisitor(visitor);
 
-        assertNotNull(output);
-        assertSame(processor, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isSameAs(processor);
     }
 
     @Test
-    public void testAddNodeVisitorDoesNotAcceptNull() {
+    void addNodeVisitorDoesNotAcceptNull() {
         NodeProcessor processor = new NodeProcessor();
-        assertThrows(IllegalArgumentException.class, () -> processor.addVisitor(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> processor.addVisitor(null));
     }
 
     @Test
-    public void testProcessNodesRequiresMapper() {
+    void processNodesRequiresMapper() {
         NodeProcessor processor = new NodeProcessor();
-        assertThrows(IllegalStateException.class, () -> processor.processNodes());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> processor.processNodes());
     }
 
     @Test
-    public void testProcessNodeRequiresVisitors() {
+    void processNodeRequiresVisitors() {
         Owner owner = TestUtil.createOwner();
 
         NodeProcessor processor = new NodeProcessor();
@@ -203,11 +196,11 @@ public class NodeProcessorTest {
 
         processor.setNodeMapper(mapper);
 
-        assertThrows(IllegalStateException.class, () -> processor.processNodes());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> processor.processNodes());
     }
 
     @Test
-    public void testProcessNodeInvokesCorrectVisitor() {
+    void processNodeInvokesCorrectVisitor() {
         Owner owner = TestUtil.createOwner();
 
         NodeProcessor processor = new NodeProcessor();
@@ -245,8 +238,8 @@ public class NodeProcessorTest {
         int lastIndex = processOrder.lastIndexOf(node);
 
         // Ensure the node was actually processed, and only handed to our visitor once.
-        assertNotEquals(-1, nodeIndex);
-        assertEquals(nodeIndex, lastIndex);
+        assertThat(nodeIndex).isNotEqualTo(-1);
+        assertThat(lastIndex).isEqualTo(nodeIndex);
 
         Iterator<EntityNode<?, ?>> children = node.getChildrenNodes()
             .iterator();
@@ -256,14 +249,14 @@ public class NodeProcessorTest {
             int childIndex = this.validateNodeProcessingOrder(processOrder, children.next());
 
             // Ensure the child was processed before the node
-            assertThat(childIndex, lessThan(nodeIndex));
+            assertThat(childIndex).isLessThan(nodeIndex);
         }
 
         return nodeIndex;
     }
 
     @Test
-    public void testProcessNodesProcessesNodesAsTrees() {
+    void processNodesProcessesNodesAsTrees() {
         // This test verifies the order of the node processing. We're expecting that it starts
         // at a root node, and then processes all of the children of that root before continuing
         // to the next root node
@@ -316,7 +309,7 @@ public class NodeProcessorTest {
     }
 
     @Test
-    public void testProcessNodesAppliesChangesAsTrees() {
+    void processNodesAppliesChangesAsTrees() {
         // This test verifies the order of change application. We're expecting that it starts
         // at a root node, and then processes all of the children of that root before continuing
         // to the next root node
@@ -368,7 +361,7 @@ public class NodeProcessorTest {
     }
 
     @Test
-    public void testProcessNodesReturnsAccurateRefreshResult() {
+    void processNodesReturnsAccurateRefreshResult() {
         Owner owner = TestUtil.createOwner();
 
         NodeProcessor processor = new NodeProcessor();
@@ -389,8 +382,8 @@ public class NodeProcessorTest {
                     Content.class, ContentInfo.class);
                 cnode.setNodeState(state);
 
-                assertTrue(mapper.addNode(pnode));
-                assertTrue(mapper.addNode(cnode));
+                assertThat(mapper.addNode(pnode)).isTrue();
+                assertThat(mapper.addNode(cnode)).isTrue();
             }
         }
 
@@ -399,7 +392,7 @@ public class NodeProcessorTest {
             .addVisitor(contentVisitor);
 
         RefreshResult result = processor.processNodes();
-        assertNotNull(result);
+        assertThat(result).isNotNull();
 
         for (Class cls : List.of(Product.class, Content.class)) {
             for (NodeState state : NodeState.values()) {
@@ -408,32 +401,32 @@ public class NodeProcessorTest {
                 switch (state) {
                     case CREATED:
                         entities = result.getEntities(cls, EntityState.CREATED);
-                        assertNotNull(entities);
-                        assertEquals(nodesPerState, entities.size());
+                        assertThat(entities).isNotNull();
+                        assertThat(entities).hasSize(nodesPerState);
                         break;
 
                     case UPDATED:
                     case CHILDREN_UPDATED:
                         entities = result.getEntities(cls, EntityState.UPDATED);
 
-                        assertNotNull(entities);
+                        assertThat(entities).isNotNull();
 
                         // This should contain entities with both UPDATED or CHILDREN_UPDATED, so
                         // our count is actually twice that of the nodes per state, and it will
                         // contain the union of both sets of entities.
-                        assertEquals(nodesPerState * 2, entities.size());
+                        assertThat(entities).hasSize(nodesPerState * 2);
                         break;
 
                     case UNCHANGED:
                         entities = result.getEntities(cls, EntityState.UNCHANGED);
-                        assertNotNull(entities);
-                        assertEquals(nodesPerState, entities.size());
+                        assertThat(entities).isNotNull();
+                        assertThat(entities).hasSize(nodesPerState);
                         break;
 
                     case DELETED:
                         entities = result.getEntities(cls, EntityState.DELETED);
-                        assertNotNull(entities);
-                        assertEquals(nodesPerState, entities.size());
+                        assertThat(entities).isNotNull();
+                        assertThat(entities).hasSize(nodesPerState);
                         break;
 
                     case SKIPPED:

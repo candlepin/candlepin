@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -83,7 +82,7 @@ import java.util.zip.ZipOutputStream;
 
 @SpecTest
 @OnlyInStandalone
-public class ImportSuccessSpecTest {
+class ImportSuccessSpecTest {
     private static final String RECORD_CLEANER_JOB_KEY = "ImportRecordCleanerJob";
 
     private static Stream<Arguments> capabilitiesSource() {
@@ -118,7 +117,7 @@ public class ImportSuccessSpecTest {
     private static ApiClient adminClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         assumeTrue(CandlepinMode::hasManifestGenTestExtension);
 
         adminClient = ApiClients.admin();
@@ -153,7 +152,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldCreatePools(CryptographicCapabilitiesDTO capabilities) throws Exception {
+    void shouldCreatePools(CryptographicCapabilitiesDTO capabilities) throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         ProductDTO derivedProvidedProduct = Products.random();
@@ -176,7 +175,6 @@ public class ImportSuccessSpecTest {
         // Verify the pool we created has the correct mappings
         List<PoolDTO> pools = adminClient.pools().listPoolsByOwner(owner.getId());
         assertThat(pools)
-            .isNotNull()
             .hasSize(1);
 
         assertThat(pools)
@@ -201,7 +199,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldNotRemoveCustomPoolsDuringImport(CryptographicCapabilitiesDTO capabilities)
+    void shouldNotRemoveCustomPoolsDuringImport(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -232,7 +230,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldIgnoreMultiplierForPoolQuantity(CryptographicCapabilitiesDTO capabilities)
+    void shouldIgnoreMultiplierForPoolQuantity(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         // This test is weird. We're verifying that the quantity of the pools we get in the manifest
@@ -270,7 +268,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldSetUpstreamConsumerAfterSuccessfulImport(CryptographicCapabilitiesDTO capabilities)
+    void shouldSetUpstreamConsumerAfterSuccessfulImport(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -296,7 +294,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldPopulateSubscriptionsWithCdnDetails(CryptographicCapabilitiesDTO capabilities)
+    void shouldPopulateSubscriptionsWithCdnDetails(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -318,7 +316,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldCreateSuccessRecordOfTheImport(CryptographicCapabilitiesDTO capabilities)
+    void shouldCreateSuccessRecordOfTheImport(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -332,7 +330,6 @@ public class ImportSuccessSpecTest {
 
         List<ImportRecordDTO> importRecords = adminClient.owners().getImports(owner.getKey());
         assertThat(importRecords)
-            .isNotNull()
             .isNotEmpty()
             .map(ImportRecordDTO::getStatus)
             .containsOnly("SUCCESS");
@@ -340,7 +337,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] algorithm={0}, CryptographicCapabilitiesDTO")
     @MethodSource("capabilityToAlgorithmSource")
-    public void shouldPopulateOriginInfoOfTheImportRecord(String algorithm,
+    void shouldPopulateOriginInfoOfTheImportRecord(String algorithm,
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -354,11 +351,10 @@ public class ImportSuccessSpecTest {
 
         OwnerDTO updatedOwner = adminClient.owners().getOwner(owner.getKey());
         UpstreamConsumerDTO upstreamConsumer = updatedOwner.getUpstreamConsumer();
-        assertNotNull(upstreamConsumer);
+        assertThat(upstreamConsumer).isNotNull();
 
         List<ImportRecordDTO> importRecords = adminClient.owners().getImports(owner.getKey());
         assertThat(importRecords)
-            .isNotNull()
             .isNotEmpty();
 
         String expectedApiUrl = SCHEME_API_URLS.get(algorithm);
@@ -382,7 +378,7 @@ public class ImportSuccessSpecTest {
     }
 
     @Test
-    public void shouldPurgeImportRecords() throws Exception {
+    void shouldPurgeImportRecords() throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         File manifest = new ExportGenerator()
@@ -401,7 +397,6 @@ public class ImportSuccessSpecTest {
 
         List<ImportRecordDTO> importRecords1 = adminClient.owners().getImports(owner.getKey());
         assertThat(importRecords1)
-            .isNotNull()
             .hasSize(importRecords);
 
         AsyncJobStatusDTO cleanerJob = adminClient.jobs().scheduleJob(RECORD_CLEANER_JOB_KEY);
@@ -411,13 +406,12 @@ public class ImportSuccessSpecTest {
 
         List<ImportRecordDTO> importRecords2 = adminClient.owners().getImports(owner.getKey());
         assertThat(importRecords2)
-            .isNotNull()
             .hasSize(recordsRetained);
     }
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldImportArchContentCorrectly(CryptographicCapabilitiesDTO capabilities) throws Exception {
+    void shouldImportArchContentCorrectly(CryptographicCapabilitiesDTO capabilities) throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         ContentDTO archContent = Contents.random()
@@ -446,7 +440,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldContainBrandingInfo(CryptographicCapabilitiesDTO capabilities) throws Exception {
+    void shouldContainBrandingInfo(CryptographicCapabilitiesDTO capabilities) throws Exception {
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
         ProductDTO engProduct = Products.randomEng();
@@ -476,7 +470,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldNotContainBrandingWhenNoBrandingProvided(CryptographicCapabilitiesDTO capabilities)
+    void shouldNotContainBrandingWhenNoBrandingProvided(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -497,7 +491,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldStoreTheSubscriptionUpstreamEntitlementCert(CryptographicCapabilitiesDTO capabilities)
+    void shouldStoreTheSubscriptionUpstreamEntitlementCert(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -531,7 +525,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] CryptographicCapabilitiesDTO")
     @MethodSource("capabilitiesSource")
-    public void shouldImportContentWithMetadataExpirationSetToOne(CryptographicCapabilitiesDTO capabilities)
+    void shouldImportContentWithMetadataExpirationSetToOne(CryptographicCapabilitiesDTO capabilities)
         throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -572,7 +566,6 @@ public class ImportSuccessSpecTest {
             .getContentsByOwner(owner.getKey(), cids, List.of(), null, null);
 
         assertThat(contents)
-            .isNotNull()
             .hasSize(4)
             .map(ContentDTO::getMetadataExpire)
             .containsOnly(1L);
@@ -580,7 +573,7 @@ public class ImportSuccessSpecTest {
 
     @ParameterizedTest(name = "[{index}] algorithm={0}, CryptographicCapabilitiesDTO")
     @MethodSource("capabilityToAlgorithmSource")
-    public void shouldPopulateUpstreamConsumerWithCdnUrlAndApiUrl(String algorithm,
+    void shouldPopulateUpstreamConsumerWithCdnUrlAndApiUrl(String algorithm,
         CryptographicCapabilitiesDTO capabilities) throws Exception {
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -613,7 +606,7 @@ public class ImportSuccessSpecTest {
     }
 
     @Test
-    public void shouldImportManifestWithoutCdnUrl() throws Exception {
+    void shouldImportManifestWithoutCdnUrl() throws Exception {
         // To remain backwards compatible we must be able to import older manifests that are missing a urlCdn value.
 
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
@@ -677,7 +670,7 @@ public class ImportSuccessSpecTest {
                         consumer = (ObjectNode) ApiClient.MAPPER.readTree(istream);
                     }
 
-                    assertNotNull(consumer.remove("urlCdn"), "consumer.json does not define a CDN URL");
+                    assertThat(consumer.remove("urlCdn")).as("consumer.json does not define a CDN URL").isNotNull();
                     zostream.write(ApiClient.MAPPER.writeValueAsBytes(consumer));
                 }
                 else if (!entry.isDirectory()) {

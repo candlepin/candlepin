@@ -14,7 +14,7 @@
  */
 package org.candlepin.controller.refresher.nodes;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Owner;
 import org.candlepin.model.Product;
@@ -28,13 +28,12 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 
-
 /**
  * Test suite for the ProductNode class
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ProductNodeTest extends AbstractNodeTest<Product, ProductInfo> {
+class ProductNodeTest extends AbstractNodeTest<Product, ProductInfo> {
 
     @Override
     protected EntityNode<Product, ProductInfo> buildEntityNode(Owner owner, String entityId) {
@@ -54,11 +53,11 @@ public class ProductNodeTest extends AbstractNodeTest<Product, ProductInfo> {
     }
 
     @Test
-    public void testGetEntityClass() {
+    void getEntityClass() {
         Owner owner = TestUtil.createOwner();
         ProductNode node = new ProductNode(owner, "test_id");
 
-        assertEquals(Product.class, node.getEntityClass());
+        assertThat(node.getEntityClass()).isEqualTo(Product.class);
     }
 
 }

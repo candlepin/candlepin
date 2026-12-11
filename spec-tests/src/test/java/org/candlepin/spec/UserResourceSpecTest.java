@@ -39,17 +39,17 @@ import java.util.List;
 import java.util.Optional;
 
 @SpecTest
-public class UserResourceSpecTest {
+class UserResourceSpecTest {
 
     @Test
-    public void shouldReturnNotFoundWhenDeletingAnUnknownUser() {
+    void shouldReturnNotFoundWhenDeletingAnUnknownUser() {
         ApiClient adminClient = ApiClients.admin();
 
         assertNotFound(() -> adminClient.users().deleteUser("unknown-user"));
     }
 
     @Test
-    public void shouldReturnConflictWhenCreatingAnExistingUser() {
+    void shouldReturnConflictWhenCreatingAnExistingUser() {
         ApiClient adminClient = ApiClients.admin();
         UserDTO user = adminClient.users().createUser(Users.random());
 
@@ -57,7 +57,7 @@ public class UserResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowUsersToUpdateTheirInfo() {
+    void shouldAllowUsersToUpdateTheirInfo() {
         ApiClient adminClient = ApiClients.admin();
         UserDTO user = adminClient.users().createUser(Users.random());
         String updatedUsername1 = StringUtil.random("username-");
@@ -83,7 +83,7 @@ public class UserResourceSpecTest {
     }
 
     @Test
-    public void shouldReturnANonEmptyListOfUsers() {
+    void shouldReturnANonEmptyListOfUsers() {
         ApiClient adminClient = ApiClients.admin();
         UserDTO user = adminClient.users().createUser(Users.random());
 
@@ -95,7 +95,7 @@ public class UserResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAUserToListTheirOwners() {
+    void shouldAllowAUserToListTheirOwners() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner);
@@ -109,7 +109,7 @@ public class UserResourceSpecTest {
     }
 
     @Test
-    public void shouldPreventAUserFromListingAnotherUsersOwners() {
+    void shouldPreventAUserFromListingAnotherUsersOwners() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner);
@@ -120,7 +120,7 @@ public class UserResourceSpecTest {
     }
 
     @Test
-    public void shouldBeAbleToGetUserRoles() {
+    void shouldBeAbleToGetUserRoles() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
 
@@ -169,7 +169,7 @@ public class UserResourceSpecTest {
     }
 
     @Test
-    public void shouldNotBeAbleToSeeRoleForAnotherUser() {
+    void shouldNotBeAbleToSeeRoleForAnotherUser() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner);

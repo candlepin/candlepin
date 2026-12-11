@@ -40,19 +40,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 
 @SpecTest
-public class ConsumerResourceContentAccessSpecTest {
+class ConsumerResourceContentAccessSpecTest {
 
     private ApiClient adminClient;
     private OwnerDTO owner;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
     }
 
     @Test
-    public void shouldGetConsumerContentAccess() {
+    void shouldGetConsumerContentAccess() {
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
         ContentAccessDTO contAccess = adminClient.consumers().getContentAccessForConsumer(consumer.getUuid());
         assertThat(contAccess)
@@ -62,7 +62,7 @@ public class ConsumerResourceContentAccessSpecTest {
     }
 
     @Test
-    public void shouldNotAllowToContentAccessCertificateBodyWhenNotScaMode() {
+    void shouldNotAllowToContentAccessCertificateBodyWhenNotScaMode() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -70,7 +70,7 @@ public class ConsumerResourceContentAccessSpecTest {
     }
 
     @ParameterizedTest
-    @CsvSource(value = {"entitlement:entitlement:entitlement:entitlement",
+    @CsvSource(value = { "entitlement:entitlement:entitlement:entitlement",
         "entitlement:entitlement:'':",
         "entitlement:entitlement::entitlement",
         "org_environment:org_environment:org_environment:org_environment",
@@ -83,9 +83,9 @@ public class ConsumerResourceContentAccessSpecTest {
         "entitlement,org_environment:org_environment:entitlement:entitlement",
         "entitlement,org_environment:org_environment:org_environment:org_environment",
         "entitlement,org_environment:org_environment:'':",
-        "entitlement,org_environment:org_environment::org_environment"},
+        "entitlement,org_environment:org_environment::org_environment" },
         delimiter = ':')
-    public void shouldTestScaConsumerCreationForManifest(String ownerModeList, String ownerMode,
+    void shouldTestScaConsumerCreationForManifest(String ownerModeList, String ownerMode,
         String consumerInputMode, String expectedConsumerMode) {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random()
             .contentAccessModeList(ownerModeList).contentAccessMode(ownerMode));
@@ -103,14 +103,14 @@ public class ConsumerResourceContentAccessSpecTest {
     }
 
     @ParameterizedTest
-    @CsvSource(value = {"entitlement:entitlement:org_environment",
+    @CsvSource(value = { "entitlement:entitlement:org_environment",
         "org_environment:org_environment:entitlement",
         "entitlement:entitlement:potato",
         "org_environment:org_environment:potato",
         "entitlement,org_environment:entitlement:potato",
-        "entitlement,org_environment:org_environment:potato"},
+        "entitlement,org_environment:org_environment:potato" },
         delimiter = ':')
-    public void shouldTestScaConsumerCreationForManifestInvalidModes(String ownerModeList, String ownerMode,
+    void shouldTestScaConsumerCreationForManifestInvalidModes(String ownerModeList, String ownerMode,
         String consumerInputMode) {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random()
             .contentAccessModeList(ownerModeList).contentAccessMode(ownerMode));
@@ -126,7 +126,7 @@ public class ConsumerResourceContentAccessSpecTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldTestScaConsumerCreationForSystem(String consumerInputMode) {
+    void shouldTestScaConsumerCreationForSystem(String consumerInputMode) {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner1);
         ApiClient userClient = ApiClients.basic(user);
@@ -141,8 +141,8 @@ public class ConsumerResourceContentAccessSpecTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"entitlement", "org_environment", "potato"})
-    public void shouldTestScaConsumerCreationForSystemInvalidModes(String consumerInputMode) {
+    @ValueSource(strings = { "entitlement", "org_environment", "potato" })
+    void shouldTestScaConsumerCreationForSystemInvalidModes(String consumerInputMode) {
         OwnerDTO owner1 = adminClient.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(adminClient, owner1);
         ApiClient userClient = ApiClients.basic(user);

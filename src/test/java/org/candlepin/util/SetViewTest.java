@@ -14,8 +14,7 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,42 +36,42 @@ public class SetViewTest extends CollectionViewTest {
     public void testEquals() {
         Set comp = new HashSet();
 
-        assertEquals(this.testobj, comp);
+        assertThat(comp).isEqualTo(this.testobj);
 
         for (int i = 0; i < 5; ++i) {
             this.source.add(String.valueOf(i));
-            assertNotEquals(this.testobj, comp);
+            assertThat(comp).isNotEqualTo(this.testobj);
 
             comp.add(String.valueOf(i));
-            assertEquals(this.testobj, comp);
+            assertThat(comp).isEqualTo(this.testobj);
         }
 
         this.source.clear();
-        assertNotEquals(this.testobj, comp);
+        assertThat(comp).isNotEqualTo(this.testobj);
 
         comp.clear();
-        assertEquals(this.testobj, comp);
+        assertThat(comp).isEqualTo(this.testobj);
     }
 
     @Test
     public void testHashCode() {
         Set comp = new HashSet();
 
-        assertEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj).hasSameHashCodeAs(comp);
 
         for (int i = 0; i < 5; ++i) {
             this.source.add(String.valueOf(i));
-            assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
             comp.add(String.valueOf(i));
-            assertEquals(comp.hashCode(), this.testobj.hashCode());
+            assertThat(this.testobj).hasSameHashCodeAs(comp);
         }
 
         this.source.clear();
-        assertNotEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj.hashCode()).isNotEqualTo(comp.hashCode());
 
         comp.clear();
-        assertEquals(comp.hashCode(), this.testobj.hashCode());
+        assertThat(this.testobj).hasSameHashCodeAs(comp);
     }
 
 }

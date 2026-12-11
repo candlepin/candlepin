@@ -15,10 +15,7 @@
 package org.candlepin.async.tasks;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -58,7 +55,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.stream.Stream;
 
-public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
+class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
 
     private InactiveConsumerCleanerJob inactiveConsumerCleanerJob;
     private ConsumerType consumerType;
@@ -86,7 +83,7 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testExecutionWithInactiveCheckedInTime() throws JobExecutionException {
+    void executionWithInactiveCheckedInTime() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString(), TestUtil.randomString());
 
         Consumer inactiveConsumer = this.createConsumer(owner,
@@ -104,7 +101,6 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
             List.of(inactiveConsumer.getId(), activeConsumer.getId()));
 
         assertThat(activeConsumers)
-            .isNotNull()
             .containsExactly(activeConsumer);
 
         List<DeletedConsumer> dcRecords = this.deletedConsumerCurator
@@ -127,7 +123,7 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testExecutionShouldSetAnonymousOwnerFieldOnEvent() throws Exception {
+    void executionShouldSetAnonymousOwnerFieldOnEvent() throws Exception {
         int inactiveLastCheckin = InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS + 10;
 
         Owner anonymousOwner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
@@ -172,7 +168,7 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testExecutionWithInactiveConsumersInSingleOrg() throws Exception {
+    void executionWithInactiveConsumersInSingleOrg() throws Exception {
         Owner owner = this.createOwner(TestUtil.randomString(), TestUtil.randomString());
         int activeLastCheckin = InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS - 10;
         int inactiveLastCheckin = InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS + 10;
@@ -207,19 +203,19 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
         // Verify the active consumers were not removed
         for (Consumer consumer : activeConsumers) {
             DeletedConsumer deleted = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
-            assertNull(deleted);
+            assertThat(deleted).isNull();
         }
 
         // Verify an event was dispatched that contains all of the UUIDs of the inactive consumers
         Queue<Event> dispatchedEvents = this.eventSink.getDispatchedEvents();
-        assertEquals(1, dispatchedEvents.size());
+        assertThat(dispatchedEvents).hasSize(1);
 
         Event event = dispatchedEvents.poll();
         this.validateBulkDeletionEvent(event, owner, inactiveConsumers);
     }
 
     @Test
-    public void testExecutionWithInactiveConsumersInMultipleOrgs() throws Exception {
+    void executionWithInactiveConsumersInMultipleOrgs() throws Exception {
         int activeLastCheckin = InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS - 10;
         int inactiveLastCheckin = InactiveConsumerCleanerJob.DEFAULT_LAST_CHECKED_IN_RETENTION_IN_DAYS + 10;
 
@@ -274,9 +270,9 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
             for (Consumer consumer : inactiveConsumers) {
                 DeletedConsumer deleted = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
 
-                assertNotNull(deleted);
-                assertEquals(consumer.getUuid(), deleted.getConsumerUuid());
-                assertEquals(consumer.getName(), deleted.getConsumerName());
+                assertThat(deleted).isNotNull();
+                assertThat(deleted.getConsumerUuid()).isEqualTo(consumer.getUuid());
+                assertThat(deleted.getConsumerName()).isEqualTo(consumer.getName());
             }
         }
 
@@ -285,28 +281,28 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
             for (Consumer consumer : activeConsumers) {
                 DeletedConsumer deleted = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
 
-                assertNull(deleted);
+                assertThat(deleted).isNull();
             }
         }
 
         // Verify an event was dispatched that contains all of the UUIDs of the inactive consumers
         Queue<Event> dispatchedEvents = this.eventSink.getDispatchedEvents();
-        assertEquals(inactiveConsumersMap.size(), dispatchedEvents.size());
+        assertThat(dispatchedEvents).hasSize(inactiveConsumersMap.size());
 
         for (Event event = dispatchedEvents.poll(); event != null; event = dispatchedEvents.poll()) {
             String ownerKey = event.getOwnerKey();
             Owner owner = ownerMap.get(ownerKey);
             List<Consumer> inactiveConsumers = inactiveConsumersMap.get(owner);
 
-            assertNotNull(owner);
-            assertNotNull(inactiveConsumers);
+            assertThat(owner).isNotNull();
+            assertThat(inactiveConsumers).isNotNull();
 
             this.validateBulkDeletionEvent(event, owner, inactiveConsumers);
         }
     }
 
     @Test
-    public void testExecutionWithInactiveAnonymousCloudConsumersBasedOnUpdatedDate() throws Exception {
+    void executionWithInactiveAnonymousCloudConsumersBasedOnUpdatedDate() throws Exception {
         int activeUpdatedDate = InactiveConsumerCleanerJob.DEFAULT_ANON_CLOUD_CONSUMER_RETENTION - 1;
         int inactiveUpdatedDate = InactiveConsumerCleanerJob.DEFAULT_ANON_CLOUD_CONSUMER_RETENTION + 1;
 
@@ -331,12 +327,12 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
 
         // Verify that the inactive anonymous cloud consumers were deleted
         for (AnonymousCloudConsumer consumer : inactiveConsumers) {
-            assertNull(this.anonymousCloudConsumerCurator.get(consumer.getId()));
+            assertThat(this.anonymousCloudConsumerCurator.get(consumer.getId())).isNull();
         }
     }
 
     @Test
-    public void testExecutionWithInactiveAnonymousCloudConsumersBasedOnCACert() throws Exception {
+    void executionWithInactiveAnonymousCloudConsumersBasedOnCACert() throws Exception {
         int inactiveUpdatedDate = InactiveConsumerCleanerJob.DEFAULT_ANON_CLOUD_CONSUMER_RETENTION + 1;
 
         List<AnonymousCloudConsumer> activeConsumers = new ArrayList<>();
@@ -372,12 +368,12 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
 
         // Verify that the inactive anonymous cloud consumers were deleted
         for (AnonymousCloudConsumer consumer : inactiveConsumers) {
-            assertNull(this.anonymousCloudConsumerCurator.get(consumer.getId()));
+            assertThat(this.anonymousCloudConsumerCurator.get(consumer.getId())).isNull();
         }
     }
 
     @Test
-    public void shouldDeleteInactiveAnonymousCloudConsumersInBatches() throws Exception {
+    void shouldDeleteInactiveAnonymousCloudConsumersInBatches() throws Exception {
         AnonymousCloudConsumerCurator anonConsumerSpy = Mockito.spy(this.anonymousCloudConsumerCurator);
         this.inactiveConsumerCleanerJob = new InactiveConsumerCleanerJob(this.config,
             this.consumerCurator,
@@ -403,7 +399,7 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
 
         // Verify that the inactive anonymous cloud consumers were deleted
         for (AnonymousCloudConsumer consumer : inactiveConsumers) {
-            assertNull(this.anonymousCloudConsumerCurator.get(consumer.getId()));
+            assertThat(this.anonymousCloudConsumerCurator.get(consumer.getId())).isNull();
         }
 
         verify(anonConsumerSpy, times(expectedBatches)).deleteAnonymousCloudConsumers(any(List.class));
@@ -411,34 +407,34 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "0", "-50" })
-    public void testExecutionWithInvalidCheckedInRetentionConfig(int rententionDays)
-        throws JobExecutionException {
+    void executionWithInvalidCheckedInRetentionConfig(int rententionDays)
+        throws Exception {
         setRetentionDaysConfiguration(InactiveConsumerCleanerJob.CFG_LAST_CHECKED_IN_RETENTION_IN_DAYS,
             rententionDays);
 
         JobExecutionContext context = mock(JobExecutionContext.class);
-        assertThrows(JobExecutionException.class, () -> inactiveConsumerCleanerJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> inactiveConsumerCleanerJob.execute(context));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "0", "-50" })
-    public void testExecutionWithInvalidLastUpdatedRetentionConfig(int rententionDays)
-        throws JobExecutionException {
+    void executionWithInvalidLastUpdatedRetentionConfig(int rententionDays)
+        throws Exception {
         setRetentionDaysConfiguration(InactiveConsumerCleanerJob.CFG_LAST_UPDATED_IN_RETENTION_IN_DAYS,
             rententionDays);
 
         JobExecutionContext context = mock(JobExecutionContext.class);
-        assertThrows(JobExecutionException.class, () -> inactiveConsumerCleanerJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> inactiveConsumerCleanerJob.execute(context));
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "0", "-50" })
-    public void testExecutionWithInvalidAnonymousCloudConsumerRetentionConfig(int rententionDays) {
+    void executionWithInvalidAnonymousCloudConsumerRetentionConfig(int rententionDays) {
         setRetentionDaysConfiguration(InactiveConsumerCleanerJob.CFG_ANON_CLOUD_CONSUMER_RETENTION,
             rententionDays);
 
         JobExecutionContext context = mock(JobExecutionContext.class);
-        assertThrows(JobExecutionException.class, () -> inactiveConsumerCleanerJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> inactiveConsumerCleanerJob.execute(context));
     }
 
     private Consumer createConsumer(Owner owner, Integer lastCheckedInDaysAgo) {
@@ -532,17 +528,16 @@ public class InactiveConsumerCleanerJobTest extends DatabaseTestFixture {
             .returns(owner.getAnonymous(), Event::isOwnerAnonymous);
 
         Map<String, Object> eventData = event.getEventData();
-        assertNotNull(eventData);
+        assertThat(eventData).isNotNull();
 
         List<String> eventConsumerUuids = (List<String>) eventData.get("consumerUuids");
-        assertNotNull(eventConsumerUuids);
+        assertThat(eventConsumerUuids).isNotNull();
 
         List<String> inactiveConsumerUuids = inactiveConsumers.stream()
             .map(Consumer::getUuid)
             .toList();
 
         assertThat(eventConsumerUuids)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(inactiveConsumerUuids);
     }
 }

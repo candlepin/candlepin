@@ -15,10 +15,8 @@
 package org.candlepin.pki.certs;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -209,7 +207,7 @@ class AnonymousCertificateGeneratorTest {
         String sigAlgorithmOid = oidUtil.getSignatureAlgorithmOid(scheme.signatureAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert algorithm name to an OID"));
 
-        assertEquals(sigAlgorithmOid, x509cert.getSigAlgOID());
+        assertThat(x509cert.getSigAlgOID()).isEqualTo(sigAlgorithmOid);
 
         PrivateKey pkey = CryptoUtil.extractPrivateKeyFromContainer(cert);
         String keyAlgorithmOid = oidUtil.getKeyAlgorithmOid(scheme.keyAlgorithm())
@@ -218,7 +216,7 @@ class AnonymousCertificateGeneratorTest {
         String receivedKeyAlgorithmOid = oidUtil.getKeyAlgorithmOid(pkey.getAlgorithm())
             .orElseThrow(() -> new RuntimeException("Unable to convert algorithm name to an OID"));
 
-        assertEquals(keyAlgorithmOid, receivedKeyAlgorithmOid);
+        assertThat(receivedKeyAlgorithmOid).isEqualTo(keyAlgorithmOid);
 
         // Verify the cert was issued by the scheme's CA cert, and isn't self-signed
         assertThat(x509cert.getIssuerX500Principal())
@@ -228,7 +226,7 @@ class AnonymousCertificateGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGenerateCertificate(Scheme scheme) throws Exception {
+    void generateCertificate(Scheme scheme) throws Exception {
         List<ProductInfo> productInfo = Stream.generate(this::createProductInfo)
             .limit(3)
             .toList();
@@ -267,7 +265,7 @@ class AnonymousCertificateGeneratorTest {
     }
 
     @Test
-    public void testGenerateCertificateWithNoCryptoCapabilities() throws Exception {
+    void generateCertificateWithNoCryptoCapabilities() throws Exception {
         List<ProductInfo> productInfo = Stream.generate(this::createProductInfo)
             .limit(3)
             .toList();
@@ -310,7 +308,7 @@ class AnonymousCertificateGeneratorTest {
     }
 
     @Test
-    public void testGenerateCertificateThrowsExceptionWhenNoSchemeSupported() throws Exception {
+    void generateCertificateThrowsExceptionWhenNoSchemeSupported() throws Exception {
         List<ProductInfo> productInfo = Stream.generate(this::createProductInfo)
             .limit(3)
             .toList();
@@ -333,28 +331,28 @@ class AnonymousCertificateGeneratorTest {
 
         AnonymousCertificateGenerator generator = this.createGenerator();
 
-        assertThrows(CryptoCapabilitiesException.class, () -> generator.generate(consumer));
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() -> generator.generate(consumer));
 
-        assertNull(consumer.getContentAccessCert());
+        assertThat(consumer.getContentAccessCert()).isNull();
     }
 
     @Test
-    public void testGetCertificateForAnonConsumerWithNullAnonymousCloudConsumer() {
+    void getCertificateForAnonConsumerWithNullAnonymousCloudConsumer() {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
 
-        assertThrows(IllegalArgumentException.class, () -> this.generator.generate(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.generator.generate(null));
     }
 
     @Test
-    public void testGetCertificateForAnonConsumerWithStandaloneMode() {
+    void getCertificateForAnonConsumerWithStandaloneMode() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
         AnonymousCloudConsumer consumer = createAnonConsumer();
 
-        assertThrows(CertificateException.class, () -> this.generator.generate(consumer));
+        assertThatExceptionOfType(CertificateException.class).isThrownBy(() -> this.generator.generate(consumer));
     }
 
     @Test
-    public void testGetCertificateForAnonConsumerWithExistingCertificate() throws Exception {
+    void getCertificateForAnonConsumerWithExistingCertificate() throws Exception {
         this.config.setProperty(ConfigProperties.STANDALONE, "false");
         CertificateSerial serial = new CertificateSerial(12345L);
         serial.setExpiration(Util.tomorrow());
@@ -378,7 +376,7 @@ class AnonymousCertificateGeneratorTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void shouldFailToCreateCertWhenNoProductInfoAvailable(List<ProductInfo> productInfo) {
+    void shouldFailToCreateCertWhenNoProductInfoAvailable(List<ProductInfo> productInfo) {
         when(this.productAdapter.getChildrenByProductIds(anyCollection())).thenReturn(productInfo);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
 
@@ -388,36 +386,33 @@ class AnonymousCertificateGeneratorTest {
 
     @ParameterizedTest
     @ValueSource(ints = { -1, 0 })
-    public void shouldThrowConfigurationExceptionWithInvalidCertDurationConfig(int certDuration) {
+    void shouldThrowConfigurationExceptionWithInvalidCertDurationConfig(int certDuration) {
         this.config.setProperty(ConfigProperties.ANON_CERT_DURATION, String.valueOf(certDuration));
 
-        assertThrows(ConfigurationException.class, () -> {
-            this.createGenerator();
-        });
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() ->
+            this.createGenerator());
     }
 
     @Test
-    public void shouldThrowConfigurationExceptionWithNonNumberCertDurationConfig() {
+    void shouldThrowConfigurationExceptionWithNonNumberCertDurationConfig() {
         this.config.setProperty(ConfigProperties.ANON_CERT_DURATION, "bad config");
 
-        assertThrows(ConfigurationException.class, () -> {
-            this.createGenerator();
-        });
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() ->
+            this.createGenerator());
     }
 
     @Test
-    public void shouldThrowConfigurationExceptionWithCertDurationConfigLargerThanMax() throws Exception {
+    void shouldThrowConfigurationExceptionWithCertDurationConfigLargerThanMax() throws Exception {
         String duration = String.valueOf(ConfigProperties.CERT_MAX_DURATION + 1);
         this.config.setProperty(ConfigProperties.ANON_CERT_DURATION, duration);
 
-        assertThrows(ConfigurationException.class, () -> {
-            this.createGenerator();
-        });
+        assertThatExceptionOfType(ConfigurationException.class).isThrownBy(() ->
+            this.createGenerator());
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 1, 21, 30, ConfigProperties.CERT_MAX_DURATION })
-    public void shouldSetCertExpirationForNewCert(int certDuration) throws Exception {
+    void shouldSetCertExpirationForNewCert(int certDuration) throws Exception {
         this.config.setProperty(ConfigProperties.ANON_CERT_DURATION, String.valueOf(certDuration));
         this.generator = this.createGenerator();
 
@@ -454,7 +449,7 @@ class AnonymousCertificateGeneratorTest {
     }
 
     @Test
-    public void testGenerateThrowsExceptionIfKeyPairCannotBeGenerated() throws Exception {
+    void generateThrowsExceptionIfKeyPairCannotBeGenerated() throws Exception {
         List<ProductInfo> productInfo = Stream.generate(this::createProductInfo)
             .limit(3)
             .toList();
@@ -476,20 +471,19 @@ class AnonymousCertificateGeneratorTest {
 
         AnonymousCertificateGenerator generator = this.createGenerator(mockCryptoManager);
 
-        assertThrows(CertificateException.class, () -> generator.generate(consumer));
+        assertThatExceptionOfType(CertificateException.class).isThrownBy(() -> generator.generate(consumer));
 
         verify(mockKeyPairGenerator, times(1)).generateKeyPair();
     }
 
     @Test
-    public void testTranslatesProductServiceFailureAndLogsItsCause() {
+    void translatesProductServiceFailureAndLogsItsCause() {
         ProductServiceException failure = new ProductServiceException("product", "upstream unavailable");
         when(this.productAdapter.getChildrenByProductIds(anyCollection())).thenThrow(failure);
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer().setProductIds(List.of("product"));
 
         try (TestLogCapture logs = new TestLogCapture(AnonymousCertificateGenerator.class)) {
-            CertificateException result = assertThrows(CertificateException.class,
-                () -> this.generator.generate(consumer));
+            CertificateException result = assertThatExceptionOfType(CertificateException.class).isThrownBy(() -> this.generator.generate(consumer)).actual();
             assertThat(result.getCause()).isSameAs(failure);
             assertThat(result.getMessage()).isEqualTo("Unable to retrieve product \"product\" from ProductService");
             assertThat(logs.getEvents(Level.WARN)).singleElement().returns(Level.ERROR, ILoggingEvent::getLevel);
@@ -499,7 +493,7 @@ class AnonymousCertificateGeneratorTest {
     }
 
     @Test
-    public void testTranslatesProductFailureUsingCurrentRequestLocale() {
+    void translatesProductFailureUsingCurrentRequestLocale() {
         when(this.productAdapter.getChildrenByProductIds(anyCollection()))
             .thenThrow(new ProductServiceException("product", "upstream unavailable"));
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer().setProductIds(List.of("product"));

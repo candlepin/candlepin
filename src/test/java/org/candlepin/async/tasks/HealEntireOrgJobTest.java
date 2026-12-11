@@ -14,10 +14,9 @@
  */
 package org.candlepin.async.tasks;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
@@ -55,7 +54,7 @@ import java.util.Map;
 import jakarta.persistence.EntityManager;
 
 
-public class HealEntireOrgJobTest {
+class HealEntireOrgJobTest {
 
     private Entitler entitler;
     private EventSink eventSink;
@@ -64,7 +63,7 @@ public class HealEntireOrgJobTest {
     private I18n i18n;
 
     @BeforeEach
-    public void init() {
+    void init() {
         i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.READ_PROPERTIES | I18nFactory.FALLBACK);
 
         this.entitler = mock(Entitler.class);
@@ -81,7 +80,7 @@ public class HealEntireOrgJobTest {
     }
 
     @Test
-    public void testHealEntireOrgJob() throws JobExecutionException {
+    void healEntireOrgJob() throws Exception {
         Owner owner = this.createTestOwner(HealEntireOrgJob.OWNER_KEY, "log_level");
         owner.setContentAccessMode("entitlement");
         doReturn(owner).when(ownerCurator).getByKey(owner.getKey());
@@ -125,11 +124,11 @@ public class HealEntireOrgJobTest {
         expectedResult.append("Successfully healed consumer with UUID: ").append(consumer2.getUuid())
             .append("\n");
 
-        assertEquals(expectedResult.toString(), result.toString());
+        assertThat(result).hasToString(expectedResult.toString());
     }
 
     @Test
-    public void testGetConsumerException() throws JobExecutionException {
+    void getConsumerException() throws Exception {
         Owner owner = this.createTestOwner(HealEntireOrgJob.OWNER_KEY, "log_level");
         owner.setContentAccessMode("entitlement");
         // owner.setAutobindDisabled(false);
@@ -176,11 +175,11 @@ public class HealEntireOrgJobTest {
         expectedResult.append("Successfully healed consumer with UUID: ").append(consumer2.getUuid())
             .append("\n");
 
-        assertEquals(expectedResult.toString(), result.toString());
+        assertThat(result).hasToString(expectedResult.toString());
     }
 
     @Test
-    public void testAutoBindDisabledOwner() {
+    void autoBindDisabledOwner() {
         Owner owner = this.createTestOwner(HealEntireOrgJob.OWNER_KEY, "log_level");
         owner.setAutobindDisabled(true);
         doReturn(owner).when(ownerCurator).getByKey(owner.getKey());
@@ -192,11 +191,11 @@ public class HealEntireOrgJobTest {
         when(context.getJobArguments()).thenReturn(config.getJobArguments());
 
         HealEntireOrgJob healEntireOrgJob = this.createJob();
-        assertThrows(JobExecutionException.class, () -> healEntireOrgJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> healEntireOrgJob.execute(context));
     }
 
     @Test
-    public void testContentAccessEnabledOwner() {
+    void contentAccessEnabledOwner() {
         Owner owner = this.createTestOwner(HealEntireOrgJob.OWNER_KEY, "log_level");
         owner.setContentAccessMode("org_environment");
         doReturn(owner).when(ownerCurator).getByKey(owner.getKey());
@@ -208,25 +207,25 @@ public class HealEntireOrgJobTest {
         when(context.getJobArguments()).thenReturn(config.getJobArguments());
 
         HealEntireOrgJob healEntireOrgJob = this.createJob();
-        assertThrows(JobExecutionException.class, () -> healEntireOrgJob.execute(context));
+        assertThatExceptionOfType(JobExecutionException.class).isThrownBy(() -> healEntireOrgJob.execute(context));
     }
 
     @Test
-    public void testJobConfigSetOwnerAndEntitleDate() {
+    void jobConfigSetOwnerAndEntitleDate() {
         Owner owner = this.createTestOwner(HealEntireOrgJob.OWNER_KEY, "log_level");
         Date entitleDate = new Date();
         JobConfig config = HealEntireOrgJob.createJobConfig().setOwner(owner).setEntitleDate(entitleDate);
 
         assertDoesNotThrow(config::validate);
 
-        assertEquals(owner, config.getContextOwner());
+        assertThat(config.getContextOwner()).isEqualTo(owner);
         JobArguments jobArguments = config.getJobArguments();
 
-        assertTrue(jobArguments.containsKey(HealEntireOrgJob.OWNER_KEY));
-        assertEquals(owner.getKey(), jobArguments.getAsString(HealEntireOrgJob.OWNER_KEY));
+        assertThat(jobArguments.containsKey(HealEntireOrgJob.OWNER_KEY)).isTrue();
+        assertThat(jobArguments.getAsString(HealEntireOrgJob.OWNER_KEY)).isEqualTo(owner.getKey());
 
-        assertTrue(jobArguments.containsKey(HealEntireOrgJob.ENTITLE_DATE_KEY));
-        assertEquals(entitleDate, jobArguments.getAs(HealEntireOrgJob.ENTITLE_DATE_KEY, Date.class));
+        assertThat(jobArguments.containsKey(HealEntireOrgJob.ENTITLE_DATE_KEY)).isTrue();
+        assertThat(jobArguments.getAs(HealEntireOrgJob.ENTITLE_DATE_KEY, Date.class)).isEqualTo(entitleDate);
     }
 
     private Owner createTestOwner(String key, String logLevel) {

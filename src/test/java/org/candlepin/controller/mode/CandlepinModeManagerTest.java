@@ -17,8 +17,7 @@ package org.candlepin.controller.mode;
 // import static org.hamcrest.MatcherAssert.*;
 // import static org.hamcrest.Matchers.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
@@ -34,7 +33,6 @@ import java.util.Iterator;
 import java.util.Set;
 
 
-
 /**
  * Test suite for the CandlepinModeManager
  */
@@ -45,37 +43,37 @@ public class CandlepinModeManagerTest {
     }
 
     @Test
-    public void testDefaultsToNormalMode() {
+    void defaultsToNormalMode() {
         CandlepinModeManager manager = this.buildModeManager();
 
-        assertEquals(Mode.NORMAL, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.NORMAL);
     }
 
     @Test
-    public void testEntersSuspendMode() {
+    void entersSuspendMode() {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations("reason_class-1", "test reason");
 
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testResumesNormalMode() {
+    void resumesNormalMode() {
         String reasonClass = "reason_class-1";
         String reason = "test_reason";
 
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations(reasonClass, reason);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReason(reasonClass, reason);
-        assertEquals(Mode.NORMAL, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.NORMAL);
     }
 
     @Test
-    public void testResumesMultipleReasonsOfOneClass() {
+    void resumesMultipleReasonsOfOneClass() {
         String reasonClass = "reason_class-1";
         String reason1 = "test_reason-1";
         String reason2 = "test_reason-2";
@@ -83,17 +81,17 @@ public class CandlepinModeManagerTest {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations(reasonClass, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.suspendOperations(reasonClass, reason2);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReasonClass(reasonClass);
-        assertEquals(Mode.NORMAL, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.NORMAL);
     }
 
     @Test
-    public void testResolvingReasonDoesNotResumeWhenOtherReasonsRemain() {
+    void resolvingReasonDoesNotResumeWhenOtherReasonsRemain() {
         String reasonClass = "reason_class-1";
         String reason1 = "test_reason-1";
         String reason2 = "test_reason-2";
@@ -101,17 +99,17 @@ public class CandlepinModeManagerTest {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations(reasonClass, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.suspendOperations(reasonClass, reason2);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReason(reasonClass, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testResolvingReasonDoesNotResumeWhenOtherReasonClassesRemain() {
+    void resolvingReasonDoesNotResumeWhenOtherReasonClassesRemain() {
         String reasonClass1 = "reason_class-1";
         String reasonClass2 = "reason_class-2";
         String reason1 = "test_reason-1";
@@ -120,17 +118,17 @@ public class CandlepinModeManagerTest {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations(reasonClass1, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.suspendOperations(reasonClass2, reason2);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReason(reasonClass1, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testResolvingReasonClassDoesNotResumeWhenOtherReasonsRemain() {
+    void resolvingReasonClassDoesNotResumeWhenOtherReasonsRemain() {
         String reasonClass1 = "reason_class-1";
         String reasonClass2 = "reason_class-2";
         String reason1 = "test_reason-1";
@@ -139,17 +137,17 @@ public class CandlepinModeManagerTest {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations(reasonClass1, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.suspendOperations(reasonClass2, reason2);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReasonClass(reasonClass1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testResolvingAllReasonClassesResumesNormalMode() {
+    void resolvingAllReasonClassesResumesNormalMode() {
         String reasonClass1 = "reason_class-1";
         String reasonClass2 = "reason_class-2";
         String reason1 = "test_reason-1";
@@ -158,48 +156,48 @@ public class CandlepinModeManagerTest {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations(reasonClass1, reason1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.suspendOperations(reasonClass2, reason2);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReasonClass(reasonClass1);
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReasonClass(reasonClass2);
-        assertEquals(Mode.NORMAL, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.NORMAL);
     }
 
     @Test
-    public void testResolvingInvalidReasonNoops() {
+    void resolvingInvalidReasonNoops() {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.resolveSuspendReason("some bad reason class", "some reason");
-        assertEquals(Mode.NORMAL, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.NORMAL);
 
         manager.suspendOperations("reason_class", "reason");
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReason("some bad reason class", "some reason");
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testResolvingInvalidClassReasonNoops() {
+    void resolvingInvalidClassReasonNoops() {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.resolveSuspendReasonClass("some bad reason class");
-        assertEquals(Mode.NORMAL, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.NORMAL);
 
         manager.suspendOperations("reason_class", "reason");
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
 
         manager.resolveSuspendReasonClass("some bad reason class");
-        assertEquals(Mode.SUSPEND, manager.getCurrentMode());
+        assertThat(manager.getCurrentMode()).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testListenersNotifiedOnSuspendTransition() {
+    void listenersNotifiedOnSuspendTransition() {
         ModeChangeListener listener = mock(ModeChangeListener.class);
 
         ArgumentCaptor<CandlepinModeManager> mmCaptor = ArgumentCaptor.forClass(CandlepinModeManager.class);
@@ -221,13 +219,13 @@ public class CandlepinModeManagerTest {
         Mode pmReceived = pmCaptor.getValue();
         Mode cmReceived = cmCaptor.getValue();
 
-        assertSame(manager, mmReceived);
-        assertEquals(Mode.NORMAL, pmReceived);
-        assertEquals(Mode.SUSPEND, cmReceived);
+        assertThat(mmReceived).isSameAs(manager);
+        assertThat(pmReceived).isEqualTo(Mode.NORMAL);
+        assertThat(cmReceived).isEqualTo(Mode.SUSPEND);
     }
 
     @Test
-    public void testListenersNotifiedOnNormalModeTransition() {
+    void listenersNotifiedOnNormalModeTransition() {
         ModeChangeListener listener = mock(ModeChangeListener.class);
 
         ArgumentCaptor<CandlepinModeManager> mmCaptor = ArgumentCaptor.forClass(CandlepinModeManager.class);
@@ -257,13 +255,13 @@ public class CandlepinModeManagerTest {
         Mode pmReceived = pmCaptor.getValue();
         Mode cmReceived = cmCaptor.getValue();
 
-        assertSame(manager, mmReceived);
-        assertEquals(Mode.SUSPEND, pmReceived);
-        assertEquals(Mode.NORMAL, cmReceived);
+        assertThat(mmReceived).isSameAs(manager);
+        assertThat(pmReceived).isEqualTo(Mode.SUSPEND);
+        assertThat(cmReceived).isEqualTo(Mode.NORMAL);
     }
 
     @Test
-    public void testListenersNotifiedOnNormalModeTransitionWithClassResolution() {
+    void listenersNotifiedOnNormalModeTransitionWithClassResolution() {
         ModeChangeListener listener = mock(ModeChangeListener.class);
 
         ArgumentCaptor<CandlepinModeManager> mmCaptor = ArgumentCaptor.forClass(CandlepinModeManager.class);
@@ -291,13 +289,13 @@ public class CandlepinModeManagerTest {
         Mode pmReceived = pmCaptor.getValue();
         Mode cmReceived = cmCaptor.getValue();
 
-        assertSame(manager, mmReceived);
-        assertEquals(Mode.SUSPEND, pmReceived);
-        assertEquals(Mode.NORMAL, cmReceived);
+        assertThat(mmReceived).isSameAs(manager);
+        assertThat(pmReceived).isEqualTo(Mode.SUSPEND);
+        assertThat(cmReceived).isEqualTo(Mode.NORMAL);
     }
 
     @Test
-    public void testCombinedReasonSetIncludesAllClassesAndReasons() {
+    void combinedReasonSetIncludesAllClassesAndReasons() {
         CandlepinModeManager manager = this.buildModeManager();
 
         manager.suspendOperations("reason_class-1", "reason-1");
@@ -307,7 +305,7 @@ public class CandlepinModeManagerTest {
 
         Set<ModeChangeReason> reasons = manager.getModeChangeReasons();
 
-        assertEquals(4, reasons.size());
+        assertThat(reasons).hasSize(4);
 
         for (int i = 1; i <= 2; ++i) {
             for (int j = 1; j <= 2; ++j) {
@@ -325,6 +323,6 @@ public class CandlepinModeManagerTest {
             }
         }
 
-        assertEquals(0, reasons.size());
+        assertThat(reasons).hasSize(0);
     }
 }

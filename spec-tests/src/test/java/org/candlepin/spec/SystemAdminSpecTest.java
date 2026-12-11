@@ -45,14 +45,14 @@ import java.util.Set;
 
 
 @SpecTest
-public class SystemAdminSpecTest {
+class SystemAdminSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -60,7 +60,7 @@ public class SystemAdminSpecTest {
 
     // user type 1 tests
     @Test
-    public void shouldOnlySeeTheirSystems() throws Exception {
+    void shouldOnlySeeTheirSystems() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -82,7 +82,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldListPoolsForOnlyTheirSystems() throws Exception {
+    void shouldListPoolsForOnlyTheirSystems() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -92,12 +92,12 @@ public class SystemAdminSpecTest {
         ConsumerDTO consumer2 = client.consumers().createConsumer(
             Consumers.random(owner).username("admin"));
 
-        assertThat(userClient.pools().listPoolsByConsumer(consumer1.getUuid())).hasSize(0);
+        assertThat(userClient.pools().listPoolsByConsumer(consumer1.getUuid())).isEmpty();
         assertNotFound(() -> userClient.pools().listPoolsByConsumer(consumer2.getUuid()));
     }
 
     @Test
-    public void shouldUnregisterOnlyTheirSystems() throws Exception {
+    void shouldUnregisterOnlyTheirSystems() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -112,7 +112,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldCreateEntitlementsOnlyForTheirSystems() {
+    void shouldCreateEntitlementsOnlyForTheirSystems() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -128,7 +128,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldCreateEntitlementsAsynchronously() throws Exception {
+    void shouldCreateEntitlementsAsynchronously() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -143,7 +143,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldViewOnlyTheirSystemsEntitlements() {
+    void shouldViewOnlyTheirSystemsEntitlements() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -173,7 +173,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldOnlyUnsubscribeTheirSystemsEntitlements() {
+    void shouldOnlyUnsubscribeTheirSystemsEntitlements() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeAllAccess(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -199,7 +199,7 @@ public class SystemAdminSpecTest {
 
     // user type 2 tests
     @Test
-    public void shouldListTheirOwners() {
+    void shouldListTheirOwners() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -207,7 +207,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldSeeAllSystemsInOrg() {
+    void shouldSeeAllSystemsInOrg() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -226,7 +226,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldListPoolsForAllSystemsInOrg() {
+    void shouldListPoolsForAllSystemsInOrg() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -236,12 +236,12 @@ public class SystemAdminSpecTest {
         ConsumerDTO consumer2 = client.consumers().createConsumer(
             Consumers.random(owner).username("admin"));
 
-        assertThat(userClient.pools().listPoolsByConsumer(consumer1.getUuid())).hasSize(0);
-        assertThat(userClient.pools().listPoolsByConsumer(consumer2.getUuid())).hasSize(0);
+        assertThat(userClient.pools().listPoolsByConsumer(consumer1.getUuid())).isEmpty();
+        assertThat(userClient.pools().listPoolsByConsumer(consumer2.getUuid())).isEmpty();
     }
 
     @Test
-    public void shouldOnlyUnregisterTheirSystems() throws Exception {
+    void shouldOnlyUnregisterTheirSystems() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -259,7 +259,7 @@ public class SystemAdminSpecTest {
 
 
     @Test
-    public void shouldCreateEntitlementsOnlyForTheirSystemsUser2() {
+    void shouldCreateEntitlementsOnlyForTheirSystemsUser2() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -275,7 +275,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldViewEntitlementsForOtherSystemsInTheOrg() {
+    void shouldViewEntitlementsForOtherSystemsInTheOrg() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);
@@ -305,7 +305,7 @@ public class SystemAdminSpecTest {
     }
 
     @Test
-    public void shouldOnlyUnsubscribeTheirSystemsEntitlementsUser2() {
+    void shouldOnlyUnsubscribeTheirSystemsEntitlementsUser2() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = createUserTypeOwnerReadOnly(owner);
         ApiClient userClient = ApiClients.basic(user);

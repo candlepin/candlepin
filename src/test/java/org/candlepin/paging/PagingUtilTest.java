@@ -15,11 +15,7 @@
 package org.candlepin.paging;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -51,7 +47,6 @@ import java.util.stream.Stream;
 import jakarta.persistence.Query;
 
 
-
 public class PagingUtilTest {
 
     /**
@@ -80,7 +75,7 @@ public class PagingUtilTest {
     private I18n i18n;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         ResteasyContext.clearContextData();
 
         this.config = TestConfig.defaults();
@@ -88,7 +83,7 @@ public class PagingUtilTest {
     }
 
     @AfterEach
-    public void afterEach() {
+    void afterEach() {
         ResteasyContext.clearContextData();
     }
 
@@ -98,19 +93,19 @@ public class PagingUtilTest {
 
     public void validateContextPage(PageRequest pageRequest, int maxRecords) {
         Page page = ResteasyContext.getContextData(Page.class);
-        assertNotNull(page);
-        assertEquals(maxRecords, page.getMaxRecords());
+        assertThat(page).isNotNull();
+        assertThat(page.getMaxRecords()).isEqualTo(maxRecords);
 
         PageRequest contextPageRequest = page.getPageRequest();
-        assertNotNull(contextPageRequest);
-        assertEquals(pageRequest.getPage(), contextPageRequest.getPage());
-        assertEquals(pageRequest.getPerPage(), contextPageRequest.getPerPage());
-        assertEquals(pageRequest.getSortBy(), contextPageRequest.getSortBy());
-        assertEquals(pageRequest.getOrder(), contextPageRequest.getOrder());
+        assertThat(contextPageRequest).isNotNull();
+        assertThat(contextPageRequest.getPage()).isEqualTo(pageRequest.getPage());
+        assertThat(contextPageRequest.getPerPage()).isEqualTo(pageRequest.getPerPage());
+        assertThat(contextPageRequest.getSortBy()).isEqualTo(pageRequest.getSortBy());
+        assertThat(contextPageRequest.getOrder()).isEqualTo(pageRequest.getOrder());
     }
 
     @Test
-    public void testNoPagingAppliedToStreamWhenRequestLacksPaging() {
+    void noPagingAppliedToStreamWhenRequestLacksPaging() {
         List<Pageable> elements = List.of(
             new Pageable("1", "b"),
             new Pageable("3", "a"),
@@ -120,14 +115,14 @@ public class PagingUtilTest {
             .applyPaging(elements.stream(), elements.size());
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(elements, page);
+        assertThat(page).isEqualTo(elements);
 
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testPageAscendingOrderingAppliedToStream() {
+    void pageAscendingOrderingAppliedToStream() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldOne")
             .setOrder(PageRequest.Order.ASCENDING);
@@ -142,7 +137,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values().stream(), elementMap.size());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(1),
@@ -150,15 +145,15 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Since we're only ordering, there shouldn't be a page in the request context
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testPageDescendingOrderingAppliedToStream() {
+    void pageDescendingOrderingAppliedToStream() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldTwo")
             .setOrder(PageRequest.Order.DESCENDING);
@@ -173,7 +168,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values().stream(), elementMap.size());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(3),
@@ -181,15 +176,15 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Since we're only ordering, there shouldn't be a page in the request context
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testPageLimitAppliedToStream() {
+    void pageLimitAppliedToStream() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldOne")
             .setOrder(PageRequest.Order.ASCENDING)
@@ -208,7 +203,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values().stream(), elementMap.size());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(4),
@@ -216,14 +211,14 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Validate the resultant page in the context
         this.validateContextPage(pageRequest, elementMap.size());
     }
 
     @Test
-    public void testPageOffsetAppliedToStream() {
+    void pageOffsetAppliedToStream() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldOne")
             .setOrder(PageRequest.Order.ASCENDING)
@@ -242,21 +237,21 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values().stream(), elementMap.size());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(1),
             elementMap.get(5));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Validate the resultant page in the context
         this.validateContextPage(pageRequest, elementMap.size());
     }
 
     @Test
-    public void testDefaultOrderingAppliedToStreamWhenSortByIsUnspecified() {
+    void defaultOrderingAppliedToStreamWhenSortByIsUnspecified() {
         // Since we're not specifying any sorting details, we're expecting
         // to get the default defined by the PageableComparatorFactory --
         // "fieldOne" -- in descending order.
@@ -277,7 +272,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values().stream(), elementMap.size());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(5),
@@ -285,25 +280,25 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Validate the resultant page in the context
         this.validateContextPage(pageRequest, elementMap.size());
     }
 
     @Test
-    public void testNullStreamConvertedToEmptyStream() {
+    void nullStreamConvertedToEmptyStream() {
         Stream<Pageable> pagedStream = this.buildPagingUtil().applyPaging(null, 0);
-        assertNotNull(pagedStream);
-        assertEquals(0, pagedStream.count());
+        assertThat(pagedStream).isNotNull();
+        assertThat(pagedStream.count()).isZero();
 
         // No page request in the context, so we shouldn't have one after applying paging
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testNullStreamConvertedToEmptyStreamWithPageContext() {
+    void nullStreamConvertedToEmptyStreamWithPageContext() {
         PageRequest pageRequest = new PageRequest()
             .setPage(1)
             .setPerPage(3);
@@ -311,8 +306,8 @@ public class PagingUtilTest {
         ResteasyContext.pushContext(PageRequest.class, pageRequest);
 
         Stream<Pageable> pagedStream = this.buildPagingUtil().applyPaging(null, 0);
-        assertNotNull(pagedStream);
-        assertEquals(0, pagedStream.count());
+        assertThat(pagedStream).isNotNull();
+        assertThat(pagedStream.count()).isZero();
 
         // Even though we tried to return null, we should still populate the page in the context
         // accordingly
@@ -320,7 +315,7 @@ public class PagingUtilTest {
     }
 
     @Test
-    public void testNoPagingAppliedToCollectionWhenRequestLacksPaging() {
+    void noPagingAppliedToCollectionWhenRequestLacksPaging() {
         List<Pageable> elements = List.of(
             new Pageable("1", "b"),
             new Pageable("3", "a"),
@@ -330,14 +325,14 @@ public class PagingUtilTest {
             .applyPaging(elements);
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(elements, page);
+        assertThat(page).isEqualTo(elements);
 
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testPageAscendingOrderingAppliedToCollection() {
+    void pageAscendingOrderingAppliedToCollection() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldOne")
             .setOrder(PageRequest.Order.ASCENDING);
@@ -352,7 +347,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(1),
@@ -360,15 +355,15 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Since we're only ordering, there shouldn't be a page in the request context
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testPageDescendingOrderingAppliedToCollection() {
+    void pageDescendingOrderingAppliedToCollection() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldTwo")
             .setOrder(PageRequest.Order.DESCENDING);
@@ -383,7 +378,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(3),
@@ -391,15 +386,15 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Since we're only ordering, there shouldn't be a page in the request context
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testPageLimitAppliedToCollection() {
+    void pageLimitAppliedToCollection() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldOne")
             .setOrder(PageRequest.Order.ASCENDING)
@@ -418,7 +413,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(4),
@@ -426,14 +421,14 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Validate the resultant page in the context
         this.validateContextPage(pageRequest, elementMap.size());
     }
 
     @Test
-    public void testPageOffsetAppliedToCollection() {
+    void pageOffsetAppliedToCollection() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("fieldOne")
             .setOrder(PageRequest.Order.ASCENDING)
@@ -452,21 +447,21 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(1),
             elementMap.get(5));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Validate the resultant page in the context
         this.validateContextPage(pageRequest, elementMap.size());
     }
 
     @Test
-    public void testDefaultOrderingAppliedToCollectionWhenSortByIsUnspecified() {
+    void defaultOrderingAppliedToCollectionWhenSortByIsUnspecified() {
         // Since we're not specifying any sorting details, we're expecting
         // to get the default defined by the PageableComparatorFactory --
         // "fieldOne" -- in descending order.
@@ -487,7 +482,7 @@ public class PagingUtilTest {
         Stream<Pageable> pagedStream = this.buildPagingUtil()
             .applyPaging(elementMap.values());
 
-        assertNotNull(pagedStream);
+        assertThat(pagedStream).isNotNull();
 
         List<Pageable> expected = List.of(
             elementMap.get(5),
@@ -495,25 +490,25 @@ public class PagingUtilTest {
             elementMap.get(2));
 
         List<Pageable> page = pagedStream.toList();
-        assertEquals(expected, page);
+        assertThat(page).isEqualTo(expected);
 
         // Validate the resultant page in the context
         this.validateContextPage(pageRequest, elementMap.size());
     }
 
     @Test
-    public void testNullCollectionConvertedToEmptyStream() {
+    void nullCollectionConvertedToEmptyStream() {
         Stream<Pageable> pagedStream = this.buildPagingUtil().applyPaging((Collection) null);
-        assertNotNull(pagedStream);
-        assertEquals(0, pagedStream.count());
+        assertThat(pagedStream).isNotNull();
+        assertThat(pagedStream.count()).isZero();
 
         // No page request in the context, so we shouldn't have one after applying paging
         Page contextPage = ResteasyContext.getContextData(Page.class);
-        assertNull(contextPage);
+        assertThat(contextPage).isNull();
     }
 
     @Test
-    public void testNullCollectionConvertedToEmptyStreamWithPageContext() {
+    void nullCollectionConvertedToEmptyStreamWithPageContext() {
         PageRequest pageRequest = new PageRequest()
             .setPage(1)
             .setPerPage(3);
@@ -521,8 +516,8 @@ public class PagingUtilTest {
         ResteasyContext.pushContext(PageRequest.class, pageRequest);
 
         Stream<Pageable> pagedStream = this.buildPagingUtil().applyPaging((Collection) null);
-        assertNotNull(pagedStream);
-        assertEquals(0, pagedStream.count());
+        assertThat(pagedStream).isNotNull();
+        assertThat(pagedStream.count()).isZero();
 
         // Even though we tried to return null, we should still populate the page in the context
         // accordingly
@@ -530,7 +525,7 @@ public class PagingUtilTest {
     }
 
     @Test
-    public void testInvalidSortByFieldTriggersBadRequestExceptionWhenPagingStream() {
+    void invalidSortByFieldTriggersBadRequestExceptionWhenPagingStream() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("nonsense_field");
 
@@ -539,14 +534,14 @@ public class PagingUtilTest {
         PagingUtil<Pageable> pagingUtil = this.buildPagingUtil();
         Stream<Pageable> input = Stream.of(new Pageable("1", "a"));
 
-        Exception exception = assertThrows(BadRequestException.class, () -> pagingUtil.applyPaging(input, 1));
+        Exception exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> pagingUtil.applyPaging(input, 1)).actual();
         String errmsg = exception.getMessage();
-        assertNotNull(errmsg);
-        assertTrue(errmsg.contains("Invalid or unsupported sort-by field"));
+        assertThat(errmsg)
+                .contains("Invalid or unsupported sort-by field");
     }
 
     @Test
-    public void testInvalidSortByFieldTriggersBadRequestExceptionWhenPagingCollection() {
+    void invalidSortByFieldTriggersBadRequestExceptionWhenPagingCollection() {
         PageRequest pageRequest = new PageRequest()
             .setSortBy("nonsense_field");
 
@@ -555,14 +550,14 @@ public class PagingUtilTest {
         PagingUtil<Pageable> pagingUtil = this.buildPagingUtil();
         List<Pageable> input = List.of(new Pageable("1", "a"));
 
-        Exception exception = assertThrows(BadRequestException.class, () -> pagingUtil.applyPaging(input));
+        Exception exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> pagingUtil.applyPaging(input)).actual();
         String errmsg = exception.getMessage();
-        assertNotNull(errmsg);
-        assertTrue(errmsg.contains("Invalid or unsupported sort-by field"));
+        assertThat(errmsg)
+                .contains("Invalid or unsupported sort-by field");
     }
 
     @Test
-    public void testBadRequestExceptionWhenDefaultOrderingIsUnsupportedWhilePagingStream() {
+    void badRequestExceptionWhenDefaultOrderingIsUnsupportedWhilePagingStream() {
         // This test verifies a BadRequestException is thrown in the case where the underlying
         // field comparator factory does not provide a default comparator, and paging has been
         // requested without specifying the sort-by field.
@@ -575,14 +570,14 @@ public class PagingUtilTest {
         PagingUtil<Pageable> pagingUtil = new PagingUtil<>(this.config, this.i18n, field -> null);
         Stream<Pageable> input = Stream.of(new Pageable("1", "a"));
 
-        Exception exception = assertThrows(BadRequestException.class, () -> pagingUtil.applyPaging(input, 1));
+        Exception exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> pagingUtil.applyPaging(input, 1)).actual();
         String errmsg = exception.getMessage();
-        assertNotNull(errmsg);
-        assertTrue(errmsg.contains("no sort-by field provided"));
+        assertThat(errmsg)
+                .contains("no sort-by field provided");
     }
 
     @Test
-    public void testBadRequestExceptionWhenDefaultOrderingIsUnsupportedWhilePagingCollection() {
+    void badRequestExceptionWhenDefaultOrderingIsUnsupportedWhilePagingCollection() {
         // This test verifies a BadRequestException is thrown in the case where the underlying
         // field comparator factory does not provide a default comparator, and paging has been
         // requested without specifying the sort-by field.
@@ -595,10 +590,10 @@ public class PagingUtilTest {
         PagingUtil<Pageable> pagingUtil = new PagingUtil<>(this.config, this.i18n, field -> null);
         List<Pageable> input = List.of(new Pageable("1", "a"));
 
-        Exception exception = assertThrows(BadRequestException.class, () -> pagingUtil.applyPaging(input));
+        Exception exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> pagingUtil.applyPaging(input)).actual();
         String errmsg = exception.getMessage();
-        assertNotNull(errmsg);
-        assertTrue(errmsg.contains("no sort-by field provided"));
+        assertThat(errmsg)
+                .contains("no sort-by field provided");
     }
 
     // TODO: FIXME:
@@ -633,7 +628,7 @@ public class PagingUtilTest {
     }
 
     @Test
-    public void testRequestPagingAppliedToQueryBuilder() {
+    void requestPagingAppliedToQueryBuilder() {
         int page = 2;
         int pageSize = 3;
         int offset = (page - 1) * pageSize;
@@ -650,14 +645,14 @@ public class PagingUtilTest {
         Stream<QueryBuilder.Order> output = this.buildPagingUtil()
             .applyPaging(queryBuilder);
 
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         verify(query, times(1)).setFirstResult(eq(offset));
         verify(query, times(1)).setMaxResults(eq(pageSize));
     }
 
     @Test
-    public void testRequestOrderingAppliedToQueryBuilder() {
+    void requestOrderingAppliedToQueryBuilder() {
         String sortField = "some_column";
         boolean descending = false;
 
@@ -682,7 +677,7 @@ public class PagingUtilTest {
     }
 
     @Test
-    public void testBadRequestExceptionWhenNoPagingSpecifiedOnLargeResultSetFromQueryBuilder() {
+    void badRequestExceptionWhenNoPagingSpecifiedOnLargeResultSetFromQueryBuilder() {
         // This test verifies a BadRequestException is thrown when paging is applied to a query builder
         // that returns more results than the configured max page size, and no paging is specified in
         // the request context.
@@ -696,27 +691,23 @@ public class PagingUtilTest {
         QueryBuilder<QueryBuilder, QueryBuilder.Order> queryBuilder = this.mockQueryBuilder(query, count);
 
         PagingUtil pagingUtil = new PagingUtil<>(this.config, this.i18n, field -> null);
-        BadRequestException exception = assertThrows(BadRequestException.class,
-            () -> pagingUtil.applyPaging(queryBuilder));
+        BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> pagingUtil.applyPaging(queryBuilder)).actual();
 
         assertThat(exception.getMessage())
-            .isNotNull()
             .contains("apply paging with a page size no larger than " + maxPageSize);
     }
 
     @Test
-    public void testBadRequestExceptionWhenRequestedOrderingIsUnsupportedWhilePagingQueryBuilder() {
+    void badRequestExceptionWhenRequestedOrderingIsUnsupportedWhilePagingQueryBuilder() {
         Query query = mock(Query.class);
         QueryBuilder<QueryBuilder, QueryBuilder.Order> queryBuilder = spy(this.mockQueryBuilder(query, 10));
 
         doThrow(new InvalidOrderKeyException("bad_column", null)).when(queryBuilder).getResultList();
 
         PagingUtil pagingUtil = new PagingUtil<>(this.config, this.i18n, field -> null);
-        BadRequestException exception = assertThrows(BadRequestException.class,
-            () -> pagingUtil.applyPaging(queryBuilder));
+        BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> pagingUtil.applyPaging(queryBuilder)).actual();
 
         assertThat(exception.getMessage())
-            .isNotNull()
             .contains("Invalid or unsupported sort-by field: ");
     }
 }

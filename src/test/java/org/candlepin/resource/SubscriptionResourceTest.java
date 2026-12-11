@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -49,7 +49,7 @@ import java.util.Locale;
 
 
 @ExtendWith(MockitoExtension.class)
-public class SubscriptionResourceTest {
+class SubscriptionResourceTest {
     @Mock
     private SubscriptionServiceAdapter subService;
     @Mock
@@ -67,7 +67,7 @@ public class SubscriptionResourceTest {
     private SubscriptionResource subResource;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
 
         I18n i18n = I18nFactory.getI18n(this.getClass(), Locale.US,
@@ -78,7 +78,7 @@ public class SubscriptionResourceTest {
     }
 
     @Test
-    public void testDeleteSubscription() {
+    void deleteSubscription() {
         Owner owner = mock(Owner.class);
 
         Pool pool1 = new Pool()
@@ -102,19 +102,17 @@ public class SubscriptionResourceTest {
     }
 
     @Test
-    public void testInvalidIdOnDelete() {
+    void invalidIdOnDelete() {
         when(poolManager.getPoolsBySubscriptionId(anyString())).thenReturn(Collections.emptyList());
 
-        assertThrows(NotFoundException.class,
-            () -> subResource.deleteSubscription("JarJarBinks"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> subResource.deleteSubscription("JarJarBinks"));
     }
 
     @Test
-    public void testActivateSubscriptionThrowsNotImplemented() {
+    void activateSubscriptionThrowsNotImplemented() {
         this.config.setProperty(ConfigProperties.STANDALONE, "true");
 
-        assertThrows(NotImplementedException.class,
-            () -> this.subResource.activateSubscription("uuid", "consumer@email.com", "consumer_locale"));
+        assertThatExceptionOfType(NotImplementedException.class).isThrownBy(() -> this.subResource.activateSubscription("uuid", "consumer@email.com", "consumer_locale"));
     }
 
 }

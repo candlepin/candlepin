@@ -14,9 +14,8 @@
  */
 package org.candlepin.paging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -40,14 +39,13 @@ import java.util.Map;
 import jakarta.inject.Provider;
 
 
-
-public class PagingUtilFactoryTest {
+class PagingUtilFactoryTest {
 
     private Configuration config;
     private Provider<I18n> i18nProvider;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         ResteasyContext.clearContextData();
 
         this.config = TestConfig.defaults();
@@ -55,7 +53,7 @@ public class PagingUtilFactoryTest {
     }
 
     @AfterEach
-    public void afterEach() {
+    void afterEach() {
         ResteasyContext.clearContextData();
     }
 
@@ -72,7 +70,7 @@ public class PagingUtilFactoryTest {
     }
 
     @Test
-    public void testUsingGeneratesUtilUsingFactory() {
+    void usingGeneratesUtilUsingFactory() {
         PagingUtilFactory factory = this.buildPagingUtilFactory();
 
         // Use a simple comparator factory. It doesn't need to be correct; it just needs to function
@@ -87,7 +85,7 @@ public class PagingUtilFactoryTest {
         // Generate a new PagingUtil using our spy factory. We can then verify it's using the test
         // comparator factory by verifying we see at least one invocation of getComparator.
         PagingUtil<Pageable> pagingUtil = factory.using(comparatorFactory);
-        assertNotNull(pagingUtil);
+        assertThat(pagingUtil).isNotNull();
 
         // We still have to put a page request in the context or else the paging util will short
         // circuit its logic and not do anything at all.
@@ -101,18 +99,18 @@ public class PagingUtilFactoryTest {
     }
 
     @Test
-    public void testUsingRequiresNonNullInput() {
+    void usingRequiresNonNullInput() {
         PagingUtilFactory factory = this.buildPagingUtilFactory();
 
-        assertThrows(IllegalArgumentException.class, () -> factory.using(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.using(null));
     }
 
     @Test
-    public void testForClassWithoutDefaultUsesGenericComparatorFactory() {
+    void forClassWithoutDefaultUsesGenericComparatorFactory() {
         PagingUtilFactory factory = this.buildPagingUtilFactory();
 
         PagingUtil<Pageable> pagingUtil = factory.forClass(Pageable.class);
-        assertNotNull(pagingUtil);
+        assertThat(pagingUtil).isNotNull();
 
         // We can't possibly know *which* comparator factory it's using, but we can expect whatever
         // it's using will properly order our objects according to the sort-by and order fields in
@@ -132,15 +130,15 @@ public class PagingUtilFactoryTest {
         List<Pageable> output = pagingUtil.applyPaging(elementMap.values())
             .toList();
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testForClassWithDefaultUsesGenericComparatorFactory() {
+    void forClassWithDefaultUsesGenericComparatorFactory() {
         PagingUtilFactory factory = this.buildPagingUtilFactory();
 
         PagingUtil<Pageable> pagingUtil = factory.forClass(Pageable.class, "fieldTwo");
-        assertNotNull(pagingUtil);
+        assertThat(pagingUtil).isNotNull();
 
         // We can't possibly know *which* comparator factory it's using, but we can expect whatever
         // it's using will properly order our objects according to the default comparator
@@ -159,21 +157,21 @@ public class PagingUtilFactoryTest {
         List<Pageable> output = pagingUtil.applyPaging(elementMap.values())
             .toList();
 
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testForClassWithoutDefaultRequiresNonNullType() {
+    void forClassWithoutDefaultRequiresNonNullType() {
         PagingUtilFactory factory = this.buildPagingUtilFactory();
 
-        assertThrows(IllegalArgumentException.class, () -> factory.forClass(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.forClass(null));
     }
 
     @Test
-    public void testForClassWithDefaultRequiresNonNullType() {
+    void forClassWithDefaultRequiresNonNullType() {
         PagingUtilFactory factory = this.buildPagingUtilFactory();
 
-        assertThrows(IllegalArgumentException.class, () -> factory.forClass(null, "some_default"));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> factory.forClass(null, "some_default"));
     }
 
 }

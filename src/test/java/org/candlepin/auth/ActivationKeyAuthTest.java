@@ -14,10 +14,8 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -73,7 +71,7 @@ class ActivationKeyAuthTest {
 
         Principal principal = auth.getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
         verifyNoInteractions(ownerCurator);
     }
 
@@ -84,7 +82,7 @@ class ActivationKeyAuthTest {
 
         Principal principal = auth.getPrincipal(request);
 
-        assertNull(principal);
+        assertThat(principal).isNull();
     }
 
     @Test
@@ -92,7 +90,7 @@ class ActivationKeyAuthTest {
         ActivationKeyAuth auth = createActivationKeyAuth();
         addQueryParam("activation_keys", "testkey");
 
-        assertThrows(BadRequestException.class, () -> auth.getPrincipal(request));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> auth.getPrincipal(request));
     }
 
     @Test
@@ -101,7 +99,7 @@ class ActivationKeyAuthTest {
         addQueryParam("owner", TEST_OWNER);
         addQueryParam("activation_keys", "testkey");
 
-        assertThrows(NotAuthorizedException.class, () -> auth.getPrincipal(request));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> auth.getPrincipal(request));
     }
 
     @Test
@@ -111,7 +109,7 @@ class ActivationKeyAuthTest {
         addQueryParam("activation_keys", "testkey");
         addQueryParam("username", "testUser");
 
-        assertThrows(BadRequestException.class, () -> auth.getPrincipal(request));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> auth.getPrincipal(request));
     }
 
     @Test
@@ -121,7 +119,7 @@ class ActivationKeyAuthTest {
         addQueryParam("activation_keys", "testkey");
         mockOwner(TEST_OWNER);
 
-        assertThrows(NotAuthorizedException.class, () -> auth.getPrincipal(request));
+        assertThatExceptionOfType(NotAuthorizedException.class).isThrownBy(() -> auth.getPrincipal(request));
     }
 
     @Test
@@ -133,9 +131,9 @@ class ActivationKeyAuthTest {
         mockKey(TEST_OWNER, "testkey");
 
         Principal principal = auth.getPrincipal(request);
-        assertEquals(AuthenticationMethod.ACTIVATION_KEY, principal.getAuthenticationMethod());
+        assertThat(principal.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.ACTIVATION_KEY);
 
-        assertNotNull(principal);
+        assertThat(principal).isNotNull();
     }
 
     @Test
@@ -149,7 +147,7 @@ class ActivationKeyAuthTest {
 
         Principal principal = auth.getPrincipal(request);
 
-        assertNotNull(principal);
+        assertThat(principal).isNotNull();
     }
 
     private void mockKey(String owner, String key) {

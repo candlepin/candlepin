@@ -14,9 +14,8 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.AbstractDTOTest;
 
@@ -94,145 +93,144 @@ public class PoolDTOTest extends AbstractDTOTest<PoolDTO> {
     }
 
     @Test
-    public void testHasAttributeWithAbsentAttribute() {
+    void hasAttributeWithAbsentAttribute() {
         PoolDTO dto = new PoolDTO();
-        assertFalse(dto.hasAttribute("attribute-key-1"));
+        assertThat(dto.hasAttribute("attribute-key-1")).isFalse();
     }
 
     @Test
-    public void testHasAttributeWithPresentAttribute() {
+    void hasAttributeWithPresentAttribute() {
         PoolDTO dto = new PoolDTO();
         Map<String, String> attributes = new HashMap<>();
         attributes.put("attribute-key-2", "attribute-value-2");
         dto.setAttributes(attributes);
 
-        assertTrue(dto.hasAttribute("attribute-key-2"));
+        assertThat(dto.hasAttribute("attribute-key-2")).isTrue();
     }
 
     @Test
-    public void testHasAttributeWithNullInput() {
+    void hasAttributeWithNullInput() {
         PoolDTO dto = new PoolDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.hasAttribute(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.hasAttribute(null));
     }
 
     @Test
-    public void testRemoveAttributeWithAbsentAttribute() {
+    void removeAttributeWithAbsentAttribute() {
         PoolDTO dto = new PoolDTO();
 
-        assertFalse(dto.removeAttribute("attribute-key-3"));
+        assertThat(dto.removeAttribute("attribute-key-3")).isFalse();
 
         dto.setAttributes(new HashMap<>());
 
-        assertFalse(dto.removeAttribute("attribute-key-3"));
+        assertThat(dto.removeAttribute("attribute-key-3")).isFalse();
     }
 
     @Test
-    public void testRemoveAttributeWithPresentAttribute() {
+    void removeAttributeWithPresentAttribute() {
         PoolDTO dto = new PoolDTO();
 
         Map<String, String> attributes = new HashMap<>();
         attributes.put("attribute-key-4", "attribute-value-4");
         dto.setAttributes(attributes);
 
-        assertTrue(dto.removeAttribute("attribute-key-4"));
+        assertThat(dto.removeAttribute("attribute-key-4")).isTrue();
     }
 
     @Test
-    public void testRemoveAttributeWithNullInput() {
+    void removeAttributeWithNullInput() {
         PoolDTO dto = new PoolDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.removeAttribute(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.removeAttribute(null));
     }
 
     @Test
-    public void testHasProductAttributeWithAbsentProductAttribute() {
+    void hasProductAttributeWithAbsentProductAttribute() {
         PoolDTO dto = new PoolDTO();
-        assertFalse(dto.hasProductAttribute("prod-attribute-key-1"));
+        assertThat(dto.hasProductAttribute("prod-attribute-key-1")).isFalse();
     }
 
     @Test
-    public void testHasProductAttributeWithPresentProductAttribute() {
+    void hasProductAttributeWithPresentProductAttribute() {
         PoolDTO dto = new PoolDTO();
         Map<String, String> productAttributes = new HashMap<>();
         productAttributes.put("prod-attribute-key-2", "prod-attribute-value-2");
         dto.setProductAttributes(productAttributes);
 
-        assertTrue(dto.hasProductAttribute("prod-attribute-key-2"));
+        assertThat(dto.hasProductAttribute("prod-attribute-key-2")).isTrue();
     }
 
     @Test
-    public void testHasProductAttributeWithNullInput() {
+    void hasProductAttributeWithNullInput() {
         PoolDTO dto = new PoolDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.hasAttribute(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.hasAttribute(null));
     }
 
     @Test
-    public void testAddProvidedProductWithAbsentProvidedProduct() {
+    void addProvidedProductWithAbsentProvidedProduct() {
         PoolDTO dto = new PoolDTO();
 
         PoolDTO.ProvidedProductDTO product =
             new PoolDTO.ProvidedProductDTO("test-id-provided-product-1", "test-name-provided-product-1");
-        assertTrue(dto.addProvidedProduct(product));
+        assertThat(dto.addProvidedProduct(product)).isTrue();
     }
 
     @Test
-    public void testAddProvidedProductWithPresentProvidedProduct() {
+    void addProvidedProductWithPresentProvidedProduct() {
         PoolDTO dto = new PoolDTO();
 
         PoolDTO.ProvidedProductDTO product =
             new PoolDTO.ProvidedProductDTO("test-id-provided-product-2", "test-name-provided-product-2");
-        assertTrue(dto.addProvidedProduct(product));
+        assertThat(dto.addProvidedProduct(product)).isTrue();
 
         PoolDTO.ProvidedProductDTO product2 =
             new PoolDTO.ProvidedProductDTO("test-id-provided-product-2", "test-name-provided-product-2");
-        assertFalse(dto.addProvidedProduct(product2));
+        assertThat(dto.addProvidedProduct(product2)).isFalse();
     }
 
     @Test
-    public void testAddProvidedProductWithNullInput() {
+    void addProvidedProductWithNullInput() {
         PoolDTO dto = new PoolDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.addProvidedProduct(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addProvidedProduct(null));
     }
 
     @Test
-    public void providedProductCannotHaveEmptyId() {
-        assertThrows(IllegalArgumentException.class,
-            () -> new PoolDTO.ProvidedProductDTO("", "test-name-provided-product-3"));
+    void providedProductCannotHaveEmptyId() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new PoolDTO.ProvidedProductDTO("", "test-name-provided-product-3"));
     }
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testAddDerivedProvidedProductWithAbsentDerivedProvidedProduct() {
+    void addDerivedProvidedProductWithAbsentDerivedProvidedProduct() {
         PoolDTO dto = new PoolDTO();
 
         PoolDTO.ProvidedProductDTO product =
             new PoolDTO.ProvidedProductDTO(
                 "test-id-derived-provided-product-1",
                 "test-name-derived-provided-product-1");
-        assertTrue(dto.addDerivedProvidedProduct(product));
+        assertThat(dto.addDerivedProvidedProduct(product)).isTrue();
     }
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testAddDerivedProvidedProductWithPresentDerivedProvidedProduct() {
+    void addDerivedProvidedProductWithPresentDerivedProvidedProduct() {
         PoolDTO dto = new PoolDTO();
 
         PoolDTO.ProvidedProductDTO product =
             new PoolDTO.ProvidedProductDTO(
                 "test-id-derived-provided-product-2",
                 "test-name-derived-provided-product-2");
-        assertTrue(dto.addDerivedProvidedProduct(product));
+        assertThat(dto.addDerivedProvidedProduct(product)).isTrue();
 
         PoolDTO.ProvidedProductDTO product2 =
             new PoolDTO.ProvidedProductDTO(
                 "test-id-derived-provided-product-2",
                 "test-name-derived-provided-product-2");
-        assertFalse(dto.addDerivedProvidedProduct(product2));
+        assertThat(dto.addDerivedProvidedProduct(product2)).isFalse();
     }
 
     @Test
-    public void testAddDerivedProvidedProductWithNullInput() {
+    void addDerivedProvidedProductWithNullInput() {
         PoolDTO dto = new PoolDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.addDerivedProvidedProduct(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addDerivedProvidedProduct(null));
     }
 
 }

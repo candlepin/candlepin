@@ -22,11 +22,11 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-public class ServiceUnavailableExceptionTest {
+class ServiceUnavailableExceptionTest {
     private static final String RETRY_AFTER_HEADER_KEY = "Retry-After";
 
     @Test
-    public void testConstructorWithMessage() {
+    void constructorWithMessage() {
         String expected = TestUtil.randomString();
 
         ServiceUnavailableException exception = new ServiceUnavailableException(expected);
@@ -37,7 +37,7 @@ public class ServiceUnavailableExceptionTest {
     }
 
     @Test
-    public void testConstructorWithNullMessage() {
+    void constructorWithNullMessage() {
         ServiceUnavailableException exception = new ServiceUnavailableException(null);
 
         assertThat(exception)
@@ -46,7 +46,7 @@ public class ServiceUnavailableExceptionTest {
     }
 
     @Test
-    public void testConstructorWithMessageAndThrowable() {
+    void constructorWithMessageAndThrowable() {
         String expectedMsg = TestUtil.randomString();
         Throwable expectedCause = new Throwable(TestUtil.randomString());
 
@@ -59,7 +59,7 @@ public class ServiceUnavailableExceptionTest {
     }
 
     @Test
-    public void testConstructorWithNullMessageAndThrowable() {
+    void constructorWithNullMessageAndThrowable() {
         ServiceUnavailableException exception = new ServiceUnavailableException(null, null);
 
         assertThat(exception)
@@ -69,7 +69,7 @@ public class ServiceUnavailableExceptionTest {
     }
 
     @Test
-    public void testSetRetryAfterTime() {
+    void setRetryAfterTime() {
         ServiceUnavailableException exception = new ServiceUnavailableException(TestUtil.randomString());
 
         Integer expected = 10;
@@ -92,7 +92,7 @@ public class ServiceUnavailableExceptionTest {
     }
 
     @Test
-    public void testHeaders() {
+    void headers() {
         ServiceUnavailableException exception = new ServiceUnavailableException(TestUtil.randomString());
         int expected = 25;
         exception.setRetryAfterTime(expected);
@@ -100,13 +100,12 @@ public class ServiceUnavailableExceptionTest {
         Map<String, String> headers = exception.headers();
 
         assertThat(headers)
-            .isNotNull()
             .containsKeys(RETRY_AFTER_HEADER_KEY)
             .containsEntry(RETRY_AFTER_HEADER_KEY, String.valueOf(expected));
     }
 
     @Test
-    public void testHeadersWithNullRetryAfterTimeValue() {
+    void headersWithNullRetryAfterTimeValue() {
         ServiceUnavailableException exception = new ServiceUnavailableException(TestUtil.randomString());
 
         Map<String, String> headers = exception.headers();

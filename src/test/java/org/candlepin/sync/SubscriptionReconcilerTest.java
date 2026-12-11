@@ -14,8 +14,8 @@
  */
 package org.candlepin.sync;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
 
@@ -46,7 +46,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 
-
 @ExtendWith(MockitoExtension.class)
 public class SubscriptionReconcilerTest {
 
@@ -58,7 +57,7 @@ public class SubscriptionReconcilerTest {
     private int index = 1;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.owner = new Owner();
         this.ownerDto = new OwnerDTO();
         this.reconciler = new SubscriptionReconciler(this.poolCurator);
@@ -166,11 +165,11 @@ public class SubscriptionReconcilerTest {
      * Verify that a subscription ended up with the upstream data we expect.
      */
     private void assertUpstream(SubscriptionDTO sub, String subId) {
-        assertEquals(subId, sub.getId());
+        assertThat(sub.getId()).isEqualTo(subId);
     }
 
     @Test
-    public void oneExistsUnchanged() {
+    void oneExistsUnchanged() {
         SubscriptionDTO testSub1 = createSubscription(ownerDto, "test-prod-1", "up1", "ue1", "uc1", 25);
         createPoolsFor(testSub1);
 
@@ -180,7 +179,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void oneExistsOneNew() {
+    void oneExistsOneNew() {
         SubscriptionDTO testSub2 = createSubscription(ownerDto, "test-prod-1", "up1", "ue2", "uc1", 20);
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
 
@@ -192,7 +191,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testTwoExistOneRemoved() {
+    void twoExistOneRemoved() {
         SubscriptionDTO testSub2 = createSubscription(ownerDto, "test-prod-1", "up1", "ue2", "uc1", 20);
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
 
@@ -203,7 +202,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testThreeExistThreeNewOneDifferent() {
+    void threeExistThreeNewOneDifferent() {
         SubscriptionDTO testSub2 = createSubscription(ownerDto, "test-prod-1", "up1", "ue2", "uc1", 20);
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub4 = createSubscription(ownerDto, "test-prod-1", "up1", "ue4", "uc1", 10);
@@ -219,7 +218,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testThreeExistThreeNewSameQuantitiesNewConsumer() {
+    void threeExistThreeNewSameQuantitiesNewConsumer() {
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub4 = createSubscription(ownerDto, "test-prod-1", "up1", "ue4", "uc1", 10);
         SubscriptionDTO testSub5 = createSubscription(ownerDto, "test-prod-1", "up1", "ue5", "uc1", 5);
@@ -236,7 +235,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testThreeExistTwoNewQuantityMatchNewConsumer() {
+    void threeExistTwoNewQuantityMatchNewConsumer() {
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub4 = createSubscription(ownerDto, "test-prod-1", "up1", "ue4", "uc1", 10);
         SubscriptionDTO testSub5 = createSubscription(ownerDto, "test-prod-1", "up1", "ue5", "uc1", 5);
@@ -251,7 +250,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testTwoExistThreeNewConsumer() {
+    void twoExistThreeNewConsumer() {
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub4 = createSubscription(ownerDto, "test-prod-1", "up1", "ue4", "uc1", 10);
         SubscriptionDTO testSub6 = createSubscription(ownerDto, "test-prod-1", "up1", "ue6", "uc2", 15);
@@ -267,7 +266,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testThreeExistOldThreeNew() {
+    void threeExistOldThreeNew() {
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub4 = createSubscription(ownerDto, "test-prod-1", "up1", "ue4", "uc1", 10);
         SubscriptionDTO testSub5 = createSubscription(ownerDto, "test-prod-1", "up1", "ue5", "uc1", 5);
@@ -284,7 +283,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testQuantMatchAllLower() {
+    void quantMatchAllLower() {
         SubscriptionDTO testSub1 = createSubscription(ownerDto, "test-prod-1", "up1", "ue1", "uc1", 25);
         SubscriptionDTO testSub2 = createSubscription(ownerDto, "test-prod-1", "up1", "ue2", "uc1", 20);
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
@@ -303,7 +302,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testQuantMatchMix() {
+    void quantMatchMix() {
         SubscriptionDTO testSub2 = createSubscription(ownerDto, "test-prod-1", "up1", "ue2", "uc1", 20);
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub4 = createSubscription(ownerDto, "test-prod-1", "up1", "ue4", "uc1", 10);
@@ -320,7 +319,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testQuantMatchAllSame() {
+    void quantMatchAllSame() {
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);
         SubscriptionDTO testSub15 = createSubscription(ownerDto, "test-prod-1", "up1", "ue15", "uc1", 15);
         SubscriptionDTO testSub16 = createSubscription(ownerDto, "test-prod-1", "up1", "ue16", "uc1", 15);
@@ -335,7 +334,7 @@ public class SubscriptionReconcilerTest {
     }
 
     @Test
-    public void testMultiPools() {
+    void multiPools() {
         SubscriptionDTO testSub1 = createSubscription(ownerDto, "test-prod-1", "up1", "ue1", "uc1", 25);
         SubscriptionDTO testSub2 = createSubscription(ownerDto, "test-prod-1", "up1", "ue2", "uc1", 20);
         SubscriptionDTO testSub3 = createSubscription(ownerDto, "test-prod-1", "up1", "ue3", "uc1", 15);

@@ -14,11 +14,9 @@
  */
 package org.candlepin.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.fail;
 
 import org.candlepin.test.DatabaseTestFixture;
 
@@ -30,31 +28,31 @@ import org.junit.jupiter.api.Test;
 /**
  * UeberCertificateCuratorTests
  */
-public class UeberCertificateCuratorTests extends DatabaseTestFixture {
+class UeberCertificateCuratorTests extends DatabaseTestFixture {
 
     private Owner owner;
 
     @BeforeEach
-    public void setupTest() {
+    void setupTest() {
         owner = this.createOwner("uebertest");
     }
 
     @Test
-    public void ensureCertificateCreationAndGet() {
+    void ensureCertificateCreationAndGet() {
         UeberCertificate cert = this.createUeberCert(owner);
-        assertEquals(cert, ueberCertificateCurator.get(cert.getId()));
-        assertEquals(cert, ueberCertificateCurator.findForOwner(owner));
+        assertThat(ueberCertificateCurator.get(cert.getId())).isEqualTo(cert);
+        assertThat(ueberCertificateCurator.findForOwner(owner)).isEqualTo(cert);
     }
 
     @Test
-    public void ensureCertificateDeletion() {
+    void ensureCertificateDeletion() {
         this.createUeberCert(owner);
         this.ueberCertificateCurator.deleteForOwner(owner);
-        assertNull(this.ueberCertificateCurator.findForOwner(owner));
+        assertThat(this.ueberCertificateCurator.findForOwner(owner)).isNull();
     }
 
     @Test
-    public void ensureDuplicateCertificateCreationFailsForAnOwner() {
+    void ensureDuplicateCertificateCreationFailsForAnOwner() {
         // This should never happen in code, but adding a test to make
         // sure that if there was ever an attempt to add more than one
         // cert to an owner, the DB would block it.
@@ -76,13 +74,13 @@ public class UeberCertificateCuratorTests extends DatabaseTestFixture {
     }
 
     @Test
-    public void ensureCertificateDeletionRevokesCertSerial() {
+    void ensureCertificateDeletionRevokesCertSerial() {
         UeberCertificate cert = this.createUeberCert(owner);
         CertificateSerial serial = cert.getSerial();
         this.ueberCertificateCurator.deleteForOwner(owner);
-        assertNull(this.ueberCertificateCurator.findForOwner(owner));
+        assertThat(this.ueberCertificateCurator.findForOwner(owner)).isNull();
         CertificateSerial fetchedSerial = certSerialCurator.get(serial.getId());
-        assertTrue(fetchedSerial.isRevoked(), "Serial should have been revoked");
+        assertThat(fetchedSerial.isRevoked()).as("Serial should have been revoked").isTrue();
     }
 
     private UeberCertificate createUeberCert(Owner owner) {

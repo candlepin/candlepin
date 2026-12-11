@@ -16,13 +16,12 @@ package org.candlepin.spec.activationkey;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.ActivationKeyDTO;
 import org.candlepin.dto.api.client.v1.ActivationKeyPoolDTO;
@@ -52,7 +51,6 @@ import org.candlepin.spec.bootstrap.data.builder.Users;
 import org.candlepin.spec.bootstrap.data.util.StringUtil;
 import org.candlepin.spec.bootstrap.data.util.UserUtil;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -64,7 +62,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 
 
 @SpecTest
@@ -214,7 +211,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingActivationKeys() {
+    void shouldPopulateGeneratedFieldsWhenCreatingActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -227,7 +224,6 @@ public class ActivationKeySpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -243,7 +239,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldUpdateGeneratedFieldsWhenUpdatingActivationKeys() throws Exception {
+    void shouldUpdateGeneratedFieldsWhenUpdatingActivationKeys() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
 
@@ -274,7 +270,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyRead")
-    public void shouldAllowAuthorizedAccountsToReadActivationKeys(Permissions permission, String access) {
+    void shouldAllowAuthorizedAccountsToReadActivationKeys(Permissions permission, String access) {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -289,7 +285,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyRead")
-    public void shouldNotAllowUnauthorizedAccountsToReadActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToReadActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -305,7 +301,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyRead")
-    public void shouldAllowAuthorizedAccountsToListActivationKeys(Permissions permission, String access) {
+    void shouldAllowAuthorizedAccountsToListActivationKeys(Permissions permission, String access) {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -321,14 +317,13 @@ public class ActivationKeySpecTest {
         List<ActivationKeyDTO> result = userClient.owners().ownerActivationKeys(owner.getKey(), null);
 
         assertThat(result)
-            .isNotNull()
             .hasSize(3)
             .contains(key1, key2, key3);
     }
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyRead")
-    public void shouldNotAllowUnauthorizedAccountsToListActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToListActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -348,7 +343,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyCreate")
-    public void shouldAllowAuthorizedAccountsToCreateActivationKeys(Permissions permission, String access) {
+    void shouldAllowAuthorizedAccountsToCreateActivationKeys(Permissions permission, String access) {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -357,7 +352,7 @@ public class ActivationKeySpecTest {
         ActivationKeyDTO key = userClient.owners()
             .createActivationKey(owner.getKey(), ActivationKeys.random(owner));
 
-        assertNotNull(key);
+        assertThat(key).isNotNull();
 
         // Verify that it exists via superadmin clients
         ActivationKeyDTO result = adminClient.activationKeys().getActivationKey(key.getId());
@@ -366,7 +361,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToModifyActivationKeys(Permissions permission, String access) {
+    void shouldAllowAuthorizedAccountsToModifyActivationKeys(Permissions permission, String access) {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO key = adminClient.owners()
@@ -389,7 +384,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToAddProductsToActivationKeys(Permissions permission,
+    void shouldAllowAuthorizedAccountsToAddProductsToActivationKeys(Permissions permission,
         String access) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -428,7 +423,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToRemoveProductsFromActivationKeys(Permissions permission,
+    void shouldAllowAuthorizedAccountsToRemoveProductsFromActivationKeys(Permissions permission,
         String access) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -474,7 +469,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldPopulateGeneratedFieldsWhenCreatingActivationKeyContentOverrides() throws Exception {
+    void shouldPopulateGeneratedFieldsWhenCreatingActivationKeyContentOverrides() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = this.createOwner(adminClient);
         ActivationKeyDTO key = adminClient.owners()
@@ -508,7 +503,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToAddContentOverridesToActivationKeys(Permissions permission,
+    void shouldAllowAuthorizedAccountsToAddContentOverridesToActivationKeys(Permissions permission,
         String access) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -549,7 +544,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToRemoveContentOverridesFromActivationKeys(
+    void shouldAllowAuthorizedAccountsToRemoveContentOverridesFromActivationKeys(
         Permissions permission, String access) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -598,7 +593,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToDeleteActivationKeys(Permissions permission, String access) {
+    void shouldAllowAuthorizedAccountsToDeleteActivationKeys(Permissions permission, String access) {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO key = adminClient.owners()
@@ -615,7 +610,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyCreate")
-    public void shouldNotAllowUnauthorizedAccountsToCreateActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToCreateActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -630,7 +625,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToModifyActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToModifyActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -649,12 +644,12 @@ public class ActivationKeySpecTest {
 
         // Verify that the key is unmodified
         ActivationKeyDTO result = adminClient.activationKeys().getActivationKey(key.getId());
-        assertEquals(key, result);
+        assertThat(result).isEqualTo(key);
     }
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToAddProductsToActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToAddProductsToActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -671,12 +666,12 @@ public class ActivationKeySpecTest {
 
         // Verify that the key is unmodified
         ActivationKeyDTO result = adminClient.activationKeys().getActivationKey(key.getId());
-        assertEquals(key, result);
+        assertThat(result).isEqualTo(key);
     }
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToRemoveProductsFromActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToRemoveProductsFromActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -712,7 +707,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToAddOverridesToActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToAddOverridesToActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -729,12 +724,12 @@ public class ActivationKeySpecTest {
 
         // Verify that the key is unmodified
         ActivationKeyDTO result = adminClient.activationKeys().getActivationKey(key.getId());
-        assertEquals(key, result);
+        assertThat(result).isEqualTo(key);
     }
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToRemoveOverridesFromActivationKeys(
+    void shouldNotAllowUnauthorizedAccountsToRemoveOverridesFromActivationKeys(
         Permissions permission, String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -774,7 +769,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToDeleteActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToDeleteActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -789,7 +784,7 @@ public class ActivationKeySpecTest {
 
         // Verify that the key is unmodified
         ActivationKeyDTO result = adminClient.activationKeys().getActivationKey(key.getId());
-        assertEquals(key, result);
+        assertThat(result).isEqualTo(key);
     }
 
     // Adding pools to activation keys requires being able to read the pools in question, so the
@@ -797,7 +792,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToAddPoolsToActivationKeys(Permissions permission,
+    void shouldAllowAuthorizedAccountsToAddPoolsToActivationKeys(Permissions permission,
         String access) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -858,7 +853,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesWithActivationKeyUpdateOrDelete")
-    public void shouldAllowAuthorizedAccountsToRemovePoolsFromActivationKeys(Permissions permission,
+    void shouldAllowAuthorizedAccountsToRemovePoolsFromActivationKeys(Permissions permission,
         String access) throws Exception {
 
         ApiClient adminClient = ApiClients.admin();
@@ -927,7 +922,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToAddPoolsToActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToAddPoolsToActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -974,7 +969,7 @@ public class ActivationKeySpecTest {
 
     @ParameterizedTest
     @MethodSource("listRolesLackingActivationKeyUpdateOrDelete")
-    public void shouldNotAllowUnauthorizedAccountsToRemovePoolsFromActivationKeys(Permissions permission,
+    void shouldNotAllowUnauthorizedAccountsToRemovePoolsFromActivationKeys(Permissions permission,
         String access) {
 
         ApiClient adminClient = ApiClients.admin();
@@ -1033,7 +1028,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowActivationKeyFieldFiltering() {
+    void shouldAllowActivationKeyFieldFiltering() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1057,7 +1052,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldSetAutoAttachOnActivationKey() {
+    void shouldSetAutoAttachOnActivationKey() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -1078,7 +1073,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowOwnersToListExistingActivationKeys() {
+    void shouldAllowOwnersToListExistingActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -1098,7 +1093,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingOfNames() {
+    void shouldAllowUpdatingOfNames() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1118,7 +1113,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowUpdatingOfNamesFromAnotherOwner() {
+    void shouldNotAllowUpdatingOfNamesFromAnotherOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         OwnerDTO anotherOwner = createOwner(adminClient);
@@ -1131,7 +1126,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowUpdatingSpecialCharacterAsName() {
+    void shouldNotAllowUpdatingSpecialCharacterAsName() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1143,7 +1138,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowUpdatingEmptyStringAsName() {
+    void shouldNotAllowUpdatingEmptyStringAsName() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1154,7 +1149,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingHyphenAndUnderscoreStringAsName() {
+    void shouldAllowUpdatingHyphenAndUnderscoreStringAsName() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1168,7 +1163,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingOfDescriptions() {
+    void shouldAllowUpdatingOfDescriptions() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1188,7 +1183,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowUpdatingOfDescriptionsFromAnotherOwner() {
+    void shouldNotAllowUpdatingOfDescriptionsFromAnotherOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         OwnerDTO anotherOwner = createOwner(adminClient);
@@ -1201,7 +1196,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowSuperadminToDeleteTheirActivationKeys() {
+    void shouldAllowSuperadminToDeleteTheirActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         UserDTO superadminUser = UserUtil.createAdminUser(adminClient, owner);
@@ -1215,12 +1210,11 @@ public class ActivationKeySpecTest {
             .hasSize(1);
         superadminClient.activationKeys().deleteActivationKey(activationKey.getId());
         listOfActivationKeys = adminClient.owners().ownerActivationKeys(owner.getKey(), null);
-        assertThat(listOfActivationKeys)
-            .hasSize(0);
+        assertThat(listOfActivationKeys).isEmpty();
     }
 
     @Test
-    public void shouldAllowOwnerToDeleteTheirActivationKeys() {
+    void shouldAllowOwnerToDeleteTheirActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1232,12 +1226,11 @@ public class ActivationKeySpecTest {
             .hasSize(1);
         userClient.activationKeys().deleteActivationKey(activationKey.getId());
         listOfActivationKeys = adminClient.owners().ownerActivationKeys(owner.getKey(), null);
-        assertThat(listOfActivationKeys)
-            .hasSize(0);
+        assertThat(listOfActivationKeys).isEmpty();
     }
 
     @Test
-    public void shouldNotAllowWrongOwnerToDeleteActivationKeys() {
+    void shouldNotAllowWrongOwnerToDeleteActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         OwnerDTO anotherOwner = createOwner(adminClient);
@@ -1248,7 +1241,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowPoolsToBeAddedToAndRemovedFromActivationKeys() {
+    void shouldAllowPoolsToBeAddedToAndRemovedFromActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ApiClient userClient = createUserClient(adminClient, owner);
@@ -1259,21 +1252,21 @@ public class ActivationKeySpecTest {
         adminClient.activationKeys().addPoolToKey(activationKey.getId(), pool.getId(), null);
         ActivationKeyDTO updatedActivationKey = adminClient.activationKeys()
             .getActivationKey(activationKey.getId());
-        assertEquals(1, updatedActivationKey.getPools().size());
+        assertThat(updatedActivationKey.getPools()).hasSize(1);
         adminClient.activationKeys().removePoolFromKey(activationKey.getId(), pool.getId());
         updatedActivationKey = adminClient.activationKeys().getActivationKey(activationKey.getId());
-        assertEquals(0, updatedActivationKey.getPools().size());
+        assertThat(updatedActivationKey.getPools()).hasSize(0);
 
         userClient.activationKeys().addPoolToKey(activationKey.getId(), pool.getId(), null);
         updatedActivationKey = userClient.activationKeys().getActivationKey(activationKey.getId());
-        assertEquals(1, updatedActivationKey.getPools().size());
+        assertThat(updatedActivationKey.getPools()).hasSize(1);
         userClient.activationKeys().removePoolFromKey(activationKey.getId(), pool.getId());
         updatedActivationKey = userClient.activationKeys().getActivationKey(activationKey.getId());
-        assertEquals(0, updatedActivationKey.getPools().size());
+        assertThat(updatedActivationKey.getPools()).hasSize(0);
     }
 
     @Test
-    public void shouldNotAllowPoolsToBeAddedToAndRemovedFromActivationKeysFromAnotherOwner() {
+    void shouldNotAllowPoolsToBeAddedToAndRemovedFromActivationKeysFromAnotherOwner() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         OwnerDTO anotherOwner = createOwner(adminClient);
@@ -1291,7 +1284,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowAddingPoolsOwnedByAnotherOrgToActivationKeys() {
+    void shouldNotAllowAddingPoolsOwnedByAnotherOrgToActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = createOwner(adminClient);
@@ -1310,7 +1303,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldNotAllowRemovingPoolsOwnedByAnotherOrgFromActivationKeys() {
+    void shouldNotAllowRemovingPoolsOwnedByAnotherOrgFromActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
 
         OwnerDTO owner = createOwner(adminClient);
@@ -1333,7 +1326,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowProductIdsToBeAddedToAndRemovedFromActivationKeys() {
+    void shouldAllowProductIdsToBeAddedToAndRemovedFromActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ProductDTO product = createProduct(adminClient, owner);
@@ -1349,12 +1342,11 @@ public class ActivationKeySpecTest {
         adminClient.activationKeys().removeProductIdFromKey(activationKey.getId(), product.getId());
         updatedActivationKey = adminClient.activationKeys()
             .getActivationKey(activationKey.getId());
-        assertThat(updatedActivationKey.getProducts())
-            .hasSize(0);
+        assertThat(updatedActivationKey.getProducts()).isEmpty();
     }
 
     @Test
-    public void shouldAllowAutoAttachFlagToBeSetOnActivationKeys() {
+    void shouldAllowAutoAttachFlagToBeSetOnActivationKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1369,7 +1361,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowOverridesToBeAddedToKeys() {
+    void shouldAllowOverridesToBeAddedToKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1389,7 +1381,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowOverridesToBeRemovedFromKeys() {
+    void shouldAllowOverridesToBeRemovedFromKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1405,12 +1397,11 @@ public class ActivationKeySpecTest {
             activationKey.getId(), List.of(contentOverride));
         listOfContentOverride = adminClient.activationKeys()
             .listActivationKeyContentOverrides(activationKey.getId());
-        assertThat(listOfContentOverride)
-            .hasSize(0);
+        assertThat(listOfContentOverride).isEmpty();
     }
 
     @Test
-    public void shouldAllowNullContentOverrides() {
+    void shouldAllowNullContentOverrides() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         String name = StringUtil.random("name");
@@ -1422,7 +1413,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldVerifyOverrideNameIsValid() {
+    void shouldVerifyOverrideNameIsValid() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1434,7 +1425,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldVerifyOverrideNameIsBelow256Length() {
+    void shouldVerifyOverrideNameIsBelow256Length() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1446,7 +1437,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowReleaseToBeSetOnKeys() {
+    void shouldAllowReleaseToBeSetOnKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKey = createActivationKey(adminClient, owner);
@@ -1460,7 +1451,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowServiceLevelToBeSetOnKeys() {
+    void shouldAllowServiceLevelToBeSetOnKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ProductDTO product = createProduct(
@@ -1474,7 +1465,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowServiceLevelToBeUpdatedOnKeys() {
+    void shouldAllowServiceLevelToBeUpdatedOnKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ProductDTO product = createProduct(
@@ -1497,7 +1488,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowSyspurposeAttributesToBeSetOnKeys() {
+    void shouldAllowSyspurposeAttributesToBeSetOnKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -1515,7 +1506,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowSyspurposeAttributesToBeUpdatedOnKeys() {
+    void shouldAllowSyspurposeAttributesToBeUpdatedOnKeys() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -1540,7 +1531,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldReturnCorrectExceptionForConstraintViolations() {
+    void shouldReturnCorrectExceptionForConstraintViolations() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO activationKeyWithNullName = ActivationKeys.random(owner)
@@ -1562,7 +1553,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldAllowSetProductAndPoolId() {
+    void shouldAllowSetProductAndPoolId() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ProductDTO product = createProduct(adminClient, owner);
@@ -1591,7 +1582,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldThrowAnExceptionWithMalformedData() {
+    void shouldThrowAnExceptionWithMalformedData() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ActivationKeyDTO withBadPoolData = ActivationKeys.random(owner)
@@ -1610,7 +1601,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldListActivationKeysWithPopulatedEntityCollections() {
+    void shouldListActivationKeysWithPopulatedEntityCollections() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
         ProductDTO product1 = createProduct(adminClient, owner);
@@ -1645,7 +1636,7 @@ public class ActivationKeySpecTest {
         List<String> processed = new ArrayList<>();
         for (ActivationKeyDTO activationKey : listOfActivationKeys) {
             if (processed.contains(activationKey.getId())) {
-                Assertions.fail("Duplicate activation keys received.");
+                fail("Duplicate activation keys received.");
             }
 
             if (activationKey.getId().equals(activationKey1.getId())) {
@@ -1666,7 +1657,7 @@ public class ActivationKeySpecTest {
     }
 
     @Test
-    public void shouldListActivationKeysWithPopulatedAddOnsAndContentOverrides() {
+    void shouldListActivationKeysWithPopulatedAddOnsAndContentOverrides() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = createOwner(adminClient);
 
@@ -1687,8 +1678,7 @@ public class ActivationKeySpecTest {
         assertThat(listOfActivationKeys)
             .singleElement()
             .satisfies(key -> {
-                assertThat(key.getAddOns())
-                    .containsExactlyInAnyOrderElementsOf(addOns);
+                assertThat(key.getAddOns()).hasSameElementsAs(addOns);
 
                 assertThat(key.getContentOverrides())
                     .extracting(ContentOverrideDTO::getContentLabel, ContentOverrideDTO::getName,

@@ -54,18 +54,17 @@ public class RyeConfigTest {
     public static final String PREFIX = "test";
 
     @Test
-    public void valueByPrefixFound() {
+    void valueByPrefixFound() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
 
         Map<String, String> values = ryeConfig.getValuesByPrefix(PREFIX);
 
         assertThat(values)
-            .isNotEmpty()
             .containsEntry("test.string", "str");
     }
 
     @Test
-    public void valueByPrefixEmpty() {
+    void valueByPrefixEmpty() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         Map<String, String> values = ryeConfig.getValuesByPrefix(PREFIX);
@@ -74,7 +73,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void toProperties() {
+    void toProperties() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
 
         Properties properties = ryeConfig.toProperties();
@@ -84,7 +83,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void toPropertiesEmpty() {
+    void toPropertiesEmpty() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         Properties properties = ryeConfig.toProperties();
@@ -93,7 +92,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void listKeys() {
+    void listKeys() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
 
         Iterable<String> keys = ryeConfig.getKeys();
@@ -102,7 +101,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void listKeysEmpty() {
+    void listKeysEmpty() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         Properties properties = ryeConfig.toProperties();
@@ -111,7 +110,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void stringValueFound() {
+    void stringValueFound() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
         String value = ryeConfig.getString("test.string");
 
@@ -120,7 +119,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void stringValueEmpty() {
+    void stringValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         String value = ryeConfig.getString("test.value");
 
@@ -129,7 +128,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void stringValueMissing() {
+    void stringValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         assertThatThrownBy(() -> ryeConfig.getString("test.string"))
@@ -137,7 +136,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void stringValueTrimmed() {
+    void stringValueTrimmed() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
         String value = ryeConfig.getString("test.string.trim");
 
@@ -146,7 +145,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "TRUE", "TrUe", "1", "yes", "YES", "yEs" })
-    public void testBooleanValuePresentWithTruthyValue(String value) {
+    void booleanValuePresentWithTruthyValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
         boolean output = ryeConfig.getBoolean("test.value");
 
@@ -156,7 +155,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "false", "FALSE", "FaLsE", "0", "no", "NO", "nO" })
-    public void testBooleanValuePresentWithFalseyValue(String value) {
+    void booleanValuePresentWithFalseyValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
         boolean output = ryeConfig.getBoolean("test.value");
 
@@ -166,7 +165,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "asd", "123", "true but not really", "false but not really" })
-    public void booleanValueFoundWithInvalidValue(String value) {
+    void booleanValueFoundWithInvalidValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
         boolean output = ryeConfig.getBoolean("test.value");
 
@@ -177,7 +176,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void boolValueEmpty() {
+    void boolValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
 
         assertThatThrownBy(() -> ryeConfig.getBoolean("test.value"))
@@ -185,7 +184,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void boolValueMissing() {
+    void boolValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         assertThatThrownBy(() -> ryeConfig.getBoolean("test.bool"))
@@ -194,7 +193,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "123", "-123", "2147483647", "-2147483648", "0" })
-    public void integerValueFoundWithValidValue(String value) {
+    void integerValueFoundWithValidValue(String value) {
         int expected = Integer.parseInt(value);
 
         RyeConfig ryeConfig = buildConfig("test.value", value);
@@ -205,7 +204,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "asd", "2147483648", "-2147483649" })
-    public void integerValueFoundWithInvalidValue(String value) {
+    void integerValueFoundWithInvalidValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
 
         assertThatThrownBy(() -> ryeConfig.getInt("test.value"))
@@ -213,7 +212,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void intValueEmpty() {
+    void intValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
 
         assertThatThrownBy(() -> ryeConfig.getInt("test.value"))
@@ -221,7 +220,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void intValueMissing() {
+    void intValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         assertThatThrownBy(() -> ryeConfig.getInt("test.int"))
@@ -230,7 +229,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "123", "-123", "9223372036854775807", "-9223372036854775808", "0" })
-    public void longValueFoundWithValidValue(String value) {
+    void longValueFoundWithValidValue(String value) {
         long expected = Long.parseLong(value);
 
         RyeConfig ryeConfig = buildConfig("test.value", value);
@@ -241,7 +240,7 @@ public class RyeConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "asd", "9223372036854775808", "-9223372036854775809" })
-    public void longValueFoundWithInvalidValue(String value) {
+    void longValueFoundWithInvalidValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
 
         assertThatThrownBy(() -> ryeConfig.getLong("test.value"))
@@ -249,7 +248,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void longValueEmpty() {
+    void longValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
 
         assertThatThrownBy(() -> ryeConfig.getLong("test.value"))
@@ -257,7 +256,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void longValueMissing() {
+    void longValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         assertThatThrownBy(() -> ryeConfig.getLong("test.long"))
@@ -265,7 +264,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void listFound() {
+    void listFound() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
         List<String> value = ryeConfig.getList("test.list");
 
@@ -274,17 +273,16 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void listEmpty() {
+    void listEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         List<String> value = ryeConfig.getList("test.value");
 
         assertThat(value)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void listMissing() {
+    void listMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         assertThatThrownBy(() -> ryeConfig.getList("test.list"))
@@ -292,7 +290,7 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void setFound() {
+    void setFound() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
         Set<String> value = ryeConfig.getSet("test.set");
 
@@ -301,17 +299,16 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void setEmpty() {
+    void setEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Set<String> value = ryeConfig.getSet("test.value");
 
         assertThat(value)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void setMissing() {
+    void setMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
 
         assertThatThrownBy(() -> ryeConfig.getSet("test.set"))
@@ -319,123 +316,103 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalStringValueFound() {
+    void optionalStringValueFound() {
         RyeConfig ryeConfig = buildConfig("test.value", "value");
         Optional<String> value = ryeConfig.getOptionalString("test.value");
 
         assertThat(value)
-            .isNotNull()
-            .isPresent()
-            .hasValue("value");
+            .isNotNull().hasValue("value");
     }
 
     @Test
-    public void optionalStringValueMissing() {
+    void optionalStringValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
         Optional<String> value = ryeConfig.getOptionalString("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @Test
-    public void optionalStringValueEmpty() {
+    void optionalStringValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Optional<String> value = ryeConfig.getOptionalString("test.value");
 
         assertThat(value)
-            .isNotNull()
-            .isPresent()
-            .hasValue("");
+            .isNotNull().hasValue("");
     }
 
     @Test
-    public void optionalStringValueTrimmed() {
+    void optionalStringValueTrimmed() {
         RyeConfig ryeConfig = buildConfig("test.value", "  value  ");
         Optional<String> value = ryeConfig.getOptionalString("test.value");
 
         assertThat(value)
-            .isNotNull()
-            .isPresent()
-            .hasValue("value");
+            .isNotNull().hasValue("value");
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "true", "TRUE", "TrUe", "1", "yes", "YES", "yEs" })
-    public void optionalBooleanValueFoundWithTruthyValue(String value) {
+    void optionalBooleanValueFoundWithTruthyValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
         Optional<Boolean> output = ryeConfig.getOptionalBoolean("test.value");
 
         assertThat(output)
-            .isNotNull()
-            .isPresent()
-            .hasValue(true);
+            .isNotNull().hasValue(true);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "false", "FALSE", "FaLsE", "0", "no", "NO", "nO" })
-    public void optionalBooleanValueFoundWithFalseyValue(String value) {
+    void optionalBooleanValueFoundWithFalseyValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
         Optional<Boolean> output = ryeConfig.getOptionalBoolean("test.value");
 
         assertThat(output)
-            .isNotNull()
-            .isPresent()
-            .hasValue(false);
+            .isNotNull().hasValue(false);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "asd", "123", "true but not really", "false but not really" })
-    public void optionalBooleanValueFoundWithInvalidValue(String value) {
+    void optionalBooleanValueFoundWithInvalidValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
         Optional<Boolean> output = ryeConfig.getOptionalBoolean("test.value");
 
         // This behavior is trash, btw. Invalid values should trigger an exception. Like they do in other
         // conversions.
         assertThat(output)
-            .isNotNull()
-            .isPresent()
-            .hasValue(false);
+            .isNotNull().hasValue(false);
     }
 
     @Test
-    public void optionalBooleanValueMissing() {
+    void optionalBooleanValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
         Optional<Boolean> value = ryeConfig.getOptionalBoolean("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @Test
-    public void optionalBooleanValueEmpty() {
+    void optionalBooleanValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Optional<Boolean> value = ryeConfig.getOptionalBoolean("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "123", "-123", "2147483647", "-2147483648", "0" })
-    public void optionalIntegerValueFoundWithValidValue(String value) {
+    void optionalIntegerValueFoundWithValidValue(String value) {
         int expected = Integer.parseInt(value);
 
         RyeConfig ryeConfig = buildConfig("test.value", value);
         Optional<Integer> output = ryeConfig.getOptionalInt("test.value");
 
         assertThat(output)
-            .isNotNull()
-            .isPresent()
-            .hasValue(expected);
+            .isNotNull().hasValue(expected);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "asd", "2147483648", "-2147483649" })
-    public void optionalIntegerValueFoundWithInvalidValue(String value) {
+    void optionalIntegerValueFoundWithInvalidValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
 
         assertThatThrownBy(() -> ryeConfig.getOptionalInt("test.value"))
@@ -443,42 +420,36 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalIntegerValueMissing() {
+    void optionalIntegerValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
         Optional<Integer> value = ryeConfig.getOptionalInt("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @Test
-    public void optionalIntegerValueEmpty() {
+    void optionalIntegerValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Optional<Integer> value = ryeConfig.getOptionalInt("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "123", "-123", "9223372036854775807", "-9223372036854775808", "0" })
-    public void optionalLongValueFoundWithValidValue(String value) {
+    void optionalLongValueFoundWithValidValue(String value) {
         long expected = Long.parseLong(value);
 
         RyeConfig ryeConfig = buildConfig("test.value", value);
         Optional<Long> output = ryeConfig.getOptionalLong("test.value");
 
         assertThat(output)
-            .isNotNull()
-            .isPresent()
-            .hasValue(expected);
+            .isNotNull().hasValue(expected);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "asd", "9223372036854775808", "-9223372036854775809" })
-    public void optionalLongValueFoundWithInvalidValue(String value) {
+    void optionalLongValueFoundWithInvalidValue(String value) {
         RyeConfig ryeConfig = buildConfig("test.value", value);
 
         assertThatThrownBy(() -> ryeConfig.getOptionalLong("test.value"))
@@ -486,32 +457,27 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalLongValueMissing() {
+    void optionalLongValueMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
         Optional<Long> value = ryeConfig.getOptionalLong("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @Test
-    public void optionalLongValueEmpty() {
+    void optionalLongValueEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Optional<Long> value = ryeConfig.getOptionalLong("test.value");
 
-        assertThat(value)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(value).isEmpty();
     }
 
     @Test
-    public void optionalListFound() {
+    void optionalListFound() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
         Optional<List<String>> output = ryeConfig.getOptionalList("test.list");
 
         assertThat(output)
-            .isNotNull()
             .isPresent()
             .hasValueSatisfying(value -> {
                 assertThat(value).containsExactly("a", "b", "c");
@@ -519,12 +485,11 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalListEmpty() {
+    void optionalListEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Optional<List<String>> output = ryeConfig.getOptionalList("test.value");
 
         assertThat(output)
-            .isNotNull()
             .isPresent()
             .hasValueSatisfying(value -> {
                 assertThat(value).isEmpty();
@@ -532,22 +497,19 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalListMissing() {
+    void optionalListMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
         Optional<List<String>> output = ryeConfig.getOptionalList("test.value");
 
-        assertThat(output)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void optionalSetFound() {
+    void optionalSetFound() {
         RyeConfig ryeConfig = buildConfig(DEFAULTS);
         Optional<Set<String>> output = ryeConfig.getOptionalSet("test.set");
 
         assertThat(output)
-            .isNotNull()
             .isPresent()
             .hasValueSatisfying(value -> {
                 assertThat(value).containsExactly("a", "b", "c", "d");
@@ -555,12 +517,11 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalSetEmpty() {
+    void optionalSetEmpty() {
         RyeConfig ryeConfig = buildConfig("test.value", "");
         Optional<Set<String>> output = ryeConfig.getOptionalSet("test.value");
 
         assertThat(output)
-            .isNotNull()
             .isPresent()
             .hasValueSatisfying(value -> {
                 assertThat(value).isEmpty();
@@ -568,13 +529,11 @@ public class RyeConfigTest {
     }
 
     @Test
-    public void optionalSetMissing() {
+    void optionalSetMissing() {
         RyeConfig ryeConfig = buildEmptyConfig();
         Optional<Set<String>> output = ryeConfig.getOptionalSet("test.value");
 
-        assertThat(output)
-            .isNotNull()
-            .isNotPresent();
+        assertThat(output).isEmpty();
     }
 
     private static RyeConfig buildConfig(Map<String, String> defaults) {

@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.AsyncJobStatus.JobState;
 import org.candlepin.resource.util.JobStateMapper.ExternalJobState;
@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -63,9 +62,9 @@ public class JobStateMapperTest {
 
     @ParameterizedTest(name = "{displayName} [{index}]: {1}")
     @MethodSource("internalToExternalTestProvider")
-    public void testTranslateInternalStateToExternalState(JobState input, ExternalJobState expected) {
+    void translateInternalStateToExternalState(JobState input, ExternalJobState expected) {
         ExternalJobState output = JobStateMapper.translateState(input);
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     public static Stream<Arguments> externalToInternalTestProvider() {
@@ -87,9 +86,9 @@ public class JobStateMapperTest {
 
     @ParameterizedTest(name = "{displayName} [{index}]: {1}")
     @MethodSource("externalToInternalTestProvider")
-    public void testTranslateExternalStateToInternalState(ExternalJobState input, Set<JobState> expected) {
+    void translateExternalStateToInternalState(ExternalJobState input, Set<JobState> expected) {
         Set<JobState> output = JobStateMapper.translateState(input);
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     public static Stream<Arguments> bulkExternalToInternalTestProvider() {
@@ -130,11 +129,11 @@ public class JobStateMapperTest {
 
     @ParameterizedTest(name = "{displayName} [{index}]: {1}")
     @MethodSource("bulkExternalToInternalTestProvider")
-    public void testTranslateExternalStatesToInternalStates(List<ExternalJobState> input,
+    void translateExternalStatesToInternalStates(List<ExternalJobState> input,
         Set<JobState> expected) {
 
         Set<JobState> output = JobStateMapper.translateStates(input);
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
 }

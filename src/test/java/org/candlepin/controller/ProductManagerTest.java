@@ -15,13 +15,7 @@
 package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -54,18 +48,17 @@ import java.util.Map;
 import java.util.Set;
 
 
-
 /**
  * ProductManagerTest
  */
-public class ProductManagerTest extends DatabaseTestFixture {
+class ProductManagerTest extends DatabaseTestFixture {
 
     private EntitlementCertificateService mockEntCertService;
     private ContentAccessManager mockContentAccessManager;
     private ProductManager productManager;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockEntCertService = mock(EntitlementCertificateService.class);
         this.mockContentAccessManager = mock(ContentAccessManager.class);
 
@@ -74,47 +67,47 @@ public class ProductManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateProduct() {
+    void testCreateProduct() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Date initialLastContentUpdate = owner.getLastContentUpdate();
         ProductInfo productInfo = TestUtil.createProductInfo("p1", "prod1");
 
-        assertNull(this.productCurator.getProductById(owner.getKey(), productInfo.getId()));
+        assertThat(this.productCurator.getProductById(owner.getKey(), productInfo.getId())).isNull();
 
         Product output = this.productManager.createProduct(owner, productInfo);
 
-        assertEquals(output, this.productCurator.getProductById(owner.getKey(), productInfo.getId()));
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(this.productCurator.getProductById(owner.getKey(), productInfo.getId())).isEqualTo(output);
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
     }
 
     @Test
-    public void testCreateProductThatAlreadyExists() {
+    void createProductThatAlreadyExists() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
 
         ProductInfo productInfo = TestUtil.createProductInfo("p1", "prod1");
         Product output = this.productManager.createProduct(owner, productInfo);
 
-        assertNotNull(output);
-        assertEquals(output, this.productCurator.getProductById(owner.getKey(), productInfo.getId()));
+        assertThat(output).isNotNull();
+        assertThat(this.productCurator.getProductById(owner.getKey(), productInfo.getId())).isEqualTo(output);
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() ->
             this.productManager.createProduct(owner, productInfo));
     }
 
     @Test
-    public void testCreateProductInOrgUsingLongKey() {
+    void createProductInOrgUsingLongKey() {
         Owner owner = this.createOwner("test_owner".repeat(25));
         ProductInfo productInfo = TestUtil.createProductInfo("p1", "prod1");
 
-        assertNull(this.productCurator.getProductById(owner.getKey(), productInfo.getId()));
+        assertThat(this.productCurator.getProductById(owner.getKey(), productInfo.getId())).isNull();
 
         Product output = this.productManager.createProduct(owner, productInfo);
 
-        assertEquals(output, this.productCurator.getProductById(owner.getKey(), productInfo.getId()));
+        assertThat(this.productCurator.getProductById(owner.getKey(), productInfo.getId())).isEqualTo(output);
     }
 
     @Test
-    public void testUpdateProductNoChange() {
+    void updateProductNoChange() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -125,15 +118,15 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         Product output = this.productManager.updateProduct(owner, product, clone, true);
 
-        assertEquals(output.getUuid(), product.getUuid());
-        assertEquals(output, product);
+        assertThat(product.getUuid()).isEqualTo(output.getUuid());
+        assertThat(product).isEqualTo(output);
 
         verifyNoInteractions(this.mockEntCertService);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"false", "true"})
-    public void testUpdateProduct(boolean regenCerts) {
+    @ValueSource(strings = { "false", "true" })
+    void updateProduct(boolean regenCerts) {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Date initialLastContentUpdate = owner.getLastContentUpdate();
         Product product = TestUtil.createProduct("p1", "prod1")
@@ -144,8 +137,8 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         Product output = this.productManager.updateProduct(owner, product, update, regenCerts);
 
-        assertEquals(output.getName(), update.getName());
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(update.getName()).isEqualTo(output.getName());
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
 
         if (regenCerts) {
             verify(this.mockEntCertService, times(1))
@@ -157,8 +150,8 @@ public class ProductManagerTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"false", "true"})
-    public void testAddContentToProductViaUpdate(boolean regenCerts) {
+    @ValueSource(strings = { "false", "true" })
+    void addContentToProductViaUpdate(boolean regenCerts) {
         Owner owner = this.createOwner("test-owner-1", "Test Owner 1");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -173,11 +166,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         update.addContent(content, true);
 
-        assertFalse(product.hasContent(content.getId()));
+        assertThat(product.hasContent(content.getId())).isFalse();
 
         Product output = this.productManager.updateProduct(owner, product, update, regenCerts);
 
-        assertTrue(output.hasContent(content.getId()));
+        assertThat(output.hasContent(content.getId())).isTrue();
 
         if (regenCerts) {
             verify(this.mockEntCertService, times(1))
@@ -189,8 +182,8 @@ public class ProductManagerTest extends DatabaseTestFixture {
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"false", "true"})
-    public void testRemoveContentFromProductViaUpdate(boolean regenCerts) {
+    @ValueSource(strings = { "false", "true" })
+    void removeContentFromProductViaUpdate(boolean regenCerts) {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Content content = TestUtil.createContent("c1");
         Product product = TestUtil.createProduct("p1", "prod1")
@@ -204,7 +197,7 @@ public class ProductManagerTest extends DatabaseTestFixture {
         clone.removeContent(content.getId());
 
         Product output = this.productManager.updateProduct(owner, product, clone, regenCerts);
-        assertFalse(output.hasContent(content.getId()));
+        assertThat(output.hasContent(content.getId())).isFalse();
 
         if (regenCerts) {
             verify(this.mockEntCertService, times(1))
@@ -216,14 +209,13 @@ public class ProductManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateProductThatDoesntExist() {
+    void updateProductThatDoesntExist() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "new_name")
             .setNamespace(owner.getKey());
         ProductInfo updateInfo = TestUtil.createProductInfo("p1", "new_name");
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.updateProduct(owner, product, updateInfo, false));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.updateProduct(owner, product, updateInfo, false)).actual();
 
         assertThat(throwable.getMessage())
             .isNotNull()
@@ -231,7 +223,7 @@ public class ProductManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRemoveProduct() {
+    void removeProduct() {
         Owner owner = this.createOwner("test-owner-1", "Test Owner 1");
         Date initialLastContentUpdate = owner.getLastContentUpdate();
 
@@ -239,16 +231,16 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .setNamespace(owner.getKey());
         this.productCurator.create(product);
 
-        assertNotNull(product.getUuid());
+        assertThat(product.getUuid()).isNotNull();
 
         this.productManager.removeProduct(owner, product);
 
-        assertNull(this.productCurator.get(product.getUuid()));
-        assertNotEquals(initialLastContentUpdate, owner.getLastContentUpdate());
+        assertThat(this.productCurator.get(product.getUuid())).isNull();
+        assertThat(owner.getLastContentUpdate()).isNotEqualTo(initialLastContentUpdate);
     }
 
     @Test
-    public void testRemoveProductWontRemoveDerivedProductWithSingleParent() {
+    void removeProductWontRemoveDerivedProductWithSingleParent() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -257,19 +249,17 @@ public class ProductManagerTest extends DatabaseTestFixture {
         Product parent = this.createProduct().setDerivedProduct(product);
         this.productCurator.merge(parent);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Product is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.productCurator.get(product.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductWontRemoveDerivedProductWithMultipleParents() {
+    void removeProductWontRemoveDerivedProductWithMultipleParents() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -280,19 +270,17 @@ public class ProductManagerTest extends DatabaseTestFixture {
         Product parent2 = this.createProduct().setDerivedProduct(product);
         this.productCurator.merge(parent2);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Product is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.productCurator.get(product.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductWontRemoveProvidedProductWithSingleParent() {
+    void removeProductWontRemoveProvidedProductWithSingleParent() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -302,19 +290,17 @@ public class ProductManagerTest extends DatabaseTestFixture {
         parent.addProvidedProduct(product);
         this.productCurator.merge(parent);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Product is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.productCurator.get(product.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductWontRemoveProvidedProductWithMultipleParents() {
+    void removeProductWontRemoveProvidedProductWithMultipleParents() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -328,19 +314,17 @@ public class ProductManagerTest extends DatabaseTestFixture {
         parent2.addProvidedProduct(product);
         this.productCurator.merge(parent2);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Product is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.productCurator.get(product.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductWontRemoveProductWithMultipleParents() {
+    void removeProductWontRemoveProductWithMultipleParents() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
@@ -359,19 +343,17 @@ public class ProductManagerTest extends DatabaseTestFixture {
         parent4.addProvidedProduct(product);
         this.productCurator.merge(parent4);
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Product is referenced by one or more parent products");
 
         // Verify the content was not removed
-        assertNotNull(this.productCurator.get(product.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductDoesntAffectUnrelatedProductEntitlements() {
+    void removeProductDoesntAffectUnrelatedProductEntitlements() {
         Owner owner = this.createOwner("test-owner-1", "Test Owner 1");
         Consumer consumer = this.createConsumer(owner);
 
@@ -387,22 +369,21 @@ public class ProductManagerTest extends DatabaseTestFixture {
         Pool pool = this.createPool(owner, product2, 1L, new Date(now - 86400), new Date(now + 86400));
         Entitlement entitlement = this.createEntitlement(owner, consumer, pool);
 
-        assertNotNull(product.getUuid());
+        assertThat(product.getUuid()).isNotNull();
 
         this.productManager.removeProduct(owner, product);
 
-        assertNull(this.productCurator.get(product.getUuid()));
-        assertNotNull(this.productCurator.get(product2.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNull();
+        assertThat(this.productCurator.get(product2.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductThatDoesntExist() {
+    void removeProductThatDoesntExist() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey());
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
             .isNotNull()
@@ -410,26 +391,24 @@ public class ProductManagerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testRemoveProductWithSubscriptions() {
+    void removeProductWithSubscriptions() {
         long now = System.currentTimeMillis();
 
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = this.createProduct("p1", "prod1");
         Pool pool = this.createPool(owner, product, 1L, new Date(now - 86400), new Date(now + 86400));
 
-        Throwable throwable = assertThrows(IllegalStateException.class,
-            () -> this.productManager.removeProduct(owner, product));
+        Throwable throwable = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> this.productManager.removeProduct(owner, product)).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("Product is referenced by one or more subscriptions");
 
         // Verify the product was not removed
-        assertNotNull(this.productCurator.get(product.getUuid()));
+        assertThat(this.productCurator.get(product.getUuid())).isNotNull();
     }
 
     @Test
-    public void testRemoveProductRemovesActivationKeyReferences() {
+    void removeProductRemovesActivationKeyReferences() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
 
         Product product = TestUtil.createProduct("p1", "prod1")
@@ -444,50 +423,50 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         actkey = this.activationKeyCurator.create(actkey);
 
-        assertEquals(Set.of(product.getId()), actkey.getProductIds());
+        assertThat(actkey.getProductIds()).isEqualTo(Set.of(product.getId()));
 
         this.productManager.removeProduct(owner, product);
 
         this.activationKeyCurator.refresh(actkey);
 
-        assertEquals(Set.of(), actkey.getProductIds());
+        assertThat(actkey.getProductIds()).isEqualTo(Set.of());
     }
 
     @Test
-    public void testCreateProductWithBranding() {
+    void createProductWithBranding() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1");
         product.addBranding(TestUtil.createBranding("eng_prod_id", "brand_name"));
 
-        assertNull(this.productCurator.getProductById(owner.getKey(), "p1"));
+        assertThat(this.productCurator.getProductById(owner.getKey(), "p1")).isNull();
 
         Product output = this.productManager.createProduct(owner, product);
 
         Product fetched = this.productCurator.getProductById(owner.getKey(), "p1");
-        assertEquals(output, fetched);
-        assertEquals(1, fetched.getBranding().size());
+        assertThat(fetched).isEqualTo(output);
+        assertThat(fetched.getBranding()).hasSize(1);
     }
 
     @Test
-    public void testUpdateProductWithBranding() {
+    void updateProductWithBranding() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1");
         product.addBranding(TestUtil.createBranding("eng_prod_id", "brand_name"));
 
         Product output = this.productManager.createProduct(owner, product);
 
-        assertEquals(1, output.getBranding().size());
+        assertThat(output.getBranding()).hasSize(1);
 
         Product clone = (Product) output.clone();
         clone.setUuid(null);
         clone.addBranding(TestUtil.createBranding("eng_prod_id2", "brand_name2"));
 
         output = this.productManager.updateProduct(owner, output, clone, false);
-        assertEquals(2, output.getBranding().size());
+        assertThat(output.getBranding()).hasSize(2);
     }
 
     @Test
-    public void testIsChangedByDTOIsTrueWhenBrandingAdded() {
+    void isChangedByDTOIsTrueWhenBrandingAdded() {
         Product product = TestUtil.createProduct("p1", "prod1");
 
         Product clone = (Product) product.clone();
@@ -495,11 +474,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
         clone.setBranding(new HashSet<>());
         clone.addBranding(TestUtil.createBranding("prod_id", "Brand Name"));
 
-        assertTrue(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isTrue();
     }
 
     @Test
-    public void testIsChangedByDTOIsTrueWhenBrandingUpdated() {
+    void isChangedByDTOIsTrueWhenBrandingUpdated() {
         Branding branding = new Branding("prod_id", "Brand Name", "OS");
 
         Product product = TestUtil.createProduct("p1", "prod1");
@@ -511,11 +490,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
         clone.removeBranding(branding);
         clone.addBranding(new Branding("prod_id", "Brand New Name", "OS"));
 
-        assertTrue(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isTrue();
     }
 
     @Test
-    public void testIsChangedByDTOIsTrueWhenBrandingRemoved() {
+    void isChangedByDTOIsTrueWhenBrandingRemoved() {
         Product product = TestUtil.createProduct("p1", "prod1");
         product.addBranding(new Branding("prod_id", "Brand Name", "OS"));
 
@@ -523,42 +502,42 @@ public class ProductManagerTest extends DatabaseTestFixture {
         clone.setUuid(null);
         clone.getBranding().clear();
 
-        assertTrue(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isTrue();
     }
 
     @Test
-    public void testIsChangedByDTOIsFalseWithoutAnyBranding() {
+    void isChangedByDTOIsFalseWithoutAnyBranding() {
         Product product = TestUtil.createProduct("p1", "prod1");
 
         Product clone = (Product) product.clone();
         clone.setUuid(null);
 
-        assertFalse(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isFalse();
     }
 
     @Test
-    public void testIsChangedByDTOIsFalseWhenBrandingWasNotRemovedOrAdded() {
+    void isChangedByDTOIsFalseWhenBrandingWasNotRemovedOrAdded() {
         Product product = TestUtil.createProduct("p1", "prod1");
         product.addBranding(new Branding("prod_id", "Brand Name", "OS"));
 
         Product clone = (Product) product.clone();
         clone.setUuid(null);
 
-        assertFalse(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isFalse();
     }
 
     @Test
-    public void testIsChangedByProductInfoIsTrueWhenBrandingAdded() {
+    void isChangedByProductInfoIsTrueWhenBrandingAdded() {
         Product existingProduct = TestUtil.createProduct("p1", "prod1");
         Product newProduct = (Product) existingProduct.clone();
 
         newProduct.addBranding(new Branding("prod_id", "Brand Name", "OS"));
 
-        assertTrue(ProductManager.isChangedBy(existingProduct, newProduct));
+        assertThat(ProductManager.isChangedBy(existingProduct, newProduct)).isTrue();
     }
 
     @Test
-    public void testIsChangedByProductInfoIsTrueWhenBrandingUpdated() {
+    void isChangedByProductInfoIsTrueWhenBrandingUpdated() {
         Branding oldBranding = new Branding("prod_id", "Brand Name", "OS");
 
         Product existingProduct = TestUtil.createProduct("p1", "prod1");
@@ -569,11 +548,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
         newProduct.removeBranding(oldBranding);
         newProduct.addBranding(new Branding("prod_id", "Brand New Name", "OS"));
 
-        assertTrue(ProductManager.isChangedBy(existingProduct, newProduct));
+        assertThat(ProductManager.isChangedBy(existingProduct, newProduct)).isTrue();
     }
 
     @Test
-    public void testIsChangedByProductInfosTrueWhenBrandingRemoved() {
+    void isChangedByProductInfosTrueWhenBrandingRemoved() {
         Branding oldBranding = new Branding("prod_id", "Brand Name", "OS");
 
         Product existingProduct = TestUtil.createProduct("p1", "prod1");
@@ -582,30 +561,30 @@ public class ProductManagerTest extends DatabaseTestFixture {
         Product newProduct = (Product) existingProduct.clone();
         newProduct.removeBranding(oldBranding);
 
-        assertTrue(ProductManager.isChangedBy(existingProduct, newProduct));
+        assertThat(ProductManager.isChangedBy(existingProduct, newProduct)).isTrue();
     }
 
     @Test
-    public void testIsChangedByProductInfoIsFalseWithEmptyBranding() {
+    void isChangedByProductInfoIsFalseWithEmptyBranding() {
         Product existingProduct = TestUtil.createProduct("p1", "prod1");
 
         Product newProduct = (Product) existingProduct.clone();
 
-        assertFalse(ProductManager.isChangedBy(existingProduct, newProduct));
+        assertThat(ProductManager.isChangedBy(existingProduct, newProduct)).isFalse();
     }
 
     @Test
-    public void testIsChangedByProductInfoIsFalseWithNullBranding() {
+    void isChangedByProductInfoIsFalseWithNullBranding() {
         Product existingProduct = TestUtil.createProduct("p1", "prod1");
 
         Product newProduct = (Product) existingProduct.clone();
         newProduct.setBranding(null);
 
-        assertFalse(ProductManager.isChangedBy(existingProduct, newProduct));
+        assertThat(ProductManager.isChangedBy(existingProduct, newProduct)).isFalse();
     }
 
     @Test
-    public void testIsChangedByProductInfoIsFalseWhenBrandingWasNotRemovedAddedOrUpdated() {
+    void isChangedByProductInfoIsFalseWhenBrandingWasNotRemovedAddedOrUpdated() {
         Branding oldBranding = new Branding("prod_id", "Brand Name", "OS");
 
         Product existingProduct = TestUtil.createProduct("p1", "prod1");
@@ -613,49 +592,49 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         Product newProduct = (Product) existingProduct.clone();
 
-        assertFalse(ProductManager.isChangedBy(existingProduct, newProduct));
+        assertThat(ProductManager.isChangedBy(existingProduct, newProduct)).isFalse();
     }
 
     @Test
-    public void testCreateProductWithProvidedProduct() {
+    void createProductWithProvidedProduct() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product product = TestUtil.createProduct("p1", "prod1");
         Product prov1 = TestUtil.createProduct("prodID2", "OS");
         this.productManager.createProduct(owner, prov1);
         product.addProvidedProduct(prov1);
 
-        assertNull(this.productCurator.getProductById(owner.getKey(), "p1"));
+        assertThat(this.productCurator.getProductById(owner.getKey(), "p1")).isNull();
 
         Product output = this.productManager.createProduct(owner, product);
 
-        assertEquals(output, this.productCurator.getProductById(owner.getKey(), "p1"));
-        assertEquals(1, this.productCurator.getProductById(owner.getKey(), "p1")
-            .getProvidedProducts().size());
+        assertThat(this.productCurator.getProductById(owner.getKey(), "p1")).isEqualTo(output);
+        assertThat(this.productCurator.getProductById(owner.getKey(), "p1")
+            .getProvidedProducts()).hasSize(1);
     }
 
     @Test
-    public void testIsChangedByTrueWhenProvidedProductsAdded() {
+    void isChangedByTrueWhenProvidedProductsAdded() {
         Product product = TestUtil.createProduct("p1", "prod1");
         Product clone = (Product) product.clone();
         Product prov1 = TestUtil.createProduct("prodID2", "OS");
         clone.addProvidedProduct(prov1);
 
-        assertTrue(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isTrue();
     }
 
     @Test
-    public void testIsChangedByDTOIsTrueWhenProvidedProductRemoved() {
+    void isChangedByDTOIsTrueWhenProvidedProductRemoved() {
         Product product = TestUtil.createProduct("p1", "prod1");
         Product providedProduct = TestUtil.createProduct("providedProd", "pp");
         product.addProvidedProduct(providedProduct);
         Product clone = (Product) product.clone();
         clone.getProvidedProducts().clear();
 
-        assertTrue(ProductManager.isChangedBy(product, clone));
+        assertThat(ProductManager.isChangedBy(product, clone)).isTrue();
     }
 
     @Test
-    public void testUpdateProductWithProvidedProduct() {
+    void updateProductWithProvidedProduct() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
 
         // Creating actual provided Products
@@ -672,18 +651,18 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         product = this.productManager.createProduct(owner, product);
 
-        assertEquals(1, product.getProvidedProducts().size());
+        assertThat(product.getProvidedProducts()).hasSize(1);
 
         Product clone = (Product) product.clone();
         clone.addProvidedProduct(prov2);
 
         product = this.productManager.updateProduct(owner, product, clone, false);
 
-        assertEquals(2, product.getProvidedProducts().size());
+        assertThat(product.getProvidedProducts()).hasSize(2);
     }
 
     @Test
-    public void testCreateProductFiltersNullValuedAttributes() {
+    void createProductFiltersNullValuedAttributes() {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         ProductInfo pinfo = mock(ProductInfo.class);
 
@@ -698,26 +677,26 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         Product entity = this.productManager.createProduct(owner, pinfo);
 
-        assertNotNull(entity);
-        assertNotNull(entity.getAttributes());
+        assertThat(entity).isNotNull();
+        assertThat(entity.getAttributes()).isNotNull();
 
         for (Map.Entry<String, String> entry : attributes.entrySet()) {
             if (entry.getValue() != null) {
-                assertTrue(entity.hasAttribute(entry.getKey()), "expected attribute is not present: " +
-                    entry.getKey());
+                assertThat(entity.hasAttribute(entry.getKey())).as("expected attribute is not present: " +
+                    entry.getKey()).isTrue();
 
-                assertEquals(entry.getValue(), entity.getAttributeValue(entry.getKey()));
+                assertThat(entity.getAttributeValue(entry.getKey())).isEqualTo(entry.getValue());
             }
             else {
-                assertFalse(entity.hasAttribute(entry.getKey()), "unexpected attribute is present: " +
-                    entry.getKey());
+                assertThat(entity.hasAttribute(entry.getKey())).as("unexpected attribute is present: " +
+                    entry.getKey()).isFalse();
             }
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
-    @ValueSource(strings = {"false", "true"})
-    public void testUpdateProductFiltersNullValuedAttributes(boolean regenCerts) {
+    @ValueSource(strings = { "false", "true" })
+    void updateProductFiltersNullValuedAttributes(boolean regenCerts) {
         Owner owner = this.createOwner("test-owner", "Test Owner");
         Product base = TestUtil.createProduct("p1", "prod1")
             .setNamespace(owner.getKey())
@@ -738,42 +717,40 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         Product entity = this.productManager.updateProduct(owner, base, pinfo, regenCerts);
 
-        assertNotNull(entity);
-        assertNotNull(entity.getAttributes());
+        assertThat(entity).isNotNull();
+        assertThat(entity.getAttributes()).isNotNull();
 
         for (Map.Entry<String, String> entry : attributes.entrySet()) {
             if (entry.getValue() != null) {
-                assertTrue(entity.hasAttribute(entry.getKey()), "expected attribute is not present: " +
-                    entry.getKey());
+                assertThat(entity.hasAttribute(entry.getKey())).as("expected attribute is not present: " +
+                    entry.getKey()).isTrue();
 
-                assertEquals(entry.getValue(), entity.getAttributeValue(entry.getKey()));
+                assertThat(entity.getAttributeValue(entry.getKey())).isEqualTo(entry.getValue());
             }
             else {
-                assertFalse(entity.hasAttribute(entry.getKey()), "unexpected attribute is present: " +
-                    entry.getKey());
+                assertThat(entity.hasAttribute(entry.getKey())).as("unexpected attribute is present: " +
+                    entry.getKey()).isFalse();
             }
         }
     }
 
     @Test
-    public void testGetFullParentProductGraphWithNullOrEmptyProductAndContentUuids() {
+    void getFullParentProductGraphWithNullOrEmptyProductAndContentUuids() {
         Set<String> actual = productManager.getFullParentProductGraph(null, null);
 
         assertThat(actual)
             .as("verify null product and content UUID collections")
-            .isNotNull()
             .isEmpty();
 
         actual = productManager.getFullParentProductGraph(List.of(), List.of());
 
         assertThat(actual)
             .as("verify empty product and content UUID collections")
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetFullParentProductGraphWithSKUProduct() {
+    void getFullParentProductGraphWithSKUProduct() {
         Product skuProduct1 = this.createProduct(TestUtil.randomString("sku-prod-1-"));
         this.createProduct(TestUtil.randomString("sku-prod-2-"));
 
@@ -783,12 +760,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(skuProduct1.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphWithDerivedProduct() {
+    void getFullParentProductGraphWithDerivedProduct() {
         Product providedProd1 = createProduct(TestUtil.randomString("provided-prod-1-"));
         Product providedProd2 = createProduct(TestUtil.randomString("provided-prod-2-"));
 
@@ -811,12 +787,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(providedProd2.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphWithSharedProvidedProduct() {
+    void getFullParentProductGraphWithSharedProvidedProduct() {
         Product providedProd = this.createProduct(TestUtil.randomString("provided-prod-1-"));
 
         Product skuProduct1 = TestUtil.createProduct(TestUtil.randomString("sku-prod-1-"));
@@ -838,12 +813,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(providedProd.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphWithSharedDerivedProduct() {
+    void getFullParentProductGraphWithSharedDerivedProduct() {
         Product providedProd = this.createProduct(TestUtil.randomString("provided-prod-1-"));
 
         Product derivedProd1 = TestUtil.createProduct(TestUtil.randomString("derived-prod-1-"));
@@ -870,12 +844,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(providedProd.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphWithDisjointGraphs() {
+    void getFullParentProductGraphWithDisjointGraphs() {
         Product providedProd1 = this.createProduct(TestUtil.randomString("provided-prod-1-"));
         Product providedProd2 = this.createProduct(TestUtil.randomString("provided-prod-2-"));
 
@@ -893,7 +866,6 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(providedProd1.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(List.of(providedProd1.getUuid(), skuProduct1.getUuid()));
 
         // Now retrieve both graphs
@@ -909,12 +881,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(providedProd1.getUuid(), providedProd2.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphDoesNotIncludeChildren() {
+    void getFullParentProductGraphDoesNotIncludeChildren() {
         Product providedProd1 = createProduct(TestUtil.randomString("provided-prod-1-"));
         Product providedProd2 = createProduct(TestUtil.randomString("provided-prod-2-"));
 
@@ -938,12 +909,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(derivedProd.getUuid()), null);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphWithNullOrEmptyContentUuids() {
+    void getFullParentProductGraphWithNullOrEmptyContentUuids() {
         Product providedProd1 = this.createProduct(TestUtil.randomString("provided-prod-1-"));
         Product providedProd2 = this.createProduct(TestUtil.randomString("provided-prod-2-"));
 
@@ -965,19 +935,17 @@ public class ProductManagerTest extends DatabaseTestFixture {
 
         assertThat(actual)
             .as("verify with null content UUIDs")
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
 
         actual = this.productManager.getFullParentProductGraph(List.of(providedProd1.getUuid()), List.of());
 
         assertThat(actual)
             .as("verify with empty content UUIDs")
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testGetFullParentProductGraphWithOnlyContentUuids() {
+    void getFullParentProductGraphWithOnlyContentUuids() {
         Content content1 = this.createContent();
         Content content2 = this.createContent();
 
@@ -1001,12 +969,11 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(null, List.of(content1.getUuid()));
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(List.of(providedProd1.getUuid(), skuProduct1.getUuid()));
     }
 
     @Test
-    public void testGetFullParentProductGraphWithContentUuids() {
+    void getFullParentProductGraphWithContentUuids() {
         Content content1 = this.createContent();
         Content content2 = this.createContent();
 
@@ -1049,7 +1016,6 @@ public class ProductManagerTest extends DatabaseTestFixture {
             .getFullParentProductGraph(List.of(providedProd1.getUuid()), List.of(content2.getUuid()));
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 

@@ -14,11 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.activationkeys.ActivationKey;
 import org.candlepin.test.DatabaseTestFixture;
@@ -33,42 +29,41 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.Date;
 
 
-
 /**
  * ActivationKeyTest
  */
-public class ActivationKeyTest extends DatabaseTestFixture {
+class ActivationKeyTest extends DatabaseTestFixture {
 
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         owner = createOwner();
         ownerCurator.create(owner);
     }
 
     @Test
-    public void testCreate() {
+    void create() {
         ActivationKey key = createActivationKey(owner);
         activationKeyCurator.create(key);
-        assertNotNull(key.getId());
-        assertNotNull(key.getName());
-        assertNotNull(key.getServiceLevel());
-        assertNotNull(key.getDescription());
-        assertEquals(owner, key.getOwner());
+        assertThat(key.getId()).isNotNull();
+        assertThat(key.getName()).isNotNull();
+        assertThat(key.getServiceLevel()).isNotNull();
+        assertThat(key.getDescription()).isNotNull();
+        assertThat(key.getOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void testOwnerRelationship() {
+    void ownerRelationship() {
         ActivationKey key = createActivationKey(owner);
         activationKeyCurator.create(key);
         ownerCurator.refresh(owner);
-        assertNotNull(owner.getActivationKeys());
-        assertEquals(1, owner.getActivationKeys().size());
+        assertThat(owner.getActivationKeys()).isNotNull();
+        assertThat(owner.getActivationKeys()).hasSize(1);
     }
 
     @Test
-    public void testPoolRelationship() {
+    void poolRelationship() {
         ActivationKey key = createActivationKey(owner);
         Product prod = TestUtil.createProduct();
         productCurator.create(prod);
@@ -77,14 +72,14 @@ public class ActivationKeyTest extends DatabaseTestFixture {
         key.addPool(pool, 5L);
         activationKeyCurator.create(key);
         activationKeyCurator.refresh(key);
-        assertNotNull(poolCurator.getActivationKeysForPool(pool));
-        assertNotNull(key.getPools());
-        assertEquals(1, key.getPools().size());
-        assertEquals(5L, key.getPools().iterator().next().getQuantity());
+        assertThat(poolCurator.getActivationKeysForPool(pool)).isNotNull();
+        assertThat(key.getPools()).isNotNull();
+        assertThat(key.getPools()).hasSize(1);
+        assertThat(key.getPools().iterator().next().getQuantity()).isEqualTo(5L);
     }
 
     @Test
-    public void testNullPoolRelationship() {
+    void nullPoolRelationship() {
         ActivationKey key = createActivationKey(owner);
         Product prod = TestUtil.createProduct();
         productCurator.create(prod);
@@ -93,14 +88,14 @@ public class ActivationKeyTest extends DatabaseTestFixture {
         key.addPool(pool, null);
         activationKeyCurator.create(key);
         activationKeyCurator.refresh(key);
-        assertNotNull(poolCurator.getActivationKeysForPool(pool));
-        assertNotNull(key.getPools());
-        assertEquals(1, key.getPools().size());
-        assertNull(key.getPools().iterator().next().getQuantity());
+        assertThat(poolCurator.getActivationKeysForPool(pool)).isNotNull();
+        assertThat(key.getPools()).isNotNull();
+        assertThat(key.getPools()).hasSize(1);
+        assertThat(key.getPools().iterator().next().getQuantity()).isNull();
     }
 
     @Test
-    public void testActivationKeyHasPool() {
+    void activationKeyHasPool() {
         ActivationKey key = this.createActivationKey(this.owner);
         Product prod = TestUtil.createProduct();
         productCurator.create(prod);
@@ -111,54 +106,54 @@ public class ActivationKeyTest extends DatabaseTestFixture {
             new Date(),
             new Date(System.currentTimeMillis() + (365 * 24 * 60 * 60 * 1000)));
 
-        assertTrue(!key.hasPool(pool));
+        assertThat(key.hasPool(pool)).isFalse();
 
         key.addPool(pool, 1L);
-        assertTrue(key.hasPool(pool));
+        assertThat(key.hasPool(pool)).isTrue();
 
         key.removePool(pool);
-        assertTrue(!key.hasPool(pool));
+        assertThat(key.hasPool(pool)).isFalse();
     }
 
     @Test
-    public void testActivationKeyHasProduct() {
+    void activationKeyHasProduct() {
         ActivationKey key = this.createActivationKey(this.owner);
         Product product = TestUtil.createProduct();
 
-        assertTrue(!key.hasProduct(product));
+        assertThat(key.hasProduct(product)).isFalse();
 
         key.addProduct(product);
-        assertTrue(key.hasProduct(product));
+        assertThat(key.hasProduct(product)).isTrue();
 
         key.removeProduct(product);
-        assertTrue(!key.hasProduct(product));
+        assertThat(key.hasProduct(product)).isFalse();
     }
 
     @Test
-    public void testGetOwnerKey() {
+    void getOwnerKey() {
         ActivationKey key = this.createActivationKey(this.owner);
 
-        assertEquals(owner.getKey(), key.getOwnerKey());
+        assertThat(key.getOwnerKey()).isEqualTo(owner.getKey());
     }
 
     @Test
-    public void testGetOwnerKeyWithNoOwner() {
+    void getOwnerKeyWithNoOwner() {
         ActivationKey key = new ActivationKey();
 
-        assertNull(key.getOwnerKey());
+        assertThat(key.getOwnerKey()).isNull();
     }
 
     @Test
-    public void testIsOwnerAnonymousWithNullOwner() {
+    void isOwnerAnonymousWithNullOwner() {
         ActivationKey key = new ActivationKey();
 
-        assertFalse(key.isOwnerAnonymous());
+        assertThat(key.isOwnerAnonymous()).isFalse();
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testIsOwnerAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void isOwnerAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(null)
             .setAnonymous(anonymous);
@@ -168,6 +163,6 @@ public class ActivationKeyTest extends DatabaseTestFixture {
         ActivationKey key = this.createActivationKey(owner);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, key.isOwnerAnonymous());
+        assertThat(key.isOwnerAnonymous()).isEqualTo(expected);
     }
 }

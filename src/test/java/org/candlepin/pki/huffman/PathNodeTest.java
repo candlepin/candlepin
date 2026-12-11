@@ -15,12 +15,11 @@
 
 package org.candlepin.pki.huffman;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-public class PathNodeTest {
+class PathNodeTest {
     private static NodePair addChild(PathNode target, int id, String name) {
         PathNode childConn = new PathNode(id);
         NodePair child = new NodePair(name, childConn);
@@ -29,7 +28,7 @@ public class PathNodeTest {
     }
 
     @Test
-    public void isEquivalentTo() {
+    void isEquivalentTo() {
         // Two nodes with different ids, but have children with identical names
         // and connections, regardless of child ordering, are equivalent.
         int id = 0;
@@ -41,30 +40,30 @@ public class PathNodeTest {
         addChild(b, ++id, "rhel9");
         addChild(b, ++id, "rhel8");
 
-        assertTrue(a.isEquivalentTo(b));
+        assertThat(a.isEquivalentTo(b)).isTrue();
     }
 
     @Test
-    public void isEquivalentToNoChildren() {
+    void isEquivalentToNoChildren() {
         // Two nodes with different ids and no children are equivalent.
         int id = 0;
         PathNode a = new PathNode(++id);
         PathNode b = new PathNode(++id);
-        assertTrue(a.isEquivalentTo(b));
+        assertThat(a.isEquivalentTo(b)).isTrue();
     }
 
     @Test
-    public void isEquivalentToSelf() {
+    void isEquivalentToSelf() {
         // A node is equivalent to itself.
         int id = 0;
         PathNode a = new PathNode(++id);
         addChild(a, ++id, "rhel8");
         addChild(a, ++id, "rhel9");
-        assertTrue(a.isEquivalentTo(a));
+        assertThat(a.isEquivalentTo(a)).isTrue();
     }
 
     @Test
-    public void isEquivalentToDifferentAmountOfChildren() {
+    void isEquivalentToDifferentAmountOfChildren() {
         // If the nodes have different child amounts, they aren't equivalent
         int id = 0;
         PathNode a = new PathNode(++id);
@@ -76,13 +75,13 @@ public class PathNodeTest {
         addChild(b, ++id, "rhel9");
         addChild(b, ++id, "rhel10");
 
-        assertFalse(a.isEquivalentTo(b));
+        assertThat(a.isEquivalentTo(b)).isFalse();
         // (specially check the inverse holds as well)
-        assertFalse(b.isEquivalentTo(a));
+        assertThat(b.isEquivalentTo(a)).isFalse();
     }
 
     @Test
-    public void isEquivalentToUnmatchedChild() {
+    void isEquivalentToUnmatchedChild() {
         // If the nodes have same amount of children, but one child has no
         // match, then the nodes aren't equivalent.
         int id = 0;
@@ -94,11 +93,11 @@ public class PathNodeTest {
         addChild(b, ++id, "rhel8");
         addChild(b, ++id, "tandy basic");
 
-        assertFalse(a.isEquivalentTo(b));
+        assertThat(a.isEquivalentTo(b)).isFalse();
     }
 
     @Test
-    public void isEquivalentToUnequivalentConnection() {
+    void isEquivalentToUnequivalentConnection() {
         // If the nodes have matching-by-name children, but at least one child
         // does not have an equivalent connection to its matches' connection,
         // then the nodes aren't equivalent.
@@ -113,7 +112,7 @@ public class PathNodeTest {
         NodePair bChild = addChild(b, ++id, "rhel9");
         addChild(bChild.getConnection(), ++id, "different");
 
-        assertFalse(a.isEquivalentTo(b));
+        assertThat(a.isEquivalentTo(b)).isFalse();
     }
 
 }

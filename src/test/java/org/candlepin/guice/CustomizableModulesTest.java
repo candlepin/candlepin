@@ -14,9 +14,8 @@
  */
 package org.candlepin.guice;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.Configuration;
 import org.candlepin.config.TestConfig;
@@ -28,28 +27,28 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import java.util.Set;
 
-public class CustomizableModulesTest {
+class CustomizableModulesTest {
 
     @Test
-    public void shouldLoadAndParseConfigurationFile() {
+    void shouldLoadAndParseConfigurationFile() {
         Configuration config = TestConfig.custom(Map.of(
             "module.config.dummy_module", "org.candlepin.guice.DummyModuleForTesting"
         ));
 
         Set<Module> loaded = new CustomizableModules().load(config);
 
-        assertEquals(1, loaded.size());
-        assertTrue(loaded.iterator().next() instanceof DummyModuleForTesting);
+        assertThat(loaded).hasSize(1);
+        assertThat(loaded.iterator().next()).isInstanceOf(DummyModuleForTesting.class);
     }
 
     @Test
-    public void shouldFailWhenConfigurationContainsMissingClass() {
+    void shouldFailWhenConfigurationContainsMissingClass() {
         Configuration config = TestConfig.custom(Map.of(
             "module.config.broken_module", "org.candlepin.guice.NonExistentModule"
         ));
 
         // TODO: We should probably be more specific...
-        assertThrows(RuntimeException.class, () -> new CustomizableModules().load(config));
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> new CustomizableModules().load(config));
     }
 
 }

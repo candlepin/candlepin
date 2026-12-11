@@ -14,7 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.auth.Principal;
 import org.candlepin.auth.UserPrincipal;
@@ -36,17 +36,16 @@ import java.util.Map;
 import java.util.Set;
 
 
-
 /**
  * OwnerInfoCuratorTest
  */
-public class OwnerInfoCuratorTest extends DatabaseTestFixture {
+class OwnerInfoCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
     private Pool pool1;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         owner = this.createOwner();
 
         Product product1 = this.createProduct();
@@ -67,7 +66,7 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testOwnerInfoNoConsumers() {
+    void ownerInfoNoConsumers() {
         OwnerInfo info = ownerInfoCurator.getByOwner(owner);
 
         Map<String, Integer> expectedConsumers = new HashMap<String, Integer>() {
@@ -85,12 +84,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
-        assertEquals(expectedEntitlementsConsumed, info.getEntitlementsConsumedByType());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
+        assertThat(info.getEntitlementsConsumedByType()).containsExactlyInAnyOrderEntriesOf(expectedEntitlementsConsumed);
     }
 
     @Test
-    public void testOwnerInfoOneSystemNoEntitlements() {
+    void ownerInfoOneSystemNoEntitlements() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Consumer consumer = new Consumer()
             .setName("test-consumer")
@@ -116,12 +115,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
-        assertEquals(expectedEntitlementsConsumed, info.getEntitlementsConsumedByType());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
+        assertThat(info.getEntitlementsConsumedByType()).containsExactlyInAnyOrderEntriesOf(expectedEntitlementsConsumed);
     }
 
     @Test
-    public void testOwnerInfoOneSystemEntitlement() {
+    void ownerInfoOneSystemEntitlement() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Consumer consumer = new Consumer()
             .setName("test-consumer")
@@ -152,12 +151,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
-        assertEquals(expectedEntitlementsConsumed, info.getEntitlementsConsumedByType());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
+        assertThat(info.getEntitlementsConsumedByType()).containsExactlyInAnyOrderEntriesOf(expectedEntitlementsConsumed);
     }
 
     @Test
-    public void testOwnerInfoOneSystemEntitlementWithQuantityOfTwo() {
+    void ownerInfoOneSystemEntitlementWithQuantityOfTwo() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Consumer consumer = new Consumer()
             .setName("test-consumer")
@@ -188,12 +187,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
-        assertEquals(expectedEntitlementsConsumed, info.getEntitlementsConsumedByType());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
+        assertThat(info.getEntitlementsConsumedByType()).containsExactlyInAnyOrderEntriesOf(expectedEntitlementsConsumed);
     }
 
     @Test
-    public void testOwnerInfoOneOfEachEntitlement() {
+    void ownerInfoOneOfEachEntitlement() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Consumer consumer = new Consumer()
             .setName("test-consumer")
@@ -236,12 +235,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
-        assertEquals(expectedEntitlementsConsumed, info.getEntitlementsConsumedByType());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
+        assertThat(info.getEntitlementsConsumedByType()).containsExactlyInAnyOrderEntriesOf(expectedEntitlementsConsumed);
     }
 
     @Test
-    public void testOwnerPoolEntitlementCountPoolOnly() {
+    void ownerPoolEntitlementCountPoolOnly() {
         ConsumerType type = consumerTypeCurator.getByLabel("domain");
         pool1.setAttribute(Pool.Attributes.REQUIRES_CONSUMER_TYPE, type.getLabel());
         owner.addPool(pool1);
@@ -257,12 +256,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getConsumerTypeCountByPool());
+        assertThat(info.getConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
 
     }
 
     @Test
-    public void testOwnerPoolEntitlementCountProductOnly() {
+    void ownerPoolEntitlementCountProductOnly() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Product prod = new Product("sysProd", "sysProd")
             .setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type.getLabel());
@@ -281,11 +280,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getConsumerTypeCountByPool());
+        assertThat(info.getConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testOwnerPoolEntitlementPoolOverridesProduct() {
+    void ownerPoolEntitlementPoolOverridesProduct() {
         ConsumerType type = consumerTypeCurator.getByLabel("domain");
         ConsumerType type2 = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.REQUIRES_CONSUMER_TYPE, type.getLabel());
@@ -306,11 +305,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getConsumerTypeCountByPool());
+        assertThat(info.getConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testConsumerTypeCountByPoolExcludesFuturePools() {
+    void consumerTypeCountByPoolExcludesFuturePools() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.REQUIRES_CONSUMER_TYPE, type.getLabel());
         pool1.setStartDate(Util.tomorrow());
@@ -327,11 +326,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getConsumerTypeCountByPool());
+        assertThat(info.getConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testConsumerTypeCountByPoolExcludesExpiredPools() {
+    void consumerTypeCountByPoolExcludesExpiredPools() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.REQUIRES_CONSUMER_TYPE, type.getLabel());
         pool1.setEndDate(Util.yesterday());
@@ -348,12 +347,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getConsumerTypeCountByPool());
+        assertThat(info.getConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
 
     }
 
     @Test
-    public void testConsumerTypeCountByPoolPutsDefaultsIntoSystem() {
+    void consumerTypeCountByPoolPutsDefaultsIntoSystem() {
         owner.addPool(pool1);
 
         OwnerInfo info = ownerInfoCurator.getByOwner(owner);
@@ -366,11 +365,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getConsumerTypeCountByPool());
+        assertThat(info.getConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testOwnerPoolEnabledCountPoolOnly() {
+    void ownerPoolEnabledCountPoolOnly() {
         ConsumerType type = consumerTypeCurator.getByLabel("domain");
         pool1.setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type.getLabel());
         owner.addPool(pool1);
@@ -384,11 +383,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testOwnerPoolEnabledCountProductOnly() {
+    void ownerPoolEnabledCountProductOnly() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Product prod = new Product("sysProd", "sysProd")
             .setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type.getLabel());
@@ -405,11 +404,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testOwnerPoolEnabledPoolOverridesProduct() {
+    void ownerPoolEnabledPoolOverridesProduct() {
         ConsumerType type = consumerTypeCurator.getByLabel("domain");
         ConsumerType type2 = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type.getLabel());
@@ -429,11 +428,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testEnabledConsumerTypeCountByPoolExcludesFuturePools() {
+    void enabledConsumerTypeCountByPoolExcludesFuturePools() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type.getLabel());
         pool1.setStartDate(Util.tomorrow());
@@ -443,11 +442,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
 
         Map<String, Integer> expectedPoolCount = new HashMap<>();
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testEnabledConsumerTypeCountByPoolExcludesExpiredPools() {
+    void enabledConsumerTypeCountByPoolExcludesExpiredPools() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type.getLabel());
         pool1.setEndDate(Util.yesterday());
@@ -457,11 +456,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
 
         Map<String, Integer> expectedPoolCount = new HashMap<>();
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testOwnerPoolMultiEnabledCount() {
+    void ownerPoolMultiEnabledCount() {
         ConsumerType type1 = consumerTypeCurator.getByLabel("domain");
         ConsumerType type2 = consumerTypeCurator.getByLabel("system");
         pool1.setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, type1.getLabel() + "," + type2.getLabel());
@@ -477,11 +476,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
     @Test
-    public void testOwnerPoolEnabledZeroCount() {
+    void ownerPoolEnabledZeroCount() {
         pool1.setAttribute(Pool.Attributes.ENABLED_CONSUMER_TYPES, "non-type");
         owner.addPool(pool1);
 
@@ -489,13 +488,13 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
 
         Map<String, Integer> expectedPoolCount = new HashMap<>();
 
-        assertEquals(expectedPoolCount, info.getEnabledConsumerTypeCountByPool());
+        assertThat(info.getEnabledConsumerTypeCountByPool()).containsExactlyInAnyOrderEntriesOf(expectedPoolCount);
     }
 
 
 
     @Test
-    public void testOwnerInfoEntitlementsConsumedByFamilyPutsFamilylessInNone() {
+    void ownerInfoEntitlementsConsumedByFamilyPutsFamilylessInNone() {
         owner.addPool(pool1);
 
         ConsumerType type = consumerTypeCurator.getByLabel("system");
@@ -517,11 +516,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
         Map<String, ConsumptionTypeCountsDTO> expected = new HashMap<>();
         expected.put("none", new ConsumptionTypeCountsDTO().physical(1).guest(0));
 
-        assertEquals(expected, info.getEntitlementsConsumedByFamily());
+        assertThat(info.getEntitlementsConsumedByFamily()).isEqualTo(expected);
     }
 
     @Test
-    public void testOwnerInfoEntitlementsConsumedByFamilyPoolOverridesProduct() {
+    void ownerInfoEntitlementsConsumedByFamilyPoolOverridesProduct() {
         owner.addPool(pool1);
 
         pool1.setAttribute(Pool.Attributes.PRODUCT_FAMILY, "test family");
@@ -549,11 +548,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
         Map<String, ConsumptionTypeCountsDTO> expected = new HashMap<>();
         expected.put("test family", new ConsumptionTypeCountsDTO().physical(1).guest(0));
 
-        assertEquals(expected, info.getEntitlementsConsumedByFamily());
+        assertThat(info.getEntitlementsConsumedByFamily()).isEqualTo(expected);
     }
 
     @Test
-    public void testOwnerInfoEntitlementsConsumedByFamilySortsByFamily() {
+    void ownerInfoEntitlementsConsumedByFamilySortsByFamily() {
         owner.addPool(pool1);
 
         Product product = TestUtil.createProduct()
@@ -580,11 +579,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
         Map<String, ConsumptionTypeCountsDTO> expected = new HashMap<>();
         expected.put("test family", new ConsumptionTypeCountsDTO().physical(1).guest(0));
 
-        assertEquals(expected, info.getEntitlementsConsumedByFamily());
+        assertThat(info.getEntitlementsConsumedByFamily()).isEqualTo(expected);
     }
 
     @Test
-    public void testOwnerInfoEntitlementsConsumedByFamilySeperatesVirtAndPhysical() {
+    void ownerInfoEntitlementsConsumedByFamilySeperatesVirtAndPhysical() {
         // other tests look at physical, so just do virtual
         owner.addPool(pool1);
 
@@ -612,12 +611,12 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
         Map<String, ConsumptionTypeCountsDTO> expected = new HashMap<>();
         expected.put("none", new ConsumptionTypeCountsDTO().physical(0).guest(1));
 
-        assertEquals(expected, info.getEntitlementsConsumedByFamily());
+        assertThat(info.getEntitlementsConsumedByFamily()).isEqualTo(expected);
 
     }
 
     @Test
-    public void testOwnerInfoEntitlementsConsumedByFamilySeperatesVirtExplicitFamily() {
+    void ownerInfoEntitlementsConsumedByFamilySeperatesVirtExplicitFamily() {
         owner.addPool(pool1);
 
         Product product = TestUtil.createProduct()
@@ -645,11 +644,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
         Map<String, ConsumptionTypeCountsDTO> expected = new HashMap<>();
         expected.put("test family", new ConsumptionTypeCountsDTO().physical(0).guest(1));
 
-        assertEquals(expected, info.getEntitlementsConsumedByFamily());
+        assertThat(info.getEntitlementsConsumedByFamily()).isEqualTo(expected);
     }
 
     @Test
-    public void testConsumerGuestCount() {
+    void consumerGuestCount() {
         ConsumerType type = consumerTypeCurator.getByLabel("system");
         Consumer guest1 = new Consumer()
             .setName("test-consumer")
@@ -684,20 +683,20 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(physical2);
 
         OwnerInfo info = ownerInfoCurator.getByOwner(owner);
-        assertEquals((Integer) 2, info.getConsumerGuestCounts().get(OwnerInfoBuilder.GUEST));
-        assertEquals((Integer) 2, info.getConsumerGuestCounts().get(OwnerInfoBuilder.PHYSICAL));
+        assertThat(info.getConsumerGuestCounts()).containsEntry(OwnerInfoBuilder.GUEST, (Integer) 2);
+        assertThat(info.getConsumerGuestCounts()).containsEntry(OwnerInfoBuilder.PHYSICAL, (Integer) 2);
 
 
         // Create another owner to make sure we don't see another owners consumers:
         Owner anotherOwner = createOwner();
         ownerCurator.create(anotherOwner);
         info = ownerInfoCurator.getByOwner(anotherOwner);
-        assertEquals((Integer) 0, info.getConsumerGuestCounts().get(OwnerInfoBuilder.GUEST));
-        assertEquals((Integer) 0, info.getConsumerGuestCounts().get(OwnerInfoBuilder.PHYSICAL));
+        assertThat(info.getConsumerGuestCounts()).containsEntry(OwnerInfoBuilder.GUEST, (Integer) 0);
+        assertThat(info.getConsumerGuestCounts()).containsEntry(OwnerInfoBuilder.PHYSICAL, (Integer) 0);
     }
 
     @Test
-    public void testConsumerCountsByEntitlementStatus() {
+    void consumerCountsByEntitlementStatus() {
         setupConsumerCountTest("test-user");
 
         OwnerInfo info = ownerInfoCurator.getByOwner(owner);
@@ -705,7 +704,7 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testPermissionsAppliedWhenDeterminingConsumerCountsByEntStatus() {
+    void permissionsAppliedWhenDeterminingConsumerCountsByEntStatus() {
         User mySystemsUser = setupOnlyMyConsumersPrincipal();
         setupConsumerCountTest("test-user");
         setupConsumerCountTest(mySystemsUser.getUsername());
@@ -717,7 +716,7 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testPermissionsAppliedForConsumerCounts() {
+    void permissionsAppliedForConsumerCounts() {
         User mySystemsUser = setupOnlyMyConsumersPrincipal();
 
         ConsumerType type = consumerTypeCurator.getByLabel("system");
@@ -742,11 +741,11 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             "domain", 0,
             "uebercert", 0);
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
     }
 
     @Test
-    public void testPermissionsAppliedForConsumerTypeEntitlementEntitlementsConsumedByType() {
+    void permissionsAppliedForConsumerTypeEntitlementEntitlementsConsumedByType() {
         User mySystemsUser = setupOnlyMyConsumersPrincipal();
 
         ConsumerType type = consumerTypeCurator.getByLabel("system");
@@ -796,8 +795,8 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
             }
         };
 
-        assertEquals(expectedConsumers, info.getConsumerCounts());
-        assertEquals(expectedEntitlementsConsumed, info.getEntitlementsConsumedByType());
+        assertThat(info.getConsumerCounts()).containsExactlyInAnyOrderEntriesOf(expectedConsumers);
+        assertThat(info.getEntitlementsConsumedByType()).containsExactlyInAnyOrderEntriesOf(expectedEntitlementsConsumed);
     }
 
     private void setupConsumerCountTest(String username) {
@@ -838,9 +837,9 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
     }
 
     private void assertConsumerCountsByEntitlementStatus(OwnerInfo info) {
-        assertEquals((Integer) 2, info.getConsumerCountsByComplianceStatus().get(ComplianceStatus.GREEN));
-        assertEquals((Integer) 1, info.getConsumerCountsByComplianceStatus().get(ComplianceStatus.RED));
-        assertEquals((Integer) 1, info.getConsumerCountsByComplianceStatus().get(ComplianceStatus.YELLOW));
+        assertThat(info.getConsumerCountsByComplianceStatus()).containsEntry(ComplianceStatus.GREEN, (Integer) 2);
+        assertThat(info.getConsumerCountsByComplianceStatus()).containsEntry(ComplianceStatus.RED, (Integer) 1);
+        assertThat(info.getConsumerCountsByComplianceStatus()).containsEntry(ComplianceStatus.YELLOW, (Integer) 1);
     }
 
     private User setupOnlyMyConsumersPrincipal() {
@@ -853,9 +852,9 @@ public class OwnerInfoCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testOwnerInfoBuilderWithNoGuests() {
+    void ownerInfoBuilderWithNoGuests() {
         OwnerInfo info = new OwnerInfoBuilder().build();
-        assertEquals((Integer) 0, info.getConsumerGuestCounts().get(OwnerInfoBuilder.GUEST));
-        assertEquals((Integer) 0, info.getConsumerGuestCounts().get(OwnerInfoBuilder.PHYSICAL));
+        assertThat(info.getConsumerGuestCounts()).containsEntry(OwnerInfoBuilder.GUEST, (Integer) 0);
+        assertThat(info.getConsumerGuestCounts()).containsEntry(OwnerInfoBuilder.PHYSICAL, (Integer) 0);
     }
 }

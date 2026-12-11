@@ -16,7 +16,6 @@ package org.candlepin.spec.pools;
 
 import static java.lang.Thread.sleep;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.CertificateDTO;
@@ -58,7 +57,7 @@ import java.util.stream.Collectors;
 
 @SpecTest
 @OnlyInStandalone
-public class OneSubPoolPerStackSpecTest {
+class OneSubPoolPerStackSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -73,7 +72,7 @@ public class OneSubPoolPerStackSpecTest {
     private static final String REGULAR_STACKED_WITH_DIFF_STACK_ID = "888";
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -81,7 +80,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldCreateTheProperPools() {
+    void shouldCreateTheProperPools() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
 
@@ -119,7 +118,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldCreateOneSubPoolWhenHostBindsToStackableVirtLimit() {
+    void shouldCreateOneSubPoolWhenHostBindsToStackableVirtLimit() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         List<PoolDTO> pools = getHostPools(data, List.of(STACKED_VIRT_POOL_1));
@@ -127,9 +126,9 @@ public class OneSubPoolPerStackSpecTest {
             .filter(x -> !x.getType().equals("UNMAPPED_GUEST"))
             .collect(Collectors.toList());
 
-        assertNotNull(bindHostPool(data, pools, STACKED_VIRT_POOL_1));
+        assertThat(bindHostPool(data, pools, STACKED_VIRT_POOL_1)).isNotNull();
         assertThat(data.hostClient.pools().listPoolsByConsumer(data.host.getUuid()))
-            .hasSize(originalPools.size());
+            .hasSameSizeAs(originalPools);
         // sub pool should have been created
         List<PoolDTO> guestPools = data.guestClient.pools()
             .listPoolsByConsumer(data.guest.getUuid());
@@ -140,7 +139,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldNotIncludeHostEntitlementsFromAnotherStack() {
+    void shouldNotIncludeHostEntitlementsFromAnotherStack() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createStackedProductDiffIdPool(data.owner, data.stackId2);
@@ -159,7 +158,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldDeleteSubPoolWhenAllHostEntitlementsAreRemovedFromTheStack() {
+    void shouldDeleteSubPoolWhenAllHostEntitlementsAreRemovedFromTheStack() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createRegularStackedProductPool(data.owner, data.stackId1);
@@ -178,7 +177,7 @@ public class OneSubPoolPerStackSpecTest {
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent1.getId());
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent2.getId());
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent3.getId());
-        assertThat(data.hostClient.consumers().listEntitlements(data.host.getUuid())).hasSize(0);
+        assertThat(data.hostClient.consumers().listEntitlements(data.host.getUuid())).isEmpty();
 
         assertThat(data.guestClient.pools().listPoolsByConsumer(data.guest.getUuid()).stream()
             .filter(x -> data.stackId1.equals(x.getSourceStackId()))
@@ -187,7 +186,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldUpdateSubPoolDateRangeWhenAnotherStackedEntitlementIsAdded() {
+    void shouldUpdateSubPoolDateRangeWhenAnotherStackedEntitlementIsAdded() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         List<PoolDTO> pools = getHostPools(data, List.of(STACKED_VIRT_POOL_1, STACKED_VIRT_POOL_2));
@@ -202,7 +201,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldUpdateProductDataOnAddingEntitlementOfSameStack() {
+    void shouldUpdateProductDataOnAddingEntitlementOfSameStack() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createRegularStackedProductPool(data.owner, data.stackId1);
@@ -236,7 +235,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldUpdateProductDataOnRemovingEntitlementOfSameStack() {
+    void shouldUpdateProductDataOnRemovingEntitlementOfSameStack() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createRegularStackedProductPool(data.owner, data.stackId1);
@@ -255,7 +254,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldNotUpdateProductDataFromProductsNotInTheStack() {
+    void shouldNotUpdateProductDataFromProductsNotInTheStack() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createNonStackedProductPool(data.owner);
@@ -271,7 +270,7 @@ public class OneSubPoolPerStackSpecTest {
 
 
     @Test
-    public void shouldRevokeGuestEntitlementFromSubPoolWhenLastHostEntInStackIsRemoved() {
+    void shouldRevokeGuestEntitlementFromSubPoolWhenLastHostEntInStackIsRemoved() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createRegularStackedProductPool(data.owner, data.stackId1);
@@ -290,14 +289,12 @@ public class OneSubPoolPerStackSpecTest {
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent1.getId());
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent2.getId());
         data.hostClient.consumers().unbindByEntitlementId(data.host.getUuid(), ent3.getId());
-        assertThat(data.hostClient.consumers().listEntitlements(data.host.getUuid()))
-            .hasSize(0);
-        assertThat(data.guestClient.consumers().listEntitlements(data.guest.getUuid()))
-            .hasSize(0);
+        assertThat(data.hostClient.consumers().listEntitlements(data.host.getUuid())).isEmpty();
+        assertThat(data.guestClient.consumers().listEntitlements(data.guest.getUuid())).isEmpty();
     }
 
     @Test
-    public void shouldRemoveGuestEntitlementWhenHostUnregisters() {
+    void shouldRemoveGuestEntitlementWhenHostUnregisters() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createRegularStackedProductPool(data.owner, data.stackId1);
@@ -314,12 +311,11 @@ public class OneSubPoolPerStackSpecTest {
             .hasSize(1);
 
         data.hostClient.consumers().deleteConsumer(data.host.getUuid());
-        assertThat(data.guestClient.consumers().listEntitlements(data.guest.getUuid()))
-            .hasSize(0);
+        assertThat(data.guestClient.consumers().listEntitlements(data.guest.getUuid())).isEmpty();
     }
 
     @Test
-    public void shouldEnsureHostUnregistrationDoesNotAffectOtherStackedPools() {
+    void shouldEnsureHostUnregistrationDoesNotAffectOtherStackedPools() {
         OwnerDTO owner1 = ownerApi.createOwner(Owners.random());
         OwnerDTO owner2 = ownerApi.createOwner(Owners.random());
         String sharedStackingId = StringUtil.random("stack");
@@ -354,7 +350,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldRemoveGuestEntitlementWhenGuestIsMigrated() {
+    void shouldRemoveGuestEntitlementWhenGuestIsMigrated() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         List<PoolDTO> pools = getHostPools(data, List.of(STACKED_VIRT_POOL_1));
@@ -378,7 +374,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldUseDerivedProductInSubPoolWhenPrimaryPoolHasDerivedProduct() {
+    void shouldUseDerivedProductInSubPoolWhenPrimaryPoolHasDerivedProduct() {
         TestData data = new TestData();
         createStackedDatacenterProductPool(data.owner, data.stackId1);
         List<PoolDTO> pools = getHostPools(data, List.of(DATACENTER_POOL));
@@ -399,7 +395,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldUpdateGuestSubPoolEntAsHostStackIsUpdated() {
+    void shouldUpdateGuestSubPoolEntAsHostStackIsUpdated() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createRegularStackedProductPool(data.owner, data.stackId1);
@@ -428,7 +424,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldUpdateQuantityOfSubPoolWhenStackChanges() throws InterruptedException {
+    void shouldUpdateQuantityOfSubPoolWhenStackChanges() throws Exception {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         createVirtLimitProduct2Pool(data.owner, data.stackId1);
@@ -493,7 +489,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldRegenerateEntCertsWhenSubPoolIsUpdateAndClientChecksIn() {
+    void shouldRegenerateEntCertsWhenSubPoolIsUpdateAndClientChecksIn() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         List<PoolDTO> pools = getHostPools(data, List.of(STACKED_VIRT_POOL_1, STACKED_VIRT_POOL_2));
@@ -525,7 +521,7 @@ public class OneSubPoolPerStackSpecTest {
     }
 
     @Test
-    public void shouldNotRegenerateCertsOnRefreshPoolsWhenSubPoolHasNotBeenChanged() {
+    void shouldNotRegenerateCertsOnRefreshPoolsWhenSubPoolHasNotBeenChanged() {
         TestData data = new TestData();
         createVirtLimitProductPools(data.owner, data.stackId1);
         List<PoolDTO> pools = getHostPools(data, List.of(STACKED_VIRT_POOL_1));

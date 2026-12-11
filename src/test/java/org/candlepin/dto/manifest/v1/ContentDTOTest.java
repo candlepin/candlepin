@@ -14,8 +14,8 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.AbstractDTOTest;
 
@@ -74,60 +74,60 @@ public class ContentDTOTest extends AbstractDTOTest<ContentDTO> {
     }
 
     @Test
-    public void testAddRequiredProducts() {
+    void addRequiredProducts() {
         ContentDTO dto = new ContentDTO();
         dto.setRequiredProductIds(Arrays.asList("1", "2"));
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
 
         dto.addRequiredProductId("3");
-        assertEquals(new HashSet<>(Arrays.asList("1", "2", "3")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2", "3")));
     }
 
     @Test
-    public void testAddRequiredProductsNoChange() {
+    void addRequiredProductsNoChange() {
         ContentDTO dto = new ContentDTO();
         dto.setRequiredProductIds(Arrays.asList("1", "2"));
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
 
         dto.addRequiredProductId("2");
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
     }
 
     @Test
-    public void testAddRequiredProductsWithNullValue() {
+    void addRequiredProductsWithNullValue() {
         ContentDTO dto = new ContentDTO();
         dto.setRequiredProductIds(Arrays.asList("1", "2"));
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
 
-        assertThrows(IllegalArgumentException.class, () -> dto.addRequiredProductId(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addRequiredProductId(null));
     }
 
     @Test
-    public void testRemoveRequiredProducts() {
+    void removeRequiredProducts() {
         ContentDTO dto = new ContentDTO();
         dto.setRequiredProductIds(Arrays.asList("1", "2"));
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
 
         dto.removeRequiredProductId("3");
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
     }
 
     @Test
-    public void testRemoveRequiredProductsNoChange() {
+    void removeRequiredProductsNoChange() {
         ContentDTO dto = new ContentDTO();
         dto.setRequiredProductIds(Arrays.asList("1", "2"));
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
 
         dto.removeRequiredProductId("3");
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
     }
 
     @Test
-    public void testRemoveRequiredProductsWithNullValue() {
+    void removeRequiredProductsWithNullValue() {
         ContentDTO dto = new ContentDTO();
         dto.setRequiredProductIds(Arrays.asList("1", "2"));
-        assertEquals(new HashSet<>(Arrays.asList("1", "2")), dto.getRequiredProductIds());
+        assertThat(dto.getRequiredProductIds()).isEqualTo(new HashSet<>(Arrays.asList("1", "2")));
 
-        assertThrows(IllegalArgumentException.class, () -> dto.removeRequiredProductId(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.removeRequiredProductId(null));
     }
 }

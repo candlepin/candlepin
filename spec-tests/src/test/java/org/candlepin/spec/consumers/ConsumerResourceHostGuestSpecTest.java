@@ -49,21 +49,21 @@ import java.util.Set;
 
 
 @SpecTest
-public class ConsumerResourceHostGuestSpecTest {
+class ConsumerResourceHostGuestSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
     private static OwnerProductApi ownerProductApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
     }
 
     @Test
-    public void shouldAllowAddingGuestIdsToHostConsumerOnUpdate() {
+    void shouldAllowAddingGuestIdsToHostConsumerOnUpdate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         List<GuestIdDTO> guests = List.of(new GuestIdDTO().guestId("guest1"));
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -80,7 +80,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingGuestIdsFromHostConsumerOnUpdate() {
+    void shouldAllowUpdatingGuestIdsFromHostConsumerOnUpdate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         List<GuestIdDTO> guests = List.of(new GuestIdDTO().guestId("guest1"),
             new GuestIdDTO().guestId("guest2"));
@@ -100,7 +100,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldNotModifyGuestIdListIfGuestIdsisNullOnUpdate() {
+    void shouldNotModifyGuestIdListIfGuestIdsisNullOnUpdate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         List<GuestIdDTO> guests = List.of(new GuestIdDTO().guestId("guest1"));
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -118,7 +118,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldClearGuestIdsWhenEmptyListIsProvidedOnUpdate() {
+    void shouldClearGuestIdsWhenEmptyListIsProvidedOnUpdate() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         List<GuestIdDTO> guests = List.of(new GuestIdDTO().guestId("guest1"));
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
@@ -135,7 +135,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldAllowAHostToListGuests() {
+    void shouldAllowAHostToListGuests() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String uuid1 = StringUtil.random("uuid");
         String uuid2 = StringUtil.random("uuid");
@@ -155,7 +155,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldAllowAHostToListGuestsWhenGuestIdsReportedWithReverseEndianness() {
+    void shouldAllowAHostToListGuestsWhenGuestIdsReportedWithReverseEndianness() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String uuid1 = "78d7e200-b7d6-4cfe-b7a9-5700e8094df3";
         String uuid2 = StringUtil.random("uuid");
@@ -183,7 +183,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldNotAllowAHostToListGuestThatAnotherHostHasClaimed() throws InterruptedException {
+    void shouldNotAllowAHostToListGuestThatAnotherHostHasClaimed() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String uuid1 = StringUtil.random("uuid");
         String uuid2 = StringUtil.random("uuid");
@@ -219,7 +219,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldGuestListMostCurrentHost() throws InterruptedException {
+    void shouldGuestListMostCurrentHost() throws Exception {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String uuid1 = StringUtil.random("uuid");
         String uuid2 = StringUtil.random("uuid");
@@ -255,7 +255,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldIgnoreDuplicateGuestIds() {
+    void shouldIgnoreDuplicateGuestIds() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         GuestIdDTO guestId1 = new GuestIdDTO().guestId(StringUtil.random("uuid"));
         GuestIdDTO guestId2 = new GuestIdDTO().guestId(StringUtil.random("uuid"));
@@ -279,7 +279,7 @@ public class ConsumerResourceHostGuestSpecTest {
     }
 
     @Test
-    public void shouldNotGuestImposeSlaOnHostAutoAttach() {
+    void shouldNotGuestImposeSlaOnHostAutoAttach() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         String uuid1 = StringUtil.random("uuid");
         String uuid2 = StringUtil.random("uuid");

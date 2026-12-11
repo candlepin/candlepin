@@ -15,9 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.auth.UserPrincipal;
 import org.candlepin.auth.permissions.ConsumerPermission;
@@ -39,7 +36,7 @@ import java.util.Set;
 /**
  * GuestIdCuratorTest
  */
-public class GuestIdCuratorTest extends DatabaseTestFixture {
+class GuestIdCuratorTest extends DatabaseTestFixture {
     private Owner owner;
     private ConsumerType ct;
 
@@ -54,7 +51,7 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void listByConsumerTest() {
+    void listByConsumerTest() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -68,14 +65,14 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(consumer);
 
         List<GuestId> result = guestIdCurator.listByConsumer(consumer);
-        assertEquals(5, result.size());
+        assertThat(result).hasSize(5);
         for (int i = 0; i < 5; i++) {
-            assertTrue(result.contains(new GuestId("" + i)));
+            assertThat(result).contains(new GuestId("" + i));
         }
     }
 
     @Test
-    public void listByConsumerTestWithPrincipal() {
+    void listByConsumerTestWithPrincipal() {
         Consumer consumer = new Consumer()
             .setName(TestUtil.randomString())
             .setUsername(TestUtil.randomString())
@@ -100,12 +97,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         List<GuestId> actual = guestIdCurator.listByConsumer(consumer);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void listByConsumerTestWithDifferentPrincipal() {
+    void listByConsumerTestWithDifferentPrincipal() {
         Consumer consumer2 = new Consumer()
             .setName(TestUtil.randomString())
             .setUsername(TestUtil.randomString())
@@ -137,12 +133,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         List<GuestId> actual = guestIdCurator.listByConsumer(consumer);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void listByConsumerTestEmpty() {
+    void listByConsumerTestEmpty() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -151,11 +146,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(consumer);
 
         List<GuestId> result = guestIdCurator.listByConsumer(consumer);
-        assertEquals(0, result.size());
+        assertThat(result).hasSize(0);
     }
 
     @Test
-    public void findByConsumerAndIdDoesntExist() {
+    void findByConsumerAndIdDoesntExist() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -165,11 +160,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(consumer);
 
         GuestId result = guestIdCurator.findByConsumerAndId(consumer, "2");
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void findByConsumerAndIdOtherConsumer() {
+    void findByConsumerAndIdOtherConsumer() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -187,11 +182,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(other);
 
         GuestId result = guestIdCurator.findByConsumerAndId(consumer, "2");
-        assertNull(result);
+        assertThat(result).isNull();
     }
 
     @Test
-    public void findByConsumerAndId() {
+    void findByConsumerAndId() {
         Consumer consumer = new Consumer()
             .setName("testConsumer")
             .setUsername("testUser")
@@ -201,11 +196,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(consumer);
 
         GuestId result = guestIdCurator.findByConsumerAndId(consumer, "1");
-        assertEquals(new GuestId("1"), result);
+        assertThat(result).isEqualTo(new GuestId("1"));
     }
 
     @Test
-    public void findByConsumerAndIdCaseInsensitive() {
+    void findByConsumerAndIdCaseInsensitive() {
         String guestId = "GuEsTiD";
         Consumer consumer = new Consumer()
             .setName("testConsumer")
@@ -219,11 +214,11 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         /**
          * Note that we keep the original case of the guestId, we only search in case insensitive way
          */
-        assertEquals(new GuestId(guestId), result);
+        assertThat(result).isEqualTo(new GuestId(guestId));
     }
 
     @Test
-    public void findByGuestIdAndOrgCaseInsensitive() {
+    void findByGuestIdAndOrgCaseInsensitive() {
         String guestId = "GuEsTiD";
         Consumer consumer = new Consumer()
             .setName("testConsumer")
@@ -237,6 +232,6 @@ public class GuestIdCuratorTest extends DatabaseTestFixture {
         /**
          * Note that we keep the original case of the guestId, we only search in case insensitive way
          */
-        assertEquals(new GuestId(guestId), result);
+        assertThat(result).isEqualTo(new GuestId(guestId));
     }
 }

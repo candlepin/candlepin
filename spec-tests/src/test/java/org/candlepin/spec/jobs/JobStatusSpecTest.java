@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -72,7 +71,7 @@ class JobStatusSpecTest {
     private PoolDTO pool;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -94,37 +93,37 @@ class JobStatusSpecTest {
     }
 
     @Test
-    public void shouldFindEmptyListOwnerNotExist() {
+    void shouldFindEmptyListOwnerNotExist() {
         List<AsyncJobStatusDTO> jobs = jobsClient.listMatchingJobStatusForOrg("totally-made-up",
             null, null);
         assertThat(jobs).isEmpty();
     }
 
     @Test
-    public void shouldContainSystemIdForAsync() throws Exception {
+    void shouldContainSystemIdForAsync() throws Exception {
         ownerApi.healEntire(owner.getKey());
         ConsumerDTO consumer = client.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ConsumerApi consumerApi = consumerClient.consumers();
         AsyncJobStatusDTO bindStatus = AsyncJobStatusDTO.fromJson(consumerApi.bind(consumer.getUuid(),
             null, List.of(product.getId()), null, null, null, true, null, null));
-        assertEquals(consumer.getUuid(), bindStatus.getPrincipal());
+        assertThat(bindStatus.getPrincipal()).isEqualTo(consumer.getUuid());
 
         bindStatus = jobsClient.waitForJob(bindStatus.getId());
-        assertEquals("FINISHED", bindStatus.getState());
+        assertThat(bindStatus.getState()).isEqualTo("FINISHED");
     }
 
     @Test
-    public void shouldAllowAdminToViewJobStatus() {
+    void shouldAllowAdminToViewJobStatus() {
         AsyncJobStatusDTO jobStatus = ownerApi.healEntire(owner.getKey());
         jobsClient.waitForJob(jobStatus.getId());
 
         AsyncJobStatusDTO newStatus = jobsClient.getJobStatus(jobStatus.getId());
-        assertEquals(jobStatus.getId(), newStatus.getId());
+        assertThat(newStatus.getId()).isEqualTo(jobStatus.getId());
     }
 
     @Test
-    public void shouldRunJobsConcurrently() throws InterruptedException {
+    void shouldRunJobsConcurrently() throws Exception {
         int totalThreads = 6;
         List<Thread> threads = new ArrayList<>();
         List<AsyncJobStatusDTO> jobs = new ArrayList<>();
@@ -140,7 +139,7 @@ class JobStatusSpecTest {
             Thread t = new Thread(() -> jobs.add(ownerApi.healEntire(owner.getKey())));
             threads.add(t);
         }
-        assertEquals(totalThreads, threads.size());
+        assertThat(threads).hasSize(totalThreads);
 
         // Run all the threads, then wait for them to complete
         threads.forEach(Thread::start);
@@ -151,12 +150,12 @@ class JobStatusSpecTest {
         // Check that all jobs finished successfully
         for (AsyncJobStatusDTO job : jobs) {
             AsyncJobStatusDTO jobStatus = jobsClient.waitForJob(job);
-            assertEquals("FINISHED", jobStatus.getState());
+            assertThat(jobStatus.getState()).isEqualTo("FINISHED");
         }
     }
 
     @Test
-    public void shouldAllUserToViewStatusOfOwnJob() {
+    void shouldAllUserToViewStatusOfOwnJob() {
         JobsApi jobsApi = userClient.jobs();
         OwnerApi ownerApi1 = userClient.owners();
 
@@ -164,12 +163,12 @@ class JobStatusSpecTest {
         jobsClient.waitForJob(jobStatus);
 
         AsyncJobStatusDTO newStatus = jobsApi.getJobStatus(jobStatus.getId());
-        assertEquals(jobStatus.getId(), newStatus.getId());
-        assertEquals(user.getUsername(), newStatus.getPrincipal());
+        assertThat(newStatus.getId()).isEqualTo(jobStatus.getId());
+        assertThat(newStatus.getPrincipal()).isEqualTo(user.getUsername());
     }
 
     @Test
-    public void shouldAllowPagingOfJobs() {
+    void shouldAllowPagingOfJobs() {
         AsyncJobStatusDTO job1 = ownerApi.healEntire(owner.getKey());
         AsyncJobStatusDTO job2 = ownerApi.healEntire(owner.getKey());
         AsyncJobStatusDTO job3 = ownerApi.healEntire(owner.getKey());
@@ -178,64 +177,64 @@ class JobStatusSpecTest {
             null, null, null, null, 2, 1, null, null);
         // Since we're not setting the order, we can't guarantee which job we'll get, just that we'll
         // get exactly one of them.
-        assertEquals(1, jobs.size());
+        assertThat(jobs).hasSize(1);
         List<String> ids = List.of(job1.getId(), job2.getId(), job3.getId());
         List<AsyncJobStatusDTO> result = jobs.stream()
             .filter(x -> ids.contains(x.getId()))
             .collect(Collectors.toList());
-        assertEquals(1, result.size());
+        assertThat(result).hasSize(1);
     }
 
     @Test
-    public void shouldAllowSortingOfJobs() {
+    void shouldAllowSortingOfJobs() {
         AsyncJobStatusDTO job1 = ownerApi.healEntire(owner.getKey());
         AsyncJobStatusDTO job2 = ownerApi.healEntire(owner.getKey());
         AsyncJobStatusDTO job3 = ownerApi.healEntire(owner.getKey());
         List<AsyncJobStatusDTO> jobs = jobsClient.listJobStatuses(
             Set.of(job1.getId(), job2.getId(), job3.getId()), null, null, Set.of(owner.getKey()), null,
             null, null, null, null, null, null, "asc", "id");
-        assertEquals(3, jobs.size());
+        assertThat(jobs).hasSize(3);
         // Verify that the IDs are all in ascending order
         String lastId = null;
         for (AsyncJobStatusDTO job : jobs) {
             if (lastId != null) {
-                assertThat(lastId.compareTo(job.getId())).isLessThan(0);
+                assertThat(lastId.compareTo(job.getId())).isNegative();
             }
             lastId = job.getId();
         }
     }
 
     @Test
-    public void shouldAllowPagingAndSortingOfJobs() {
+    void shouldAllowPagingAndSortingOfJobs() {
         AsyncJobStatusDTO job1 = ownerApi.healEntire(owner.getKey());
         AsyncJobStatusDTO job2 = ownerApi.healEntire(owner.getKey());
         AsyncJobStatusDTO job3 = ownerApi.healEntire(owner.getKey());
         List<AsyncJobStatusDTO> jobs = jobsClient.listJobStatuses(
             Set.of(job1.getId(), job2.getId(), job3.getId()), null, null, Set.of(owner.getKey()), null,
             null, null, null, null, 3, 1, "desc", "id");
-        assertEquals(1, jobs.size());
-        assertEquals(job1.getId(), jobs.get(0).getId());
+        assertThat(jobs).hasSize(1);
+        assertThat(jobs.get(0).getId()).isEqualTo(job1.getId());
     }
 
     @Test
-    public void shouldAllowUserToViewConsumerJobStatus() throws Exception {
+    void shouldAllowUserToViewConsumerJobStatus() throws Exception {
         ConsumerDTO consumer = Consumers.random(owner);
         consumer = client.consumers().createConsumer(consumer, user.getUsername(), owner.getKey(), null, true);
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ConsumerApi consumerApi = consumerClient.consumers();
         AsyncJobStatusDTO bindStatus = AsyncJobStatusDTO.fromJson(consumerApi.bind(consumer.getUuid(),
             null, List.of(product.getId()), null, null, null, true, null, null));
-        assertEquals(consumer.getUuid(), bindStatus.getPrincipal());
+        assertThat(bindStatus.getPrincipal()).isEqualTo(consumer.getUuid());
         JobsApi jobsApi = userClient.jobs();
         AsyncJobStatusDTO userStatus = jobsApi.getJobStatus(bindStatus.getId());
-        assertEquals(bindStatus.getId(), userStatus.getId());
+        assertThat(userStatus.getId()).isEqualTo(bindStatus.getId());
 
         // wait for job to complete, or test clean up will conflict with the asynchronous job.
         jobsClient.waitForJob(bindStatus.getId());
     }
 
     @Test
-    public void shouldNotAllowUserToViewJobStatusOutsideManagedOrg() throws Exception {
+    void shouldNotAllowUserToViewJobStatusOutsideManagedOrg() throws Exception {
         OwnerDTO otherOwner = ownerApi.createOwner(Owners.random());
         UserDTO otherUser = UserUtil.createUser(client, otherOwner);
         ApiClients.basic(otherUser.getUsername(), otherUser.getPassword());
@@ -253,21 +252,21 @@ class JobStatusSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToViewStatusOfOwnJob() throws Exception {
+    void shouldAllowConsumerToViewStatusOfOwnJob() throws Exception {
         ConsumerDTO consumer = client.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ConsumerApi consumerApi = consumerClient.consumers();
         AsyncJobStatusDTO bindStatus = AsyncJobStatusDTO.fromJson(consumerApi.bind(consumer.getUuid(),
             null, List.of(product.getId()), null, null, null, true, null, null));
         AsyncJobStatusDTO resultStatus = consumerClient.jobs().getJobStatus(bindStatus.getId());
-        assertEquals(bindStatus.getId(), resultStatus.getId());
+        assertThat(resultStatus.getId()).isEqualTo(bindStatus.getId());
 
         // wait for job to complete, or test clean up will conflict with the asynchronous job.
         jobsClient.waitForJob(bindStatus);
     }
 
     @Test
-    public void shouldNotAllowConsumerToAccessStatusOfOthersJob() throws Exception {
+    void shouldNotAllowConsumerToAccessStatusOfOthersJob() throws Exception {
         ConsumerDTO consumer1 = client.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
         ConsumerApi consumerApi1 = consumerClient1.consumers();
@@ -284,7 +283,7 @@ class JobStatusSpecTest {
     }
 
     @Test
-    public void shouldFailToCancelTerminalJob() throws Exception {
+    void shouldFailToCancelTerminalJob() throws Exception {
         ConsumerDTO consumer = client.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         ConsumerApi consumerApi = consumerClient.consumers();
@@ -296,7 +295,7 @@ class JobStatusSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumerToCancelOthersJob() throws Exception {
+    void shouldNotAllowConsumerToCancelOthersJob() throws Exception {
         ConsumerDTO consumer1 = client.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient1 = ApiClients.ssl(consumer1);
         ConsumerApi consumerApi1 = consumerClient1.consumers();
@@ -323,7 +322,7 @@ class JobStatusSpecTest {
         }
 
         @Test
-        public void shouldCancelAJob() throws Exception {
+        void shouldCancelAJob() throws Exception {
             jobsClient.setSchedulerStatus(false);
             AsyncJobStatusDTO jobStatus = ownerApi.healEntire(owner.getKey());
             // make sure we see a job waiting to go
@@ -341,7 +340,7 @@ class JobStatusSpecTest {
         }
 
         @Test
-        public void shouldNotAllowUserToCancelJobFromAnotherUser() {
+        void shouldNotAllowUserToCancelJobFromAnotherUser() {
             jobsClient.setSchedulerStatus(false);
 
             AsyncJobStatusDTO job = userClient.owners().healEntire(owner.getKey());
@@ -354,7 +353,7 @@ class JobStatusSpecTest {
         }
 
         @Test
-        public void shouldAllowUserToCancelJobItInitiated() throws Exception {
+        void shouldAllowUserToCancelJobItInitiated() throws Exception {
             jobsClient.setSchedulerStatus(false);
             AsyncJobStatusDTO jobStatus = userClient.owners().healEntire(owner.getKey());
             // make sure we see a job waiting to go
@@ -372,7 +371,7 @@ class JobStatusSpecTest {
         }
 
         @Test
-        public void shouldNotAllowUserToCancelJobItDidNotInitiate() throws Exception {
+        void shouldNotAllowUserToCancelJobItDidNotInitiate() throws Exception {
             jobsClient.setSchedulerStatus(false);
             ConsumerDTO consumer = client.consumers().createConsumer(Consumers.random(owner));
             ApiClient consumerClient = ApiClients.ssl(consumer);
@@ -384,7 +383,7 @@ class JobStatusSpecTest {
         }
 
         @Test
-        public void shouldAllowConsumerToCancelOwnJob() throws Exception {
+        void shouldAllowConsumerToCancelOwnJob() throws Exception {
             jobsClient.setSchedulerStatus(false);
             ConsumerDTO consumer = client.consumers().createConsumer(Consumers.random(owner));
             ApiClient consumerClient = ApiClients.ssl(consumer);

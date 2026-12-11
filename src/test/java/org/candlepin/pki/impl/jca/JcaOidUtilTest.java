@@ -22,7 +22,7 @@ import org.candlepin.pki.OidUtilTest;
 /**
  *
  */
-public class JcaOidUtilTest extends OidUtilTest {
+class JcaOidUtilTest extends OidUtilTest {
 
     @Override
     protected OidUtil buildOidUtil() {

@@ -26,18 +26,18 @@ import jakarta.inject.Inject;
 
 
 @ExtendWith(GuiceExtension.class)
-public class GuiceExtensionTest {
+class GuiceExtensionTest {
 
     @Inject
     private I18n i18n;
 
     @Test
-    void testPostProcessTestInstanceInjectsAnnotatedFields() {
+    void postProcessTestInstanceInjectsAnnotatedFields() {
         assertThat(this.i18n).isNotNull();
     }
 
     @Test
-    void testGetInjectorReturnsSameSharedInstanceAcrossCalls() {
+    void getInjectorReturnsSameSharedInstanceAcrossCalls() {
         Injector injector1 = GuiceExtension.getInjector();
         Injector injector2 = GuiceExtension.getInjector();
 

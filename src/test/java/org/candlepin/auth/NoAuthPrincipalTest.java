@@ -14,32 +14,31 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 
-public class NoAuthPrincipalTest {
+class NoAuthPrincipalTest {
     private NoAuthPrincipal principal = new NoAuthPrincipal();
 
     @Test
-    public void noFullAccess() {
-        assertFalse(principal.hasFullAccess());
+    void noFullAccess() {
+        assertThat(principal.hasFullAccess()).isFalse();
     }
 
     @Test
-    public void type() {
-        assertEquals("no_auth", principal.getType());
+    void type() {
+        assertThat(principal.getType()).isEqualTo("no_auth");
     }
 
     @Test
-    public void name() {
-        assertEquals("Anonymous", principal.getPrincipalName());
+    void name() {
+        assertThat(principal.getPrincipalName()).isEqualTo("Anonymous");
     }
 
     @Test
-    public void authMethod() {
-        assertEquals(AuthenticationMethod.NO_AUTH, principal.getAuthenticationMethod());
+    void authMethod() {
+        assertThat(principal.getAuthenticationMethod()).isEqualTo(AuthenticationMethod.NO_AUTH);
     }
 }

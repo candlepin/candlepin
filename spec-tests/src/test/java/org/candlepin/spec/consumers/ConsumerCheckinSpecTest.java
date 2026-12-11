@@ -41,10 +41,10 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class ConsumerCheckinSpecTest {
+class ConsumerCheckinSpecTest {
 
     @Test
-    public void shouldUpdateLastCheckinTimeOnConsumerUpdate() throws Exception {
+    void shouldUpdateLastCheckinTimeOnConsumerUpdate() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -60,7 +60,7 @@ public class ConsumerCheckinSpecTest {
     }
 
     @Test
-    public void shouldUpdateLastCheckinTimeOnEntitlementRegeneration() throws Exception {
+    void shouldUpdateLastCheckinTimeOnEntitlementRegeneration() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -76,7 +76,7 @@ public class ConsumerCheckinSpecTest {
     }
 
     @Test
-    public void shouldUpdateLastCheckingTimeWhenFetchingEntitlementCerts() throws Exception {
+    void shouldUpdateLastCheckingTimeWhenFetchingEntitlementCerts() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -92,7 +92,7 @@ public class ConsumerCheckinSpecTest {
     }
 
     @Test
-    public void shouldUpdateLastCheckinTimeWhenFetchingEntitlementCertSerials() throws Exception {
+    void shouldUpdateLastCheckinTimeWhenFetchingEntitlementCertSerials() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -108,7 +108,7 @@ public class ConsumerCheckinSpecTest {
     }
 
     @Test
-    public void shouldUpdateLastCheckinTimeOnAsyncHypervisorCheckin() throws Exception {
+    void shouldUpdateLastCheckinTimeOnAsyncHypervisorCheckin() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));
@@ -126,7 +126,7 @@ public class ConsumerCheckinSpecTest {
     }
 
     @Test
-    public void shouldNotUpdateLastCheckinWhenFetchingReleases() throws Exception {
+    void shouldNotUpdateLastCheckinWhenFetchingReleases() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         ConsumerDTO consumer = adminClient.consumers().createConsumer(Consumers.random(owner));

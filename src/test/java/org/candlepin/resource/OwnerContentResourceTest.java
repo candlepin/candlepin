@@ -15,10 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.api.server.v1.ContentDTO;
 import org.candlepin.exceptions.BadRequestException;
@@ -51,8 +48,6 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 
-
-
 public class OwnerContentResourceTest extends DatabaseTestFixture {
 
     @BeforeEach
@@ -65,7 +60,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @AfterEach
-    public void cleanup() throws Exception {
+    void cleanup() throws Exception {
         // Also cleanup after ourselves for other tests
         ResteasyContext.clearContextData();
     }
@@ -75,51 +70,51 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentById() {
+    void getContentById() {
         Owner owner = this.createOwner("test_owner");
         Content content = this.createContent("test_content", "test_content");
 
         ContentDTO output = this.buildResource()
             .getContentById(owner.getKey(), content.getId());
 
-        assertNotNull(output);
-        assertEquals(content.getId(), output.getId());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(content.getId());
     }
 
     @Test
-    public void testGetContentByIdNotFound() {
+    void getContentByIdNotFound() {
         Owner owner = this.createOwner("test_owner");
 
-        assertThrows(NotFoundException.class, () -> this.buildResource()
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.buildResource()
             .getContentById(owner.getKey(), "test_content"));
     }
 
     @Test
-    public void testCreateContent() {
+    void testCreateContent() {
         Owner owner = this.createOwner("test_owner");
         ContentDTO cdto = TestUtil.createContentDTO("test_content");
         cdto.setLabel("test-label");
         cdto.setType("test-test");
         cdto.setVendor("test-vendor");
 
-        assertNull(this.contentCurator.getContentById(owner.getKey(), cdto.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), cdto.getId())).isNull();
 
         ContentDTO output = this.buildResource()
             .createContent(owner.getKey(), cdto);
 
-        assertNotNull(output);
-        assertEquals(cdto.getId(), output.getId());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(cdto.getId());
 
         Content entity = this.contentCurator.getContentById(owner.getKey(), cdto.getId());
-        assertNotNull(entity);
-        assertEquals(cdto.getName(), entity.getName());
-        assertEquals(cdto.getLabel(), entity.getLabel());
-        assertEquals(cdto.getType(), entity.getType());
-        assertEquals(cdto.getVendor(), entity.getVendor());
+        assertThat(entity).isNotNull();
+        assertThat(entity.getName()).isEqualTo(cdto.getName());
+        assertThat(entity.getLabel()).isEqualTo(cdto.getLabel());
+        assertThat(entity.getType()).isEqualTo(cdto.getType());
+        assertThat(entity.getVendor()).isEqualTo(cdto.getVendor());
     }
 
     @Test
-    public void createContentWhenContentAlreadyExistsInNamespace() {
+    void createContentWhenContentAlreadyExistsInNamespace() {
         Owner owner = this.createOwner("test_owner");
         Content content = TestUtil.createContent("test_content", "test_content")
             .setNamespace(owner.getKey());
@@ -130,22 +125,22 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
         update.setType("test-test");
         update.setVendor("test-vendor");
 
-        assertNotNull(this.contentCurator.getContentById(owner.getKey(), update.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), update.getId())).isNotNull();
 
         ContentDTO output = this.buildResource()
             .createContent(owner.getKey(), update);
 
-        assertNotNull(output);
-        assertEquals(update.getId(), output.getId());
-        assertEquals(update.getName(), output.getName());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(update.getId());
+        assertThat(output.getName()).isEqualTo(update.getName());
 
         Content entity = this.contentCurator.getContentById(owner.getKey(), update.getId());
-        assertNotNull(entity);
-        assertEquals(update.getName(), entity.getName());
+        assertThat(entity).isNotNull();
+        assertThat(entity.getName()).isEqualTo(update.getName());
     }
 
     @Test
-    public void testCreateContentWhenContentAlreadyExistsInGlobalNamespace() {
+    void createContentWhenContentAlreadyExistsInGlobalNamespace() {
         Owner owner = this.createOwner("test_owner");
         Content content = TestUtil.createContent("test_content", "test_content")
             .setNamespace((Owner) null);
@@ -156,75 +151,75 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
         update.setType("test-test");
         update.setVendor("test-vendor");
 
-        assertNotNull(this.contentCurator.getContentById(null, update.getId()));
-        assertNull(this.contentCurator.getContentById(owner.getKey(), update.getId()));
+        assertThat(this.contentCurator.getContentById(null, update.getId())).isNotNull();
+        assertThat(this.contentCurator.getContentById(owner.getKey(), update.getId())).isNull();
 
-        assertThrows(BadRequestException.class, () -> this.buildResource()
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildResource()
             .createContent(owner.getKey(), update));
     }
 
     @Test
-    public void testCreateContentInOrgUsingLongKey() {
+    void createContentInOrgUsingLongKey() {
         Owner owner = this.createOwner("test_owner".repeat(25));
         ContentDTO cdto = TestUtil.createContentDTO("test_content");
         cdto.setLabel("test-label");
         cdto.setType("test-test");
         cdto.setVendor("test-vendor");
 
-        assertNull(this.contentCurator.getContentById(owner.getKey(), cdto.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), cdto.getId())).isNull();
 
         ContentDTO output = this.buildResource()
             .createContent(owner.getKey(), cdto);
 
-        assertNotNull(output);
-        assertEquals(cdto.getId(), output.getId());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(cdto.getId());
 
         Content entity = this.contentCurator.getContentById(owner.getKey(), cdto.getId());
-        assertNotNull(entity);
-        assertEquals(cdto.getName(), entity.getName());
-        assertEquals(cdto.getLabel(), entity.getLabel());
-        assertEquals(cdto.getType(), entity.getType());
-        assertEquals(cdto.getVendor(), entity.getVendor());
+        assertThat(entity).isNotNull();
+        assertThat(entity.getName()).isEqualTo(cdto.getName());
+        assertThat(entity.getLabel()).isEqualTo(cdto.getLabel());
+        assertThat(entity.getType()).isEqualTo(cdto.getType());
+        assertThat(entity.getVendor()).isEqualTo(cdto.getVendor());
     }
 
     @Test
-    public void testUpdateContent() {
+    void updateContent() {
         Owner owner = this.createOwner("test_owner");
         Content content = TestUtil.createContent("test_content", "test_content")
             .setNamespace(owner.getKey());
         content = this.contentCurator.create(content);
 
         ContentDTO update = TestUtil.createContentDTO("test_content", "updated_name");
-        assertNotNull(this.contentCurator.getContentById(owner.getKey(), update.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), update.getId())).isNotNull();
 
         ContentDTO output = this.buildResource()
             .updateContent(owner.getKey(), update.getId(), update);
 
-        assertNotNull(output);
-        assertEquals(update.getId(), output.getId());
-        assertEquals(update.getName(), output.getName());
+        assertThat(output).isNotNull();
+        assertThat(output.getId()).isEqualTo(update.getId());
+        assertThat(output.getName()).isEqualTo(update.getName());
 
         Content entity = this.contentCurator.getContentById(owner.getKey(), update.getId());
 
-        assertNotNull(entity);
-        assertEquals(update.getName(), entity.getName());
+        assertThat(entity).isNotNull();
+        assertThat(entity.getName()).isEqualTo(update.getName());
     }
 
     @Test
-    public void testUpdateContentThatDoesntExist() {
+    void updateContentThatDoesntExist() {
         Owner owner = this.createOwner("test_owner");
         ContentDTO update = TestUtil.createContentDTO("test_content", "updated_name");
 
-        assertNull(this.contentCurator.resolveContentId(owner.getKey(), update.getId()));
+        assertThat(this.contentCurator.resolveContentId(owner.getKey(), update.getId())).isNull();
 
-        assertThrows(NotFoundException.class, () -> this.buildResource()
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.buildResource()
             .updateContent(owner.getKey(), update.getId(), update));
 
-        assertNull(this.contentCurator.resolveContentId(owner.getKey(), update.getId()));
+        assertThat(this.contentCurator.resolveContentId(owner.getKey(), update.getId())).isNull();
     }
 
     @Test
-    public void testCannotUpdateContentInGlobalNamespace() {
+    void cannotUpdateContentInGlobalNamespace() {
         Owner owner = this.createOwner("test_owner");
 
         Content template = TestUtil.createContent("test_content", "test_content")
@@ -233,12 +228,12 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
 
         ContentDTO update = TestUtil.createContentDTO(content.getId(), "updated_name");
 
-        assertThrows(ForbiddenException.class, () -> this.buildResource()
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> this.buildResource()
             .updateContent(owner.getKey(), update.getId(), update));
     }
 
     @Test
-    public void testCannotUpdateContentInOtherNamespace() {
+    void cannotUpdateContentInOtherNamespace() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
 
@@ -248,37 +243,37 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
 
         ContentDTO update = TestUtil.createContentDTO(content.getId(), "updated_name");
 
-        assertThrows(NotFoundException.class, () -> this.buildResource()
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.buildResource()
             .updateContent(owner1.getKey(), update.getId(), update));
     }
 
     @Test
-    public void testUpdateContentThrowsExceptionWhenOwnerDoesNotExist() {
+    void updateContentThrowsExceptionWhenOwnerDoesNotExist() {
         ContentDTO cdto = TestUtil.createContentDTO("test_content");
 
-        assertThrows(NotFoundException.class, () -> this.buildResource()
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.buildResource()
             .updateContent("fake_owner_key", cdto.getId(), cdto));
     }
 
     @Test
-    public void testRemoveContent() {
+    void removeContent() {
         Owner owner = this.createOwner("test_owner");
         Content content = TestUtil.createContent("test_content", "test_content")
             .setNamespace(owner.getKey());
         content = this.contentCurator.create(content);
 
-        assertNotNull(this.contentCurator.getContentById(owner.getKey(), content.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isNotNull();
 
         this.buildResource()
             .removeContent(owner.getKey(), content.getId());
 
-        assertNull(this.contentCurator.getContentById(owner.getKey(), content.getId()));
-        assertNull(this.contentCurator.get(content.getUuid()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isNull();
+        assertThat(this.contentCurator.get(content.getUuid())).isNull();
     }
 
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
-    public void testRemoveContentCannotRemoveContentWithParentProducts(boolean enabled) {
+    void removeContentCannotRemoveContentWithParentProducts(boolean enabled) {
         Owner owner = this.createOwner("test_org");
 
         Content content = TestUtil.createContent("c1", "content1")
@@ -290,30 +285,28 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
         this.contentCurator.create(content);
         this.productCurator.create(parent);
 
-        Throwable throwable = assertThrows(BadRequestException.class,
-            () -> this.buildResource().removeContent(owner.getKey(), content.getId()));
+        Throwable throwable = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.buildResource().removeContent(owner.getKey(), content.getId())).actual();
 
         assertThat(throwable.getMessage())
-            .isNotNull()
             .contains("referenced by one or more products");
 
-        assertNotNull(this.contentCurator.getContentById(owner.getKey(), content.getId()));
+        assertThat(this.contentCurator.getContentById(owner.getKey(), content.getId())).isNotNull();
     }
 
     @Test
-    public void testCannotRemoveContentFromGlobalNamespace() {
+    void cannotRemoveContentFromGlobalNamespace() {
         Owner owner = this.createOwner("test_owner");
 
         Content template = TestUtil.createContent("test_content", "test_content")
             .setNamespace((Owner) null);
         Content content = this.contentCurator.create(template);
 
-        assertThrows(ForbiddenException.class, () -> this.buildResource()
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> this.buildResource()
             .removeContent(owner.getKey(), content.getId()));
     }
 
     @Test
-    public void testCannotRemoveContentFromOtherNamespace() {
+    void cannotRemoveContentFromOtherNamespace() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
 
@@ -321,15 +314,15 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
             .setNamespace(owner2.getKey());
         Content content = this.contentCurator.create(template);
 
-        assertThrows(NotFoundException.class, () -> this.buildResource()
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.buildResource()
             .removeContent(owner1.getKey(), content.getId()));
     }
 
     @Test
-    public void testRemoveContentWithNonExistentContent() {
+    void removeContentWithNonExistentContent() {
         Owner owner = this.createOwner("test_owner");
 
-        assertThrows(NotFoundException.class, () -> this.buildResource()
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.buildResource()
             .removeContent(owner.getKey(), "test_content"));
     }
 
@@ -410,7 +403,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithNoFiltering() {
+    void getContentsByOwnerFetchesWithNoFiltering() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -429,7 +422,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerDefaultsToActiveOnly() {
+    void getContentsByOwnerDefaultsToActiveOnly() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -447,17 +440,17 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_owner" })
     @NullAndEmptySource
-    public void testGetContentsByOwnerErrorsWithInvalidOwners(String ownerKey) {
+    void getContentsByOwnerErrorsWithInvalidOwners(String ownerKey) {
         this.createDataForEndpointQueryTesting();
 
         OwnerContentResource resource = this.buildResource();
 
-        assertThrows(NotFoundException.class, () -> resource.getContentsByOwner(ownerKey, null, null,
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.getContentsByOwner(ownerKey, null, null,
             Inclusion.INCLUDE.name(), Inclusion.INCLUDE.name()));
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithIDFilter() {
+    void getContentsByOwnerFetchesWithIDFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -478,7 +471,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_id" })
     @NullAndEmptySource
-    public void testGetContentsByOwnerFetchesWithInvalidIDs(String contentId) {
+    void getContentsByOwnerFetchesWithInvalidIDs(String contentId) {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -496,7 +489,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithLabelFilter() {
+    void getContentsByOwnerFetchesWithLabelFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -516,7 +509,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     @ParameterizedTest
     @ValueSource(strings = { "invalid_label" })
     @NullAndEmptySource
-    public void testGetContentsByOwnerFetchesWithInvalidLabels(String contentLabel) {
+    void getContentsByOwnerFetchesWithInvalidLabels(String contentLabel) {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -534,7 +527,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithOmitActiveFilter() {
+    void getContentsByOwnerFetchesWithOmitActiveFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -552,7 +545,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithOnlyActiveFilter() {
+    void getContentsByOwnerFetchesWithOnlyActiveFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -569,7 +562,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithIncludeActiveFilter() {
+    void getContentsByOwnerFetchesWithIncludeActiveFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -589,17 +582,17 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerErrorsWithInvalidActiveFilter() {
+    void getContentsByOwnerErrorsWithInvalidActiveFilter() {
         Owner owner = this.createOwner("test_org");
 
         OwnerContentResource resource = this.buildResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getContentsByOwner(owner.getKey(), null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getContentsByOwner(owner.getKey(), null, null,
             "invalid_type", Inclusion.INCLUDE.name()));
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithOmitCustomFilter() {
+    void getContentsByOwnerFetchesWithOmitCustomFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -617,7 +610,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithOnlyCustomFilter() {
+    void getContentsByOwnerFetchesWithOnlyCustomFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -635,7 +628,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithIncludeCustomFilter() {
+    void getContentsByOwnerFetchesWithIncludeCustomFilter() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -655,17 +648,17 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerErrorsWithInvalidCustomFilter() {
+    void getContentsByOwnerErrorsWithInvalidCustomFilter() {
         Owner owner = this.createOwner("test_org");
 
         OwnerContentResource resource = this.buildResource();
 
-        assertThrows(BadRequestException.class, () -> resource.getContentsByOwner(owner.getKey(), null, null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getContentsByOwner(owner.getKey(), null, null,
             Inclusion.INCLUDE.name(), "invalid_type"));
     }
 
     @Test
-    public void testGetContentsByOwnerFetchesWithMultipleFilters() {
+    void getContentsByOwnerFetchesWithMultipleFilters() {
         this.createDataForEndpointQueryTesting();
 
         // This test configures a bunch of filters which loosely resolve to the following:
@@ -699,7 +692,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 6, 10, 1000 })
-    public void testGetContentsByOwnerFetchesPagedResults(int pageSize) {
+    void getContentsByOwnerFetchesPagedResults(int pageSize) {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -725,7 +718,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
             Stream<ContentDTO> output = resource.getContentsByOwner(ownerKey, null, null,
                 Inclusion.INCLUDE.name(), Inclusion.INCLUDE.name());
 
-            assertNotNull(output);
+            assertThat(output).isNotNull();
             List<String> receivedPids = output.map(ContentDTO::getId)
                 .toList();
 
@@ -736,14 +729,14 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
             found.addAll(receivedPids);
         }
 
-        assertEquals(expectedPages, pages);
+        assertThat(pages).isEqualTo(expectedPages);
         assertThat(found)
             .containsExactlyInAnyOrderElementsOf(expectedCids);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "id", "name", "uuid" })
-    public void testGetContentsByOwnerFetchesOrderedResults(String field) {
+    void getContentsByOwnerFetchesOrderedResults(String field) {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
@@ -772,15 +765,14 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetContentsByOwnerErrorsWithInvalidOrderingRequest() {
+    void getContentsByOwnerErrorsWithInvalidOrderingRequest() {
         this.createDataForEndpointQueryTesting();
         String ownerKey = "owner2";
 
         ResteasyContext.pushContext(PageRequest.class, new PageRequest().setSortBy("invalid_field_name"));
 
         OwnerContentResource resource = this.buildResource();
-        assertThrows(BadRequestException.class,
-            () -> resource.getContentsByOwner(ownerKey, null, null, null, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.getContentsByOwner(ownerKey, null, null, null, null));
     }
 
     /**
@@ -792,7 +784,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
      * is a descendant of a product attached to a non-future pool that hasn't yet expired.
      */
     @Test
-    public void testGetActiveProductsOnlyConsidersActivePools() {
+    void getActiveProductsOnlyConsidersActivePools() {
         // - "active" only considers pools which have started but not expired (start time < now() < end time)
         Owner owner = this.createOwner("test_org");
 
@@ -832,7 +824,7 @@ public class OwnerContentResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
+    void getActiveProductsAlsoConsidersDescendantsOfActivePoolProducts() {
         // - "active" includes descendants of products attached to a pool
         Owner owner = this.createOwner("test_org");
 

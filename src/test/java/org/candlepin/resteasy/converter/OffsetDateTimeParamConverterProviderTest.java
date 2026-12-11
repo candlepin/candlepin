@@ -14,11 +14,9 @@
  */
 package org.candlepin.resteasy.converter;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -32,37 +30,37 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.ws.rs.ext.ParamConverter;
 
 
-public class OffsetDateTimeParamConverterProviderTest {
+class OffsetDateTimeParamConverterProviderTest {
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         Locale.setDefault(Locale.US);
     }
 
     @Test
-    public void testNowValueParse() {
+    void nowValueParse() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
         OffsetDateTime dateTime = converter.fromString("now");
-        assertNotNull(dateTime);
+        assertThat(dateTime).isNotNull();
     }
 
     @Test
-    public void testDateStringConverterWithPattern() {
+    void dateStringConverterWithPattern() {
         Annotation[] annotations = new Annotation[] {Annotated.class.getAnnotations()[0]};
         ParamConverter<OffsetDateTime> converter = this.createConverter(annotations);
         OffsetDateTime dateTime = converter.fromString("Fri, 13 Mar 2020 13:30:30 EST");
-        assertEquals("2020-03-13T13:30:30-04:00", dateTime.toString());
+        assertThat(dateTime).hasToString("2020-03-13T13:30:30-04:00");
     }
 
     @Test
-    public void testDateStringConverterWithoutPattern() {
+    void dateStringConverterWithoutPattern() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
         OffsetDateTime dateTime = converter.fromString("2021-01-24T13:30:30.382+01:00");
-        assertEquals("2021-01-24T13:30:30.382+01:00", dateTime.toString());
+        assertThat(dateTime).hasToString("2021-01-24T13:30:30.382+01:00");
     }
 
     @Test
-    public void testDateStringConverterWithAustralianEnglishAsSystemLocale() {
+    void dateStringConverterWithAustralianEnglishAsSystemLocale() {
         Locale.setDefault(new Locale("en", "AU"));
 
         Annotation[] annotations = new Annotation[] {Annotated.class.getAnnotations()[0]};
@@ -72,44 +70,43 @@ public class OffsetDateTimeParamConverterProviderTest {
     }
 
     @Test
-    public void testDateStringConverterWithNullInputReturnsNull() {
+    void dateStringConverterWithNullInputReturnsNull() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
-        assertNull(converter.fromString(null));
+        assertThat(converter.fromString(null)).isNull();
     }
 
     @Test
-    public void testDateStringConverterWithEmptyInputReturnsNull() {
+    void dateStringConverterWithEmptyInputReturnsNull() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
-        assertNull(converter.fromString(""));
+        assertThat(converter.fromString("")).isNull();
     }
 
     @Test
-    public void testDateStringConverterWithInvalidDateThrowsException() {
+    void dateStringConverterWithInvalidDateThrowsException() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
         // invalid date (does not specify timezone code)
-        assertThrows(RuntimeException.class,
-            () -> converter.fromString("Mon, 11 Jan 2021 15:30:05"));
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> converter.fromString("Mon, 11 Jan 2021 15:30:05"));
     }
 
     @Test
-    public void testGetConverterWithNonOffsetDateTimeTypeReturnsNull() {
+    void getConverterWithNonOffsetDateTimeTypeReturnsNull() {
         OffsetDateTimeParamConverterProvider provider = new OffsetDateTimeParamConverterProvider();
         ParamConverter<Date> converter = provider
             .getConverter(Date.class, OffsetDateTime.class, null);
-        assertNull(converter);
+        assertThat(converter).isNull();
     }
 
     @Test
-    public void testToStringWithNullInputReturnsNull() {
+    void toStringWithNullInputReturnsNull() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
-        assertNull(converter.toString(null));
+        assertThat(converter.toString(null)).isNull();
     }
 
     @Test
-    public void testToString() {
+    void testToString() {
         ParamConverter<OffsetDateTime> converter = this.createConverter(null);
         OffsetDateTime dateTime = OffsetDateTime.now();
-        assertEquals(dateTime.toString(), converter.toString(dateTime));
+        assertThat(converter.toString(dateTime)).isEqualTo(dateTime.toString());
     }
 
     private ParamConverter<OffsetDateTime> createConverter(Annotation[] annotations) {

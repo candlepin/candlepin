@@ -20,10 +20,10 @@ import org.junit.jupiter.api.Test;
 
 
 
-public class MembershipTest extends DatabaseTestFixture {
+class MembershipTest extends DatabaseTestFixture {
 
     @Test
-    public void testCreate() throws Exception {
+    void create() throws Exception {
         Owner owner = this.createOwner("testowner");
 
         String username = "TESTUSER";

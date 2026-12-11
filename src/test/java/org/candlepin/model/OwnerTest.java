@@ -14,10 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -29,10 +26,10 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
-public class OwnerTest extends DatabaseTestFixture {
+class OwnerTest extends DatabaseTestFixture {
 
     @Test
-    public void testCreate() {
+    void create() {
         String ownerName = "Example-Corporation";
         String prefix = "PhredPrefix";
 
@@ -45,16 +42,16 @@ public class OwnerTest extends DatabaseTestFixture {
             .setParameter("key", ownerName)
             .getSingleResult();
 
-        assertNotNull(result);
-        assertEquals(ownerName, result.getKey());
-        assertEquals(ownerName, result.getDisplayName());
-        assertEquals(prefix, result.getContentPrefix());
-        assertNotNull(result.getId());
-        assertEquals(o.getId(), result.getId());
+        assertThat(result).isNotNull();
+        assertThat(result.getKey()).isEqualTo(ownerName);
+        assertThat(result.getDisplayName()).isEqualTo(ownerName);
+        assertThat(result.getContentPrefix()).isEqualTo(prefix);
+        assertThat(result.getId()).isNotNull();
+        assertThat(result.getId()).isEqualTo(o.getId());
     }
 
     @Test
-    public void testList() {
+    void list() {
         int beforeCount = this.getEntityManager().createQuery("select o from Owner as o")
             .getResultList()
             .size();
@@ -67,11 +64,11 @@ public class OwnerTest extends DatabaseTestFixture {
             .getResultList()
             .size();
 
-        assertEquals(10, afterCount - beforeCount);
+        assertThat(afterCount - beforeCount).isEqualTo(10);
     }
 
     @Test
-    public void testObjectRelationships() {
+    void objectRelationships() {
         Owner owner = TestUtil.createOwner("test-owner");
 
         // Product
@@ -81,16 +78,16 @@ public class OwnerTest extends DatabaseTestFixture {
         Consumer c = new Consumer().setUuid(Util.generateUUID());
         c.setOwner(owner);
         owner.addConsumer(c);
-        assertEquals(1, owner.getConsumers().size());
+        assertThat(owner.getConsumers()).hasSize(1);
 
         // EntitlementPool
         Pool pool = TestUtil.createPool(owner, rhel);
         owner.addPool(pool);
-        assertEquals(1, owner.getPools().size());
+        assertThat(owner.getPools()).hasSize(1);
     }
 
     @Test
-    public void bidirectionalConsumers() {
+    void bidirectionalConsumers() {
         beginTransaction();
         Owner o = this.createOwner();
         ConsumerType consumerType = this.createConsumerType();
@@ -102,26 +99,26 @@ public class OwnerTest extends DatabaseTestFixture {
         ownerCurator.merge(o);
         commitTransaction();
 
-        assertEquals(2, o.getConsumers().size());
+        assertThat(o.getConsumers()).hasSize(2);
 
         Owner lookedUp = ownerCurator.get(o.getId());
-        assertEquals(2, lookedUp.getConsumers().size());
+        assertThat(lookedUp.getConsumers()).hasSize(2);
     }
 
     @Test
-    public void testAutobindDisabledUtilityMethod() {
+    void autobindDisabledUtilityMethod() {
         Owner o = createOwner();
         o.setAutobindDisabled(true);
-        assertTrue(o.isAutobindDisabled());
+        assertThat(o.isAutobindDisabled()).isTrue();
 
         o.setAutobindDisabled(false);
-        assertFalse(o.isAutobindDisabled());
+        assertThat(o.isAutobindDisabled()).isFalse();
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testGetAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void getAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(null)
             .setAnonymous(anonymous);
@@ -129,13 +126,13 @@ public class OwnerTest extends DatabaseTestFixture {
         owner = this.ownerCurator.create(owner);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, owner.getAnonymous());
+        assertThat(owner.getAnonymous()).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(booleans = {true, false})
-    public void testIsOwnerAnonymous(Boolean anonymous) {
+    @ValueSource(booleans = { true, false })
+    void isOwnerAnonymous(Boolean anonymous) {
         Owner owner = TestUtil.createOwner(TestUtil.randomString(), TestUtil.randomString())
             .setId(null)
             .setAnonymous(anonymous);
@@ -143,7 +140,7 @@ public class OwnerTest extends DatabaseTestFixture {
         owner = this.ownerCurator.create(owner);
 
         boolean expected = anonymous == null ? false : anonymous;
-        assertEquals(expected, owner.isOwnerAnonymous());
+        assertThat(owner.isOwnerAnonymous()).isEqualTo(expected);
     }
 
 }

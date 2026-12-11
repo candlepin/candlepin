@@ -17,7 +17,6 @@ package org.candlepin.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -76,7 +75,7 @@ class ConsumerMigrationTest extends DatabaseTestFixture {
 
         // Verify that we emit a consumer bulk migration event
         Queue<Event> dispatchedEvents = eventSink.getDispatchedEvents();
-        assertEquals(1, dispatchedEvents.size());
+        assertThat(dispatchedEvents).hasSize(1);
 
         List<String> expectedUuids = List.of(consumer1.getUuid(), consumer2.getUuid(), consumer3.getUuid());
         Event event = dispatchedEvents.poll();
@@ -113,7 +112,7 @@ class ConsumerMigrationTest extends DatabaseTestFixture {
         // Verify that we emit a consumer bulk migration events appropriately. The first batch for consumer1
         // will fail and so we should expect an event for consumer2 and consumer3.
         Queue<Event> dispatchedEvents = eventSink.getDispatchedEvents();
-        assertEquals(2, dispatchedEvents.size());
+        assertThat(dispatchedEvents).hasSize(2);
 
         Event event1 = dispatchedEvents.poll();
         assertBulkMigrationEvent(List.of(consumer2.getUuid()), anonOwner.getKey(), true,

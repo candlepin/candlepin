@@ -14,7 +14,7 @@
  */
 package org.candlepin.spec.entitlements;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -55,7 +55,7 @@ public class EntitlementResourceConcurrentSpecTest {
     private OwnerDTO owner;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerClient = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -68,7 +68,7 @@ public class EntitlementResourceConcurrentSpecTest {
     }
 
     @Test
-    public void shouldAllowConcurrentRequests() {
+    void shouldAllowConcurrentRequests() {
         ProductDTO product = Products.random();
         product.setAttributes(List.of(new AttributeDTO().name("multi-entitlement").value("yes")));
         product = ownerProductApi.createProduct(owner.getKey(), product);
@@ -85,12 +85,12 @@ public class EntitlementResourceConcurrentSpecTest {
         runAllThreads(threads);
 
         PoolDTO thePool = poolApi.getPool(pool.getId(), null, null);
-        assertEquals(29, thePool.getConsumed());
-        assertEquals(18, thePool.getExported());
+        assertThat(thePool.getConsumed()).isEqualTo(29);
+        assertThat(thePool.getExported()).isEqualTo(18);
     }
 
     @Test
-    public void shouldNotAllowOverConsumption() {
+    void shouldNotAllowOverConsumption() {
         ProductDTO product = Products.random();
         product.setAttributes(List.of(new AttributeDTO().name("multi-entitlement").value("yes")));
         product = ownerProductApi.createProduct(owner.getKey(), product);
@@ -108,11 +108,11 @@ public class EntitlementResourceConcurrentSpecTest {
         runAllThreads(threads);
 
         PoolDTO thePool = poolApi.getPool(pool.getId(), null, null);
-        assertEquals(3, thePool.getConsumed());
+        assertThat(thePool.getConsumed()).isEqualTo(3);
     }
 
     @Test
-    public void shouldEndAtZeroConsumption() {
+    void shouldEndAtZeroConsumption() {
         ProductDTO product = Products.random();
         product.setAttributes(List.of(new AttributeDTO().name("multi-entitlement").value("yes")));
         product = ownerProductApi.createProduct(owner.getKey(), product);
@@ -130,8 +130,8 @@ public class EntitlementResourceConcurrentSpecTest {
         runAllThreads(threads);
 
         PoolDTO thePool = poolApi.getPool(pool.getId(), null, null);
-        assertEquals(0, thePool.getConsumed());
-        assertEquals(0, thePool.getExported());
+        assertThat(thePool.getConsumed()).isZero();
+        assertThat(thePool.getExported()).isZero();
     }
 
     private static void runAllThreads(Collection<Runnable> threads) {
@@ -171,7 +171,7 @@ public class EntitlementResourceConcurrentSpecTest {
         catch (ApiException e) {
             // tests will run that try to over consume, this is expected
             // ensure that it's not something else
-            assertEquals(403, e.getCode());
+            assertThat(e.getCode()).isEqualTo(403);
         }
         return consumer.getUuid();
     }

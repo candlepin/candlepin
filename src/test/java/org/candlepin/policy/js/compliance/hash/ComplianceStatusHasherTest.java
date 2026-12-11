@@ -14,8 +14,7 @@
  */
 package org.candlepin.policy.js.compliance.hash;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerInstalledProduct;
@@ -39,7 +38,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-public class ComplianceStatusHasherTest {
+class ComplianceStatusHasherTest {
 
     private static final String RELATED_FACT_INITIAL = "memory.memtotal";
     private static final String RELATED_FACT_NEW = "virt.is_guest";
@@ -56,7 +55,7 @@ public class ComplianceStatusHasherTest {
     private Owner owner;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         owner = new Owner()
             .setId("test-owner-id")
             .setKey("test-owner")
@@ -70,7 +69,7 @@ public class ComplianceStatusHasherTest {
     @Test
     void ensureSameHashWithNoChanges() {
         Consumer consumer = createConsumer(owner);
-        assertEquals(initialHash, generateHash(createStatusOf(consumer), consumer));
+        assertThat(generateHash(createStatusOf(consumer), consumer)).isEqualTo(initialHash);
     }
 
     @Nested
@@ -81,7 +80,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             testStatus.getNonCompliantProducts().clear();
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -90,7 +89,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             testStatus.addNonCompliantProduct(NON_COMPLIANT_PRODUCT_3);
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
     }
 
@@ -102,7 +101,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             testStatus.getCompliantProducts().remove(COMPLIANT_PRODUCT_1);
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -112,7 +111,7 @@ public class ComplianceStatusHasherTest {
 
             testStatus.addCompliantProduct(COMPLIANT_PRODUCT_3,
                 createEntitlement(new Date(), owner, consumer, COMPLIANT_PRODUCT_3));
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -125,12 +124,12 @@ public class ComplianceStatusHasherTest {
             ents.add(ent);
             testStatus.getCompliantProducts().put(ent.getPool().getProductId(), ents);
 
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
     }
 
     @Test
-    public void ensureDifferentHashWhenPartiallyCompliantProductsChange() {
+    void ensureDifferentHashWhenPartiallyCompliantProductsChange() {
         Consumer consumer = createConsumer(owner);
         ComplianceStatus testStatus = createStatusOf(consumer);
 
@@ -139,11 +138,11 @@ public class ComplianceStatusHasherTest {
         ents.add(ent);
         testStatus.getPartiallyCompliantProducts().put(ent.getPool().getProductId(), ents);
 
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
     }
 
     @Test
-    public void ensureDifferentHashWhenPartialStacksChange() {
+    void ensureDifferentHashWhenPartialStacksChange() {
         Consumer consumer = createConsumer(owner);
         ComplianceStatus testStatus = createStatusOf(consumer);
 
@@ -152,11 +151,11 @@ public class ComplianceStatusHasherTest {
         ents.add(ent);
         testStatus.getPartialStacks().put("p-stack-2", ents);
 
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
     }
 
     @Test
-    public void ensureDifferentHashWhenReasonsChange() {
+    void ensureDifferentHashWhenReasonsChange() {
         Consumer consumer = createConsumer(owner);
         ComplianceStatus testStatus = createStatusOf(consumer);
 
@@ -165,22 +164,22 @@ public class ComplianceStatusHasherTest {
         reason.setMessage("This is a test!");
         testStatus.getReasons().add(reason);
 
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
     }
 
     @Test
-    public void ensureDifferentHashWhenReasonKeyChange() {
+    void ensureDifferentHashWhenReasonKeyChange() {
         Consumer consumer = createConsumer(owner);
         ComplianceStatus testStatus = createStatusOf(consumer);
 
         ComplianceReason reason = testStatus.getReasons().iterator().next();
         reason.setKey("FOOF");
 
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
     }
 
     @Test
-    public void ensureDifferentHashWhenReasonAttributeChanges() {
+    void ensureDifferentHashWhenReasonAttributeChanges() {
         Consumer consumer = createConsumer(owner);
         ComplianceStatus testStatus = createStatusOf(consumer);
 
@@ -189,21 +188,21 @@ public class ComplianceStatusHasherTest {
         // Test new attribute map same values
         Map<String, String> newAttrs = new HashMap<>(reason.getAttributes());
         reason.setAttributes(newAttrs);
-        assertEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
         // Test new value
         newAttrs.put(reason.getKey() + "-attr", reason.getKey() + "-value");
-        assertEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
         newAttrs.put(reason.getKey() + "-attr", "new value");
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
 
         // Test new attribute.
         newAttrs.put("test-key", "test-value");
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
 
         // Test attribute count.
         newAttrs.clear();
-        assertNotEquals(initialHash, generateHash(testStatus, consumer));
+        assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
     }
 
     @Nested
@@ -216,7 +215,7 @@ public class ComplianceStatusHasherTest {
 
             // Same facts, new map.
             consumer.setFacts(new HashMap<>(consumer.getFacts()));
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
         }
 
         @Test
@@ -225,7 +224,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.setFacts(new HashMap<>());
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -234,7 +233,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.setFact(RELATED_FACT_NEW, "fact");
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -243,7 +242,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.removeFact(RELATED_FACT_INITIAL);
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -252,7 +251,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.setFact(RELATED_FACT_INITIAL, "Different Value");
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -261,7 +260,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.setFact(UNRELATED_FACT_NEW, "fact");
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
         }
 
         @Test
@@ -270,7 +269,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.removeFact(UNRELATED_FACT_INITIAL);
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
         }
 
         @Test
@@ -279,7 +278,7 @@ public class ComplianceStatusHasherTest {
             ComplianceStatus testStatus = createStatusOf(consumer);
 
             consumer.setFact(UNRELATED_FACT_INITIAL, "Different Value");
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
         }
 
         @Test
@@ -290,10 +289,10 @@ public class ComplianceStatusHasherTest {
 
             Set<ConsumerInstalledProduct> initialInstalled = consumer.getInstalledProducts();
             consumer.setInstalledProducts(new HashSet<>(initialInstalled));
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
             consumer.setInstalledProducts(new HashSet<>(initialInstalled));
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
             ConsumerInstalledProduct installed = new ConsumerInstalledProduct()
                 .setProductId(product.getId())
@@ -302,25 +301,25 @@ public class ComplianceStatusHasherTest {
             consumer.addInstalledProduct(installed);
 
             String updatedHash = generateHash(testStatus, consumer);
-            assertNotEquals(initialHash, updatedHash);
+            assertThat(updatedHash).isNotEqualTo(initialHash);
 
             // Test arch change
             installed.setArch("test-arch");
-            assertNotEquals(updatedHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(updatedHash);
             installed.setArch(null);
-            assertEquals(updatedHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(updatedHash);
 
             // Test version change
             installed.setVersion("1.2.3.4");
-            assertNotEquals(updatedHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(updatedHash);
             installed.setVersion(null);
-            assertEquals(updatedHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(updatedHash);
 
             consumer.removeInstalledProduct(installed);
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
             consumer.setInstalledProducts(null);
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -330,17 +329,17 @@ public class ComplianceStatusHasherTest {
 
             Set<Entitlement> initialEnts = consumer.getEntitlements();
             consumer.setEntitlements(new HashSet<>(initialEnts));
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
             // Create and add an entitlement to the consumer.
             Entitlement ent = createEntitlement(new Date(), owner, consumer, "tp");
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
 
             consumer.removeEntitlement(ent);
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
             consumer.setEntitlements(null);
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -354,17 +353,17 @@ public class ComplianceStatusHasherTest {
 
             // Check the ID
             ent.setId("somethhing_differerent");
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
 
             ent.setId(id);
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
 
             // Check the quantity
             ent.setQuantity(112);
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
 
             ent.setQuantity(quantity);
-            assertEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isEqualTo(initialHash);
         }
 
         @Test
@@ -376,7 +375,7 @@ public class ComplianceStatusHasherTest {
                 .map(Entitlement::getPool)
                 .ifPresent(pool -> pool.setId("changedId"));
 
-            assertNotEquals(initialHash, generateHash(testStatus, consumer));
+            assertThat(generateHash(testStatus, consumer)).isNotEqualTo(initialHash);
         }
 
         @Test
@@ -388,7 +387,7 @@ public class ComplianceStatusHasherTest {
             // This should not throw NPE
             String secondHash = generateHash(testStatus, consumer);
 
-            assertNotEquals(secondHash, initialHash);
+            assertThat(initialHash).isNotEqualTo(secondHash);
         }
     }
 

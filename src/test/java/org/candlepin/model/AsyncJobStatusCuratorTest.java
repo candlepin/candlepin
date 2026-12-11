@@ -14,15 +14,8 @@
  */
 package org.candlepin.model;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.lessThanOrEqualTo;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.model.AsyncJobStatus.JobState;
 import org.candlepin.model.AsyncJobStatusCurator.AsyncJobStatusQueryArguments;
@@ -109,7 +102,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetJobsInStateSingleState() {
+    void getJobsInStateSingleState() {
         int perState = 3;
 
         this.createJobsInStates("test_job-", perState, JobState.values());
@@ -119,17 +112,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         for (JobState state : JobState.values()) {
             result = this.asyncJobCurator.getJobsInState(state);
 
-            assertNotNull(result);
-            assertEquals(perState, result.size());
+            assertThat(result).isNotNull();
+            assertThat(result).hasSize(perState);
 
             for (AsyncJobStatus status : result) {
-                assertEquals("test_job-" + ++counter, status.getName());
+                assertThat(status.getName()).isEqualTo("test_job-" + ++counter);
             }
         }
     }
 
     @Test
-    public void testGetJobsInStateMultiState() {
+    void getJobsInStateMultiState() {
         int perState = 3;
         int statesPerLoop = 2;
 
@@ -146,17 +139,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             JobState[] group = Arrays.copyOfRange(states, i, i + statesPerLoop);
             result = this.asyncJobCurator.getJobsInState(group);
 
-            assertNotNull(result);
-            assertEquals(perState * statesPerLoop, result.size());
+            assertThat(result).isNotNull();
+            assertThat(result).hasSize(perState * statesPerLoop);
 
             for (AsyncJobStatus status : result) {
-                assertEquals("test_job-" + ++counter, status.getName());
+                assertThat(status.getName()).isEqualTo("test_job-" + ++counter);
             }
         }
     }
 
     @Test
-    public void testGetJobsInStateSingleStateAsCollection() {
+    void getJobsInStateSingleStateAsCollection() {
         int perState = 3;
 
         this.createJobsInStates("test_job-", perState, JobState.values());
@@ -166,17 +159,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         for (JobState state : JobState.values()) {
             result = this.asyncJobCurator.getJobsInState(Arrays.asList(state));
 
-            assertNotNull(result);
-            assertEquals(perState, result.size());
+            assertThat(result).isNotNull();
+            assertThat(result).hasSize(perState);
 
             for (AsyncJobStatus status : result) {
-                assertEquals("test_job-" + ++counter, status.getName());
+                assertThat(status.getName()).isEqualTo("test_job-" + ++counter);
             }
         }
     }
 
     @Test
-    public void testGetJobsInStateMultiStateAsCollection() {
+    void getJobsInStateMultiStateAsCollection() {
         int perState = 3;
         int statesPerLoop = 2;
 
@@ -193,17 +186,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             JobState[] group = Arrays.copyOfRange(states, i, i + statesPerLoop);
             result = this.asyncJobCurator.getJobsInState(Arrays.asList(group));
 
-            assertNotNull(result);
-            assertEquals(perState * statesPerLoop, result.size());
+            assertThat(result).isNotNull();
+            assertThat(result).hasSize(perState * statesPerLoop);
 
             for (AsyncJobStatus status : result) {
-                assertEquals("test_job-" + ++counter, status.getName());
+                assertThat(status.getName()).isEqualTo("test_job-" + ++counter);
             }
         }
     }
 
     @Test
-    public void testGetJobsInNonTerminalStates() {
+    void getJobsInNonTerminalStates() {
         int perState = 3;
 
         this.createJobsInStates("test_job-", perState, JobState.values());
@@ -218,11 +211,11 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> result = this.asyncJobCurator.getNonTerminalJobs();
 
-        assertNotNull(result);
-        assertEquals(perState * nonTerminals.size(), result.size());
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(perState * nonTerminals.size());
 
         for (AsyncJobStatus status : result) {
-            assertTrue(nonTerminals.contains(status.getState()));
+            assertThat(nonTerminals).contains(status.getState());
         }
     }
 
@@ -324,7 +317,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3" })
-    public void testFindJobsByJobIds(int inputSize) {
+    void findJobsByJobIds(int inputSize) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -337,23 +330,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         long expected = jobIds.size();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobIds(jobIds);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobIds.contains(job.getId()));
+            assertThat(jobIds).contains(job.getId());
         }
     }
 
     @Test
-    public void testFindJobsByJobIdsWithExtraneous() {
+    void findJobsByJobIdsWithExtraneous() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -365,7 +358,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .collect(Collectors.toSet());
 
         long expected = expectedJobIds.size();
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<String> extraneousJobIds = Arrays.asList("extra_id-1", "extra_id-2", "extra_id-3");
 
@@ -378,17 +371,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(expectedJobIds.contains(job.getId()));
-            assertFalse(extraneousJobIds.contains(job.getId()));
+            assertThat(expectedJobIds).contains(job.getId());
+            assertThat(extraneousJobIds).doesNotContain(job.getId());
         }
     }
 
     @Test
-    public void testFindJobsBySingleKey() {
+    void findJobsBySingleKey() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -401,23 +394,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobKeys.contains(job.getJobKey()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobKeys.contains(job.getJobKey()));
+            assertThat(jobKeys).contains(job.getJobKey());
         }
     }
 
     @Test
-    public void testFindJobsByMultipleKeys() {
+    void findJobsByMultipleKeys() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -430,23 +423,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobKeys.contains(job.getJobKey()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobKeys.contains(job.getJobKey()));
+            assertThat(jobKeys).contains(job.getJobKey());
         }
     }
 
     @Test
-    public void testFindJobsByMultipleKeysWithExtraneousKeys() {
+    void findJobsByMultipleKeysWithExtraneousKeys() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -460,7 +453,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> expectedKeys.contains(job.getJobKey()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<String> jobKeys = new LinkedList<>();
         jobKeys.addAll(expectedKeys);
@@ -471,17 +464,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobKeys.contains(job.getJobKey()));
-            assertFalse(extraneousKeys.contains(job.getJobKey()));
+            assertThat(jobKeys).contains(job.getJobKey());
+            assertThat(extraneousKeys).doesNotContain(job.getJobKey());
         }
     }
 
     @Test
-    public void testFindJobsBySingleJobState() {
+    void findJobsBySingleJobState() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -494,23 +487,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobStates.contains(job.getState()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(jobStates);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobStates.contains(job.getState()));
+            assertThat(jobStates).contains(job.getState());
         }
     }
 
     @Test
-    public void testFindJobsByMultipleJobStates() {
+    void findJobsByMultipleJobStates() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -523,23 +516,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobStates.contains(job.getState()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(jobStates);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobStates.contains(job.getState()));
+            assertThat(jobStates).contains(job.getState());
         }
     }
 
     @Test
-    public void testFindJobsByMultipleJobStatesWithExtraneousStates() {
+    void findJobsByMultipleJobStatesWithExtraneousStates() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -553,7 +546,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> expectedStates.contains(job.getState()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<JobState> jobStates = new LinkedList<>();
         jobStates.addAll(expectedStates);
@@ -564,17 +557,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(expectedStates.contains(job.getState()));
-            assertFalse(extraneousStates.contains(job.getState()));
+            assertThat(expectedStates).contains(job.getState());
+            assertThat(extraneousStates).doesNotContain(job.getState());
         }
     }
 
     @Test
-    public void testFindJobsBySingleOwnerId() {
+    void findJobsBySingleOwnerId() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -591,24 +584,24 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() != null && ownerIds.contains(j.getContextOwner().getId()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertNotNull(job.getContextOwner());
-            assertTrue(ownerIds.contains(job.getContextOwner().getId()));
+            assertThat(job.getContextOwner()).isNotNull();
+            assertThat(ownerIds).contains(job.getContextOwner().getId());
         }
     }
 
     @Test
-    public void testFindJobsByMultipleOwnerIds() {
+    void findJobsByMultipleOwnerIds() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -625,24 +618,24 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() != null && ownerIds.contains(j.getContextOwner().getId()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertNotNull(job.getContextOwner());
-            assertTrue(ownerIds.contains(job.getContextOwner().getId()));
+            assertThat(job.getContextOwner()).isNotNull();
+            assertThat(ownerIds).contains(job.getContextOwner().getId());
         }
     }
 
     @Test
-    public void testFindJobsByMultipleOwnerIdsWithExtraneousKeys() {
+    void findJobsByMultipleOwnerIdsWithExtraneousKeys() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -660,7 +653,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() != null && expectedKeys.contains(j.getContextOwner().getId()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         List<String> ownerIds = new LinkedList<>();
         ownerIds.addAll(expectedKeys);
@@ -671,19 +664,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertNotNull(job.getContextOwner());
+            assertThat(job.getContextOwner()).isNotNull();
 
-            assertTrue(expectedKeys.contains(job.getContextOwner().getId()));
-            assertFalse(extraneousKeys.contains(job.getContextOwner().getId()));
+            assertThat(expectedKeys).contains(job.getContextOwner().getId());
+            assertThat(extraneousKeys).doesNotContain(job.getContextOwner().getId());
         }
     }
 
     @Test
-    public void testFindJobsByNullOwnerId() {
+    void findJobsByNullOwnerId() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -701,23 +694,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> job.getContextOwner() == null)
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertNull(job.getContextOwner());
+            assertThat(job.getContextOwner()).isNull();
         }
     }
 
     @Test
-    public void testFindJobsByMixedOwnerIds() {
+    void findJobsByMixedOwnerIds() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -736,23 +729,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() == null || ownerIds.contains(j.getContextOwner().getId()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(job.getContextOwner() == null || ownerIds.contains(job.getContextOwner().getId()));
+            assertThat(job.getContextOwner() == null || ownerIds.contains(job.getContextOwner().getId())).isTrue();
         }
     }
 
     @Test
-    public void testFindJobsByLastUpdateTimeBeforeDate() {
+    void findJobsByLastUpdateTimeBeforeDate() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -765,23 +758,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> now.compareTo(job.getUpdated()) >= 0)
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setEndDate(now);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(now.compareTo(job.getUpdated()) >= 0);
+            assertThat(now.compareTo(job.getUpdated())).isNotNegative();
         }
     }
 
     @Test
-    public void testFindJobsByLastUpdateTimeAfterDate() {
+    void findJobsByLastUpdateTimeAfterDate() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -794,23 +787,23 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> now.compareTo(job.getUpdated()) <= 0)
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setStartDate(now);
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(now.compareTo(job.getUpdated()) <= 0);
+            assertThat(now.compareTo(job.getUpdated())).isNotPositive();
         }
     }
 
     @Test
-    public void testFindJobsByLastUpdateTimeInRange() {
+    void findJobsByLastUpdateTimeInRange() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -824,7 +817,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> start.compareTo(job.getUpdated()) <= 0 && end.compareTo(job.getUpdated()) >= 0)
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setStartDate(start)
@@ -832,18 +825,18 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(start.compareTo(job.getUpdated()) <= 0);
-            assertTrue(end.compareTo(job.getUpdated()) >= 0);
+            assertThat(start.compareTo(job.getUpdated())).isNotPositive();
+            assertThat(end.compareTo(job.getUpdated())).isNotNegative();
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testFindJobsByPrincipal(Collection<String> create, Collection<String> query) {
+    void findJobsByPrincipal(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -862,17 +855,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expectedCount, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expectedCount);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(expected.contains(job.getPrincipalName()));
+            assertThat(expected).contains(job.getPrincipalName());
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testFindJobsByOrigin(Collection<String> create, Collection<String> query) {
+    void findJobsByOrigin(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -891,17 +884,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expectedCount, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expectedCount);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(expected.contains(job.getOrigin()));
+            assertThat(expected).contains(job.getOrigin());
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testFindJobsByExecutor(Collection<String> create, Collection<String> query) {
+    void findJobsByExecutor(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -920,16 +913,16 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expectedCount, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expectedCount);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(expected.contains(job.getExecutor()));
+            assertThat(expected).contains(job.getExecutor());
         }
     }
 
     @Test
-    public void testFindJobsWithOffset() {
+    void findJobsWithOffset() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -939,8 +932,8 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         int offset = created.size() / 2;
         long expected = created.size() - offset;
 
-        assertTrue(offset > 0);
-        assertTrue(expected > 0);
+        assertThat(offset).isPositive();
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOffset(offset);
@@ -948,10 +941,10 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
         List<AsyncJobStatus> allJobs = this.asyncJobCurator.findJobs(null);
 
-        assertNotNull(fetched);
-        assertNotNull(allJobs);
-        assertEquals(expected, fetched.size());
-        assertEquals(created.size(), allJobs.size());
+        assertThat(fetched).isNotNull();
+        assertThat(allJobs).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
+        assertThat(allJobs).hasSize(created.size());
 
         // Impl note: we can't reasonably verify the returned jobs here, since we don't have a
         // defined order. However, since we can check that both queries return the expected number,
@@ -959,7 +952,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindJobsWithLimit() {
+    void findJobsWithLimit() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -969,8 +962,8 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         int limit = created.size() / 2;
         long expected = limit;
 
-        assertTrue(limit > 0);
-        assertTrue(expected > 0);
+        assertThat(limit).isPositive();
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setLimit(limit);
@@ -978,10 +971,10 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
         List<AsyncJobStatus> allJobs = this.asyncJobCurator.findJobs(null);
 
-        assertNotNull(fetched);
-        assertNotNull(allJobs);
-        assertEquals(expected, fetched.size());
-        assertEquals(created.size(), allJobs.size());
+        assertThat(fetched).isNotNull();
+        assertThat(allJobs).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
+        assertThat(allJobs).hasSize(created.size());
 
         // Impl note: we can't reasonably verify the returned jobs here, since we don't have a
         // defined order. However, since we can check that both queries return the expected number,
@@ -989,7 +982,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindJobsWithSingleAscendingOrder() {
+    void findJobsWithSingleAscendingOrder() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1001,13 +994,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         // Verify that each entry's ID is greater than or equal to the previous'
         String lastId = null;
         for (AsyncJobStatus status : fetched) {
             if (lastId != null) {
-                assertThat(status.getId(), greaterThanOrEqualTo(lastId));
+                assertThat(status.getId()).isGreaterThanOrEqualTo(lastId);
             }
 
             lastId = status.getId();
@@ -1015,7 +1008,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindJobsWithSingleDescendingOrder() {
+    void findJobsWithSingleDescendingOrder() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1027,13 +1020,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         // Verify that each entry's ID is less than or equal to the previous'
         String lastId = null;
         for (AsyncJobStatus status : fetched) {
             if (lastId != null) {
-                assertThat(status.getId(), lessThanOrEqualTo(lastId));
+                assertThat(status.getId()).isLessThanOrEqualTo(lastId);
             }
 
             lastId = status.getId();
@@ -1041,7 +1034,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindJobsWithMultipleMixedOrders() {
+    void findJobsWithMultipleMixedOrders() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1057,7 +1050,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
 
         // Verify that each entry's values are appropriately ordered
         String lastKey = null;
@@ -1065,10 +1058,10 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         for (AsyncJobStatus status : fetched) {
             if (lastKey != null) {
-                assertThat(status.getJobKey(), greaterThanOrEqualTo(lastKey));
+                assertThat(status.getJobKey()).isGreaterThanOrEqualTo(lastKey);
 
                 if (lastKey.equals(status.getJobKey())) {
-                    assertThat(status.getId(), lessThanOrEqualTo(lastId));
+                    assertThat(status.getId()).isLessThanOrEqualTo(lastId);
                 }
             }
 
@@ -1078,15 +1071,15 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindJobsWithInvalidOrderKey() {
+    void findJobsWithInvalidOrderKey() {
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOrder(Arrays.asList(new AsyncJobStatusQueryArguments.Order("bad_key", true)));
 
-        assertThrows(InvalidOrderKeyException.class, () -> this.asyncJobCurator.findJobs(queryArgs));
+        assertThatExceptionOfType(InvalidOrderKeyException.class).isThrownBy(() -> this.asyncJobCurator.findJobs(queryArgs));
     }
 
     @Test
-    public void testFindJobsByMultipleParameters() {
+    void findJobsByMultipleParameters() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1120,7 +1113,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobExecutors.contains(job.getExecutor()))
             .count();
 
-        assertTrue(expected > 0);
+        assertThat(expected).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys)
@@ -1134,22 +1127,24 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(expected, fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).size().isEqualTo(expected);
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(jobKeys.contains(job.getJobKey()));
-            assertTrue(jobStates.contains(job.getState()));
-            assertTrue(job.getContextOwner() != null && ownerIds.contains(job.getContextOwner().getId()));
-            assertTrue(start.compareTo(job.getUpdated()) <= 0 && end.compareTo(job.getUpdated()) >= 0);
-            assertTrue(jobPrincipals.contains(job.getPrincipalName()));
-            assertTrue(jobOrigins.contains(job.getOrigin()));
-            assertTrue(jobExecutors.contains(job.getExecutor()));
+            assertThat(jobKeys).contains(job.getJobKey());
+            assertThat(jobStates).contains(job.getState());
+            assertThat(job.getContextOwner()).isNotNull();
+            assertThat(ownerIds).contains(job.getContextOwner().getId());
+            assertThat(start.compareTo(job.getUpdated())).isNotPositive();
+            assertThat(end.compareTo(job.getUpdated())).isNotNegative();
+            assertThat(jobPrincipals).contains(job.getPrincipalName());
+            assertThat(jobOrigins).contains(job.getOrigin());
+            assertThat(jobExecutors).contains(job.getExecutor());
         }
     }
 
     @Test
-    public void testFindJobsWithoutParameters() {
+    void findJobsWithoutParameters() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1159,16 +1154,16 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments();
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(queryArgs);
 
-        assertNotNull(fetched);
-        assertEquals(created.size(), fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).hasSize(created.size());
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(created.contains(job));
+            assertThat(created).contains(job);
         }
     }
 
     @Test
-    public void testFindJobsWithNullBuilder() {
+    void findJobsWithNullBuilder() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1177,17 +1172,17 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         List<AsyncJobStatus> fetched = this.asyncJobCurator.findJobs(null);
 
-        assertNotNull(fetched);
-        assertEquals(created.size(), fetched.size());
+        assertThat(fetched).isNotNull();
+        assertThat(fetched).hasSize(created.size());
 
         for (AsyncJobStatus job : fetched) {
-            assertTrue(created.contains(job));
+            assertThat(created).contains(job);
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3" })
-    public void testDeleteJobsByJobIds(int count) {
+    void deleteJobsByJobIds(int count) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1206,19 +1201,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setJobIds(jobIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(expected.size(), deleted);
+        assertThat(deleted).isEqualTo(expected.size());
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByIdsWithExtraneous() {
+    void deleteJobsByIdsWithExtraneous() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1243,19 +1238,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setJobIds(jobIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(expected.size(), deleted);
+        assertThat(deleted).isEqualTo(expected.size());
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsBySingleKey() {
+    void deleteJobsBySingleKey() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1268,25 +1263,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobKeys.contains(job.getJobKey()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleKeys() {
+    void deleteJobsByMultipleKeys() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1299,25 +1294,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobKeys.contains(job.getJobKey()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleKeysWithExtraneousKeys() {
+    void deleteJobsByMultipleKeysWithExtraneousKeys() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1331,7 +1326,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> expectedKeys.contains(job.getJobKey()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         List<String> jobKeys = new LinkedList<>();
         jobKeys.addAll(expectedKeys);
@@ -1341,19 +1336,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setJobKeys(jobKeys);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsBySingleJobState() {
+    void deleteJobsBySingleJobState() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1366,25 +1361,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobStates.contains(job.getState()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(jobStates);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleJobStates() {
+    void deleteJobsByMultipleJobStates() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1397,25 +1392,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobStates.contains(job.getState()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(jobStates);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleJobStatesWithExtraneousStates() {
+    void deleteJobsByMultipleJobStatesWithExtraneousStates() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1429,7 +1424,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> expectedStates.contains(job.getState()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         List<JobState> jobStates = new LinkedList<>();
         jobStates.addAll(expectedStates);
@@ -1439,19 +1434,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setJobStates(jobStates);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsBySingleOwnerId() {
+    void deleteJobsBySingleOwnerId() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1468,25 +1463,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() != null && ownerIds.contains(j.getContextOwner().getId()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleOwnerIds() {
+    void deleteJobsByMultipleOwnerIds() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1503,25 +1498,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() != null && ownerIds.contains(j.getContextOwner().getId()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleOwnerIdsWithExtraneousKeys() {
+    void deleteJobsByMultipleOwnerIdsWithExtraneousKeys() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1539,7 +1534,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() != null && expectedKeys.contains(j.getContextOwner().getId()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         List<String> ownerIds = new LinkedList<>();
         ownerIds.addAll(expectedKeys);
@@ -1549,19 +1544,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setOwnerIds(ownerIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByNullOwnerId() {
+    void deleteJobsByNullOwnerId() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1579,25 +1574,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> job.getContextOwner() == null)
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMixedOwnerIds() {
+    void deleteJobsByMixedOwnerIds() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1616,25 +1611,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(j -> j.getContextOwner() == null || ownerIds.contains(j.getContextOwner().getId()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(ownerIds);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByLastUpdateTimeBeforeDate() {
+    void deleteJobsByLastUpdateTimeBeforeDate() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1647,25 +1642,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> now.compareTo(job.getUpdated()) >= 0)
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setEndDate(now);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByLastUpdateTimeAfterDate() {
+    void deleteJobsByLastUpdateTimeAfterDate() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1678,25 +1673,25 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> now.compareTo(job.getUpdated()) <= 0)
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setStartDate(now);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByLastUpdateTimeInRange() {
+    void deleteJobsByLastUpdateTimeInRange() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1710,27 +1705,27 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> start.compareTo(job.getUpdated()) <= 0 && end.compareTo(job.getUpdated()) >= 0)
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setStartDate(start)
             .setEndDate(end);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testDeleteJobsByPrincipal(Collection<String> create, Collection<String> query) {
+    void deleteJobsByPrincipal(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1748,20 +1743,20 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setPrincipalNames(query);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(toDelete.size(), deleted);
+        assertThat(deleted).isEqualTo(toDelete.size());
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - toDelete.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - toDelete.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(toDelete.contains(job));
+            assertThat(created).contains(job);
+            assertThat(toDelete).doesNotContain(job);
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testDeleteJobsByOrigin(Collection<String> create, Collection<String> query) {
+    void deleteJobsByOrigin(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1779,20 +1774,20 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setOrigins(query);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(toDelete.size(), deleted);
+        assertThat(deleted).isEqualTo(toDelete.size());
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - toDelete.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - toDelete.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(toDelete.contains(job));
+            assertThat(created).contains(job);
+            assertThat(toDelete).doesNotContain(job);
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testDeleteJobsByExecutor(Collection<String> create, Collection<String> query) {
+    void deleteJobsByExecutor(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.QUEUED, JobState.RUNNING, JobState.FINISHED);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1810,19 +1805,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setExecutors(query);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(toDelete.size(), deleted);
+        assertThat(deleted).isEqualTo(toDelete.size());
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - toDelete.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - toDelete.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(toDelete.contains(job));
+            assertThat(created).contains(job);
+            assertThat(toDelete).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsByMultipleParameters() {
+    void deleteJobsByMultipleParameters() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1856,7 +1851,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .filter(job -> jobExecutors.contains(job.getExecutor()))
             .collect(Collectors.toList());
 
-        assertTrue(expected.size() > 0);
+        assertThat(expected.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys)
@@ -1869,19 +1864,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setEndDate(end);
 
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
-        assertEquals(deleted, expected.size());
+        assertThat(expected).hasSize(deleted);
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size() - expected.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size() - expected.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
-            assertFalse(expected.contains(job));
+            assertThat(created).contains(job);
+            assertThat(expected).doesNotContain(job);
         }
     }
 
     @Test
-    public void testDeleteJobsWithoutParameters() {
+    void deleteJobsWithoutParameters() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1892,18 +1887,18 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         int deleted = this.asyncJobCurator.deleteJobs(queryArgs);
 
         // The sanity check should cause this to delete nothing.
-        assertEquals(0, deleted);
+        assertThat(deleted).isZero();
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
+            assertThat(created).contains(job);
         }
     }
 
     @Test
-    public void testDeleteJobsWithNullBuilder() {
+    void deleteJobsWithNullBuilder() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1913,13 +1908,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
         int deleted = this.asyncJobCurator.deleteJobs(null);
 
         // The sanity check should cause this to delete nothing.
-        assertEquals(0, deleted);
+        assertThat(deleted).isZero();
 
         List<AsyncJobStatus> remaining = this.asyncJobCurator.listAll();
-        assertEquals(created.size(), remaining.size());
+        assertThat(remaining).hasSize(created.size());
 
         for (AsyncJobStatus job : remaining) {
-            assertTrue(created.contains(job));
+            assertThat(created).contains(job);
         }
     }
 
@@ -1945,22 +1940,22 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         for (AsyncJobStatus existing : jobMap.values()) {
             AsyncJobStatus refreshed = this.asyncJobCurator.get(existing.getId());
-            assertNotNull(refreshed);
+            assertThat(refreshed).isNotNull();
 
             if (expectedJobIds.contains(existing.getId())) {
-                assertEquals(existing.getState(), refreshed.getPreviousState());
-                assertEquals(updatedState, refreshed.getState());
+                assertThat(refreshed.getPreviousState()).isEqualTo(existing.getState());
+                assertThat(refreshed.getState()).isEqualTo(updatedState);
             }
             else {
-                assertEquals(existing.getPreviousState(), refreshed.getPreviousState());
-                assertEquals(existing.getState(), refreshed.getState());
+                assertThat(refreshed.getPreviousState()).isEqualTo(existing.getPreviousState());
+                assertThat(refreshed.getState()).isEqualTo(existing.getState());
             }
         }
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @ValueSource(strings = { "1", "3" })
-    public void testUpdateJobStateByJobIds(int count) {
+    void updateJobStateByJobIds(int count) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -1980,13 +1975,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setJobIds(expectedJobIds);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByIdsWithExtraneous() {
+    void updateJobStateByIdsWithExtraneous() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2012,13 +2007,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setJobIds(jobIds);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateBySingleJobKey() {
+    void updateJobStateBySingleJobKey() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2040,19 +2035,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleJobKeys() {
+    void updateJobStateByMultipleJobKeys() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2074,19 +2069,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleJobKeysWithExtraneousKeys() {
+    void updateJobStateByMultipleJobKeysWithExtraneousKeys() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2108,19 +2103,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateBySingleJobState() {
+    void updateJobStateBySingleJobState() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2142,19 +2137,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleJobStates() {
+    void updateJobStateByMultipleJobStates() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2176,19 +2171,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleJobStatesWithExtraneousStates() {
+    void updateJobStateByMultipleJobStatesWithExtraneousStates() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2210,19 +2205,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobStates(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByOwnerIds() {
+    void updateJobStateByOwnerIds() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2244,19 +2239,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleOwnerIds() {
+    void updateJobStateByMultipleOwnerIds() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2278,19 +2273,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleOwnerIdsWithExtraneousOwners() {
+    void updateJobStateByMultipleOwnerIdsWithExtraneousOwners() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2312,19 +2307,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByNullOwnerId() {
+    void updateJobStateByNullOwnerId() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2342,19 +2337,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(expected);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMixedOwnerIds() {
+    void updateJobStateByMixedOwnerIds() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2376,19 +2371,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setOwnerIds(combined);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByLastUpdateTimeBeforeDate() {
+    void updateJobStateByLastUpdateTimeBeforeDate() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2406,19 +2401,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setEndDate(now);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByLastUpdateTimeAfterDate() {
+    void updateJobStateByLastUpdateTimeAfterDate() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2436,19 +2431,19 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setStartDate(now);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByLastUpdateTimeInRange() {
+    void updateJobStateByLastUpdateTimeInRange() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2467,21 +2462,21 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setStartDate(start)
             .setEndDate(end);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testUpdateJobStateByPrincipal(Collection<String> create, Collection<String> query) {
+    void updateJobStateByPrincipal(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2504,14 +2499,14 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setPrincipalNames(query);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testUpdateJobStateByOrigin(Collection<String> create, Collection<String> query) {
+    void updateJobStateByOrigin(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2534,14 +2529,14 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setOrigins(query);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @MethodSource("jobQueryGenericStringInputProvider")
-    public void testUpdateJobStateByExecutor(Collection<String> create, Collection<String> query) {
+    void updateJobStateByExecutor(Collection<String> create, Collection<String> query) {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2", "job_key-3");
         List<JobState> states = Arrays.asList(JobState.CREATED, JobState.QUEUED, JobState.RUNNING);
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner(), this.createOwner());
@@ -2564,13 +2559,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setExecutors(query);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateByMultipleParameters() {
+    void updateJobStateByMultipleParameters() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -2611,7 +2606,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .map(job -> job.getId())
             .collect(Collectors.toList());
 
-        assertTrue(expectedJobIds.size() > 0);
+        assertThat(expectedJobIds.size()).isPositive();
 
         AsyncJobStatusQueryArguments queryArgs = new AsyncJobStatusQueryArguments()
             .setJobKeys(jobKeys)
@@ -2624,13 +2619,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
             .setEndDate(end);
 
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(expectedJobIds.size(), updated);
+        assertThat(updated).isEqualTo(expectedJobIds.size());
 
         this.validateJobStates(jobMap, expectedJobIds, JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateWithoutParameters() {
+    void updateJobStateWithoutParameters() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2645,13 +2640,13 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         // The sanity check should cause this to update nothing.
         int updated = this.asyncJobCurator.updateJobState(queryArgs, JobState.ABORTED);
-        assertEquals(0, updated);
+        assertThat(updated).isZero();
 
         this.validateJobStates(jobMap, Arrays.asList(), JobState.ABORTED);
     }
 
     @Test
-    public void testUpdateJobStateWithNullBuilder() {
+    void updateJobStateWithNullBuilder() {
         List<String> keys = Arrays.asList("job_key-1", "job_key-2");
         List<JobState> states = Arrays.asList(JobState.values());
         List<Owner> owners = Arrays.asList(null, this.createOwner(), this.createOwner());
@@ -2664,7 +2659,7 @@ public class AsyncJobStatusCuratorTest extends DatabaseTestFixture {
 
         // The sanity check should cause this to update nothing.
         int updated = this.asyncJobCurator.updateJobState(null, JobState.ABORTED);
-        assertEquals(0, updated);
+        assertThat(updated).isZero();
 
         this.validateJobStates(jobMap, Arrays.asList(), JobState.ABORTED);
     }

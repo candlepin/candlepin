@@ -14,8 +14,7 @@
  */
 package org.candlepin.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import org.candlepin.model.Entitlement;
@@ -24,33 +23,33 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-public class SystemPrincipalTest {
+class SystemPrincipalTest {
 
     private SystemPrincipal principal;
 
     @BeforeEach
-    public void init() {
+    void init() {
         principal = new SystemPrincipal();
     }
 
     @Test
-    public void fullAccess() {
-        assertTrue(principal.hasFullAccess());
+    void fullAccess() {
+        assertThat(principal.hasFullAccess()).isTrue();
     }
 
     @Test
-    public void canAccessEntities() {
+    void canAccessEntities() {
         Entitlement e = mock(Entitlement.class);
-        assertTrue(principal.canAccess(e, SubResource.NONE, Access.ALL));
+        assertThat(principal.canAccess(e, SubResource.NONE, Access.ALL)).isTrue();
     }
 
     @Test
-    public void type() {
-        assertEquals("system", principal.getType());
+    void type() {
+        assertThat(principal.getType()).isEqualTo("system");
     }
 
     @Test
-    public void name() {
-        assertEquals("System", principal.getPrincipalName());
+    void name() {
+        assertThat(principal.getPrincipalName()).isEqualTo("System");
     }
 }

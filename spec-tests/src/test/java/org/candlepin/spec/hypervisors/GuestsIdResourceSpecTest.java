@@ -48,14 +48,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @SpecTest
-public class GuestsIdResourceSpecTest {
+class GuestsIdResourceSpecTest {
 
     private ApiClient admin;
     private OwnerDTO owner;
     ApiClient userClient;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         admin = ApiClients.admin();
         owner = admin.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, owner);
@@ -63,7 +63,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowAddingGuestIdsToHostConsumer() {
+    void shouldAllowAddingGuestIdsToHostConsumer() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
 
         assertThat(consumer)
@@ -82,7 +82,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingGuestIdsFromHostConsumer() {
+    void shouldAllowUpdatingGuestIdsFromHostConsumer() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
 
         assertThat(consumer)
@@ -106,7 +106,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldClearGuestIdsWhenEmptyListIsProvided() {
+    void shouldClearGuestIdsWhenEmptyListIsProvided() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
 
         assertThat(consumer)
@@ -130,7 +130,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowHostToListGuests() {
+    void shouldAllowHostToListGuests() {
         ConsumerDTO hostConsumer = userClient.consumers().createConsumer(Consumers.random(owner));
         String uuid1 = StringUtil.random("system.uuid");
         userClient.consumers().createConsumer(Consumers.random(owner)
@@ -148,7 +148,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowHostToListGuestsThatAnotherHostHasClaimed() throws InterruptedException {
+    void shouldNotAllowHostToListGuestsThatAnotherHostHasClaimed() throws Exception {
         ConsumerDTO hostConsumer1 = userClient.consumers().createConsumer(Consumers.random(owner));
         ConsumerDTO hostConsumer2 = userClient.consumers().createConsumer(Consumers.random(owner));
         String uuid1 = StringUtil.random("system.uuid");
@@ -179,7 +179,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowSingleGuestToBeDeleted() {
+    void shouldAllowSingleGuestToBeDeleted() {
         ConsumerDTO hostConsumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(hostConsumer);
         String uuid1 = StringUtil.random("system.uuid");
@@ -197,7 +197,7 @@ public class GuestsIdResourceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldAllowSingleGuestToBeUpdatedAndRevokesHostLimitedEnts() {
+    void shouldAllowSingleGuestToBeUpdatedAndRevokesHostLimitedEnts() {
         ConsumerDTO hostConsumer1 = userClient.consumers().createConsumer(Consumers.random(owner));
         ConsumerDTO hostConsumer2 = userClient.consumers().createConsumer(Consumers.random(owner));
         String uuid1 = StringUtil.random("system.uuid");
@@ -270,7 +270,7 @@ public class GuestsIdResourceSpecTest {
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void shouldAllowSingleGuestToBeUpdatedAndNotRevokeHostLimitedEnts() {
+    void shouldAllowSingleGuestToBeUpdatedAndNotRevokeHostLimitedEnts() {
         ConsumerDTO hostConsumer = userClient.consumers().createConsumer(Consumers.random(owner));
         String uuid1 = StringUtil.random("system.uuid");
         ConsumerDTO guestConsumer = userClient.consumers().createConsumer(Consumers.random(owner)
@@ -334,7 +334,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumerToUnregisterAnotherConsumerDuringGuestDeletion() {
+    void shouldNotAllowConsumerToUnregisterAnotherConsumerDuringGuestDeletion() {
         ConsumerDTO hostConsumer = userClient.consumers().createConsumer(Consumers.random(owner));
         String uuid1 = StringUtil.random("system.uuid");
         ConsumerDTO guestConsumer = userClient.consumers().createConsumer(Consumers.random(owner)
@@ -354,7 +354,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowUpdatingSingleGuestsAttributes() {
+    void shouldAllowUpdatingSingleGuestsAttributes() {
         String uuid1 = StringUtil.random("system.uuid");
         ConsumerDTO hostConsumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(hostConsumer);
@@ -372,7 +372,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowCreationOfNewGuestViaUpdate() {
+    void shouldAllowCreationOfNewGuestViaUpdate() {
         ConsumerDTO hostConsumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(hostConsumer);
 
@@ -388,7 +388,7 @@ public class GuestsIdResourceSpecTest {
     }
 
     @Test
-    public void shouldNotRewriteExistingGuestIdsOnHostConsumer() {
+    void shouldNotRewriteExistingGuestIdsOnHostConsumer() {
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         String guestId1 = StringUtil.random("guestid1");

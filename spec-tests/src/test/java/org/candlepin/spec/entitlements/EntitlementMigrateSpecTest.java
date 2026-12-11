@@ -46,7 +46,7 @@ import tools.jackson.databind.JsonNode;
 
 
 @SpecTest
-public class EntitlementMigrateSpecTest {
+class EntitlementMigrateSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -54,7 +54,7 @@ public class EntitlementMigrateSpecTest {
     private static OwnerContentApi ownerContentApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -62,7 +62,7 @@ public class EntitlementMigrateSpecTest {
     }
 
     @Test
-    public void shouldAllowEntireEntitlementCountsToBeMovedToAnotherDistributor() {
+    void shouldAllowEntireEntitlementCountsToBeMovedToAnotherDistributor() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.random()
             .addAttributesItem(ProductAttributes.Cores.withValue("8"));
@@ -93,7 +93,7 @@ public class EntitlementMigrateSpecTest {
     }
 
     @Test
-    public void shouldAllowPartialEntitlementCountsToBeMovedToAnotherDistributor() {
+    void shouldAllowPartialEntitlementCountsToBeMovedToAnotherDistributor() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.random()
             .addAttributesItem(ProductAttributes.Cores.withValue("8"));
@@ -127,7 +127,7 @@ public class EntitlementMigrateSpecTest {
     }
 
     @Test
-    public void shouldNotAllowMigrationWhenDestinationLacksCapability() {
+    void shouldNotAllowMigrationWhenDestinationLacksCapability() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.random()
             .addAttributesItem(ProductAttributes.Cores.withValue("8"));
@@ -153,7 +153,7 @@ public class EntitlementMigrateSpecTest {
     }
 
     @Test
-    public void shouldMoveEntireEntitlementCountWhenNoneSpecified() {
+    void shouldMoveEntireEntitlementCountWhenNoneSpecified() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product1 = Products.random()
             .addAttributesItem(ProductAttributes.Cores.withValue("8"));
@@ -184,7 +184,7 @@ public class EntitlementMigrateSpecTest {
     }
 
     @Test
-    public void shouldNotAllowMigrationToADestinationUnitTheCallerCannotManage() {
+    void shouldNotAllowMigrationToADestinationUnitTheCallerCannotManage() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO product = ownerProductApi.createProduct(owner.getKey(), Products.random());
         ownerApi.createPool(owner.getKey(), Pools.random(product).quantity(25L));

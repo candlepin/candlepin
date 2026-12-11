@@ -15,8 +15,8 @@
 package org.candlepin.resource;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -50,7 +50,7 @@ import java.util.Locale;
 
 
 @ExtendWith(MockitoExtension.class)
-public class DeletedConsumerResourceTest {
+class DeletedConsumerResourceTest {
     private ModelTranslator modelTranslator;
     private DeletedConsumerCurator deletedConsumerCurator;
     private I18n i18n;
@@ -59,7 +59,7 @@ public class DeletedConsumerResourceTest {
     private DeletedConsumerResource deletedConsumerResource;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
         this.deletedConsumerCurator = mock(DeletedConsumerCurator.class);
@@ -71,7 +71,7 @@ public class DeletedConsumerResourceTest {
     }
 
     @Test
-    public void testListByDate() {
+    void listByDate() {
         when(deletedConsumerCurator.listAll(any(DeletedConsumerQueryArguments.class))).
             thenReturn(new LinkedList<>());
         ResteasyContext.pushContext(PageRequest.class,
@@ -85,19 +85,19 @@ public class DeletedConsumerResourceTest {
     }
 
     @Test
-    public void testGetContentsOverMaxNoPaging() {
+    void getContentsOverMaxNoPaging() {
         when(deletedConsumerCurator.getDeletedConsumerCount(any(DeletedConsumerQueryArguments.class)))
             .thenReturn(10001L);
-        assertThrows(BadRequestException.class, () -> deletedConsumerResource.listByDate(
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> deletedConsumerResource.listByDate(
             null, null, null, null, null));
     }
 
     @Test
-    public void testGetContentsNoPaging() {
+    void getContentsNoPaging() {
         when(deletedConsumerCurator.getDeletedConsumerCount(any(DeletedConsumerQueryArguments.class)))
             .thenReturn(1L);
         when(deletedConsumerCurator.listAll(any(DeletedConsumerQueryArguments.class)))
             .thenReturn(List.of(new DeletedConsumer()));
-        assertEquals(1, deletedConsumerResource.listByDate(null, null, null, null, null).toList().size());
+        assertThat(deletedConsumerResource.listByDate(null, null, null, null, null).toList()).hasSize(1);
     }
 }

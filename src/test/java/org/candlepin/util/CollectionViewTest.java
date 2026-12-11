@@ -14,11 +14,8 @@
  */
 package org.candlepin.util;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,59 +39,59 @@ public class CollectionViewTest {
     }
 
     @Test
-    public void testAdd() {
+    public void add() {
         Object obj = new Object();
-        assertThrows(UnsupportedOperationException.class, () -> this.testobj.add(obj));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> this.testobj.add(obj));
     }
 
     @Test
-    public void testAddAll() {
+    public void addAll() {
         Collection collection = new LinkedList();
         collection.add(new Object());
         collection.add(new Object());
         collection.add(new Object());
 
-        assertThrows(UnsupportedOperationException.class, () -> this.testobj.addAll(collection));
+        assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> this.testobj.addAll(collection));
     }
 
     @Test
-    public void testClear() {
+    public void clear() {
         this.source.add(new Object());
         this.source.add(new Object());
         this.source.add(new Object());
 
-        assertEquals(3, this.testobj.size());
+        assertThat(this.testobj).size().isEqualTo(3);
 
         this.testobj.clear();
-        assertEquals(0, this.testobj.size());
+        assertThat(this.testobj).size().isZero();
     }
 
     @Test
-    public void testContains() {
+    public void contains() {
         Object obj = new Object();
 
-        assertFalse(this.testobj.contains(obj));
+        assertThat(this.testobj).doesNotContain(obj);
 
         this.source.add(new Object());
         this.source.add(new Object());
 
-        assertFalse(this.testobj.contains(obj));
+        assertThat(this.testobj).doesNotContain(obj);
 
         this.source.add(obj);
 
-        assertTrue(this.testobj.contains(obj));
+        assertThat(this.testobj).contains(obj);
 
         this.source.add(new Object());
 
-        assertTrue(this.testobj.contains(obj));
+        assertThat(this.testobj).contains(obj);
 
         this.source.remove(obj);
 
-        assertFalse(this.testobj.contains(obj));
+        assertThat(this.testobj).doesNotContain(obj);
     }
 
     @Test
-    public void testContainsAll() {
+    public void containsAll() {
         Object obj1 = new Object();
         Object obj2 = new Object();
         Object obj3 = new Object();
@@ -103,48 +100,48 @@ public class CollectionViewTest {
         collection.add(obj1);
         collection.add(obj2);
 
-        assertFalse(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isFalse();
 
         this.source.add(obj1);
-        assertFalse(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isFalse();
 
         this.source.add(obj3);
-        assertFalse(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isFalse();
 
         this.source.add(obj2);
-        assertTrue(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isTrue();
 
         this.source.add(new Object());
-        assertTrue(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isTrue();
 
         this.source.remove(obj3);
-        assertTrue(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isTrue();
 
         this.source.remove(obj1);
-        assertFalse(this.testobj.containsAll(collection));
+        assertThat(this.testobj.containsAll(collection)).isFalse();
     }
 
     @Test
-    public void testIsEmpty() {
+    public void isEmpty() {
         Object obj = new Object();
 
-        assertTrue(this.testobj.isEmpty());
+        assertThat(this.testobj).isEmpty();
 
         this.source.add(obj);
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj).isNotEmpty();
 
         this.source.add(new Object());
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj).isNotEmpty();
 
         this.source.remove(obj);
-        assertFalse(this.testobj.isEmpty());
+        assertThat(this.testobj).isNotEmpty();
 
         this.source.clear();
-        assertTrue(this.testobj.isEmpty());
+        assertThat(this.testobj).isEmpty();
     }
 
     @Test
-    public void testIterator() {
+    public void iterator() {
         for (int i = 0; i < 3; ++i) {
             this.testIteratorImpl();
 
@@ -168,16 +165,17 @@ public class CollectionViewTest {
             found.add(obj);
         }
 
-        assertEquals(initial.size(), found.size());
-        assertTrue(found.containsAll(initial));
-        assertTrue(initial.containsAll(found));
-        assertTrue(this.source.isEmpty());
+        assertThat(found)
+                .hasSameSizeAs(initial)
+                .containsAll(initial);
+        assertThat(initial).containsAll(found);
+        assertThat(this.source).isEmpty();
     }
 
     @Test
-    public void testRemove() {
+    public void remove() {
         for (int i = 0; i < 5; ++i) {
-            assertFalse(this.testobj.remove(String.valueOf(i)));
+            assertThat(this.testobj.remove(String.valueOf(i))).isFalse();
         }
 
         for (int i = 0; i < 5; ++i) {
@@ -185,51 +183,51 @@ public class CollectionViewTest {
         }
 
         for (int i = 0; i < 5; ++i) {
-            assertTrue(this.testobj.remove(String.valueOf(i)));
+            assertThat(this.testobj.remove(String.valueOf(i))).isTrue();
         }
 
         for (int i = 0; i < 5; ++i) {
-            assertFalse(this.testobj.remove(String.valueOf(i)));
+            assertThat(this.testobj.remove(String.valueOf(i))).isFalse();
         }
     }
 
     @Test
-    public void testRemoveAll() {
+    public void removeAll() {
         Collection remove = Arrays.asList("1", "2", "3");
 
-        assertTrue(this.source.isEmpty());
-        assertFalse(this.testobj.removeAll(remove));
-        assertTrue(this.source.isEmpty());
+        assertThat(this.source).isEmpty();
+        assertThat(this.testobj.removeAll(remove)).isFalse();
+        assertThat(this.source).isEmpty();
 
         this.source.addAll(Arrays.asList("1", "2", "3"));
-        assertTrue(this.testobj.removeAll(remove));
-        assertTrue(this.source.isEmpty());
+        assertThat(this.testobj.removeAll(remove)).isTrue();
+        assertThat(this.source).isEmpty();
 
         this.source.addAll(Arrays.asList("3", "4", "5"));
-        assertTrue(this.testobj.removeAll(remove));
-        assertEquals(2, this.source.size());
+        assertThat(this.testobj.removeAll(remove)).isTrue();
+        assertThat(this.source).hasSize(2);
 
-        assertFalse(this.testobj.removeAll(remove));
-        assertEquals(2, this.source.size());
+        assertThat(this.testobj.removeAll(remove)).isFalse();
+        assertThat(this.source).hasSize(2);
     }
 
     @Test
-    public void testRetainAll() {
+    public void retainAll() {
         Collection retain = Arrays.asList("1", "2", "3");
 
-        assertTrue(this.source.isEmpty());
-        assertFalse(this.testobj.retainAll(retain));
-        assertTrue(this.source.isEmpty());
+        assertThat(this.source).isEmpty();
+        assertThat(this.testobj.retainAll(retain)).isFalse();
+        assertThat(this.source).isEmpty();
 
         for (int i = 1; i <= 5; ++i) {
             this.source.add(String.valueOf(i));
 
-            assertEquals(i > 3, this.testobj.retainAll(retain));
-            assertEquals(i < 3 ? i : 3, this.source.size());
+            assertThat(this.testobj.retainAll(retain)).isEqualTo(i > 3);
+            assertThat(this.source).hasSize(i < 3 ? i : 3);
 
             if (i > 2) {
-                assertTrue(this.source.containsAll(retain));
-                assertTrue(retain.containsAll(this.source));
+                assertThat(this.source).containsAll(retain);
+                assertThat(retain).containsAll(this.source);
             }
         }
 
@@ -237,57 +235,57 @@ public class CollectionViewTest {
             this.source.add(String.valueOf(i));
         }
 
-        assertTrue(this.testobj.retainAll(retain));
-        assertEquals(3, this.testobj.size());
-        assertTrue(this.source.containsAll(retain));
-        assertTrue(retain.containsAll(this.source));
+        assertThat(this.testobj.retainAll(retain)).isTrue();
+        assertThat(this.testobj).size().isEqualTo(3);
+        assertThat(this.source).containsAll(retain);
+        assertThat(retain).containsAll(this.source);
 
-        assertTrue(this.testobj.retainAll(Collections.emptyList()));
-        assertTrue(this.source.isEmpty());
+        assertThat(this.testobj.retainAll(Collections.emptyList())).isTrue();
+        assertThat(this.source).isEmpty();
     }
 
     @Test
-    public void testSize() {
+    public void size() {
         for (int i = 0; i < 5; ++i) {
-            assertEquals(i, this.testobj.size());
-            assertEquals(this.source.size(), this.testobj.size());
+            assertThat(this.testobj).size().isEqualTo(i);
+            assertThat(this.testobj).size().isEqualTo(this.source.size());
 
             this.source.add(new Object());
 
-            assertEquals(i + 1, this.testobj.size());
-            assertEquals(this.source.size(), this.testobj.size());
+            assertThat(this.testobj).size().isEqualTo(i + 1);
+            assertThat(this.testobj).size().isEqualTo(this.source.size());
         }
     }
 
     @Test
-    public void testToArray() {
+    public void toArray() {
         for (int i = 0; i < 5; ++i) {
-            assertArrayEquals(this.source.toArray(), this.testobj.toArray());
-            assertTrue(this.testobj.toArray() instanceof Object[]);
-            assertEquals(i, this.testobj.toArray().length);
+            assertThat(this.testobj.toArray()).containsExactly(this.source.toArray());
+            assertThat(this.testobj.toArray()).isInstanceOf(Object[].class);
+            assertThat(this.testobj.toArray()).hasSize(i);
 
             this.source.add(new Object());
 
-            assertArrayEquals(this.source.toArray(), this.testobj.toArray());
-            assertTrue(this.testobj.toArray() instanceof Object[]);
-            assertEquals(i + 1, this.testobj.toArray().length);
+            assertThat(this.testobj.toArray()).containsExactly(this.source.toArray());
+            assertThat(this.testobj.toArray()).isInstanceOf(Object[].class);
+            assertThat(this.testobj.toArray()).hasSize(i + 1);
         }
     }
 
     @Test
-    public void testToArrayWithType() {
+    public void toArrayWithType() {
         String[] arrType = new String[] {};
 
         for (int i = 0; i < 5; ++i) {
-            assertArrayEquals(this.source.toArray(arrType), this.testobj.toArray(arrType));
-            assertTrue(this.testobj.toArray(arrType) instanceof String[]);
-            assertEquals(i, this.testobj.toArray(arrType).length);
+            assertThat(this.testobj.toArray(arrType)).containsExactly(this.source.toArray(arrType));
+            assertThat(this.testobj.toArray(arrType)).isInstanceOf(String[].class);
+            assertThat(this.testobj.toArray(arrType)).hasSize(i);
 
             this.source.add(String.valueOf(i));
 
-            assertArrayEquals(this.source.toArray(arrType), this.testobj.toArray(arrType));
-            assertTrue(this.testobj.toArray(arrType) instanceof String[]);
-            assertEquals(i + 1, this.testobj.toArray(arrType).length);
+            assertThat(this.testobj.toArray(arrType)).containsExactly(this.source.toArray(arrType));
+            assertThat(this.testobj.toArray(arrType)).isInstanceOf(String[].class);
+            assertThat(this.testobj.toArray(arrType)).hasSize(i + 1);
         }
     }
 

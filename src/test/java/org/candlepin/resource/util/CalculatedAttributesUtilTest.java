@@ -14,8 +14,7 @@
  */
 package org.candlepin.resource.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
@@ -30,6 +29,7 @@ import org.candlepin.policy.js.quantity.QuantityRules;
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -43,8 +43,8 @@ import java.util.Locale;
 import java.util.Map;
 
 
-
-public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
+class CalculatedAttributesUtilTest extends DatabaseTestFixture {
+    private AutoCloseable mocks;
 
     private CalculatedAttributesUtil attrUtil;
     private Owner owner1;
@@ -60,8 +60,8 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
     private Pool mockPool;
 
     @BeforeEach
-    public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+    void setUp() throws Exception {
+        mocks = MockitoAnnotations.openMocks(this);
 
         owner1 = createOwner();
         ownerCurator.create(owner1);
@@ -81,14 +81,14 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCalculatedAttributesPresent() {
+    void calculatedAttributesPresent() {
         for (PoolComplianceType type : PoolComplianceType.values()) {
             when(mockPool.getComplianceType()).thenReturn(type);
 
             Date date = new Date();
             Map<String, String> attrs = attrUtil.buildCalculatedAttributes(mockPool, date);
 
-            assertTrue(attrs.containsKey("compliance_type"));
+            assertThat(attrs).containsKey("compliance_type");
         }
 
         SuggestedQuantityDTO suggested = new SuggestedQuantityDTO();
@@ -101,12 +101,12 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
 
         Date date = new Date();
         attrUtil.setQuantityAttributes(pool1, consumer, date);
-        assertTrue(pool1.getCalculatedAttributes().containsKey("suggested_quantity"));
-        assertTrue(pool1.getCalculatedAttributes().containsKey("quantity_increment"));
+        assertThat(pool1.getCalculatedAttributes()).containsKey("suggested_quantity");
+        assertThat(pool1.getCalculatedAttributes()).containsKey("quantity_increment");
     }
 
     @Test
-    public void testCalculatedAttributesTemporary() {
+    void calculatedAttributesTemporary() {
         for (PoolComplianceType type : PoolComplianceType.values()) {
             when(mockPool.getComplianceType()).thenReturn(type);
             when(mockPool.isUnmappedGuestPool()).thenReturn(true);
@@ -114,13 +114,14 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
             Date date = new Date();
             Map<String, String> attrs = attrUtil.buildCalculatedAttributes(mockPool, date);
 
-            assertTrue(attrs.containsKey("compliance_type"));
-            assertEquals(type.getDescription() + " (Temporary)", attrs.get("compliance_type"));
+            assertThat(attrs)
+                    .containsKey("compliance_type")
+                    .containsEntry("compliance_type", type.getDescription() + " (Temporary)");
         }
     }
 
     @Test
-    public void testCalculatedAttributesNotSoTemporary() {
+    void calculatedAttributesNotSoTemporary() {
         for (PoolComplianceType type : PoolComplianceType.values()) {
             when(mockPool.getComplianceType()).thenReturn(type);
             when(mockPool.isUnmappedGuestPool()).thenReturn(false);
@@ -128,13 +129,14 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
             Date date = new Date();
             Map<String, String> attrs = attrUtil.buildCalculatedAttributes(mockPool, date);
 
-            assertTrue(attrs.containsKey("compliance_type"));
-            assertEquals(type.getDescription(), attrs.get("compliance_type"));
+            assertThat(attrs)
+                    .containsKey("compliance_type")
+                    .containsEntry("compliance_type", type.getDescription());
         }
     }
 
     @Test
-    public void testQuantityIncrement() {
+    void quantityIncrement() {
         Product product2 = TestUtil.createProduct("blah", "blah");
         product2.setAttribute(Product.Attributes.INSTANCE_MULTIPLIER, "12");
         productCurator.create(product2);
@@ -152,7 +154,12 @@ public class CalculatedAttributesUtilTest extends DatabaseTestFixture {
 
         Date date = new Date();
         attrUtil.setQuantityAttributes(pool2, consumer, date);
-        assertEquals("1", pool2.getCalculatedAttributes().get("suggested_quantity"));
-        assertEquals("12", pool2.getCalculatedAttributes().get("quantity_increment"));
+        assertThat(pool2.getCalculatedAttributes()).containsEntry("suggested_quantity", "1");
+        assertThat(pool2.getCalculatedAttributes()).containsEntry("quantity_increment", "12");
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        mocks.close();
     }
 }

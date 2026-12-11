@@ -14,9 +14,7 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -48,7 +46,7 @@ import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.UriBuilder;
 
 @ExtendWith(MockitoExtension.class)
-public class LinkHeaderResponseFilterTest {
+class LinkHeaderResponseFilterTest {
 
     @Mock
     private Configuration config;
@@ -67,18 +65,18 @@ public class LinkHeaderResponseFilterTest {
     private String apiUrlPrefixKey;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         this.apiUrlPrefixKey = "test_prefix_key";
         ResteasyContext.pushContext(ServletContext.class, mockServletContext);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         ResteasyContext.clearContextData();
     }
 
     @Test
-    public void testBuildBaseUrlWithConfigPropertyEmpty() throws Exception {
+    void buildBaseUrlWithConfigPropertyEmpty() throws Exception {
         when(config.getString(this.apiUrlPrefixKey)).thenReturn("");
 
         mockReq = MockHttpRequest.get("https://example.com/candlepin");
@@ -86,22 +84,22 @@ public class LinkHeaderResponseFilterTest {
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         UriBuilder builder = interceptor.buildBaseUrl(mockRequestContext);
-        assertEquals("https://example.com/candlepin", builder.build().toString());
+        assertThat(builder.build()).hasToString("https://example.com/candlepin");
     }
 
 
     @Test
-    public void testBuildBaseUrlWithNoConfigProperty() throws Exception {
+    void buildBaseUrlWithNoConfigProperty() throws Exception {
         mockReq = MockHttpRequest.get("https://example.com/candlepin");
         when(mockRequestContext.getUriInfo()).thenReturn(mockReq.getUri());
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         UriBuilder builder = interceptor.buildBaseUrl(mockRequestContext);
-        assertEquals("https://example.com/candlepin", builder.build().toString());
+        assertThat(builder.build()).hasToString("https://example.com/candlepin");
     }
 
     @Test
-    public void testBuildBaseUrlWithConfigDefault() throws Exception {
+    void buildBaseUrlWithConfigDefault() throws Exception {
         when(mockServletContext.getContextPath()).thenReturn("/candlepin");
         mockReq = MockHttpRequest.get("https://example.com/candlepin/resource?baz=qu%3Dux");
         when(mockRequestContext.getUriInfo()).thenReturn(mockReq.getUri());
@@ -113,11 +111,11 @@ public class LinkHeaderResponseFilterTest {
             new LinkHeaderResponseFilter(config, this.apiUrlPrefixKey);
 
         UriBuilder builder = interceptorWithDefault.buildBaseUrl(mockRequestContext);
-        assertEquals("https://localhost:8443/candlepin/resource", builder.build().toString());
+        assertThat(builder.build()).hasToString("https://localhost:8443/candlepin/resource");
     }
 
     @Test
-    public void testBuildBaseUrlWithNoSchemeProvided() throws Exception {
+    void buildBaseUrlWithNoSchemeProvided() throws Exception {
         when(mockServletContext.getContextPath()).thenReturn("/candlepin");
         when(config.getString(this.apiUrlPrefixKey)).thenReturn(
             "localhost:8443/candlepin");
@@ -127,11 +125,11 @@ public class LinkHeaderResponseFilterTest {
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         UriBuilder builder = interceptor.buildBaseUrl(mockRequestContext);
-        assertEquals("https://localhost:8443/candlepin/resource", builder.build().toString());
+        assertThat(builder.build()).hasToString("https://localhost:8443/candlepin/resource");
     }
 
     @Test
-    public void testBuildBaseUrlWithBadConfigReturnsNull() throws Exception {
+    void buildBaseUrlWithBadConfigReturnsNull() throws Exception {
         when(config.getString(this.apiUrlPrefixKey)).thenReturn("localhost:8443/subscriptions");
 
         mockReq = MockHttpRequest.get("https://example.com/candlepin");
@@ -143,51 +141,50 @@ public class LinkHeaderResponseFilterTest {
         interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         UriBuilder builder = interceptor.buildBaseUrl(mockRequestContext);
-        assertNull(builder);
+        assertThat(builder).isNull();
     }
 
     @Test
-    public void testAddsUnchangingQueryParameters() {
+    void addsUnchangingQueryParameters() {
         MultivaluedMap<String, String> map = new MultivaluedMapImpl<>();
         map.add("baz", "qu=ux");
         UriBuilder bu = UriBuilder.fromUri("https://localhost:8443/candlepin/resource");
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         URI returned = interceptor.addUnchangingQueryParams(bu, map).build();
-        assertEquals(URI.create("https://localhost:8443/candlepin/resource?baz=qu%3Dux"), returned);
+        assertThat(returned).isEqualTo(URI.create("https://localhost:8443/candlepin/resource?baz=qu%3Dux"));
     }
 
     @Test
-    public void testDoesNotAddChangingQueryParameters() {
+    void doesNotAddChangingQueryParameters() {
         MultivaluedMap<String, String> map = new MultivaluedMapImpl<>();
         map.add("page", "10");
         UriBuilder bu = UriBuilder.fromUri("https://localhost:8443/candlepin/resource");
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         URI returned = interceptor.addUnchangingQueryParams(bu, map).build();
-        assertEquals(URI.create("https://localhost:8443/candlepin/resource"), returned);
+        assertThat(returned).isEqualTo(URI.create("https://localhost:8443/candlepin/resource"));
     }
 
     @Test
-    public void testDoesNotAddAnythingWhenNoQueryParameters() {
+    void doesNotAddAnythingWhenNoQueryParameters() {
         UriBuilder bu = UriBuilder.fromUri("https://localhost:8443/candlepin/resource");
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
         URI returned = interceptor.addUnchangingQueryParams(bu, null).build();
-        assertEquals(URI.create("https://localhost:8443/candlepin/resource"), returned);
+        assertThat(returned).isEqualTo(URI.create("https://localhost:8443/candlepin/resource"));
     }
 
     @Test
-    public void testBuildPageLink() {
+    void buildPageLink() {
         UriBuilder bu = UriBuilder.fromUri("https://localhost:8443/candlepin/resource");
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertEquals("https://localhost:8443/candlepin/resource?page=5",
-            interceptor.buildPageLink(bu, 5));
+        assertThat(interceptor.buildPageLink(bu, 5)).isEqualTo("https://localhost:8443/candlepin/resource?page=5");
     }
 
     @Test
-    public void testGetPrevPage() {
+    void getPrevPage() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(55);
 
@@ -198,11 +195,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(3);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertEquals(Integer.valueOf(2), interceptor.getPrevPage(p));
+        assertThat(interceptor.getPrevPage(p)).isEqualTo(Integer.valueOf(2));
     }
 
     @Test
-    public void testGetPrevPageWhenOnFirstPage() {
+    void getPrevPageWhenOnFirstPage() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(55);
 
@@ -213,11 +210,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(1);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertNull(interceptor.getPrevPage(p));
+        assertThat(interceptor.getPrevPage(p)).isNull();
     }
 
     @Test
-    public void testGetNextPage() {
+    void getNextPage() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(55);
 
@@ -228,11 +225,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(3);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertEquals(Integer.valueOf(4), interceptor.getNextPage(p));
+        assertThat(interceptor.getNextPage(p)).isEqualTo(Integer.valueOf(4));
     }
 
     @Test
-    public void testGetNextPageWhenNoNextAvailable() {
+    void getNextPageWhenNoNextAvailable() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(55);
 
@@ -243,11 +240,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(6);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertNull(interceptor.getNextPage(p));
+        assertThat(interceptor.getNextPage(p)).isNull();
     }
 
     @Test
-    public void testGetLastPage() {
+    void getLastPage() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(55);
 
@@ -258,11 +255,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(1);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertEquals(Integer.valueOf(6), interceptor.getLastPage(p));
+        assertThat(interceptor.getLastPage(p)).isEqualTo(Integer.valueOf(6));
     }
 
     @Test
-    public void testGetLastPageWhenMaxRecordsLessThanLimit() {
+    void getLastPageWhenMaxRecordsLessThanLimit() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(8);
 
@@ -273,11 +270,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(1);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertEquals(Integer.valueOf(1), interceptor.getLastPage(p));
+        assertThat(interceptor.getLastPage(p)).isEqualTo(Integer.valueOf(1));
     }
 
     @Test
-    public void testGetLastPageWhenEvenlyDivisible() {
+    void getLastPageWhenEvenlyDivisible() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(10);
 
@@ -288,11 +285,11 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(1);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertEquals(Integer.valueOf(1), interceptor.getLastPage(p));
+        assertThat(interceptor.getLastPage(p)).isEqualTo(Integer.valueOf(1));
     }
 
     @Test
-    public void testPagesWithOutOfBoundsInitialPage() {
+    void pagesWithOutOfBoundsInitialPage() {
         Page<Object> p = new Page<>();
         p.setMaxRecords(8);
 
@@ -303,20 +300,20 @@ public class LinkHeaderResponseFilterTest {
         pr.setPage(2);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
 
-        assertNull(interceptor.getPrevPage(p));
-        assertNull(interceptor.getNextPage(p));
-        assertEquals(Integer.valueOf(1), interceptor.getLastPage(p));
+        assertThat(interceptor.getPrevPage(p)).isNull();
+        assertThat(interceptor.getNextPage(p)).isNull();
+        assertThat(interceptor.getLastPage(p)).isEqualTo(Integer.valueOf(1));
     }
 
     @Test
-    public void testPostProcessWithNullPage() {
+    void postProcessWithNullPage() {
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
         // Should just not throw an exception
         interceptor.filter(mockRequestContext, mockResponseContext);
     }
 
     @Test
-    public void testPostProcessWithNullPageRequest() {
+    void postProcessWithNullPageRequest() {
         ResteasyContext.pushContext(Page.class, page);
         when(page.getPageRequest()).thenReturn(null);
         LinkHeaderResponseFilter interceptor = new LinkHeaderResponseFilter(config, apiUrlPrefixKey);
@@ -327,7 +324,7 @@ public class LinkHeaderResponseFilterTest {
     }
 
     @Test
-    public void testPostProcessWithNonPagingPresentation() {
+    void postProcessWithNonPagingPresentation() {
         when(page.getPageRequest()).thenReturn(pageRequest);
         when(pageRequest.isPaging()).thenReturn(false);
         ResteasyContext.pushContext(Page.class, page);
@@ -340,7 +337,7 @@ public class LinkHeaderResponseFilterTest {
     }
 
     @Test
-    public void testPostProcessWithPaging() throws Exception {
+    void postProcessWithPaging() throws Exception {
         when(page.getPageRequest()).thenReturn(pageRequest);
         when(page.getMaxRecords()).thenReturn(15);
         when(pageRequest.isPaging()).thenReturn(true);
@@ -364,17 +361,18 @@ public class LinkHeaderResponseFilterTest {
 
         // It would be a bit much to parse the entire header, so let's just make
         // sure that we have first, last, next, and prev links.
-        assertTrue(header.contains("rel=\"first\""));
-        assertTrue(header.contains("rel=\"last\""));
-        assertTrue(header.contains("rel=\"next\""));
-        assertTrue(header.contains("rel=\"prev\""));
+        assertThat(header)
+                .contains("rel=\"first\"")
+                .contains("rel=\"last\"")
+                .contains("rel=\"next\"")
+                .contains("rel=\"prev\"");
 
         // Make sure that the page variable is only contained 4 times (once for each URI)
-        assertEquals(4, StringUtils.countMatches(header, "&page="));
+        assertThat(StringUtils.countMatches(header, "&page=")).isEqualTo(4);
     }
 
     @Test
-    public void testPostProcessWithPagingAndCustomURIBuilding() throws Exception {
+    void postProcessWithPagingAndCustomURIBuilding() throws Exception {
         when(page.getPageRequest()).thenReturn(pageRequest);
         when(page.getMaxRecords()).thenReturn(15);
         when(pageRequest.isPaging()).thenReturn(true);
@@ -402,12 +400,13 @@ public class LinkHeaderResponseFilterTest {
 
         // It would be a bit much to parse the entire header, so let's just make
         // sure that we have first, last, next, and prev links.
-        assertTrue(header.contains("rel=\"first\""));
-        assertTrue(header.contains("rel=\"last\""));
-        assertTrue(header.contains("rel=\"next\""));
-        assertTrue(header.contains("rel=\"prev\""));
+        assertThat(header)
+                .contains("rel=\"first\"")
+                .contains("rel=\"last\"")
+                .contains("rel=\"next\"")
+                .contains("rel=\"prev\"");
 
         // Make sure that the page variable is only contained 4 times (once for each URI)
-        assertEquals(4, StringUtils.countMatches(header, "&page="));
+        assertThat(StringUtils.countMatches(header, "&page=")).isEqualTo(4);
     }
 }

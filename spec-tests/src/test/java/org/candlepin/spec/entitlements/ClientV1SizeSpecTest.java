@@ -51,7 +51,7 @@ import java.util.stream.IntStream;
 
 
 @SpecTest
-public class ClientV1SizeSpecTest {
+class ClientV1SizeSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -59,7 +59,7 @@ public class ClientV1SizeSpecTest {
     private static OwnerContentApi ownerContentApi;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -67,7 +67,7 @@ public class ClientV1SizeSpecTest {
     }
 
     @Test
-    public void shouldRegenTheV1EntitlementCertBasedOnContentSetLimit() {
+    void shouldRegenTheV1EntitlementCertBasedOnContentSetLimit() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         List<ContentDTO> batchContent = createBatchContent(owner, 200);
         ProductDTO product1 = Products.randomEng()
@@ -130,7 +130,7 @@ public class ClientV1SizeSpecTest {
     }
 
     @Test
-    public void shouldNotAllowAnWExcessiveContentSetToBlockOthers() {
+    void shouldNotAllowAnWExcessiveContentSetToBlockOthers() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         List<ContentDTO> batchContent = createBatchContent(owner, 200);
         ProductDTO product1 = Products.randomEng()

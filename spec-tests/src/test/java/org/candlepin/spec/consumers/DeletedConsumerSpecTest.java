@@ -42,26 +42,26 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 @SpecTest
-public class DeletedConsumerSpecTest {
+class DeletedConsumerSpecTest {
 
     private static ApiClient admin;
     private OwnerDTO owner;
     private ApiClient userClient;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.owner = admin.owners().createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(admin, this.owner);
         this.userClient = ApiClients.basic(user);
     }
 
     @Test
-    public void shouldFindAllDeletedConsumers() {
+    void shouldFindAllDeletedConsumers() {
         OffsetDateTime fromDate = DateUtil.yesterday();
         ConsumerDTO consumer = this.userClient.consumers().createConsumer(Consumers.random(this.owner));
         admin.consumers().deleteConsumer(consumer.getUuid());
@@ -69,8 +69,7 @@ public class DeletedConsumerSpecTest {
         List<DeletedConsumerDTO> deletedConsumers = admin.deletedConsumers()
             .listByDate(fromDate, 1, 50, "desc", "created");
 
-        assertThat(deletedConsumers)
-            .hasSizeGreaterThanOrEqualTo(1)
+        assertThat(deletedConsumers).isNotEmpty()
             .map(DeletedConsumerDTO::getConsumerUuid)
             .contains(consumer.getUuid());
     }
@@ -80,7 +79,7 @@ public class DeletedConsumerSpecTest {
     @Execution(ExecutionMode.SAME_THREAD)
     class GetPages {
         @Test
-        public void shouldFindPageOfDeletedConsumers() {
+        void shouldFindPageOfDeletedConsumers() {
             OffsetDateTime fromDate = OffsetDateTime.now();
 
             // Ensure that there is minimum data for this test.
@@ -100,14 +99,10 @@ public class DeletedConsumerSpecTest {
             List<DeletedConsumerDTO> deletedConsumers = admin.deletedConsumers()
                 .listByDate(fromDate, 1, 4, "asc", "created");
             assertThat(deletedConsumers)
-                .isNotNull()
                 .hasSize(4);
-            assertThat(deletedConsumers.get(0).getCreated().compareTo(deletedConsumers.get(1).getCreated()))
-                .isLessThanOrEqualTo(0);
-            assertThat(deletedConsumers.get(1).getCreated().compareTo(deletedConsumers.get(2).getCreated()))
-                .isLessThanOrEqualTo(0);
-            assertThat(deletedConsumers.get(2).getCreated().compareTo(deletedConsumers.get(3).getCreated()))
-                .isLessThanOrEqualTo(0);
+            assertThat(deletedConsumers.get(0).getCreated().compareTo(deletedConsumers.get(1).getCreated())).isNotPositive();
+            assertThat(deletedConsumers.get(1).getCreated().compareTo(deletedConsumers.get(2).getCreated())).isNotPositive();
+            assertThat(deletedConsumers.get(2).getCreated().compareTo(deletedConsumers.get(3).getCreated())).isNotPositive();
 
         }
     }

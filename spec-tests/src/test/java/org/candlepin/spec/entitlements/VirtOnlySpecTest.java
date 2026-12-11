@@ -15,7 +15,6 @@
 package org.candlepin.spec.entitlements;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -46,7 +45,7 @@ import java.util.stream.Collectors;
 
 
 @SpecTest
-public class VirtOnlySpecTest {
+class VirtOnlySpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
@@ -55,7 +54,7 @@ public class VirtOnlySpecTest {
 
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
         consumerApi = client.consumers();
@@ -63,7 +62,7 @@ public class VirtOnlySpecTest {
     }
 
     @Test
-    public void shouldAllowVirtGuestsToConsumeFromVirtOnlyPools() {
+    void shouldAllowVirtGuestsToConsumeFromVirtOnlyPools() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO virtProduct = Products.random()
             .addAttributesItem(new AttributeDTO().name("virt_only").value("true"));
@@ -76,11 +75,11 @@ public class VirtOnlySpecTest {
         ApiClient guestClient = ApiClients.ssl(guest);
         JsonNode entitlements = guestClient.consumers().bindProduct(guest.getUuid(),
             virtProduct.getId());
-        assertEquals(1, entitlements.get(0).get("quantity").asInt());
+        assertThat(entitlements.get(0).get("quantity").asInt()).isOne();
     }
 
     @Test
-    public void shouldAllowVirtGuestsToConsumeFromPhysicalPools() {
+    void shouldAllowVirtGuestsToConsumeFromPhysicalPools() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO physicalProduct = Products.random()
             .addAttributesItem(new AttributeDTO().name("virt_only").value("false"));
@@ -93,11 +92,11 @@ public class VirtOnlySpecTest {
         ApiClient guestClient = ApiClients.ssl(guest);
         JsonNode entitlements = guestClient.consumers().bindProduct(guest.getUuid(),
             physicalProduct.getId());
-        assertEquals(1, entitlements.get(0).get("quantity").asInt());
+        assertThat(entitlements.get(0).get("quantity").asInt()).isOne();
     }
 
     @Test
-    public void shouldDenyPhysicalConsumersFromVirtOnlyPools() {
+    void shouldDenyPhysicalConsumersFromVirtOnlyPools() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO virtProduct = Products.random()
             .addAttributesItem(new AttributeDTO().name("virt_only").value("true"));
@@ -110,11 +109,11 @@ public class VirtOnlySpecTest {
         ApiClient guestClient = ApiClients.ssl(guest);
         JsonNode entitlements = guestClient.consumers().bindProduct(guest.getUuid(),
             virtProduct.getId());
-        assertThat(entitlements).hasSize(0);
+        assertThat(entitlements).isEmpty();
     }
 
     @Test
-    public void shouldVirtOnlyProductResultInVirtOnlyPool() {
+    void shouldVirtOnlyProductResultInVirtOnlyPool() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO virtProduct = Products.random()
             .addAttributesItem(new AttributeDTO().name("virt_only").value("true"));
@@ -133,11 +132,11 @@ public class VirtOnlySpecTest {
         AttributeDTO virtOnly = guestPool.getAttributes().stream()
             .filter(x -> x.getName().equals("virt_only"))
             .collect(Collectors.toList()).get(0);
-        assertEquals("true", virtOnly.getValue());
+        assertThat(virtOnly.getValue()).isEqualTo("true");
     }
 
     @Test
-    public void shouldAllowVirtOnlyPoolsToBeListedForManifestConsumers() {
+    void shouldAllowVirtOnlyPoolsToBeListedForManifestConsumers() {
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         ProductDTO virtProduct = Products.random()
             .addAttributesItem(new AttributeDTO().name("virt_only").value("true"));
@@ -153,6 +152,6 @@ public class VirtOnlySpecTest {
         AttributeDTO virtOnly = pools.get(0).getAttributes().stream()
             .filter(x -> x.getName().equals("virt_only"))
             .collect(Collectors.toList()).get(0);
-        assertEquals("true", virtOnly.getValue());
+        assertThat(virtOnly.getValue()).isEqualTo("true");
     }
 }

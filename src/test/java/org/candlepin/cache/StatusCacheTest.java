@@ -14,8 +14,7 @@
  */
 package org.candlepin.cache;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.api.server.v1.StatusDTO;
 
@@ -24,16 +23,16 @@ import org.junit.jupiter.api.Test;
 import java.time.OffsetDateTime;
 
 
-public class StatusCacheTest {
+class StatusCacheTest {
 
     @Test
-    public void initialGetReturnsNull() {
+    void initialGetReturnsNull() {
         StatusCache cache = new StatusCache();
-        assertNull(cache.getStatus());
+        assertThat(cache.getStatus()).isNull();
     }
 
     @Test
-    public void setAndGet() {
+    void setAndGet() {
         StatusCache cache = new StatusCache();
 
         StatusDTO status = new StatusDTO()
@@ -41,11 +40,11 @@ public class StatusCacheTest {
             .timeUTC(OffsetDateTime.now());
 
         cache.setStatus(status);
-        assertEquals(status, cache.getStatus());
+        assertThat(cache.getStatus()).isEqualTo(status);
     }
 
     @Test
-    public void testExpiresAfter5Seconds() throws Exception {
+    void expiresAfter5Seconds() throws Exception {
         StatusCache cache = new StatusCache();
 
         StatusDTO status = new StatusDTO()
@@ -53,13 +52,13 @@ public class StatusCacheTest {
             .timeUTC(OffsetDateTime.now());
 
         cache.setStatus(status);
-        assertEquals(status, cache.getStatus());
+        assertThat(cache.getStatus()).isEqualTo(status);
         Thread.sleep(6000L);
-        assertNull(cache.getStatus());
+        assertThat(cache.getStatus()).isNull();
     }
 
     @Test
-    public void multipleInstancesShareSameStatus() {
+    void multipleInstancesShareSameStatus() {
         StatusCache cache1 = new StatusCache();
         StatusDTO status = new StatusDTO()
             .result(true)
@@ -68,6 +67,6 @@ public class StatusCacheTest {
         cache1.setStatus(status);
 
         StatusCache cache2 = new StatusCache();
-        assertEquals(cache1.getStatus(), cache2.getStatus());
+        assertThat(cache2.getStatus()).isEqualTo(cache1.getStatus());
     }
 }

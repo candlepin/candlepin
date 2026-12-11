@@ -14,9 +14,7 @@
  */
 package org.candlepin.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -29,8 +27,7 @@ import java.util.Date;
 import java.util.List;
 
 
-
-public class CertificateSerialCuratorTest extends DatabaseTestFixture {
+class CertificateSerialCuratorTest extends DatabaseTestFixture {
 
     private static final Date EXPIRED = TestUtil.createDate(2010, 10, 3);
     private static final Date NOT_EXPIRED = TestUtil.createDateOffset(2, 0, 0);
@@ -82,15 +79,15 @@ public class CertificateSerialCuratorTest extends DatabaseTestFixture {
 
 
     @Test
-    public void testSerialCreation() {
+    void serialCreation() {
         CertificateSerial serial = new CertificateSerial(new Date());
         serial = certSerialCurator.create(serial);
-        assertNotNull(serial);
-        assertNotNull(serial.getId());
+        assertThat(serial).isNotNull();
+        assertThat(serial.getId()).isNotNull();
     }
 
     @Test
-    public void listExistingRevokedSerials() {
+    void listExistingRevokedSerials() {
         CertSerialBuilder builder = new CertSerialBuilder(this.certSerialCurator);
 
         builder.revoked(true).build();
@@ -100,11 +97,11 @@ public class CertificateSerialCuratorTest extends DatabaseTestFixture {
 
         List<Long> serialIds = certSerialCurator.listNonExpiredRevokedSerialIds();
 
-        assertEquals(2, serialIds.size());
+        assertThat(serialIds).hasSize(2);
     }
 
     @Test
-    public void noRevokedSerialsToList() {
+    void noRevokedSerialsToList() {
         CertSerialBuilder builder = new CertSerialBuilder(this.certSerialCurator);
 
         builder.revoked(false).build();
@@ -112,11 +109,11 @@ public class CertificateSerialCuratorTest extends DatabaseTestFixture {
 
         List<Long> serialIds = certSerialCurator.listNonExpiredRevokedSerialIds();
 
-        assertEquals(0, serialIds.size());
+        assertThat(serialIds).isEmpty();
     }
 
     @Test
-    public void revokesSpecifiedSerials() {
+    void revokesSpecifiedSerials() {
         CertSerialBuilder builder = new CertSerialBuilder(this.certSerialCurator);
 
         CertificateSerial build = builder.withExpDate(EXPIRED).revoked(false).build();
@@ -129,19 +126,19 @@ public class CertificateSerialCuratorTest extends DatabaseTestFixture {
             build2.getId()
         ));
 
-        assertEquals(2, revokedSerials);
+        assertThat(revokedSerials).isEqualTo(2);
     }
 
     @Test
-    public void nothingToRevoke() {
+    void nothingToRevoke() {
         long unknownId = 1123L;
-        assertEquals(0, certSerialCurator.revokeByIds(null));
-        assertEquals(0, certSerialCurator.revokeByIds(List.of()));
-        assertEquals(0, certSerialCurator.revokeByIds(List.of(unknownId)));
+        assertThat(certSerialCurator.revokeByIds(null)).isZero();
+        assertThat(certSerialCurator.revokeByIds(List.of())).isZero();
+        assertThat(certSerialCurator.revokeByIds(List.of(unknownId))).isZero();
     }
 
     @Test
-    public void revokesSpecifiedSerial() {
+    void revokesSpecifiedSerial() {
         CertSerialBuilder builder = new CertSerialBuilder(this.certSerialCurator);
 
         CertificateSerial serial1 = builder.withExpDate(EXPIRED).revoked(false).build();
@@ -154,7 +151,7 @@ public class CertificateSerialCuratorTest extends DatabaseTestFixture {
         certSerialCurator.clear();
 
         for (CertificateSerial serial : certSerialCurator.listAll()) {
-            assertTrue(serial.isRevoked());
+            assertThat(serial.isRevoked()).isTrue();
         }
     }
 

@@ -14,9 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -35,7 +33,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Date;
 import java.util.stream.Stream;
-
 
 
 /**
@@ -93,37 +90,37 @@ public class AsyncJobStatusTranslatorTest extends
             // This DTO does not have any nested objects, so we don't need to worry about the
             // childrenGenerated flag
 
-            assertEquals(source.getId(), dto.getId());
-            assertEquals(source.getJobKey(), dto.getKey());
-            assertEquals(source.getName(), dto.getName());
-            assertEquals(source.getGroup(), dto.getGroup());
-            assertEquals(source.getOrigin(), dto.getOrigin());
-            assertEquals(source.getExecutor(), dto.getExecutor());
-            assertEquals(source.getPrincipalName(), dto.getPrincipal());
-            assertEquals(source.getStartTime(), Util.toDate(dto.getStartTime()));
-            assertEquals(source.getEndTime(),  Util.toDate(dto.getEndTime()));
-            assertEquals(source.getJobResult(), dto.getResultData());
+            assertThat(dto.getId()).isEqualTo(source.getId());
+            assertThat(dto.getKey()).isEqualTo(source.getJobKey());
+            assertThat(dto.getName()).isEqualTo(source.getName());
+            assertThat(dto.getGroup()).isEqualTo(source.getGroup());
+            assertThat(dto.getOrigin()).isEqualTo(source.getOrigin());
+            assertThat(dto.getExecutor()).isEqualTo(source.getExecutor());
+            assertThat(dto.getPrincipal()).isEqualTo(source.getPrincipalName());
+            assertThat(Util.toDate(dto.getStartTime())).isEqualTo(source.getStartTime());
+            assertThat(Util.toDate(dto.getEndTime())).isEqualTo(source.getEndTime());
+            assertThat(dto.getResultData()).isEqualTo(source.getJobResult());
 
             // Impl note: We test state translation explicitly in other tests
 
             Integer attempts = dto.getAttempts();
             if (attempts != null) {
-                assertEquals(source.getAttempts(), attempts.intValue());
+                assertThat(attempts.intValue()).isEqualTo(source.getAttempts());
             }
             else {
-                assertEquals(0, source.getAttempts());
+                assertThat(source.getAttempts()).isZero();
             }
 
             Integer maxAttempts = dto.getMaxAttempts();
             if (maxAttempts != null) {
-                assertEquals(source.getMaxAttempts(), maxAttempts.intValue());
+                assertThat(maxAttempts.intValue()).isEqualTo(source.getMaxAttempts());
             }
             else {
-                assertEquals(0, source.getMaxAttempts());
+                assertThat(source.getMaxAttempts()).isZero();
             }
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 
@@ -150,15 +147,15 @@ public class AsyncJobStatusTranslatorTest extends
 
     @ParameterizedTest(name = "{displayName} [{index}]: {1}")
     @MethodSource("translatedJobStateProvider")
-    public void translatesJobStates(JobState input, String expected) {
+    void translatesJobStates(JobState input, String expected) {
         AsyncJobStatus status = mock(AsyncJobStatus.class);
         doReturn(input).when(status).getState();
         doReturn(input).when(status).getPreviousState();
 
         AsyncJobStatusDTO output = this.translator.translate(status);
 
-        assertNotNull(output);
-        assertEquals(expected, output.getState());
-        assertEquals(expected, output.getPreviousState());
+        assertThat(output).isNotNull();
+        assertThat(output.getState()).isEqualTo(expected);
+        assertThat(output.getPreviousState()).isEqualTo(expected);
     }
 }

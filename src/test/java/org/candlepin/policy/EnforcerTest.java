@@ -14,9 +14,8 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -67,7 +66,7 @@ import java.util.Set;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class EnforcerTest extends DatabaseTestFixture {
+class EnforcerTest extends DatabaseTestFixture {
 
     private static final String PRODUCT_CPULIMITED = "CPULIMITED001";
 
@@ -91,7 +90,7 @@ public class EnforcerTest extends DatabaseTestFixture {
 
 
     @BeforeEach
-    public void createEnforcer() throws Exception {
+    void createEnforcer() throws Exception {
         when(config.getInt(ConfigProperties.PRODUCT_CACHE_MAX)).thenReturn(100);
 
         owner = createOwner();
@@ -126,44 +125,40 @@ public class EnforcerTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void shouldParseValidMapping() {
+    void shouldParseValidMapping() {
         Rule func1rule = new EntitlementRules.Rule("func1", 1, Set.of("attr1", "attr2", "attr3"));
-        assertEquals(func1rule, ((EntitlementRules) enforcer).parseRule("func1:1:attr1:attr2:attr3"));
+        assertThat(((EntitlementRules) enforcer).parseRule("func1:1:attr1:attr2:attr3")).isEqualTo(func1rule);
 
-        assertEquals(new EntitlementRules.Rule("func3", 3, Set.of("attr4")),
-            ((EntitlementRules) enforcer).parseRule("func3:3:attr4"));
+        assertThat(((EntitlementRules) enforcer).parseRule("func3:3:attr4")).isEqualTo(new EntitlementRules.Rule("func3", 3, Set.of("attr4")));
     }
 
     @Test
-    public void shouldFailParsingIfNoOderIsPresent() {
-        assertThrows(IllegalArgumentException.class,
-            () -> ((EntitlementRules) enforcer).parseRule("func3:attr4"));
+    void shouldFailParsingIfNoOderIsPresent() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ((EntitlementRules) enforcer).parseRule("func3:attr4"));
     }
 
     @Test
-    public void shouldFailParsingIfNotAllParametersArePresent() {
-        assertThrows(IllegalArgumentException.class,
-            () -> ((EntitlementRules) enforcer).parseRule("func3:3"));
+    void shouldFailParsingIfNotAllParametersArePresent() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ((EntitlementRules) enforcer).parseRule("func3:3"));
     }
 
     @Test
-    public void shouldCreateMappingBetweenAttributesAndFunctions() {
+    void shouldCreateMappingBetweenAttributesAndFunctions() {
         String attributesAndRules = "func1:1:attr1:attr2:attr3, func2:2:attr1, func3:3:attr4, " +
             "func5:5:attr1:attr4";
 
         Map<String, Set<EntitlementRules.Rule>> parsed = ((EntitlementRules) enforcer)
             .parseAttributeMappings(attributesAndRules);
 
-        assertTrue(parsed.get("attr1").contains(
-            rule("func1", 1, "attr1", "attr2", "attr3")));
-        assertTrue(parsed.get("attr1").contains(rule("func2", 2, "attr1")));
-        assertTrue(parsed.get("attr4").contains(rule("func3", 3, "attr4")));
-        assertTrue(parsed.get("attr4").contains(rule("func5", 5, "attr1", "attr4")));
-        assertTrue(parsed.get("attr1").contains(rule("func5", 5, "attr1", "attr4")));
+        assertThat(parsed.get("attr1")).contains(rule("func1", 1, "attr1", "attr2", "attr3"));
+        assertThat(parsed.get("attr1")).contains(rule("func2", 2, "attr1"));
+        assertThat(parsed.get("attr4")).contains(rule("func3", 3, "attr4"));
+        assertThat(parsed.get("attr4")).contains(rule("func5", 5, "attr1", "attr4"));
+        assertThat(parsed.get("attr1")).contains(rule("func5", 5, "attr1", "attr4"));
     }
 
     @Test
-    public void shouldSelectAllRulesMappedToSingleAttribute() {
+    void shouldSelectAllRulesMappedToSingleAttribute() {
         Map<String, Set<EntitlementRules.Rule>> rules = Map.of(
             "attr1", rules(rule("func5", 5, "attr1"), rule("func1", 2, "attr1")),
             "attr3", rules(rule("func3", 2, "attr3")));
@@ -171,15 +166,14 @@ public class EnforcerTest extends DatabaseTestFixture {
         List<EntitlementRules.Rule> orderedAndFilteredRules = ((EntitlementRules) enforcer)
             .rulesForAttributes(Set.of("attr1"), rules);
 
-        assertEquals(List.of(
-                rule("func5", 5, "attr1"),
-                rule("func1", 2, "attr1"),
-                rule("global", 0)),
-            orderedAndFilteredRules);
+        assertThat(orderedAndFilteredRules).isEqualTo(List.of(
+            rule("func5", 5, "attr1"),
+            rule("func1", 2, "attr1"),
+            rule("global", 0)));
     }
 
     @Test
-    public void shouldSelectAllRulesMappedToMultipleAttributes() {
+    void shouldSelectAllRulesMappedToMultipleAttributes() {
         Map<String, Set<EntitlementRules.Rule>> rules = Map.of(
             "attr1", rules(
                 rule("func5", 5, "attr1", "attr2", "attr3"),
@@ -190,16 +184,16 @@ public class EnforcerTest extends DatabaseTestFixture {
         List<EntitlementRules.Rule> orderedAndFilteredRules = ((EntitlementRules) enforcer)
             .rulesForAttributes(Set.of("attr1", "attr2", "attr3"), rules);
 
-        assertEquals(List.of(
+        assertThat(orderedAndFilteredRules).isEqualTo(List.of(
             rule("func5", 5, "attr1", "attr2", "attr3"),
             rule("func3", 3, "attr3"),
             rule("func1", 2, "attr1", "attr2"),
-            rule("global", 0)), orderedAndFilteredRules);
+            rule("global", 0)));
     }
 
     // This exception should mention wrapping a MissingFactException
     @Test
-    public void testRuleFailsWhenConsumerDoesntHaveFact() {
+    void ruleFailsWhenConsumerDoesntHaveFact() {
         Product product = TestUtil.createProduct("a-product", "A product for testing");
         product.setAttribute(PRODUCT_CPULIMITED, "2");
         product = this.createProduct(product);
@@ -209,8 +203,7 @@ public class EnforcerTest extends DatabaseTestFixture {
         Product finalProduct = product;
         Pool entitlementPool = entitlementPoolWithMembersAndExpiration(
             owner, finalProduct, 1, 2, expiryDate(2000, 1, 1));
-        assertThrows(RuleExecutionException.class,
-            () -> enforcer.preEntitlement(consumer, entitlementPool, 1));
+        assertThatExceptionOfType(RuleExecutionException.class).isThrownBy(() -> enforcer.preEntitlement(consumer, entitlementPool, 1));
     }
 
     private EntitlementRules.Rule rule(String name, int priority, String... attrs) {

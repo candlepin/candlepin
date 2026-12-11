@@ -16,7 +16,6 @@ package org.candlepin.spec.hypervisors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.JobStatusAssert.assertThatJob;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -41,20 +40,20 @@ import java.time.OffsetDateTime;
 import java.util.Map;
 
 @SpecTest
-public class HypervisorHeartbeatSpecTest {
+class HypervisorHeartbeatSpecTest {
 
     private static ApiClient client;
     private static OwnerClient ownerApi;
 
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         client = ApiClients.admin();
         ownerApi = client.owners();
     }
 
     @Test
-    public void shouldUpdateLastCheckinDateOfConsumersOfGivenReporter() {
+    void shouldUpdateLastCheckinDateOfConsumersOfGivenReporter() {
         HypervisorTestData data = new HypervisorTestData();
         OwnerDTO owner = ownerApi.createOwner(Owners.random());
         UserDTO user = UserUtil.createUser(client, owner);
@@ -71,7 +70,7 @@ public class HypervisorHeartbeatSpecTest {
             AsyncJobStatusDTO status = client.jobs().waitForJob(job.getId());
             assertThatJob(status).isFinished();
         }
-        assertTrue(job.getName().contains("Hypervisor Heartbeat Update"));
+        assertThat(job.getName()).contains("Hypervisor Heartbeat Update");
         hostConsumer = hostConsumerClient.consumers().getConsumer(hostConsumer.getUuid());
         assertThat(hostConsumer.getLastCheckin()).isAfter(startCheckin);
     }

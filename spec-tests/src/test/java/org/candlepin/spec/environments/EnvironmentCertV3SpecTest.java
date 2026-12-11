@@ -51,12 +51,12 @@ import java.util.Set;
 
 
 @SpecTest
-public class EnvironmentCertV3SpecTest {
+class EnvironmentCertV3SpecTest {
 
     private static final String ENT_VERSION_OID = "1.3.6.1.4.1.2312.9.6";
 
     @Test
-    public void shouldFilterContentNotPromotedToEnvironment() throws Exception {
+    void shouldFilterContentNotPromotedToEnvironment() throws Exception {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -86,8 +86,7 @@ public class EnvironmentCertV3SpecTest {
 
         assertThat(ents).singleElement();
         String cert = getCertFromEnt(ents.get(0));
-        assertThat(CertificateUtil.getDerValueFromExtension(cert, ENT_VERSION_OID).toString())
-            .isEqualTo("3.4");
+        assertThat(CertificateUtil.getDerValueFromExtension(cert, ENT_VERSION_OID)).hasToString("3.4");
         JsonNode entCert = CertificateUtil.decodeAndUncompressCertificate(cert, ApiClient.MAPPER);
         assertThat(entCert.get("products"))
             .singleElement()
@@ -97,7 +96,7 @@ public class EnvironmentCertV3SpecTest {
     }
 
     @Test
-    public void shouldRegenerateCertificatesAfterPromotingAndDemotingContent() {
+    void shouldRegenerateCertificatesAfterPromotingAndDemotingContent() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -175,7 +174,7 @@ public class EnvironmentCertV3SpecTest {
     }
 
     @Test
-    public void shouldRegenerateCertificatesAfterPromotingAndDemotingContentForProvidedProduct() {
+    void shouldRegenerateCertificatesAfterPromotingAndDemotingContentForProvidedProduct() {
         ApiClient adminClient = ApiClients.admin();
         OwnerDTO owner = adminClient.owners().createOwner(Owners.random());
         String ownerKey = owner.getKey();
@@ -213,8 +212,7 @@ public class EnvironmentCertV3SpecTest {
 
         assertThat(ents).singleElement();
         String cert = getCertFromEnt(ents.get(0));
-        assertThat(CertificateUtil.getDerValueFromExtension(cert, ENT_VERSION_OID).toString())
-            .isEqualTo("3.4");
+        assertThat(CertificateUtil.getDerValueFromExtension(cert, ENT_VERSION_OID)).hasToString("3.4");
 
         JsonNode entCert = CertificateUtil.decodeAndUncompressCertificate(cert, ApiClient.MAPPER);
         JsonNode products = entCert.get("products");
@@ -301,7 +299,7 @@ public class EnvironmentCertV3SpecTest {
 
     private String getCertFromEnt(JsonNode ent) {
         JsonNode certs = ent.get("certificates");
-        assertThat(certs).isNotNull().isNotEmpty();
+        assertThat(certs).isNotEmpty();
 
         return certs.get(0).get("cert").asText();
     }

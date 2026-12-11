@@ -14,7 +14,7 @@
  */
 package org.candlepin.sync;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,22 +23,21 @@ import org.candlepin.model.RulesCurator;
 
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.io.StringWriter;
 
 
-public class RulesExporterTest {
+class RulesExporterTest {
 
     private static final String FAKE_RULES = "//Version: 2.0\nHELLO WORLD";
 
     @Test
-    public void testMetaExporter() throws IOException {
+    void metaExporter() throws Exception {
         RulesCurator rulesCurator = mock(RulesCurator.class);
         when(rulesCurator.getRules()).thenReturn(new Rules(FAKE_RULES));
         RulesExporter exporter = new RulesExporter(rulesCurator);
         StringWriter writer = new StringWriter();
         exporter.export(writer);
-        assertEquals(FAKE_RULES, writer.toString());
+        assertThat(writer).hasToString(FAKE_RULES);
     }
 
 }

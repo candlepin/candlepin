@@ -37,7 +37,7 @@ import java.util.Collection;
 
 @ExtendWith(MockitoExtension.class)
 @ResourceLock("CandlepinCapabilities")
-public class V3CapabilityCheckTest {
+class V3CapabilityCheckTest {
     @Mock
     private ConsumerTypeCurator consumerTypeCurator;
 

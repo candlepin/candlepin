@@ -14,19 +14,17 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
 import org.candlepin.model.ConsumerType;
 
 
-
 /**
  * Test suite for the ConsumerTypeTranslator (manifest import/export) class
  */
-public class ConsumerTypeTranslatorTest extends
+class ConsumerTypeTranslatorTest extends
     AbstractTranslatorTest<ConsumerType, ConsumerTypeDTO, ConsumerTypeTranslator> {
 
     protected ConsumerTypeTranslator translator = new ConsumerTypeTranslator();
@@ -65,12 +63,12 @@ public class ConsumerTypeTranslatorTest extends
             // This DTO does not have any nested objects, so we don't need to worry about the
             // childrenGenerated flag
 
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getLabel(), dest.getLabel());
-            assertEquals(source.isManifest(), dest.isManifest());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getLabel()).isEqualTo(source.getLabel());
+            assertThat(dest.isManifest()).isEqualTo(source.isManifest());
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

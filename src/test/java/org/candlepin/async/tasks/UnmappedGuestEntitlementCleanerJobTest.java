@@ -14,7 +14,7 @@
  */
 package org.candlepin.async.tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -28,12 +28,12 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 
-public class UnmappedGuestEntitlementCleanerJobTest {
+class UnmappedGuestEntitlementCleanerJobTest {
 
     private Entitler entitler;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.entitler = mock(Entitler.class);
     }
 
@@ -42,7 +42,7 @@ public class UnmappedGuestEntitlementCleanerJobTest {
     }
 
     @Test
-    public void executeReapedSomeEntitlements() throws Exception {
+    void executeReapedSomeEntitlements() throws Exception {
         when(entitler.revokeUnmappedGuestEntitlements()).thenReturn(10);
         JobExecutionContext context = mock(JobExecutionContext.class);
         UnmappedGuestEntitlementCleanerJob job = this.createJobInstance();
@@ -54,11 +54,11 @@ public class UnmappedGuestEntitlementCleanerJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals("Reaped 10 unmapped guest entitlements due to expiration.", result);
+        assertThat(result).isEqualTo("Reaped 10 unmapped guest entitlements due to expiration.");
     }
 
     @Test
-    public void executeReapedNoEntitlements() throws Exception {
+    void executeReapedNoEntitlements() throws Exception {
         when(entitler.revokeUnmappedGuestEntitlements()).thenReturn(0);
         JobExecutionContext context = mock(JobExecutionContext.class);
         UnmappedGuestEntitlementCleanerJob job = this.createJobInstance();
@@ -70,6 +70,6 @@ public class UnmappedGuestEntitlementCleanerJobTest {
         verify(context, times(1)).setJobResult(captor.capture());
         Object result = captor.getValue();
 
-        assertEquals("No unmapped guest entitlements need reaping.", result);
+        assertThat(result).isEqualTo("No unmapped guest entitlements need reaping.");
     }
 }

@@ -14,7 +14,7 @@
  */
 package org.candlepin.resource;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.exceptions.ForbiddenException;
 import org.candlepin.model.Consumer;
@@ -34,11 +34,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-
 /**
  * ConsumerResourceEntitlementRulesTest
  */
-public class ConsumerResourceEntitlementRulesTest extends DatabaseTestFixture {
+class ConsumerResourceEntitlementRulesTest extends DatabaseTestFixture {
     private ConsumerResource consumerResource;
     private ConsumerType standardSystemType;
     private Consumer consumer;
@@ -48,7 +47,7 @@ public class ConsumerResourceEntitlementRulesTest extends DatabaseTestFixture {
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         consumerResource = injector.getInstance(ConsumerResource.class);
         standardSystemType = consumerTypeCurator.create(new ConsumerType("system"));
         this.owner = this.createNonSCAOwner("test-owner");
@@ -64,7 +63,7 @@ public class ConsumerResourceEntitlementRulesTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testMaxMembership() {
+    void maxMembership() {
         // 10 entitlements available, lets try to entitle 11 consumers.
         for (int i = 0; i < pool.getQuantity(); i++) {
             Consumer c = TestUtil.createConsumer(standardSystemType, owner);
@@ -76,14 +75,13 @@ public class ConsumerResourceEntitlementRulesTest extends DatabaseTestFixture {
         // Now for the 11th:
         Consumer c = TestUtil.createConsumer(standardSystemType, owner);
         consumerCurator.create(c);
-        assertThrows(ForbiddenException.class,
-            () -> consumerResource.bind(c.getUuid(), pool.getId(), null, 1, null, null, false, null, null));
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> consumerResource.bind(c.getUuid(), pool.getId(), null, 1, null, null, false, null, null));
     }
 
     @Test
-    public void testEntitlementsHaveExpired() {
+    void entitlementsHaveExpired() {
         dateSource.currentDate(TestUtil.createDate(2030, 1, 13));
-        assertThrows(ForbiddenException.class, () -> consumerResource.bind(consumer.getUuid(), pool.getId(),
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> consumerResource.bind(consumer.getUuid(), pool.getId(),
             null, null, null, null, false, null, null));
     }
 

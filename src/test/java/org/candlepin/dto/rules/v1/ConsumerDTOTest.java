@@ -14,10 +14,8 @@
  */
 package org.candlepin.dto.rules.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.dto.AbstractDTOTest;
 
@@ -103,59 +101,59 @@ public class ConsumerDTOTest extends AbstractDTOTest<ConsumerDTO> {
     }
 
     @Test
-    public void testAddNullToInstalledProducts() {
+    void addNullToInstalledProducts() {
         ConsumerDTO dto = new ConsumerDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.addInstalledProduct(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.addInstalledProduct(null));
     }
 
     @Test
-    public void testRemoveNullFromInstalledProducts() {
+    void removeNullFromInstalledProducts() {
         ConsumerDTO dto = new ConsumerDTO();
-        assertThrows(IllegalArgumentException.class, () -> dto.removeInstalledProduct(null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> dto.removeInstalledProduct(null));
     }
 
     @Test
-    public void testAddToEmptyInstalledProductCollection() {
+    void addToEmptyInstalledProductCollection() {
         ConsumerDTO dto = new ConsumerDTO();
-        assertTrue(dto.addInstalledProduct("product-id-to-add"));
+        assertThat(dto.addInstalledProduct("product-id-to-add")).isTrue();
 
-        assertEquals(1, dto.getInstalledProducts().size());
-        assertEquals("product-id-to-add", dto.getInstalledProducts().iterator().next());
+        assertThat(dto.getInstalledProducts()).hasSize(1);
+        assertThat(dto.getInstalledProducts().iterator().next()).isEqualTo("product-id-to-add");
     }
 
     @Test
-    public void testAddDuplicateToInstalledProductCollection() {
+    void addDuplicateToInstalledProductCollection() {
         ConsumerDTO dto = new ConsumerDTO();
-        assertTrue(dto.addInstalledProduct("product-id-to-add"));
+        assertThat(dto.addInstalledProduct("product-id-to-add")).isTrue();
 
-        assertEquals(1, dto.getInstalledProducts().size());
-        assertEquals("product-id-to-add", dto.getInstalledProducts().iterator().next());
+        assertThat(dto.getInstalledProducts()).hasSize(1);
+        assertThat(dto.getInstalledProducts().iterator().next()).isEqualTo("product-id-to-add");
 
-        assertFalse(dto.addInstalledProduct("product-id-to-add"));
-        assertEquals(1, dto.getInstalledProducts().size());
-        assertEquals("product-id-to-add", dto.getInstalledProducts().iterator().next());
+        assertThat(dto.addInstalledProduct("product-id-to-add")).isFalse();
+        assertThat(dto.getInstalledProducts()).hasSize(1);
+        assertThat(dto.getInstalledProducts().iterator().next()).isEqualTo("product-id-to-add");
     }
 
     @Test
-    public void testRemoveFromInstalledProductCollectionWhenPresent() {
+    void removeFromInstalledProductCollectionWhenPresent() {
         ConsumerDTO dto = new ConsumerDTO();
-        assertTrue(dto.addInstalledProduct("product-id-to-remove"));
+        assertThat(dto.addInstalledProduct("product-id-to-remove")).isTrue();
 
-        assertEquals(1, dto.getInstalledProducts().size());
-        assertEquals("product-id-to-remove", dto.getInstalledProducts().iterator().next());
+        assertThat(dto.getInstalledProducts()).hasSize(1);
+        assertThat(dto.getInstalledProducts().iterator().next()).isEqualTo("product-id-to-remove");
 
-        assertTrue(dto.removeInstalledProduct("product-id-to-remove"));
-        assertEquals(0, dto.getInstalledProducts().size());
+        assertThat(dto.removeInstalledProduct("product-id-to-remove")).isTrue();
+        assertThat(dto.getInstalledProducts()).isEmpty();
     }
 
     @Test
-    public void testRemoveFromInstalledProductCollectionWhenAbsent() {
+    void removeFromInstalledProductCollectionWhenAbsent() {
         ConsumerDTO dto = new ConsumerDTO();
-        assertTrue(dto.addInstalledProduct("product-id-to-remove"));
+        assertThat(dto.addInstalledProduct("product-id-to-remove")).isTrue();
 
-        assertFalse(dto.removeInstalledProduct("DNE"));
+        assertThat(dto.removeInstalledProduct("DNE")).isFalse();
 
-        assertEquals(1, dto.getInstalledProducts().size());
-        assertEquals("product-id-to-remove", dto.getInstalledProducts().iterator().next());
+        assertThat(dto.getInstalledProducts()).hasSize(1);
+        assertThat(dto.getInstalledProducts().iterator().next()).isEqualTo("product-id-to-remove");
     }
 }

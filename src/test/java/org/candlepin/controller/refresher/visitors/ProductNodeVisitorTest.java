@@ -14,13 +14,7 @@
  */
 package org.candlepin.controller.refresher.visitors;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.hasItem;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
@@ -53,7 +47,6 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 
-
 /**
  * Test suite for the ProductNodeVisitor class
  */
@@ -66,13 +59,13 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetEntityClassReturnsProperClass() {
+    void getEntityClassReturnsProperClass() {
         ProductNodeVisitor visitor = this.buildNodeVisitor();
-        assertEquals(Product.class, visitor.getEntityClass());
+        assertThat(visitor.getEntityClass()).isEqualTo(Product.class);
     }
 
     @Test
-    public void testProcessNodeFlagsUnchangedNodesCorrectly() {
+    void processNodeFlagsUnchangedNodesCorrectly() {
         Owner owner = this.createOwner();
         Product existingEntity = this.createProduct("test_prod-1", "Test Product");
         ProductInfo importedEntity = (ProductInfo) existingEntity.clone();
@@ -81,13 +74,13 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
             .setExistingEntity(existingEntity)
             .setImportedEntity(importedEntity);
 
-        assertNull(pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isNull();
 
         ProductNodeVisitor visitor = this.buildNodeVisitor();
 
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.UNCHANGED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UNCHANGED);
     }
 
     public static Stream<Arguments> simpleProductDataProvider() {
@@ -156,7 +149,7 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @MethodSource("simpleProductDataProvider")
-    public void testProcessNodeFlagsUpdatedNodeCorrectly(String field, Object value) {
+    void processNodeFlagsUpdatedNodeCorrectly(String field, Object value) {
         String id = "test_product-1";
 
         Owner owner = this.createOwner();
@@ -172,13 +165,13 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         ProductNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
 
         // Since we've not called into applyChanges yet, we should not have any changes applied
     }
 
     @Test
-    public void testProcessNodeDetectsChildrenUpdatedOnUnchangedNode() {
+    void processNodeDetectsChildrenUpdatedOnUnchangedNode() {
         Owner owner = this.createOwner();
 
         Product product = this.createProduct("test_product-1", "test product");
@@ -197,11 +190,11 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         ProductNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.CHILDREN_UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.CHILDREN_UPDATED);
     }
 
     @Test
-    public void testProcessNodeDetectsGrandchildrenUpdatedOnUnchangedNode() {
+    void processNodeDetectsGrandchildrenUpdatedOnUnchangedNode() {
         Owner owner = this.createOwner();
 
         Product product1 = this.createProduct("test_product-1", "test product");
@@ -227,12 +220,12 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         ProductNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode1);
 
-        assertEquals(NodeState.CHILDREN_UPDATED, pnode1.getNodeState());
+        assertThat(pnode1.getNodeState()).isEqualTo(NodeState.CHILDREN_UPDATED);
     }
 
     @ParameterizedTest
     @MethodSource("simpleProductDataProvider")
-    public void testProcessNodePrioritizesUpdatedStateOverChildrenUpdated(String field, Object value) {
+    void processNodePrioritizesUpdatedStateOverChildrenUpdated(String field, Object value) {
         Owner owner = this.createOwner();
 
         Content content = this.createContent("test_content-1", "test content");
@@ -257,12 +250,12 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
 
         // Even though we have a child that was updated, the expectation is that the local update
         // state is prioritized over the state of any children.
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
     }
 
     @ParameterizedTest
     @MethodSource("simpleProductDataProvider")
-    public void testProcessNodeDoesNotFlagUnchangedNodeForUpdate(String field, Object value) {
+    void processNodeDoesNotFlagUnchangedNodeForUpdate(String field, Object value) {
         String id = "test_product-1";
 
         Owner owner = this.createOwner();
@@ -280,23 +273,23 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         ProductNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.UNCHANGED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UNCHANGED);
     }
 
     @Test
-    public void testProcessNodeFlagsCreatedNodeCorrectly() {
+    void processNodeFlagsCreatedNodeCorrectly() {
         Owner owner = this.createOwner();
         ProductInfo importedEntity = this.createProduct("test_prod-1", "Test Product");
 
         EntityNode<Product, ProductInfo> pnode = new ProductNode(owner, importedEntity.getId())
             .setImportedEntity(importedEntity);
 
-        assertNull(pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isNull();
 
         ProductNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
 
-        assertEquals(NodeState.CREATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.CREATED);
     }
 
     private void validateEntityField(Product entity, String field, Object expected) {
@@ -307,7 +300,7 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
             "attributes", ProductInfo::getAttributes,
             "branding", ProductInfo::getBranding);
 
-        assertNotNull(entity);
+        assertThat(entity).isNotNull();
 
         if (!accessors.containsKey(field)) {
             throw new IllegalStateException("no accessor for key: " + field);
@@ -320,32 +313,32 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
             Collection<Object> expCollection = (Collection<Object>) expected;
             Collection<Object> actCollection = (Collection<Object>) actual;
 
-            assertNotNull(expCollection);
-            assertEquals(expCollection.size(), actCollection.size());
+            assertThat(expCollection).isNotNull();
+            assertThat(actCollection).hasSameSizeAs(expCollection);
 
             for (Object item : expCollection) {
-                assertThat(actCollection, hasItem(item));
+                assertThat(actCollection).contains(item);
             }
         }
         else if (actual instanceof Map) {
             Map<Object, Object> expMap = (Map<Object, Object>) expected;
             Map<Object, Object> actMap = (Map<Object, Object>) actual;
 
-            assertNotNull(expMap);
-            assertEquals(expMap.size(), actMap.size());
+            assertThat(expMap).isNotNull();
+            assertThat(actMap).hasSameSizeAs(expMap);
 
             for (Map.Entry<Object, Object> entry : expMap.entrySet()) {
-                assertThat(actMap, hasEntry(entry.getKey(), entry.getValue()));
+                assertThat(actMap).containsEntry(entry.getKey(), entry.getValue());
             }
         }
         else {
-            assertEquals(expected, actual);
+            assertThat(actual).isEqualTo(expected);
         }
     }
 
     @ParameterizedTest
     @MethodSource("simpleProductDataProvider")
-    public void testApplyChangesUpdatesEntity(String field, Object value) {
+    void applyChangesUpdatesEntity(String field, Object value) {
         String id = "test_product-1";
 
         Owner owner = this.createOwner();
@@ -363,12 +356,12 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
         this.validateEntityField(pnode.getExistingEntity(), field, value);
     }
 
     @Test
-    public void testApplyChangesResolvesContentProperly() {
+    void applyChangesResolvesContentProperly() {
         String id = "test_product-1";
         Owner owner = this.createOwner();
         Product existingEntity = this.createProduct(id, "test product");
@@ -394,14 +387,14 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
 
-        assertNotNull(pnode.getExistingEntity());
-        assertTrue(pnode.getExistingEntity().hasContent(content.getId()));
+        assertThat(pnode.getExistingEntity()).isNotNull();
+        assertThat(pnode.getExistingEntity().hasContent(content.getId())).isTrue();
     }
 
     @Test
-    public void testApplyChangesResolvesDerivedProductProperly() {
+    void applyChangesResolvesDerivedProductProperly() {
         String id = "test_product-1";
         Owner owner = this.createOwner();
         Product existingEntity = this.createProduct(id, "test product");
@@ -427,12 +420,12 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
-        assertEquals(derived.getId(), pnode.getExistingEntity().getDerivedProduct().getId());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
+        assertThat(pnode.getExistingEntity().getDerivedProduct().getId()).isEqualTo(derived.getId());
     }
 
     @Test
-    public void testApplyChangesResolvesProvidedProductProperly() {
+    void applyChangesResolvesProvidedProductProperly() {
         String id = "test_product-1";
         Owner owner = this.createOwner();
         Product existingEntity = this.createProduct(id, "test product");
@@ -458,18 +451,18 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
 
-        assertNotNull(pnode.getExistingEntity());
+        assertThat(pnode.getExistingEntity()).isNotNull();
         Collection<Product> providedProducts = pnode.getExistingEntity().getProvidedProducts();
 
-        assertNotNull(providedProducts);
-        assertEquals(1, providedProducts.size());
-        assertEquals(provided.getId(), providedProducts.iterator().next().getId());
+        assertThat(providedProducts).isNotNull();
+        assertThat(providedProducts).hasSize(1);
+        assertThat(providedProducts.iterator().next().getId()).isEqualTo(provided.getId());
     }
 
     @Test
-    public void testFullCyclePersistsNewEntity() {
+    void fullCyclePersistsNewEntity() {
         Owner owner = this.createOwner();
 
         Product imported = new Product()
@@ -479,27 +472,27 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         EntityNode<Product, ProductInfo> pnode = new ProductNode(owner, imported.getId())
             .setImportedEntity(imported);
 
-        assertNull(this.productCurator.getProductById(null, imported.getId()));
+        assertThat(this.productCurator.getProductById(null, imported.getId())).isNull();
 
         ProductNodeVisitor visitor = this.buildNodeVisitor();
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.CREATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.CREATED);
 
         Product createdEntity = pnode.getExistingEntity();
-        assertNotNull(createdEntity);
-        assertNotNull(createdEntity.getUuid());
+        assertThat(createdEntity).isNotNull();
+        assertThat(createdEntity.getUuid()).isNotNull();
 
         this.productCurator.flush();
         this.productCurator.clear();
 
         Product created = this.productCurator.getProductById(null, imported.getId());
-        assertNotNull(created);
+        assertThat(created).isNotNull();
     }
 
     @Test
-    public void testFullCyclePersistsUpdatedEntity() {
+    void fullCyclePersistsUpdatedEntity() {
         Owner owner = this.createOwner();
 
         Product existing = this.createProduct("test_product", "product name");
@@ -516,18 +509,18 @@ public class ProductNodeVisitorTest extends DatabaseTestFixture {
         visitor.processNode(pnode);
         visitor.applyChanges(pnode);
 
-        assertEquals(NodeState.UPDATED, pnode.getNodeState());
+        assertThat(pnode.getNodeState()).isEqualTo(NodeState.UPDATED);
 
         Product updatedEntity = pnode.getExistingEntity();
-        assertNotNull(updatedEntity);
-        assertEquals(imported.getName(), updatedEntity.getName());
+        assertThat(updatedEntity).isNotNull();
+        assertThat(updatedEntity.getName()).isEqualTo(imported.getName());
 
         this.productCurator.flush();
         this.productCurator.clear();
 
         Product fetchedEntity = this.productCurator.getProductById(null, existing.getId());
-        assertNotNull(fetchedEntity);
-        assertEquals(updatedEntity.getName(), fetchedEntity.getName());
+        assertThat(fetchedEntity).isNotNull();
+        assertThat(fetchedEntity.getName()).isEqualTo(updatedEntity.getName());
     }
 
 }

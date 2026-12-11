@@ -49,7 +49,7 @@ import java.util.Set;
 
 
 @SpecTest
-public class DistributorCapabilitySpecTest {
+class DistributorCapabilitySpecTest {
 
     static ApiClient client;
     static OwnerClient ownerClient;
@@ -65,7 +65,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldAllowDistributorVersionCreation() {
+    void shouldAllowDistributorVersionCreation() {
         int count = client.distributorVersions().getVersions("test-creation", null).size();
         DistributorVersionDTO distVersion = new DistributorVersionDTO()
             .name(StringUtil.random("test-creation"))
@@ -82,7 +82,6 @@ public class DistributorCapabilitySpecTest {
         OffsetDateTime post = OffsetDateTime.now();
 
         assertThat(output.getId())
-            .isNotNull()
             .isNotBlank();
 
         assertThat(output.getCreated())
@@ -102,7 +101,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldAllowDistributorVersionUpdate() throws Exception {
+    void shouldAllowDistributorVersionUpdate() throws Exception {
         int count = client.distributorVersions().getVersions("test-update", null).size();
         DistributorVersionDTO distVersion = new DistributorVersionDTO()
             .name(StringUtil.random("test-update"))
@@ -149,7 +148,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldAssignConsumerCapabilitiesBasedOnDistributorVersionWhenCreating() {
+    void shouldAssignConsumerCapabilitiesBasedOnDistributorVersionWhenCreating() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         String name = StringUtil.random("name");
         DistributorVersionDTO distVersion = new DistributorVersionDTO()
@@ -167,7 +166,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldAssignConsumerCapabilitiesBasedOnCapabilityListWhenCreating() {
+    void shouldAssignConsumerCapabilitiesBasedOnCapabilityListWhenCreating() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         String name = StringUtil.random("name");
         DistributorVersionDTO distVersion = new DistributorVersionDTO()
@@ -188,7 +187,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldUpdateConsumerCapabilitiesBasedOnChangedDistributorVersionWhenUpdatingConsumer() {
+    void shouldUpdateConsumerCapabilitiesBasedOnChangedDistributorVersionWhenUpdatingConsumer() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         String name = StringUtil.random("name");
         DistributorVersionDTO distVersion = new DistributorVersionDTO()
@@ -225,7 +224,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldUpdateConsumerCapabilitiesFromCapabilityList() {
+    void shouldUpdateConsumerCapabilitiesFromCapabilityList() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         String name = StringUtil.random("name");
         DistributorVersionDTO distVersion = new DistributorVersionDTO()
@@ -273,7 +272,7 @@ public class DistributorCapabilitySpecTest {
     // shows blocking for capability deficiency as well as showing
     // distributor consumers not needing cert version validation
     @Test
-    public void shouldStopBindBasedOnConsumerCapabilities() {
+    void shouldStopBindBasedOnConsumerCapabilities() {
         OwnerDTO owner = ownerClient.createOwner(Owners.random());
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(client, owner));
         ProductDTO product = Products.randomEng()
@@ -303,7 +302,7 @@ public class DistributorCapabilitySpecTest {
     }
 
     @Test
-    public void shouldFilterDistributorVersionList() {
+    void shouldFilterDistributorVersionList() {
         String widget = StringUtil.random("Widget");
         String model = StringUtil.random("Model");
         String size = StringUtil.random("Size");

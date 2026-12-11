@@ -15,12 +15,7 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.contains;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.DatabaseConfigFactory;
 import org.candlepin.test.DatabaseTestFixture;
@@ -38,110 +33,110 @@ import java.util.Map;
 import java.util.Set;
 
 
-public class EnvironmentCuratorTest extends DatabaseTestFixture {
+class EnvironmentCuratorTest extends DatabaseTestFixture {
 
     private Owner owner;
     private Environment typedEnvironment;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.owner = this.createOwner("test-owner", "Test Owner");
     }
 
     @Test
-    public void create() {
+    void create() {
         Environment environment = environmentCurator.create(new Environment("env1", "Env 1", owner));
-        assertEquals(1, environmentCurator.listAll().size());
+        assertThat(environmentCurator.listAll()).hasSize(1);
         Environment e = environmentCurator.get("env1");
-        assertEquals(owner, e.getOwner());
+        assertThat(e.getOwner()).isEqualTo(owner);
     }
 
     @Test
-    public void delete() {
+    void delete() {
         Environment environment = environmentCurator.create(new Environment("env1", "Env 1", owner));
         environmentCurator.delete(environment);
-        assertEquals(0, environmentCurator.listAll().size());
+        assertThat(environmentCurator.listAll()).hasSize(0);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void listForOwnerNullType(List<String> type) {
+    void listForOwnerNullType(List<String> type) {
         Environment environment = environmentCurator.create(new Environment("env1", "Env 1", owner));
         List<Environment> envs = environmentCurator.listByType(owner, null, type);
-        assertEquals(1, envs.size());
-        assertEquals(envs.get(0), environment);
+        assertThat(envs).hasSize(1);
+        assertThat(environment).isEqualTo(envs.get(0));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void listForOwnerByNameNullType(List<String> type) {
+    void listForOwnerByNameNullType(List<String> type) {
         Environment env1 = environmentCurator.create(new Environment("env1", "Env 1", owner));
         Environment env2 = environmentCurator.create(new Environment("env2", "Another Env", owner));
 
         List<Environment> envs = environmentCurator.listByType(owner, "Another Env", type);
-        assertNotNull(envs);
-        assertEquals(1, envs.size());
-        assertEquals(env2, envs.get(0));
+        assertThat(envs).isNotNull();
+        assertThat(envs).hasSize(1);
+        assertThat(envs.get(0)).isEqualTo(env2);
     }
 
     @Test
-    public void listForOwnerByTypeByName() {
+    void listForOwnerByTypeByName() {
         Environment env1 = environmentCurator.create(new Environment("env1", "Env 1", owner)
             .setType("Test_Type"));
         Environment env2 = environmentCurator.create(new Environment("env2", "Another Env", owner));
 
         List<Environment> envs = environmentCurator.listByType(owner, "Another Env", List.of("Test-Type"));
-        assertNotNull(envs);
-        assertEquals(0, envs.size());
+        assertThat(envs).isNotNull();
+        assertThat(envs).hasSize(0);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void listForOwnerByTypeNullName(String envName) {
+    void listForOwnerByTypeNullName(String envName) {
         Environment env1 = environmentCurator.create(new Environment("env1", "Env 1", owner)
             .setType("Test_Type"));
         Environment env2 = environmentCurator.create(new Environment("env2", "Another Env", owner));
         List<Environment> envs = environmentCurator.listByType(owner, envName, List.of("Test_Type"));
-        assertNotNull(envs);
-        assertEquals(1, envs.size());
-        assertEquals(env1, envs.get(0));
+        assertThat(envs).isNotNull();
+        assertThat(envs).hasSize(1);
+        assertThat(envs.get(0)).isEqualTo(env1);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void listForOwnerNullName(String envName) {
+    void listForOwnerNullName(String envName) {
         Environment env1 = environmentCurator.create(new Environment("env1", "Env 1", owner));
         Environment env2 = environmentCurator.create(new Environment("env2", "Env 2", owner)
             .setType("Test_Type"));
         List<Environment> envs = environmentCurator.listAllTypes(owner, envName);
-        assertNotNull(envs);
-        assertEquals(2, envs.size());
-        assertThat(envs, contains(env1, env2));
+        assertThat(envs).isNotNull();
+        assertThat(envs).hasSize(2);
+        assertThat(envs).containsExactly(env1, env2);
     }
 
     @Test
-    public void listForOwnerBadName() {
+    void listForOwnerBadName() {
         Environment env1 = environmentCurator.create(new Environment("env1", "Env 1", owner));
         Environment env2 = environmentCurator.create(new Environment("env2", "Env 2", owner)
             .setType("Test_Type"));
         List<Environment> envs = environmentCurator.listAllTypes(owner, "Not An Environment");
-        assertNotNull(envs);
-        assertEquals(0, envs.size());
+        assertThat(envs).isNotNull();
+        assertThat(envs).hasSize(0);
     }
 
     @Test
-    public void listForOwnerBadType() {
+    void listForOwnerBadType() {
         Environment env1 = environmentCurator.create(new Environment("env1", "Env 1", owner)
             .setType("Test_Type_1"));
         Environment env2 = environmentCurator.create(new Environment("env2", "Env 2", owner)
             .setType("Test_Type_2"));
         List<Environment> envs = environmentCurator.listByType(owner, null, List.of("Test_Type_Infinity"));
-        assertNotNull(envs);
-        assertEquals(0, envs.size());
+        assertThat(envs).isNotNull();
+        assertThat(envs).hasSize(0);
     }
 
     @Test
-    public void testDeleteEnvironmentForOwner() {
+    void deleteEnvironmentForOwner() {
         Owner owner1 = this.createOwner("owner1");
         Owner owner2 = this.createOwner("owner2");
         Content content1 = this.createContent("c1", "c1");
@@ -158,7 +153,7 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
             List.of(content3));
 
         int output = this.environmentCurator.deleteEnvironmentsForOwner(owner1);
-        assertEquals(2, output);
+        assertThat(output).isEqualTo(2);
 
         this.environmentCurator.evict(environment1);
         this.environmentCurator.evict(environment2);
@@ -167,34 +162,34 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         environment2 = this.environmentCurator.get(environment2.getId());
         environment3 = this.environmentCurator.get(environment3.getId());
 
-        assertNull(environment1);
-        assertNull(environment2);
-        assertNotNull(environment3);
+        assertThat(environment1).isNull();
+        assertThat(environment2).isNull();
+        assertThat(environment3).isNotNull();
 
         Collection<EnvironmentContent> envcontent = environment3.getEnvironmentContent();
-        assertEquals(1, envcontent.size());
-        assertEquals(content3.getId(), envcontent.iterator().next().getContentId());
+        assertThat(envcontent).hasSize(1);
+        assertThat(envcontent.iterator().next().getContentId()).isEqualTo(content3.getId());
     }
 
     @Test
-    public void testGetEnvironmentIdByName() {
+    void getEnvironmentIdByName() {
         Owner owner = this.createOwner("owner1");
         Environment environment = this.createEnvironment(owner,
             "SomeId", "fooBar", null, null, null);
         String envName = this.environmentCurator.getEnvironmentIdByName(owner.getId(), environment.getName());
 
-        assertEquals("SomeId", envName);
+        assertThat(envName).isEqualTo("SomeId");
 
         String envNameWhenEnvIdNull = this.environmentCurator.getEnvironmentIdByName(owner.getId(), null);
         String envNameWhenOwnerIdNull = this.environmentCurator
             .getEnvironmentIdByName(null, environment.getName());
 
-        assertNull(envNameWhenOwnerIdNull);
-        assertNull(envNameWhenEnvIdNull);
+        assertThat(envNameWhenOwnerIdNull).isNull();
+        assertThat(envNameWhenEnvIdNull).isNull();
     }
 
     @Test
-    public void shouldListConsumersWithEnvironments() {
+    void shouldListConsumersWithEnvironments() {
         Owner owner1 = this.createOwner("owner1");
         Owner owner2 = this.createOwner("owner2");
         Consumer consumer1 = this.createConsumer(owner1);
@@ -211,14 +206,14 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         consumer2.addEnvironment(environment2);
 
         List<Consumer> output = this.environmentCurator.getEnvironmentConsumers(environment1.getId());
-        assertEquals(2, output.size());
+        assertThat(output).hasSize(2);
         for (Consumer consumer : output) {
-            assertEquals(2, consumer.getEnvironmentIds().size());
+            assertThat(consumer.getEnvironmentIds()).hasSize(2);
         }
     }
 
     @Test
-    public void shouldListConsumersWithTheirEnvironments() {
+    void shouldListConsumersWithTheirEnvironments() {
         Owner owner1 = this.createOwner("owner");
         Consumer consumer1 = this.createConsumer(owner1);
         Consumer consumer2 = this.createConsumer(owner1);
@@ -243,40 +238,38 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
 
         Map<String, List<String>> output = this.environmentCurator
             .findEnvironmentsOf(List.of(consumer1.getId(), consumer2.getId()));
-        assertEquals(2, output.size());
+        assertThat(output).hasSize(2);
 
-        assertEquals(environment1.getId(), output.get(consumer1.getId()).get(0));
-        assertEquals(environment2.getId(), output.get(consumer1.getId()).get(1));
-        assertEquals(environment3.getId(), output.get(consumer1.getId()).get(2));
+        assertThat(output.get(consumer1.getId()).get(0)).isEqualTo(environment1.getId());
+        assertThat(output.get(consumer1.getId()).get(1)).isEqualTo(environment2.getId());
+        assertThat(output.get(consumer1.getId()).get(2)).isEqualTo(environment3.getId());
 
-        assertEquals(environment3.getId(), output.get(consumer2.getId()).get(0));
-        assertEquals(environment2.getId(), output.get(consumer2.getId()).get(1));
-        assertEquals(environment1.getId(), output.get(consumer2.getId()).get(2));
+        assertThat(output.get(consumer2.getId()).get(0)).isEqualTo(environment3.getId());
+        assertThat(output.get(consumer2.getId()).get(1)).isEqualTo(environment2.getId());
+        assertThat(output.get(consumer2.getId()).get(2)).isEqualTo(environment1.getId());
     }
 
     @Test
-    public void testGetNonExistentEnvironmentIdsWithNullOwner() {
+    void getNonExistentEnvironmentIdsWithNullOwner() {
         Set<String> actual = environmentCurator.getNonExistentEnvironmentIds(null, List.of("env-id"));
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testGetNonExistentEnvironmentIdsWithNullOrEmptyEnvIds(List<String> envIds) {
+    void getNonExistentEnvironmentIdsWithNullOrEmptyEnvIds(List<String> envIds) {
         Owner owner = this.createOwner(TestUtil.randomString());
 
         Set<String> actual = environmentCurator.getNonExistentEnvironmentIds(owner, envIds);
 
         assertThat(actual)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetNonExistentEnvironmentIds() {
+    void getNonExistentEnvironmentIds() {
         Owner owner1 = this.createOwner(TestUtil.randomString());
         Content content1 = this.createContent("c1", "c1");
         Content content2 = this.createContent("c2", "c2");
@@ -305,31 +298,30 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         Set<String> actual = environmentCurator.getNonExistentEnvironmentIds(owner1, envIds);
 
         assertThat(actual)
-            .isNotNull()
             .containsExactlyInAnyOrder(unknown1, unknown2, env4.getId());
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testSetConsumersEnvironmentsWithNullOrEmptyConsumerUuids(List<String> uuids) {
+    void setConsumersEnvironmentsWithNullOrEmptyConsumerUuids(List<String> uuids) {
         NonNullLinkedHashSet<String> envIds = new NonNullLinkedHashSet<>();
         envIds.add("env-id");
 
         int actual = environmentCurator.setConsumersEnvironments(uuids, envIds);
 
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testSetConsumersEnvironmentsWithNullOrEmptyEnvIds(NonNullLinkedHashSet<String> ids) {
+    void setConsumersEnvironmentsWithNullOrEmptyEnvIds(NonNullLinkedHashSet<String> ids) {
         int actual = environmentCurator.setConsumersEnvironments(List.of("uuid"), ids);
 
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithDuplicateConsumerUuids() {
+    void setConsumersEnvironmentsWithDuplicateConsumerUuids() {
         Owner owner = this.createOwner(TestUtil.randomString());
         Consumer consumer1 = this.createConsumer(owner);
         Content content1 = this.createContent("c1", "c1");
@@ -353,17 +345,17 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         int updated = environmentCurator.setConsumersEnvironments(List.of(consumer1.getUuid(),
             consumer1.getUuid()), expectedEnvIds);
 
-        assertEquals(1, updated);
+        assertThat(updated).isOne();
         Map<String, List<String>> output = this.environmentCurator
             .findEnvironmentsOf(List.of(consumer1.getId()));
 
-        assertEquals(1, output.size());
+        assertThat(output).hasSize(1);
         assertThat(output.get(consumer1.getId()))
             .containsExactlyElementsOf(expectedEnvIds);
     }
 
     @Test
-    public void testSetConsumersEnvironments() {
+    void setConsumersEnvironments() {
         Owner owner = this.createOwner(TestUtil.randomString());
         Consumer consumer1 = this.createConsumer(owner);
         Consumer consumer2 = this.createConsumer(owner);
@@ -394,11 +386,11 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         int updated = environmentCurator.setConsumersEnvironments(List.of(consumer1.getUuid(),
             consumer2.getUuid()), expectedEnvIds);
 
-        assertEquals(2, updated);
+        assertThat(updated).isEqualTo(2);
         Map<String, List<String>> output = this.environmentCurator
             .findEnvironmentsOf(List.of(consumer1.getId(), consumer2.getId()));
 
-        assertEquals(2, output.size());
+        assertThat(output).hasSize(2);
         assertThat(output.get(consumer1.getId()))
             .containsExactlyElementsOf(expectedEnvIds);
 
@@ -407,7 +399,7 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithMultiplePartitions() {
+    void setConsumersEnvironmentsWithMultiplePartitions() {
         this.config.setProperty(DatabaseConfigFactory.IN_OPERATOR_BLOCK_SIZE, "4");
         this.config.setProperty(DatabaseConfigFactory.QUERY_PARAMETER_LIMIT, "4");
 
@@ -445,12 +437,12 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
             consumer2.getUuid(), consumer3.getUuid(), consumer4.getUuid(), consumer5.getUuid()),
             expectedEnvIds);
 
-        assertEquals(5, updated);
+        assertThat(updated).isEqualTo(5);
         Map<String, List<String>> output = this.environmentCurator
             .findEnvironmentsOf(List.of(consumer1.getId(), consumer2.getId(), consumer3.getId(),
                 consumer4.getId(), consumer5.getId()));
 
-        assertEquals(5, output.size());
+        assertThat(output).hasSize(5);
         assertThat(output.get(consumer1.getId()))
             .containsExactlyElementsOf(expectedEnvIds);
 
@@ -468,7 +460,7 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithEnvQueryParametersExceedingLimit() {
+    void setConsumersEnvironmentsWithEnvQueryParametersExceedingLimit() {
         this.config.setProperty(DatabaseConfigFactory.IN_OPERATOR_BLOCK_SIZE, "2");
         this.config.setProperty(DatabaseConfigFactory.QUERY_PARAMETER_LIMIT, "3");
 
@@ -476,19 +468,19 @@ public class EnvironmentCuratorTest extends DatabaseTestFixture {
         expectedEnvIds.add("env-1");
         expectedEnvIds.add("env-2");
 
-        assertThrows(RuntimeException.class, () -> environmentCurator
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> environmentCurator
             .setConsumersEnvironments(List.of("c1"), expectedEnvIds));
     }
 
     @Test
-    public void testSetConsumersEnvironmentsWithEnvQueryParametersEqualsLimit() {
+    void setConsumersEnvironmentsWithEnvQueryParametersEqualsLimit() {
         this.config.setProperty(DatabaseConfigFactory.IN_OPERATOR_BLOCK_SIZE, "2");
         this.config.setProperty(DatabaseConfigFactory.QUERY_PARAMETER_LIMIT, "3");
 
         NonNullLinkedHashSet<String> expectedEnvIds = new NonNullLinkedHashSet<>();
         expectedEnvIds.add("env-1");
 
-        assertThrows(RuntimeException.class, () -> environmentCurator
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> environmentCurator
             .setConsumersEnvironments(List.of("c1"), expectedEnvIds));
     }
 

@@ -15,13 +15,7 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.candlepin.config.ConfigProperties;
 import org.candlepin.test.DatabaseTestFixture;
@@ -61,10 +55,10 @@ import jakarta.persistence.PersistenceException;
 import jakarta.validation.ConstraintViolationException;
 
 
-public class ProductCuratorTest extends DatabaseTestFixture {
+class ProductCuratorTest extends DatabaseTestFixture {
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         config.setProperty(ConfigProperties.INTEGER_ATTRIBUTES, "product.count, product.multiplier");
         config.setProperty(ConfigProperties.NON_NEG_INTEGER_ATTRIBUTES, "product.pos_count");
         config.setProperty(ConfigProperties.LONG_ATTRIBUTES, "product.long_count, product.long_multiplier");
@@ -111,31 +105,31 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetProductQueryBuilder() {
+    void getProductQueryBuilder() {
         ProductQueryBuilder builder = this.productCurator.getProductQueryBuilder();
 
         // Verify it is not null
-        assertNotNull(builder);
+        assertThat(builder).isNotNull();
 
         // Verify it can be used for simple queries
         List<Product> products = builder.getResultList();
-        assertNotNull(products);
+        assertThat(products).isNotNull();
     }
 
     @Test
-    public void testGetProductById() {
+    void getProductById() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null); // global namespace
         Product product2 = this.createNamespacedProduct("test_prod-2", "namespace-1");
         Product product3 = this.createNamespacedProduct("test_prod-3", "namespace-2");
 
         Product output = this.productCurator.getProductById(product2.getNamespace(), product2.getId());
-        assertEquals(product2, output);
+        assertThat(output).isEqualTo(product2);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "namespace-1")
-    public void testGetProductByIdRestrictsLookupToNamespace(String namespace) {
+    void getProductByIdRestrictsLookupToNamespace(String namespace) {
         String id = "test_prod-1";
 
         Product product1 = this.createNamespacedProduct(id, namespace);
@@ -146,29 +140,29 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         }
 
         Product output = this.productCurator.getProductById(namespace, id);
-        assertEquals(product1, output);
+        assertThat(output).isEqualTo(product1);
     }
 
     @Test
-    public void testGetProductByIdDoesNotFallBackToGlobalNamespace() {
+    void getProductByIdDoesNotFallBackToGlobalNamespace() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
 
         Product output = this.productCurator.getProductById("namespace-1", product1.getId());
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @Test
-    public void testGetProductByIdHandlesNullProductId() {
+    void getProductByIdHandlesNullProductId() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-1", "namespace-1");
 
         Product output = this.productCurator.getProductById("namespace-1", null);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testGetProductByIdWithLockMode(LockModeType lockMode) {
+    void getProductByIdWithLockMode(LockModeType lockMode) {
         String id = "test_prod-1";
 
         Product product1 = this.createNamespacedProduct(id, null); // global namespace
@@ -177,11 +171,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Product product4 = this.createNamespacedProduct(id, "namespace-2");
 
         Product output = this.productCurator.getProductById(product2.getNamespace(), id, lockMode);
-        assertEquals(product2, output);
+        assertThat(output).isEqualTo(product2);
     }
 
     @Test
-    public void testGetProductsByIds() {
+    void getProductsByIds() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null); // global namespace
         Product product2 = this.createNamespacedProduct("test_prod-2", "namespace-1");
         Product product3 = this.createNamespacedProduct("test_prod-3", "namespace-1");
@@ -196,14 +190,13 @@ public class ProductCuratorTest extends DatabaseTestFixture {
 
         Map<String, Product> output = this.productCurator.getProductsByIds(namespace, ids);
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "namespace-1")
-    public void testGetProductsByIdsRestrictsLookupToNamespace(String namespace) {
+    void getProductsByIdsRestrictsLookupToNamespace(String namespace) {
         Map<String, List<Product>> productMap = new HashMap<>();
 
         for (String ns : List.of("", "namespace-1", "namespace-2")) {
@@ -224,12 +217,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Product> output = this.productCurator.getProductsByIds(namespace, ids);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testGetProductsByIdsDoesNotFallBackToGlobalNamespace() {
+    void getProductsByIdsDoesNotFallBackToGlobalNamespace() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-2", "namespace-1");
 
@@ -237,24 +229,22 @@ public class ProductCuratorTest extends DatabaseTestFixture {
             List.of(product1.getId()));
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetProductsByIdsHandlesNullCollection() {
+    void getProductsByIdsHandlesNullCollection() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-1", "namespace-1");
 
         Map<String, Product> output = this.productCurator.getProductsByIds("namespace-1", null);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testGetProductsByIdsHandlesNullElements() {
+    void getProductsByIdsHandlesNullElements() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-1", "namespace-1");
 
@@ -263,14 +253,13 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Product> output = this.productCurator.getProductsByIds("namespace-1", ids);
 
         assertThat(output)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(product2.getId(), product2);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testGetProductsByIdsWithLockMode(LockModeType lockMode) {
+    void getProductsByIdsWithLockMode(LockModeType lockMode) {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -289,14 +278,13 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Product> output = this.productCurator.getProductsByIds("namespace-1", ids, lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "namespace-1", "bad_namespace" })
-    public void testGetProductsByNamespaceRestrictsLookupToNamespace(String namespace) {
+    void getProductsByNamespaceRestrictsLookupToNamespace(String namespace) {
         Map<String, List<Product>> productMap = new HashMap<>();
 
         for (String ns : List.of("", "namespace-1", "namespace-2")) {
@@ -312,13 +300,12 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         List<Product> output = this.productCurator.getProductsByNamespace(namespace);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testGetProductsByNamespaceWithLockMode(LockModeType lockMode) {
+    void getProductsByNamespaceWithLockMode(LockModeType lockMode) {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -333,12 +320,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         List<Product> output = this.productCurator.getProductsByNamespace("namespace-1", lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testResolveProductId() {
+    void resolveProductId() {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -349,43 +335,43 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Product output = this.productCurator.resolveProductId(product1ns1.getNamespace(),
             product2ns1.getId());
 
-        assertEquals(product2ns1, output);
+        assertThat(output).isEqualTo(product2ns1);
     }
 
     @Test
-    public void testResolveProductIdFallsBackToGlobalNamespace() {
+    void resolveProductIdFallsBackToGlobalNamespace() {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
 
         Product output = this.productCurator.resolveProductId("namespace-1", product1nsG.getId());
-        assertEquals(product1nsG, output);
+        assertThat(output).isEqualTo(product1nsG);
     }
 
     @Test
-    public void testResolveProductIdDoesNotFallbackFromGlobalNamespace() {
+    void resolveProductIdDoesNotFallbackFromGlobalNamespace() {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
 
         Product output = this.productCurator.resolveProductId(null, product1nsG.getId());
-        assertEquals(product1nsG, output);
+        assertThat(output).isEqualTo(product1nsG);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_prod-404" })
-    public void testResolveProductIdHandlesInvalidProductIds(String id) {
+    void resolveProductIdHandlesInvalidProductIds(String id) {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
 
         Product output = this.productCurator.resolveProductId("namespace-1", id);
-        assertNull(output);
+        assertThat(output).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testResolveProductIdWithLockMode(LockModeType lockMode) {
+    void resolveProductIdWithLockMode(LockModeType lockMode) {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -395,11 +381,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
 
         Product output = this.productCurator.resolveProductId("namespace-1", "test_prod-1", lockMode);
 
-        assertEquals(product1ns1, output);
+        assertThat(output).isEqualTo(product1ns1);
     }
 
     @Test
-    public void testResolveProductIds() {
+    void resolveProductIds() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null); // global namespace
         Product product2 = this.createNamespacedProduct("test_prod-2", "namespace-1");
         Product product3 = this.createNamespacedProduct("test_prod-3", "namespace-1");
@@ -414,14 +400,13 @@ public class ProductCuratorTest extends DatabaseTestFixture {
 
         Map<String, Product> output = this.productCurator.resolveProductIds(namespace, ids);
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "namespace-1", "namespace-404" })
-    public void testResolveProductIdsPrefersSpecifiedNamespaceOverGlobal(String namespace) {
+    void resolveProductIdsPrefersSpecifiedNamespaceOverGlobal(String namespace) {
         Map<String, List<Product>> productMap = new HashMap<>();
 
         for (String ns : List.of("", "namespace-1", "namespace-2")) {
@@ -446,12 +431,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Product> output = this.productCurator.resolveProductIds(namespace, ids);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testResolveProductIdsCanFallBackToGlobalNamespace() {
+    void resolveProductIdsCanFallBackToGlobalNamespace() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-2", "namespace-1");
 
@@ -459,26 +443,24 @@ public class ProductCuratorTest extends DatabaseTestFixture {
             List.of(product1.getId(), product2.getId()));
 
         assertThat(output)
-            .isNotNull()
             .hasSize(2)
             .containsEntry(product1.getId(), product1)
             .containsEntry(product2.getId(), product2);
     }
 
     @Test
-    public void testResolveProductIdsHandlesNullCollection() {
+    void resolveProductIdsHandlesNullCollection() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-1", "namespace-1");
 
         Map<String, Product> output = this.productCurator.resolveProductIds("namespace-1", null);
 
         assertThat(output)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testResolveProductIdsHandlesNullElements() {
+    void resolveProductIdsHandlesNullElements() {
         Product product1 = this.createNamespacedProduct("test_prod-1", null);
         Product product2 = this.createNamespacedProduct("test_prod-1", "namespace-1");
 
@@ -487,14 +469,13 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Product> output = this.productCurator.resolveProductIds("namespace-1", ids);
 
         assertThat(output)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(product2.getId(), product2);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testResolveProductIdsWithLockMode(LockModeType lockMode) {
+    void resolveProductIdsWithLockMode(LockModeType lockMode) {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -512,12 +493,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Product> output = this.productCurator.resolveProductIds("namespace-1", ids, lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderEntriesOf(expected);
     }
 
     @Test
-    public void testResolveProductsByNamespaceRestrictsLookupToNamespace() {
+    void resolveProductsByNamespaceRestrictsLookupToNamespace() {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -533,12 +513,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Collection<Product> output = this.productCurator.resolveProductsByNamespace("namespace-1");
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testResolveProductsByNamespaceFallsBackToGlobalNamespace() {
+    void resolveProductsByNamespaceFallsBackToGlobalNamespace() {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product2nsG = this.createNamespacedProduct("test_prod-2", null);
@@ -550,12 +529,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Collection<Product> output = this.productCurator.resolveProductsByNamespace("namespace-1");
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void testResolveProductsByNamespaceWithGlobalNamespaceHasNoFallback() {
+    void resolveProductsByNamespaceWithGlobalNamespaceHasNoFallback() {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product2nsG = this.createNamespacedProduct("test_prod-2", null);
@@ -567,13 +545,12 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Collection<Product> output = this.productCurator.resolveProductsByNamespace(null);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @ParameterizedTest
     @MethodSource("lockModeTypeSource")
-    public void testResolveProductsByNamespaceWithLockMode(LockModeType lockMode) {
+    void resolveProductsByNamespaceWithLockMode(LockModeType lockMode) {
         Product product1nsG = this.createNamespacedProduct("test_prod-1", null);
         Product product1ns1 = this.createNamespacedProduct("test_prod-1", "namespace-1");
         Product product1ns2 = this.createNamespacedProduct("test_prod-1", "namespace-2");
@@ -586,51 +563,50 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Collection<Product> output = this.productCurator.resolveProductsByNamespace("namespace-1", lockMode);
 
         assertThat(output)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    public void normalCreate() {
+    void normalCreate() {
         Product prod = new Product("cptest-label", "My Product");
         this.productCurator.create(prod);
 
-        assertNotNull(prod.getUuid());
+        assertThat(prod.getUuid()).isNotNull();
 
         Product fetched = this.getEntityManager()
             .createQuery("SELECT p FROM Product p WHERE p.uuid = :uuid", Product.class)
             .setParameter("uuid", prod.getUuid())
             .getSingleResult();
 
-        assertNotNull(fetched);
+        assertThat(fetched).isNotNull();
     }
 
     @Test
-    public void testProductNameRequired() {
+    void productNameRequired() {
         Product prod = new Product("some product id", null);
-        assertThrows(ConstraintViolationException.class, () -> productCurator.create(prod, true));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> productCurator.create(prod, true));
     }
 
     @Test
-    public void testProductIdRequired() {
+    void productIdRequired() {
         Product prod = new Product(null, "My Product Name");
-        assertThrows(ConstraintViolationException.class, () -> productCurator.create(prod, true));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> productCurator.create(prod, true));
     }
 
     @Test
-    public void nameNonUnique() {
+    void nameNonUnique() {
         Product prod = new Product("label1", "name");
         productCurator.create(prod);
 
         Product prod2 = new Product("label2", "name");
         productCurator.create(prod2);
 
-        assertEquals(prod.getName(), prod2.getName());
-        assertNotEquals(prod.getUuid(), prod2.getUuid());
+        assertThat(prod2.getName()).isEqualTo(prod.getName());
+        assertThat(prod2.getUuid()).isNotEqualTo(prod.getUuid());
     }
 
     @Test
-    public void testCannotPersistIdenticalProducts() {
+    void cannotPersistIdenticalProducts() {
         Product p1 = new Product()
             .setId("test-product")
             .setName("test-product");
@@ -642,11 +618,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
             .setId("test-product")
             .setName("test-product");
 
-        assertThrows(PersistenceException.class, () -> this.productCurator.create(p2, true));
+        assertThatExceptionOfType(PersistenceException.class).isThrownBy(() -> this.productCurator.create(p2, true));
     }
 
     @Test
-    public void testWithSimpleJsonAttribute() throws Exception {
+    void withSimpleJsonAttribute() throws Exception {
         Map<String, String> data = new HashMap<>();
         data.put("a", "1");
         data.put("b", "2");
@@ -658,16 +634,17 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         productCurator.create(prod);
 
         Product lookedUp = productCurator.get(prod.getUuid());
-        assertEquals(jsonData, lookedUp.getAttributeValue("content_sets"));
+        assertThat(lookedUp.getAttributeValue("content_sets")).isEqualTo(jsonData);
 
         data = mapper.readValue(lookedUp.getAttributeValue("content_sets"),
             new TypeReference<>() {});
-        assertEquals("1", data.get("a"));
-        assertEquals("2", data.get("b"));
+        assertThat(data)
+                .containsEntry("a", "1")
+                .containsEntry("b", "2");
     }
 
     @Test
-    public void testJsonListOfHashes() throws Exception {
+    void jsonListOfHashes() throws Exception {
         List<Map<String, String>> data = new ArrayList<>();
         Map<String, String> contentSet1 = new HashMap<>();
         contentSet1.put("name", "cs1");
@@ -688,14 +665,14 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         productCurator.create(prod);
 
         Product lookedUp = productCurator.get(prod.getUuid());
-        assertEquals(jsonData, lookedUp.getAttributeValue("content_sets"));
+        assertThat(lookedUp.getAttributeValue("content_sets")).isEqualTo(jsonData);
 
         data = mapper.readValue(lookedUp.getAttributeValue("content_sets"), new TypeReference<>() {});
         Map<String, String> cs1 = data.get(0);
-        assertEquals("cs1", cs1.get("name"));
+        assertThat(cs1).containsEntry("name", "cs1");
 
         Map<String, String> cs2 = data.get(1);
-        assertEquals("cs2", cs2.get("name"));
+        assertThat(cs2).containsEntry("name", "cs2");
     }
 
     /**
@@ -703,23 +680,23 @@ public class ProductCuratorTest extends DatabaseTestFixture {
      * first time.
      */
     @Test
-    public void testCreationDate() {
+    void creationDate() {
         Product prod = TestUtil.createProduct("test-label", "test-product-name");
         productCurator.create(prod);
 
-        assertNotNull(prod.getCreated());
+        assertThat(prod.getCreated()).isNotNull();
     }
 
     @Test
-    public void testInitialUpdate() {
+    void initialUpdate() {
         Product prod = TestUtil.createProduct("test-label", "test-product-name");
         productCurator.create(prod);
 
-        assertNotNull(prod.getUpdated());
+        assertThat(prod.getUpdated()).isNotNull();
     }
 
     @Test
-    public void testDependentProducts() {
+    void dependentProducts() {
         Product prod = new Product("test-label", "test-product-name");
         HashSet<String> dependentProductIds = new HashSet<>();
         dependentProductIds.add("ProductX");
@@ -735,7 +712,7 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testProductFullConstructor() {
+    void productFullConstructor() {
         Product prod = new Product("cp_test-label", "variant", "version", "arch", "", "SVC");
         productCurator.create(prod);
 
@@ -743,27 +720,27 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void setMultiplierBasic() {
+    void setMultiplierBasic() {
         Product product = TestUtil.createProduct("test", "Test Product");
         product.setMultiplier(4L);
 
-        assertEquals(Long.valueOf(4), product.getMultiplier());
+        assertThat(product.getMultiplier()).isEqualTo(Long.valueOf(4));
     }
 
     @Test
-    public void setMultiplierNull() {
+    void setMultiplierNull() {
         Product product = TestUtil.createProduct("test", "Test Product");
         product.setMultiplier(null);
 
-        assertEquals(Long.valueOf(1), product.getMultiplier());
+        assertThat(product.getMultiplier()).isEqualTo(Long.valueOf(1));
     }
 
     @Test
-    public void setMultiplierNegative() {
+    void setMultiplierNegative() {
         Product product = TestUtil.createProduct("test", "Test Product");
         product.setMultiplier(-15L);
 
-        assertEquals(Long.valueOf(1), product.getMultiplier());
+        assertThat(product.getMultiplier()).isEqualTo(Long.valueOf(1));
     }
 
     private Product createTestProduct() {
@@ -777,7 +754,7 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateProduct() {
+    void updateProduct() {
         Product original = createTestProduct();
         productCurator.create(original);
 
@@ -793,15 +770,15 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         productCurator.merge(modified);
 
         Product lookedUp = productCurator.get(original.getUuid());
-        assertEquals(newName, lookedUp.getName());
-        assertEquals(3, lookedUp.getAttributes().size());
-        assertEquals("a1", lookedUp.getAttributeValue("a1"));
-        assertEquals("a3-modified", lookedUp.getAttributeValue("a3"));
-        assertEquals("a4", lookedUp.getAttributeValue("a4"));
+        assertThat(lookedUp.getName()).isEqualTo(newName);
+        assertThat(lookedUp.getAttributes()).hasSize(3);
+        assertThat(lookedUp.getAttributeValue("a1")).isEqualTo("a1");
+        assertThat(lookedUp.getAttributeValue("a3")).isEqualTo("a3-modified");
+        assertThat(lookedUp.getAttributeValue("a4")).isEqualTo("a4");
     }
 
     @Test
-    public void testProductAttributeValidationSuccessCreate() {
+    void productAttributeValidationSuccessCreate() {
         Product original = createTestProduct();
         original.setAttribute("product.count", "1");
         original.setAttribute("product.pos_count", "5");
@@ -810,14 +787,14 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         original.setAttribute("product.bool_val_str", "true");
         original.setAttribute("product.bool_val_num", "0");
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
     }
 
     @Test
-    public void testProductAttributeValidationSuccessUpdate() {
+    void productAttributeValidationSuccessUpdate() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.count", "134");
         original.setAttribute("product.pos_count", "333");
         original.setAttribute("product.long_multiplier", String.valueOf(Integer.MAX_VALUE * 100L));
@@ -828,126 +805,126 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testProductAttributeCreationFailBadInt() {
+    void productAttributeCreationFailBadInt() {
         Product original = createTestProduct();
         original.setAttribute("product.count", "1.0");
-        assertThrows(PropertyValidationException.class, () -> productCurator.create(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.create(original));
     }
 
     @Test
-    public void testProductAttributeCreationSuccessZeroInt() {
+    void productAttributeCreationSuccessZeroInt() {
         Product original = createTestProduct();
         original.setAttribute("product.pos_count", "0");
         productCurator.create(original);
     }
 
     @Test
-    public void testProductAttributeCreationFailBadPosInt() {
+    void productAttributeCreationFailBadPosInt() {
         Product original = createTestProduct();
         original.setAttribute("product.pos_count", "-5");
-        assertThrows(PropertyValidationException.class, () -> productCurator.create(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.create(original));
     }
 
     @Test
-    public void testProductAttributeCreationFailBadLong() {
+    void productAttributeCreationFailBadLong() {
         Product original = createTestProduct();
         original.setAttribute("product.long_multiplier", "ZZ");
-        assertThrows(PropertyValidationException.class, () -> productCurator.create(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.create(original));
     }
 
     @Test
-    public void testProductAttributeCreationFailBadPosLong() {
+    void productAttributeCreationFailBadPosLong() {
         Product original = createTestProduct();
         original.setAttribute("product.long_pos_count", "-1");
-        assertThrows(PropertyValidationException.class, () -> productCurator.create(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.create(original));
     }
 
     @Test
-    public void testProductAttributeCreationFailBadStringBool() {
+    void productAttributeCreationFailBadStringBool() {
         Product original = createTestProduct();
         original.setAttribute("product.bool_val_str", "yes");
-        assertThrows(PropertyValidationException.class, () -> productCurator.create(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.create(original));
     }
 
     @Test
-    public void testProductAttributeCreationFailNumberBool() {
+    void productAttributeCreationFailNumberBool() {
         Product original = createTestProduct();
         original.setAttribute("product.bool_val_num", "2");
-        assertThrows(PropertyValidationException.class, () -> productCurator.create(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.create(original));
     }
 
     @Test
-    public void testProductAttributeUpdateFailInt() {
+    void productAttributeUpdateFailInt() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.count", "one");
-        assertThrows(PropertyValidationException.class, () -> productCurator.merge(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.merge(original));
     }
 
     @Test
-    public void testProductAttributeUpdateFailPosInt() {
+    void productAttributeUpdateFailPosInt() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.pos_count", "-44");
-        assertThrows(PropertyValidationException.class, () -> productCurator.merge(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.merge(original));
     }
 
     @Test
-    public void testProductAttributeUpdateSuccessZeroInt() {
+    void productAttributeUpdateSuccessZeroInt() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.pos_count", "0");
         productCurator.merge(original);
     }
 
     @Test
-    public void testProductAttributeUpdateFailLong() {
+    void productAttributeUpdateFailLong() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.long_multiplier", "10^23");
-        assertThrows(PropertyValidationException.class, () -> productCurator.merge(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.merge(original));
     }
 
     @Test
-    public void testProductAttributeUpdateFailPosLong() {
+    void productAttributeUpdateFailPosLong() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.long_pos_count", "-23");
-        assertThrows(PropertyValidationException.class, () -> productCurator.merge(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.merge(original));
     }
 
     @Test
-    public void testProductAttributeUpdateFailStringBool() {
+    void productAttributeUpdateFailStringBool() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.bool_val_str", "flase");
-        assertThrows(PropertyValidationException.class, () -> productCurator.merge(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.merge(original));
     }
 
     @Test
-    public void testProductAttributeUpdateFailNumberBool() {
+    void productAttributeUpdateFailNumberBool() {
         Product original = createTestProduct();
         productCurator.create(original);
-        assertNotNull(original.getUuid());
+        assertThat(original.getUuid()).isNotNull();
         original.setAttribute("product.bool_val_num", "6");
-        assertThrows(PropertyValidationException.class, () -> productCurator.merge(original));
+        assertThatExceptionOfType(PropertyValidationException.class).isThrownBy(() -> productCurator.merge(original));
     }
 
     @Test
-    public void testSubstringConfigList() {
+    void substringConfigList() {
         Product original = createTestProduct();
         original.setAttribute("product.pos", "-5");
         productCurator.create(original);
     }
 
     @Test
-    public void ensureProductHasSubscription() {
+    void ensureProductHasSubscription() {
         Owner owner = this.createOwner();
 
         Product product = TestUtil.createProduct();
@@ -965,11 +942,11 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         this.productCurator.create(product);
         this.poolCurator.create(pool);
 
-        assertTrue(this.productCurator.productHasParentSubscriptions(product));
+        assertThat(this.productCurator.productHasParentSubscriptions(product)).isTrue();
     }
 
     @Test
-    public void ensureIndirectProductReferencesDoNotCountAsHavingSubscriptions() {
+    void ensureIndirectProductReferencesDoNotCountAsHavingSubscriptions() {
         Owner owner = this.createOwner();
 
         Product product = TestUtil.createProduct();
@@ -998,21 +975,21 @@ public class ProductCuratorTest extends DatabaseTestFixture {
 
         this.poolCurator.create(pool);
 
-        assertFalse(this.productCurator.productHasParentSubscriptions(providedProduct));
-        assertFalse(this.productCurator.productHasParentSubscriptions(derivedProduct));
-        assertFalse(this.productCurator.productHasParentSubscriptions(derivedProvidedProduct));
+        assertThat(this.productCurator.productHasParentSubscriptions(providedProduct)).isFalse();
+        assertThat(this.productCurator.productHasParentSubscriptions(derivedProduct)).isFalse();
+        assertThat(this.productCurator.productHasParentSubscriptions(derivedProvidedProduct)).isFalse();
     }
 
     @Test
-    public void ensureDoesNotHaveSubscription() {
+    void ensureDoesNotHaveSubscription() {
         Owner owner = this.createOwner();
 
         Product noSub = this.createProduct("p1", "p1");
-        assertFalse(this.productCurator.productHasParentSubscriptions(noSub));
+        assertThat(this.productCurator.productHasParentSubscriptions(noSub)).isFalse();
     }
 
     @Test
-    public void testProductWithBrandingCRUDOperations() {
+    void productWithBrandingCRUDOperations() {
         Product marketingProduct = createTestProduct();
         marketingProduct.addBranding(
             new Branding(marketingProduct, "eng_prod_id_1", "Brand No 1", "OS"));
@@ -1038,7 +1015,7 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetPoolsReferencingProducts() {
+    void getPoolsReferencingProducts() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1053,18 +1030,16 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> output = this.productCurator.getPoolsReferencingProducts(
             Arrays.asList(product1.getUuid(), product2.getUuid()));
 
-        assertNotNull(output);
-        assertEquals(2, output.size());
-
-        assertTrue(output.containsKey(product1.getUuid()));
-        assertEquals(Set.of(pool1.getId()), output.get(product1.getUuid()));
-
-        assertTrue(output.containsKey(product2.getUuid()));
-        assertEquals(Set.of(pool2.getId()), output.get(product2.getUuid()));
+        assertThat(output)
+                .hasSize(2)
+                .containsKey(product1.getUuid())
+                .containsEntry(product1.getUuid(), Set.of(pool1.getId()))
+                .containsKey(product2.getUuid())
+                .containsEntry(product2.getUuid(), Set.of(pool2.getId()));
     }
 
     @Test
-    public void testGetPoolsReferencingProductsWithNoMatch() {
+    void getPoolsReferencingProductsWithNoMatch() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1079,29 +1054,29 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> output = this.productCurator.getPoolsReferencingProducts(
             Arrays.asList("bad uuid", "another bad uuid"));
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetPoolsReferencingProductsWithEmptyInput() {
+    void getPoolsReferencingProductsWithEmptyInput() {
         Map<String, Set<String>> output = this.productCurator.getPoolsReferencingProducts(
             Collections.emptyList());
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetPoolsReferencingProductsWithNullInput() {
+    void getPoolsReferencingProductsWithNullInput() {
         Map<String, Set<String>> output = this.productCurator.getPoolsReferencingProducts(null);
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetProductsReferencingProducts() {
+    void getProductsReferencingProducts() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1125,18 +1100,16 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> output = this.productCurator.getProductsReferencingProducts(
             Arrays.asList(product1.getUuid(), product2.getUuid()));
 
-        assertNotNull(output);
-        assertEquals(2, output.size());
-
-        assertTrue(output.containsKey(product1.getUuid()));
-        assertEquals(Set.of(refProduct1.getUuid()), output.get(product1.getUuid()));
-
-        assertTrue(output.containsKey(product2.getUuid()));
-        assertEquals(Set.of(refProduct2.getUuid()), output.get(product2.getUuid()));
+        assertThat(output)
+                .hasSize(2)
+                .containsKey(product1.getUuid())
+                .containsEntry(product1.getUuid(), Set.of(refProduct1.getUuid()))
+                .containsKey(product2.getUuid())
+                .containsEntry(product2.getUuid(), Set.of(refProduct2.getUuid()));
     }
 
     @Test
-    public void testGetProductsReferencingProductsWithNoMatch() {
+    void getProductsReferencingProductsWithNoMatch() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1160,25 +1133,25 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Map<String, Set<String>> output = this.productCurator.getProductsReferencingProducts(
             Arrays.asList("bad uuid", "another bad uuid"));
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetProductsReferencingProductsWithEmptyInput() {
+    void getProductsReferencingProductsWithEmptyInput() {
         Map<String, Set<String>> output = this.productCurator.getProductsReferencingProducts(
             Collections.emptyList());
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testGetProductsReferencingProductsWithNullInput() {
+    void getProductsReferencingProductsWithNullInput() {
         Map<String, Set<String>> output = this.productCurator.getProductsReferencingProducts(null);
 
-        assertNotNull(output);
-        assertEquals(0, output.size());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     private Product createProductWithChildren(String productId, int provided, boolean derived) {
@@ -1204,7 +1177,7 @@ public class ProductCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetChildrenProductsOfProductsByUuidsIncludesProvidedProducts() {
+    void getChildrenProductsOfProductsByUuidsIncludesProvidedProducts() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1224,12 +1197,12 @@ public class ProductCuratorTest extends DatabaseTestFixture {
             .collect(Collectors.toList());
 
         Set<Product> output = this.productCurator.getChildrenProductsOfProductsByUuids(input);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testGetChildrenProductsOfProductsByUuidsIncludesDerivedProducts() {
+    void getChildrenProductsOfProductsByUuidsIncludesDerivedProducts() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1250,12 +1223,12 @@ public class ProductCuratorTest extends DatabaseTestFixture {
             .collect(Collectors.toList());
 
         Set<Product> output = this.productCurator.getChildrenProductsOfProductsByUuids(input);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testGetChildrenProductsOfProductsByUuidsIgnoresInvalidProductUuids() {
+    void getChildrenProductsOfProductsByUuidsIgnoresInvalidProductUuids() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -1280,13 +1253,13 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         List<String> input = Arrays.asList(product2.getUuid(), "invalid", product3.getUuid(), null);
 
         Set<Product> output = this.productCurator.getChildrenProductsOfProductsByUuids(input);
-        assertNotNull(output);
-        assertEquals(expected, output);
+        assertThat(output).isNotNull();
+        assertThat(output).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "{displayName} {index}: {0}")
     @NullAndEmptySource
-    public void testGetChildrenProductsOfProductsByUuidsHandlesNullAndEmptyCollections(List<String> input) {
+    void getChildrenProductsOfProductsByUuidsHandlesNullAndEmptyCollections(List<String> input) {
         // Create some products just to ensure it doesn't pull random existing things for this case
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
@@ -1296,12 +1269,12 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         this.createProduct("p4", "product_4");
 
         Set<Product> output = this.productCurator.getChildrenProductsOfProductsByUuids(input);
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     @Test
-    public void testAttributesRetained() {
+    void attributesRetained() {
         Map<String, String> attributes = Map.of(
             "attr1", "val1",
             "attr2", "val2",
@@ -1314,48 +1287,48 @@ public class ProductCuratorTest extends DatabaseTestFixture {
 
         product = this.productCurator.create(product);
 
-        assertNotNull(product);
-        assertEquals(attributes, product.getAttributes());
+        assertThat(product).isNotNull();
+        assertThat(product.getAttributes()).containsExactlyInAnyOrderEntriesOf(attributes);
 
         this.productCurator.flush();
         this.productCurator.clear();
 
         Product refreshed = this.productCurator.get(product.getUuid());
 
-        assertNotNull(refreshed);
-        assertEquals(attributes, refreshed.getAttributes());
+        assertThat(refreshed).isNotNull();
+        assertThat(refreshed.getAttributes()).containsExactlyInAnyOrderEntriesOf(attributes);
     }
 
     @Test
-    public void testProductHasParentProductsWithoutParentProduct() {
+    void productHasParentProductsWithoutParentProduct() {
         Product product = this.createProduct();
 
-        assertFalse(this.productCurator.productHasParentProducts(product));
+        assertThat(this.productCurator.productHasParentProducts(product)).isFalse();
     }
 
     @Test
-    public void testProductHasParentProductsAsDerivedProduct() {
+    void productHasParentProductsAsDerivedProduct() {
         Product product = this.createProduct();
 
         Product parent = this.createProduct().setDerivedProduct(product);
         this.productCurator.merge(parent);
 
-        assertTrue(this.productCurator.productHasParentProducts(product));
+        assertThat(this.productCurator.productHasParentProducts(product)).isTrue();
     }
 
     @Test
-    public void testProductHasParentProductsAsProvidedProduct() {
+    void productHasParentProductsAsProvidedProduct() {
         Product product = this.createProduct();
 
         Product parent = this.createProduct();
         parent.addProvidedProduct(product);
         this.productCurator.merge(parent);
 
-        assertTrue(this.productCurator.productHasParentProducts(product));
+        assertThat(this.productCurator.productHasParentProducts(product)).isTrue();
     }
 
     @Test
-    public void testProductHasParentProductsWithMixedLinkage() {
+    void productHasParentProductsWithMixedLinkage() {
         Product product = this.createProduct();
 
         Product parent1 = this.createProduct();
@@ -1371,23 +1344,23 @@ public class ProductCuratorTest extends DatabaseTestFixture {
         Product parent4 = this.createProduct().setDerivedProduct(product);
         this.productCurator.merge(parent4);
 
-        assertTrue(this.productCurator.productHasParentProducts(product));
+        assertThat(this.productCurator.productHasParentProducts(product)).isTrue();
     }
 
     @Test
-    public void testProductHasParentProductsWithNullContent() {
-        assertFalse(this.productCurator.productHasParentProducts(null));
+    void productHasParentProductsWithNullContent() {
+        assertThat(this.productCurator.productHasParentProducts(null)).isFalse();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "test_uuid" })
-    public void testProductHasParentProductsWithUnmanagedProduct(String uuid) {
+    void productHasParentProductsWithUnmanagedProduct(String uuid) {
         Product product = new Product()
             .setUuid(uuid);
 
         // This should not throw an exception or otherwise fail
-        assertFalse(this.productCurator.productHasParentProducts(product));
+        assertThat(this.productCurator.productHasParentProducts(product)).isFalse();
     }
 
 }

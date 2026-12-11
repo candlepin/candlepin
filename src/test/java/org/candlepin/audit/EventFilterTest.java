@@ -14,8 +14,7 @@
  */
 package org.candlepin.audit;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -34,59 +33,59 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-public class EventFilterTest {
+class EventFilterTest {
 
     private PrincipalData principalData;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         Owner owner = TestUtil.createOwner();
         UserPrincipal principal = TestUtil.createOwnerPrincipal(owner);
         principalData = principal.getData();
     }
 
     @Test
-    public void disabledShouldNotFilter() {
+    void disabledShouldNotFilter() {
         Event event1 = new Event(Type.CREATED, Target.ENTITLEMENT, principalData);
         Event event2 = new Event(Type.MODIFIED, Target.CONSUMER, principalData);
         EventFilter filter = new EventFilter(configurationAuditDisabled());
 
-        assertFalse(filter.shouldFilter(event1));
-        assertFalse(filter.shouldFilter(event2));
+        assertThat(filter.shouldFilter(event1)).isFalse();
+        assertThat(filter.shouldFilter(event2)).isFalse();
     }
 
     @Test
-    public void filterUnknownEventPolicyDoFilter() {
+    void filterUnknownEventPolicyDoFilter() {
         Event event = new Event(Type.MODIFIED, Target.CONSUMER, principalData);
         EventFilter filter = new EventFilter(configurationAuditEnabled());
 
-        assertTrue(filter.shouldFilter(event));
+        assertThat(filter.shouldFilter(event)).isTrue();
     }
 
     @Test
-    public void notFilterIncludes() {
+    void notFilterIncludes() {
         Event event = new Event(Type.CREATED, Target.ENTITLEMENT, principalData);
         EventFilter filter = new EventFilter(configurationAuditEnabled());
 
-        assertFalse(filter.shouldFilter(event));
+        assertThat(filter.shouldFilter(event)).isFalse();
     }
 
     @Test
-    public void policyDoNotFilterShouldNotFilter() {
+    void policyDoNotFilterShouldNotFilter() {
         Event event1 = new Event(Type.CREATED, Target.ENTITLEMENT, principalData);
         Event event2 = new Event(Type.MODIFIED, Target.CONSUMER, principalData);
         EventFilter filter = new EventFilter(configurationDoNotFilter());
 
-        assertFalse(filter.shouldFilter(event1));
-        assertFalse(filter.shouldFilter(event2));
+        assertThat(filter.shouldFilter(event1)).isFalse();
+        assertThat(filter.shouldFilter(event2)).isFalse();
     }
 
     @Test
-    public void policyDoNotFilterShouldFilterExcludes() {
+    void policyDoNotFilterShouldFilterExcludes() {
         Event event = new Event(Type.MODIFIED, Target.EXPORT, principalData);
         EventFilter filter = new EventFilter(configurationDoNotFilterWithExcludes());
 
-        assertTrue(filter.shouldFilter(event));
+        assertThat(filter.shouldFilter(event)).isTrue();
     }
 
     private Configuration configurationAuditDisabled() {

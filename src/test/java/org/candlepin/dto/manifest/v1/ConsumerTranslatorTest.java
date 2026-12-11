@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.manifest.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -29,11 +28,10 @@ import org.candlepin.model.Owner;
 import org.candlepin.model.OwnerCurator;
 
 
-
 /**
  * Test suite for the ConsumerTranslator (manifest import/export) class
  */
-public class ConsumerTranslatorTest extends
+class ConsumerTranslatorTest extends
     AbstractTranslatorTest<Consumer, ConsumerDTO, ConsumerTranslator> {
 
     protected ConsumerTypeCurator mockConsumerTypeCurator;
@@ -91,28 +89,28 @@ public class ConsumerTranslatorTest extends
     protected void verifyOutput(Consumer source, ConsumerDTO dest, boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getContentAccessMode(), dest.getContentAccessMode());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getContentAccessMode()).isEqualTo(source.getContentAccessMode());
 
             if (childrenGenerated) {
                 if (dest.getOwner() != null) {
-                    assertEquals(source.getOwnerId(), dest.getOwner().getId());
+                    assertThat(dest.getOwner().getId()).isEqualTo(source.getOwnerId());
                 }
                 else {
-                    assertNull(source.getOwnerId());
+                    assertThat(source.getOwnerId()).isNull();
                 }
 
                 ConsumerType ctype = this.mockConsumerTypeCurator.getConsumerType(source);
                 this.consumerTypeTranslatorTest.verifyOutput(ctype, dest.getType(), true);
             }
             else {
-                assertNull(dest.getOwner());
-                assertNull(dest.getType());
+                assertThat(dest.getOwner()).isNull();
+                assertThat(dest.getType()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

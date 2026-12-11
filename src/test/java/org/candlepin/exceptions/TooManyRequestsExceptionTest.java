@@ -22,12 +22,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-public class TooManyRequestsExceptionTest {
+class TooManyRequestsExceptionTest {
 
     private static final String RETRY_AFTER_HEADER_KEY = "Retry-After";
 
     @Test
-    public void testConstructorWithMessage() {
+    void constructorWithMessage() {
         String expected = TestUtil.randomString();
 
         TooManyRequestsException exception = new TooManyRequestsException(expected);
@@ -38,7 +38,7 @@ public class TooManyRequestsExceptionTest {
     }
 
     @Test
-    public void testConstructorWithNullMessage() {
+    void constructorWithNullMessage() {
         ServiceUnavailableException exception = new ServiceUnavailableException(null);
 
         assertThat(exception)
@@ -47,7 +47,7 @@ public class TooManyRequestsExceptionTest {
     }
 
     @Test
-    public void testConstructorWithMessageAndThrowable() {
+    void constructorWithMessageAndThrowable() {
         String expectedMessage = TestUtil.randomString();
         Throwable expectedThrowable = new Throwable(TestUtil.randomString());
 
@@ -60,7 +60,7 @@ public class TooManyRequestsExceptionTest {
     }
 
     @Test
-    public void testConstructorWithNullMessageAndThrowable() {
+    void constructorWithNullMessageAndThrowable() {
         ServiceUnavailableException exception = new ServiceUnavailableException(null, null);
 
         assertThat(exception)
@@ -70,7 +70,7 @@ public class TooManyRequestsExceptionTest {
     }
 
     @Test
-    public void testSetRetryAfterTime() {
+    void setRetryAfterTime() {
         TooManyRequestsException exception = new TooManyRequestsException(TestUtil.randomString());
 
         Integer expected = 10;
@@ -93,7 +93,7 @@ public class TooManyRequestsExceptionTest {
     }
 
     @Test
-    public void testHeaders() {
+    void headers() {
         TooManyRequestsException exception = new TooManyRequestsException(TestUtil.randomString());
         int expected = 25;
         exception.setRetryAfterTime(expected);
@@ -101,13 +101,12 @@ public class TooManyRequestsExceptionTest {
         Map<String, String> headers = exception.headers();
 
         assertThat(headers)
-            .isNotNull()
             .containsKeys(RETRY_AFTER_HEADER_KEY)
             .containsEntry(RETRY_AFTER_HEADER_KEY, String.valueOf(expected));
     }
 
     @Test
-    public void testHeadersWithNullRetryAfterTimeValue() {
+    void headersWithNullRetryAfterTimeValue() {
         TooManyRequestsException exception = new TooManyRequestsException(TestUtil.randomString());
 
         Map<String, String> headers = exception.headers();

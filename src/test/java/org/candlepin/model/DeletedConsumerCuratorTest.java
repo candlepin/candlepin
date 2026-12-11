@@ -15,8 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -120,26 +118,25 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindByConsumerIdWithNonExistingDeletedConsumer() {
-        assertNull(this.deletedConsumerCurator.findByConsumerId(TestUtil.randomString()));
+    void findByConsumerIdWithNonExistingDeletedConsumer() {
+        assertThat(this.deletedConsumerCurator.findByConsumerId(TestUtil.randomString())).isNull();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testFindByConsumerIdWithInvalidConsumerUuid(String id) {
-        assertNull(this.deletedConsumerCurator.findByConsumerId(id));
+    void findByConsumerIdWithInvalidConsumerUuid(String id) {
+        assertThat(this.deletedConsumerCurator.findByConsumerId(id)).isNull();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testFindByConsumerUuidWithInvalidConsumerUuid(String uuid) {
+    void findByConsumerUuidWithInvalidConsumerUuid(String uuid) {
         assertThat(this.deletedConsumerCurator.findByConsumerUuid(uuid))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testFindByConsumerUuid() {
+    void findByConsumerUuid() {
         String uuid = "abcde";
         List<DeletedConsumer> found = this.deletedConsumerCurator.findByConsumerUuid(uuid);
 
@@ -150,7 +147,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testFindByConsumerUuidMultipleUuidMatches() {
+    void findByConsumerUuidMultipleUuidMatches() {
         String uuid = "test_uuid";
 
         DeletedConsumer dc1 = this.deletedConsumerCurator.create(new DeletedConsumer()
@@ -180,84 +177,82 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
         List<DeletedConsumer> result = this.deletedConsumerCurator.findByConsumerUuid(uuid);
 
         assertThat(result)
-            .isNotNull()
             .containsExactlyInAnyOrder(dc1, dc2);
     }
 
     @Test
-    public void testFindByConsumerUuidWithNonExistingDeletedConsumer() {
+    void findByConsumerUuidWithNonExistingDeletedConsumer() {
         assertThat(this.deletedConsumerCurator.findByConsumerUuid(TestUtil.randomString()))
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void byOwnerId() {
+    void byOwnerId() {
         List<DeletedConsumer> found = deletedConsumerCurator.findByOwnerId("10");
-        assertEquals(2, found.size());
+        assertThat(found).hasSize(2);
     }
 
     @Test
-    public void byOwner() {
+    void byOwner() {
         Owner o = mock(Owner.class);
         when(o.getId()).thenReturn("20");
         List<DeletedConsumer> found = deletedConsumerCurator.findByOwner(o);
-        assertEquals(1, found.size());
+        assertThat(found).hasSize(1);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testCountByConsumerUuidWithInvalidUuid(String uuid) {
-        assertEquals(0, deletedConsumerCurator.countByConsumerUuid(uuid));
+    void countByConsumerUuidWithInvalidUuid(String uuid) {
+        assertThat(deletedConsumerCurator.countByConsumerUuid(uuid)).isZero();
     }
 
     @Test
-    public void testCountByConsumerUuid() {
-        assertEquals(1, deletedConsumerCurator.countByConsumerUuid("abcde"));
-        assertEquals(0, deletedConsumerCurator.countByConsumerUuid("dontfind"));
-        assertEquals(1, deletedConsumerCurator.countByConsumerUuid("fghij"));
+    void countByConsumerUuid() {
+        assertThat(deletedConsumerCurator.countByConsumerUuid("abcde")).isOne();
+        assertThat(deletedConsumerCurator.countByConsumerUuid("dontfind")).isZero();
+        assertThat(deletedConsumerCurator.countByConsumerUuid("fghij")).isOne();
     }
 
     @Test
-    public void findByDate() throws InterruptedException {
+    void findByDate() throws Exception {
         DeletedConsumerQueryArguments args = new DeletedConsumerQueryArguments();
         args.setOffset(0);
         args.setDate(twoResultsDate);
-        assertEquals(2, deletedConsumerCurator.listAll(args).size());
+        assertThat(deletedConsumerCurator.listAll(args)).hasSize(2);
         args.setDate(oneResultDate);
-        assertEquals(1, deletedConsumerCurator.listAll(args).size());
+        assertThat(deletedConsumerCurator.listAll(args)).hasSize(1);
         Thread.sleep(2000);
         args.setDate(OffsetDateTime.now());
-        assertEquals(0, deletedConsumerCurator.listAll(args).size());
+        assertThat(deletedConsumerCurator.listAll(args)).hasSize(0);
     }
 
     @Test
-    public void descOrderByDate() {
+    void descOrderByDate() {
         DeletedConsumerQueryArguments args = new DeletedConsumerQueryArguments();
         args.setOffset(0);
         args.addOrder("created", true);
         args.setDate(twoResultsDate);
         DeletedConsumer newest = deletedConsumerCurator.listAll(args).get(0);
-        assertEquals("klmno", newest.getConsumerUuid());
+        assertThat(newest.getConsumerUuid()).isEqualTo("klmno");
     }
 
 
     @Test
-    public void testGetDeletedConsumerCount() {
+    void getDeletedConsumerCount() {
         DeletedConsumerQueryArguments args = new DeletedConsumerQueryArguments();
         args.setDate(twoResultsDate);
         Long result = this.deletedConsumerCurator.getDeletedConsumerCount(args);
-        assertEquals(2L, result);
+        assertThat(result).isEqualTo(2L);
     }
 
     @Test
-    public void descOrderByOwnerId() {
+    void descOrderByOwnerId() {
         DeletedConsumer newest = deletedConsumerCurator.findByOwnerId("10").get(0);
-        assertEquals("fghij", newest.getConsumerUuid());
+        assertThat(newest.getConsumerUuid()).isEqualTo("fghij");
     }
 
     @Test
-    public void testCreateDeletedConsumers() {
+    void createDeletedConsumers() {
         Consumer consumer1 = this.consumerCurator.create(new Consumer()
             .setName("consumer-1")
             .setUsername("testUser")
@@ -273,7 +268,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
         int actual = this.deletedConsumerCurator.createDeletedConsumers(
             List.of(consumer1.getId(), consumer2.getId(), "unknown-id"));
 
-        assertEquals(2, actual);
+        assertThat(actual).isEqualTo(2);
 
         for (Consumer consumer : List.of(consumer1, consumer2)) {
             DeletedConsumer deletedConsumer = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
@@ -290,7 +285,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testCreateDeletedConsumersIsIdempotent() {
+    void createDeletedConsumersIsIdempotent() {
         Consumer consumer1 = this.consumerCurator.create(new Consumer()
             .setName("consumer-1")
             .setUsername("testUser")
@@ -306,7 +301,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
         int result1 = this.deletedConsumerCurator.createDeletedConsumers(
             List.of(consumer1.getId(), consumer2.getId(), "unknown-id"));
 
-        assertEquals(2, result1);
+        assertThat(result1).isEqualTo(2);
 
         for (Consumer consumer : List.of(consumer1, consumer2)) {
             DeletedConsumer deletedConsumer = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
@@ -349,7 +344,7 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
         int result2 = this.deletedConsumerCurator.createDeletedConsumers(
             List.of(consumer1.getId(), consumer2.getId(), "unknown-id"));
 
-        assertEquals(2, result2);
+        assertThat(result2).isEqualTo(2);
 
         for (Consumer consumer : List.of(consumer1, consumer2)) {
             DeletedConsumer deletedConsumer = this.deletedConsumerCurator.findByConsumerId(consumer.getId());
@@ -382,10 +377,10 @@ public class DeletedConsumerCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testCreateDeletedConsumersHandlesNullAndEmptyValues(List<String> consumerIds) {
+    void createDeletedConsumersHandlesNullAndEmptyValues(List<String> consumerIds) {
         // This should do nothing, but should not fail
         int actual = this.deletedConsumerCurator.createDeletedConsumers(consumerIds);
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     private DeletedConsumer createDeletedConsumer(Consumer consumer) {

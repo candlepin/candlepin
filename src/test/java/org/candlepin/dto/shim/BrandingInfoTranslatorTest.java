@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.shim;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -54,12 +53,12 @@ public class BrandingInfoTranslatorTest extends
     @Override
     public void verifyOutput(BrandingInfo source, BrandingDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getProductId(), dest.getProductId());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getType(), dest.getType());
+            assertThat(dest.getProductId()).isEqualTo(source.getProductId());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getType()).isEqualTo(source.getType());
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

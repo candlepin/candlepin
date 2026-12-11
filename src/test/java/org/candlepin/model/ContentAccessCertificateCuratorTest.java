@@ -15,8 +15,6 @@
 package org.candlepin.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.test.DatabaseTestFixture;
 import org.candlepin.test.TestUtil;
@@ -27,35 +25,35 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 
 import java.util.List;
 
-public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
+class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
     @Test
-    public void testGetForConsumerWithInvalidConsumer() {
-        assertNull(caCertCurator.getForConsumer(null));
+    void getForConsumerWithInvalidConsumer() {
+        assertThat(caCertCurator.getForConsumer(null)).isNull();
 
         Consumer consumer = new Consumer();
         // Null consumer ID
-        assertNull(caCertCurator.getForConsumer(consumer));
+        assertThat(caCertCurator.getForConsumer(consumer)).isNull();
 
         consumer.setId("");
-        assertNull(caCertCurator.getForConsumer(consumer));
+        assertThat(caCertCurator.getForConsumer(consumer)).isNull();
 
         consumer.setId("  ");
-        assertNull(caCertCurator.getForConsumer(consumer));
+        assertThat(caCertCurator.getForConsumer(consumer)).isNull();
     }
 
     @Test
-    public void testGetForConsumerWithHNoExistingCertificate() {
+    void getForConsumerWithHNoExistingCertificate() {
         Owner owner = createOwner();
         Consumer consumer = createConsumer(owner);
 
         SCACertificate actual = caCertCurator.getForConsumer(consumer);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testGetForConsumerWithExistingCertificate() {
+    void getForConsumerWithExistingCertificate() {
         Owner owner1 = createOwner();
         Owner owner2 = createOwner();
 
@@ -96,23 +94,23 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testDeleteForOwnerWithInvalidOwner() {
+    void deleteForOwnerWithInvalidOwner() {
         int actual = caCertCurator.deleteForOwner(null);
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
 
         Owner owner = new Owner();
 
         // Null owner key
         actual = caCertCurator.deleteForOwner(owner);
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
 
         owner.setKey("  ");
         actual = caCertCurator.deleteForOwner(owner);
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     @Test
-    public void testDeleteForOwner() {
+    void deleteForOwner() {
         Owner owner1 = createOwner();
         Owner owner2 = createOwner();
 
@@ -147,15 +145,13 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
         int actual = caCertCurator.deleteForOwner(owner1);
 
-        assertEquals(1, actual);
+        assertThat(actual).isOne();
         assertThat(getSCACertificatesFromDB())
-            .isNotNull()
-            .hasSize(1)
             .containsExactly(cert2);
     }
 
     @Test
-    public void testListAllExpired() {
+    void listAllExpired() {
         CertificateSerial serial = new CertificateSerial();
         serial.setExpiration(TestUtil.createDateOffset(0, 0, 7));
         certSerialCurator.save(serial);
@@ -180,23 +176,22 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
         List<CertSerial> actual = caCertCurator.listAllExpired();
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(1)
             .first()
             .returns(expiredSerial.getSerial().longValue(), CertSerial::serial);
     }
 
     @Test
-    public void testDeleteByIdsWithNullOrEmptyIds() {
+    void deleteByIdsWithNullOrEmptyIds() {
         int actual = caCertCurator.deleteByIds(null);
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
 
         actual = caCertCurator.deleteByIds(List.of());
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     @Test
-    public void testDeleteByIds() {
+    void deleteByIds() {
         CertificateSerial serial1 = new CertificateSerial();
         serial1.setExpiration(TestUtil.createDateOffset(0, 0, 7));
         certSerialCurator.save(serial1);
@@ -220,7 +215,7 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
         int deleted = caCertCurator.deleteByIds(List.of(cert1.getId()));
 
-        assertEquals(1, deleted);
+        assertThat(deleted).isOne();
 
         assertThat(getSCACertificatesFromDB())
             .isNotNull()
@@ -229,7 +224,7 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListCertSerialsWithNullOrEmptyConsumerUuids() {
+    void listCertSerialsWithNullOrEmptyConsumerUuids() {
         List<CertSerial> actual = caCertCurator.listCertSerials(null);
         assertThat(actual).isEmpty();
 
@@ -238,7 +233,7 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListCertSerials() {
+    void listCertSerials() {
         Owner owner1 = createOwner();
         Owner owner2 = createOwner();
         Owner owner3 = createOwner();
@@ -289,7 +284,6 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
             .listCertSerials(List.of(consumer1.getUuid(), consumer2.getUuid()));
 
         assertThat(actual)
-            .isNotNull()
             .hasSize(2)
             .extractingResultOf("serial")
             .containsExactlyInAnyOrder(cert1.getSerial().getSerial().longValue(),
@@ -298,14 +292,14 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest(name = "{displayName} {index}: {0} {1}")
     @NullAndEmptySource
-    public void testDeleteForConsumersWithNullOrEmptyConsumerUuids(List<String> consumerUuids) {
+    void deleteForConsumersWithNullOrEmptyConsumerUuids(List<String> consumerUuids) {
         int actual = caCertCurator.deleteForConsumers(consumerUuids);
 
-        assertEquals(0, actual);
+        assertThat(actual).isZero();
     }
 
     @Test
-    public void testDeleteForConsumers() {
+    void deleteForConsumers() {
         Owner owner = createOwner();
 
         Consumer consumer1 = createConsumer(owner);
@@ -339,7 +333,7 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
         int actual = caCertCurator.deleteForConsumers(List.of(consumer1.getUuid(), consumer2.getUuid()));
 
-        assertEquals(2, actual);
+        assertThat(actual).isEqualTo(2);
         assertThat(getSCACertificatesFromDB())
             .isEmpty();
 
@@ -348,7 +342,6 @@ public class ContentAccessCertificateCuratorTest extends DatabaseTestFixture {
 
         List<CertificateSerial> serials = getCertificateSerialsFromDB();
         assertThat(serials)
-            .isNotNull()
             .hasSize(2)
             .extracting(CertificateSerial::isRevoked)
             .containsOnly(true);

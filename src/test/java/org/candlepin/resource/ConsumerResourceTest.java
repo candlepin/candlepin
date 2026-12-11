@@ -15,14 +15,9 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anySet;
@@ -166,7 +161,6 @@ import org.jboss.resteasy.core.ResteasyContext;
 import org.jboss.resteasy.mock.MockHttpRequest;
 import org.jboss.resteasy.spi.HttpRequest;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -219,7 +213,6 @@ import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-
 
 
 @ExtendWith(MockitoExtension.class)
@@ -335,7 +328,7 @@ public class ConsumerResourceTest {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
         this.translator = new StandardTranslator(consumerTypeCurator,
             environmentCurator,
@@ -587,7 +580,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testGetCertSerials() throws Exception {
+    void getCertSerials() throws Exception {
         Consumer consumer = createConsumer(createOwner());
 
         Random random = new Random();
@@ -612,7 +605,6 @@ public class ConsumerResourceTest {
             .getEntitlementCertificateSerials(consumer.getUuid());
 
         assertThat(serials)
-            .isNotNull()
             .hasSize(expectedEntSerials.size() + 1) // The +1 is the SCA certificate serial
             .extracting(CertificateSerialDTO::getSerial)
             .containsAll(expectedEntSerials)
@@ -620,7 +612,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testGetCertSerialsWithNoSCACertSerial() throws Exception {
+    void getCertSerialsWithNoSCACertSerial() throws Exception {
         Consumer consumer = createConsumer(createOwner());
 
         Random random = new Random();
@@ -638,13 +630,13 @@ public class ConsumerResourceTest {
 
         assertThat(serials)
             .isNotNull()
-            .hasSize(expectedEntSerials.size())
+            .hasSameSizeAs(expectedEntSerials)
             .extracting(CertificateSerialDTO::getSerial)
             .containsExactlyInAnyOrderElementsOf(expectedEntSerials);
     }
 
     @Test
-    public void testExceptionFromCertGen() throws Exception {
+    void exceptionFromCertGen() throws Exception {
         Consumer consumer = createConsumer(createOwner());
         consumer.setId("randomid");
 
@@ -711,7 +703,7 @@ public class ConsumerResourceTest {
             this.consumerCloudDataBuilder
         );
 
-        assertThrows(ConflictException.class, () -> consumerResource
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> consumerResource
             .regenerateEntitlementCertificates(consumer.getUuid(), "9999", false, false));
     }
 
@@ -726,7 +718,7 @@ public class ConsumerResourceTest {
      * execute.
      */
     @Test
-    public void testRegenerateEntitlementCertificateWithValidConsumer() {
+    void regenerateEntitlementCertificateWithValidConsumer() {
         Consumer consumer = createConsumer(createOwner());
 
         consumerResource.regenerateEntitlementCertificates(consumer.getUuid(), null, true, false);
@@ -738,13 +730,12 @@ public class ConsumerResourceTest {
      * {@link NotFoundException}
      */
     @Test
-    public void testRegenerateEntitlementCertificatesWithInvalidConsumerId() {
+    void regenerateEntitlementCertificatesWithInvalidConsumerId() {
         when(consumerCurator.verifyAndLookupConsumer(any(String.class)))
             .thenThrow(new NotFoundException(""));
 
-        assertThrows(NotFoundException.class, () ->
-            consumerResource.regenerateEntitlementCertificates("xyz", null, true, false)
-        );
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() ->
+            consumerResource.regenerateEntitlementCertificates("xyz", null, true, false));
     }
 
     /*
@@ -784,7 +775,7 @@ public class ConsumerResourceTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}, {1}, {2}")
     @MethodSource("scaModeEntitlementCleanupProvider")
-    public void testRegenerateEntitlementCertificatesRevokesEntitlementsInSCAWithEntitlementCleanupEnabled(
+    void regenerateEntitlementCertificatesRevokesEntitlementsInSCAWithEntitlementCleanupEnabled(
         String orgCAMode, String consumerCAMode, Boolean lazyRegen) {
 
         Owner owner = this.createOwner();
@@ -805,8 +796,8 @@ public class ConsumerResourceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    public void testRegenerateEntitlementCertificatesDoesNotRegenerateRevokedEntitlement(boolean lazyRegen) {
+    @ValueSource(booleans = { true, false })
+    void regenerateEntitlementCertificatesDoesNotRegenerateRevokedEntitlement(boolean lazyRegen) {
         Owner owner = this.createOwner();
         owner.setContentAccessMode(ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
         Consumer consumer = this.createConsumer(owner);
@@ -841,7 +832,7 @@ public class ConsumerResourceTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}, {1}, {2}")
     @MethodSource("entitlementModeConfigurationProvider")
-    public void testRegenerateEntitlementCertificatesRetainsEntitlementsInEntitlementMode(
+    void regenerateEntitlementCertificatesRetainsEntitlementsInEntitlementMode(
         String orgCAMode, String consumerCAMode, Boolean lazyRegen) {
 
         Owner owner = this.createOwner();
@@ -883,7 +874,7 @@ public class ConsumerResourceTest {
 
     @ParameterizedTest(name = "{displayName} {index}: {0}, {1}, {2}")
     @MethodSource("allCAModesConfigurationProvider")
-    public void testRegenerateEntitlementCertificatesRetainsEntitlementsWithSCAEntitlementCleanupDisabled(
+    void regenerateEntitlementCertificatesRetainsEntitlementsWithSCAEntitlementCleanupDisabled(
         String orgCAMode, String consumerCAMode, Boolean lazyRegen) {
 
         Owner owner = this.createOwner();
@@ -903,24 +894,24 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testRegenerateIdCerts() throws Exception {
+    void regenerateIdCerts() throws Exception {
         Consumer consumer = createConsumer(createOwner());
         consumer.setIdCert(createIdCert());
         IdentityCertificate ic = consumer.getIdCert();
-        assertNotNull(ic);
+        assertThat(ic).isNotNull();
 
         when(identityCertificateGenerator.regenerate(consumer)).thenReturn(createIdCert());
 
         ConsumerDTO fooc = consumerResource.regenerateIdentityCertificates(consumer.getUuid());
 
-        assertNotNull(fooc);
+        assertThat(fooc).isNotNull();
         CertificateDTO ic1 = fooc.getIdCert();
-        assertNotNull(ic1);
-        assertNotEquals(ic1.getId(), ic.getId());
+        assertThat(ic1).isNotNull();
+        assertThat(ic.getId()).isNotEqualTo(ic1.getId());
     }
 
     @Test
-    public void expiredIdCertGetsRegenerated() throws Exception {
+    void expiredIdCertGetsRegenerated() throws Exception {
         Consumer consumer = createConsumer(createOwner());
         ComplianceStatus status = new ComplianceStatus();
         when(complianceRules.getStatus(any(Consumer.class), any(Date.class), anyBoolean()))
@@ -933,11 +924,11 @@ public class ConsumerResourceTest {
 
         ConsumerDTO c = consumerResource.getConsumer(consumer.getUuid());
 
-        assertNotEquals(c.getIdCert().getSerial().getSerial(), origserial);
+        assertThat(origserial).isNotEqualTo(c.getIdCert().getSerial().getSerial());
     }
 
     @Test
-    public void validIdCertDoesNotRegenerate() {
+    void validIdCertDoesNotRegenerate() {
         Consumer consumer = createConsumer(createOwner());
         ComplianceStatus status = new ComplianceStatus();
         when(complianceRules.getStatus(any(Consumer.class), any(Date.class), anyBoolean()))
@@ -947,11 +938,11 @@ public class ConsumerResourceTest {
 
         ConsumerDTO c = consumerResource.getConsumer(consumer.getUuid());
 
-        assertEquals(origSerial, c.getIdCert().getSerial().getSerial());
+        assertThat(c.getIdCert().getSerial().getSerial()).isEqualTo(origSerial);
     }
 
     @Test
-    public void doesGenerateMissingIdCert() throws Exception {
+    void doesGenerateMissingIdCert() throws Exception {
         Consumer consumer = createConsumer(createOwner());
         ComplianceStatus status = new ComplianceStatus();
         when(complianceRules.getStatus(any(Consumer.class), any(Date.class), anyBoolean()))
@@ -960,11 +951,11 @@ public class ConsumerResourceTest {
 
         ConsumerDTO c = consumerResource.getConsumer(consumer.getUuid());
 
-        assertNotNull(c.getIdCert());
+        assertThat(c.getIdCert()).isNotNull();
     }
 
     @Test
-    public void testUnacceptedSubscriptionTerms() throws Exception {
+    void unacceptedSubscriptionTerms() throws Exception {
         Owner o = createNonSCAOwner();
         Consumer c = createConsumer(o);
         String[] prodIds = {"notthere"};
@@ -976,15 +967,14 @@ public class ConsumerResourceTest {
 
         Response r = consumerResource.bind("fakeConsumer", null, Arrays.asList(prodIds),
             null, null, null, false, null, null);
-        assertEquals(i18n.tr("You must first accept Red Hat''s Terms and conditions. Please visit {0}",
-                "https://www.redhat.com/wapps/tnc/ackrequired?site=candlepin&event=attachSubscription"),
-            ((ExceptionMessage) r.getEntity()).getDisplayMessage());
+        assertThat(((ExceptionMessage) r.getEntity()).getDisplayMessage()).isEqualTo(i18n.tr("You must first accept Red Hat''s Terms and conditions. Please visit {0}",
+            "https://www.redhat.com/wapps/tnc/ackrequired?site=candlepin&event=attachSubscription"));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "backend-secret")
-    public void testUnknownSubscriptionTerms(String serviceMessage) {
+    void unknownSubscriptionTerms(String serviceMessage) {
         Owner o = createNonSCAOwner();
         Consumer c = createConsumer(o);
         String[] prodIds = {"notthere"};
@@ -997,19 +987,18 @@ public class ConsumerResourceTest {
 
         try (TestLogCapture logs = new TestLogCapture(ConsumerResource.class)) {
             List<String> productIds = Arrays.asList(prodIds);
-            CandlepinException result = assertThrows(CandlepinException.class, () ->
+            CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() ->
                 consumerResource.bind("fakeConsumer", null, productIds, null, null, null,
-                    false, null, null));
-            assertEquals(Response.Status.EXPECTATION_FAILED, result.httpReturnCode());
-            assertEquals("Error contacting subscription service", result.getMessage());
-            assertSame(failure, result.getCause());
+                    false, null, null)).actual();
+            assertThat(result.httpReturnCode()).isEqualTo(Response.Status.EXPECTATION_FAILED);
+            assertThat(result.getMessage()).isEqualTo("Error contacting subscription service");
+            assertThat(result.getCause()).isSameAs(failure);
 
             RuntimeExceptionMapper mapper = spy(new RuntimeExceptionMapper());
             doReturn(MediaType.APPLICATION_JSON_TYPE).when(mapper).determineBestMediaType();
             try (Response response = mapper.toResponse(result)) {
-                assertEquals(417, response.getStatus());
-                assertEquals("Error contacting subscription service",
-                    ((ExceptionMessage) response.getEntity()).getDisplayMessage());
+                assertThat(response.getStatus()).isEqualTo(417);
+                assertThat(((ExceptionMessage) response.getEntity()).getDisplayMessage()).isEqualTo("Error contacting subscription service");
                 assertThat(ObjectMapperFactory.getObjectMapper().writeValueAsString(response.getEntity()))
                     .doesNotContain("backend-secret", "nested-secret");
             }
@@ -1020,12 +1009,12 @@ public class ConsumerResourceTest {
                 .returns("Unexpected error from Subscription Service: " + serviceMessage,
                     ILoggingEvent::getFormattedMessage);
             ThrowableProxy proxy = (ThrowableProxy) logs.getEvents(Level.WARN).getFirst().getThrowableProxy();
-            assertSame(failure, proxy.getThrowable());
+            assertThat(proxy.getThrowable()).isSameAs(failure);
         }
     }
 
     @Test
-    public void testAutobindHypervisorDisabled() throws Exception {
+    void autobindHypervisorDisabled() throws Exception {
         Owner o = createNonSCAOwner();
         Consumer c = createConsumer(o);
         String[] prodIds = {"notthere"};
@@ -1036,15 +1025,14 @@ public class ConsumerResourceTest {
             .thenThrow(AutobindHypervisorDisabledException.class);
         when(ownerCurator.findOwnerById(o.getId())).thenReturn(o);
 
-        assertEquals(i18n.tr("Ignoring request to auto-attach. " +
-                    "It is disabled for org \"{0}\" because of the hypervisor auto-attach setting.",
-                o.getKey()),
-            assertThrows(BadRequestException.class, () -> consumerResource.bind("fakeConsumer", null,
-                Arrays.asList(prodIds), null, null, null, false, null, null)).getMessage());
+        assertThat(assertThrows(BadRequestException.class, () -> consumerResource.bind("fakeConsumer", null,
+            Arrays.asList(prodIds), null, null, null, false, null, null)).getMessage()).isEqualTo(i18n.tr("Ignoring request to auto-attach. " +
+            "It is disabled for org \"{0}\" because of the hypervisor auto-attach setting.",
+            o.getKey()));
     }
 
     @Test
-    public void testAutobindDisabledForOwner() throws Exception {
+    void autobindDisabledForOwner() throws Exception {
         Owner o = createOwner();
         Consumer c = createConsumer(o);
         String[] prodIds = {"notthere"};
@@ -1055,18 +1043,17 @@ public class ConsumerResourceTest {
             .thenThrow(AutobindDisabledForOwnerException.class);
         when(ownerCurator.findOwnerById(o.getId())).thenReturn(o);
 
-        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), consumerResource.bind("fakeConsumer", null,
-            Arrays.asList(prodIds), null, null, null, false, null, null).getStatus());
+        assertThat(consumerResource.bind("fakeConsumer", null,
+            Arrays.asList(prodIds), null, null, null, false, null, null).getStatus()).isEqualTo(Response.Status.BAD_REQUEST.getStatusCode());
 
         o.setContentAccessMode(ContentAccessMode.ENTITLEMENT.toDatabaseValue());
-        assertEquals(i18n.tr("Ignoring request to auto-attach. " +
-                "It is disabled for org \"{0}\".", o.getKey()),
-            assertThrows(BadRequestException.class, () -> consumerResource.bind("fakeConsumer", null,
-                Arrays.asList(prodIds), null, null, null, false, null, null)).getMessage());
+        assertThat(assertThrows(BadRequestException.class, () -> consumerResource.bind("fakeConsumer", null,
+            Arrays.asList(prodIds), null, null, null, false, null, null)).getMessage()).isEqualTo(i18n.tr("Ignoring request to auto-attach. " +
+            "It is disabled for org \"{0}\".", o.getKey()));
     }
 
     @Test
-    public void testProductNoPool() throws Exception {
+    void productNoPool() throws Exception {
         Owner o = createNonSCAOwner();
         Consumer c = createConsumer(o);
         String[] prodIds = {"notthere"};
@@ -1078,11 +1065,11 @@ public class ConsumerResourceTest {
 
         Response r = consumerResource.bind("fakeConsumer", null, Arrays.asList(prodIds),
             null, null, null, false, null, null);
-        assertNull(r.getEntity());
+        assertThat(r.getEntity()).isNull();
     }
 
     @Test
-    public void futureHealing() throws Exception {
+    void futureHealing() throws Exception {
         Owner owner = createNonSCAOwner();
         Consumer consumer = createConsumer(owner);
         ConsumerCurator cc = mock(ConsumerCurator.class);
@@ -1105,17 +1092,17 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void unbindByInvalidSerialShouldFail() {
+    void unbindByInvalidSerialShouldFail() {
         Consumer consumer = createConsumer(createOwner());
         ConsumerCurator consumerCurator = mock(ConsumerCurator.class);
         when(consumerCurator.verifyAndLookupConsumer("fake uuid")).thenReturn(consumer);
         when(entitlementCurator.get(any(Serializable.class))).thenReturn(null);
 
-        assertThrows(NotFoundException.class, () -> consumerResource.unbindBySerial("fake uuid", 1234L));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.unbindBySerial("fake uuid", 1234L));
     }
 
     @Test
-    public void unbindByEntitlementIdShouldRevokeEntitlementBelongingToTheConsumer() {
+    void unbindByEntitlementIdShouldRevokeEntitlementBelongingToTheConsumer() {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner)
             .setId("test-consumer-id");
@@ -1133,7 +1120,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void unbindByEntitlementIdShouldNotRevokeEntitlementBelongingToAnotherConsumer() {
+    void unbindByEntitlementIdShouldNotRevokeEntitlementBelongingToAnotherConsumer() {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner)
             .setId("test-consumer-id");
@@ -1147,14 +1134,13 @@ public class ConsumerResourceTest {
 
         doReturn(entitlement).when(this.entitlementCurator).get(entitlement.getId());
 
-        assertThrows(NotFoundException.class,
-            () -> this.consumerResource.unbindByEntitlementId(consumer.getUuid(), entitlement.getId()));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerResource.unbindByEntitlementId(consumer.getUuid(), entitlement.getId()));
 
         verify(this.poolService, never()).revokeEntitlement(any(Entitlement.class));
     }
 
     @Test
-    public void unbindBySerialShouldRevokeEntitlementBelongingToTheConsumer() {
+    void unbindBySerialShouldRevokeEntitlementBelongingToTheConsumer() {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner)
             .setId("test-consumer-id");
@@ -1172,7 +1158,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void unbindBySerialShouldNotRevokeEntitlementBelongingToAnotherConsumer() {
+    void unbindBySerialShouldNotRevokeEntitlementBelongingToAnotherConsumer() {
         Owner owner = this.createOwner();
         Consumer consumer = this.createConsumer(owner)
             .setId("test-consumer-id");
@@ -1186,8 +1172,7 @@ public class ConsumerResourceTest {
 
         doReturn(entitlement).when(this.entitlementCurator).findByCertificateSerial(1234L);
 
-        assertThrows(NotFoundException.class,
-            () -> this.consumerResource.unbindBySerial(consumer.getUuid(), 1234L));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> this.consumerResource.unbindBySerial(consumer.getUuid(), 1234L));
 
         verify(this.poolService, never()).revokeEntitlement(any(Entitlement.class));
     }
@@ -1196,31 +1181,30 @@ public class ConsumerResourceTest {
      * Basic test. If invalid id is given, should throw {@link NotFoundException}
      */
     @Test
-    public void unbindByInvalidPoolIdShouldFail() {
+    void unbindByInvalidPoolIdShouldFail() {
         Consumer consumer = createConsumer(createOwner());
         ConsumerCurator consumerCurator = mock(ConsumerCurator.class);
         when(consumerCurator.verifyAndLookupConsumer("fake-uuid")).thenReturn(consumer);
         when(entitlementCurator.listByConsumerAndPoolId(eq(consumer), any(String.class)))
             .thenReturn(new ArrayList<>());
 
-        assertThrows(NotFoundException.class,
-            () -> consumerResource.unbindByPool("fake-uuid", "Run Forest!"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.unbindByPool("fake-uuid", "Run Forest!"));
     }
 
     @Test
-    public void testBindMultipleParams() {
+    void bindMultipleParams() {
         Consumer c = createConsumer(createNonSCAOwner());
         when(consumerCurator.verifyAndLookupConsumerWithEntitlements(c.getUuid())).thenReturn(c);
-        assertThrows(BadRequestException.class, () -> consumerResource.bind(c.getUuid(), "fake pool uuid",
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.bind(c.getUuid(), "fake pool uuid",
             Arrays.asList("12232"), 1, null, null, false, null, null));
     }
 
     @Test
-    public void testBindByPoolBadConsumerUuid() {
+    void bindByPoolBadConsumerUuid() {
         Consumer c = createConsumer(createOwner());
         when(consumerCurator.verifyAndLookupConsumerWithEntitlements(c.getUuid()))
             .thenThrow(new NotFoundException(""));
-        assertThrows(NotFoundException.class, () -> consumerResource.bind(c.getUuid(), "fake pool uuid", null,
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.bind(c.getUuid(), "fake pool uuid", null,
             null, null, null, false, null, null));
     }
 
@@ -1273,7 +1257,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testNullPerson() {
+    void nullPerson() {
         Owner owner = this.createOwner();
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.PERSON));
         Consumer consumer = this.createConsumer(owner, ctype);
@@ -1283,12 +1267,11 @@ public class ConsumerResourceTest {
         when(up.canAccess(owner, SubResource.CONSUMERS, Access.CREATE)).thenReturn(true);
         when(this.principalProvider.get()).thenReturn(up);
         // usa.findByLogin() will return null by default no need for a when
-        assertThrows(NotFoundException.class,
-            () -> consumerResource.createConsumer(consumerDto, null, owner.getKey(), null, true));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.createConsumer(consumerDto, null, owner.getKey(), null, true));
     }
 
     @Test
-    public void testPersonConsumerUserLookupFailureReturnsUnauthorized() {
+    void personConsumerUserLookupFailureReturnsUnauthorized() {
         Owner owner = this.createOwner();
         ConsumerType type = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.PERSON));
         Consumer consumer = this.createConsumer(owner, type);
@@ -1300,17 +1283,16 @@ public class ConsumerResourceTest {
         when(this.userServiceAdapter.findByLogin("test_user")).thenThrow(failure);
         String ownerKey = owner.getKey();
 
-        CandlepinException result = assertThrows(CandlepinException.class,
-            () -> this.consumerResource.createConsumer(consumerDto, "test_user", ownerKey, null, true));
+        CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> this.consumerResource.createConsumer(consumerDto, "test_user", ownerKey, null, true)).actual();
 
         assertThat(result)
             .returns(Response.Status.UNAUTHORIZED, CandlepinException::httpReturnCode)
             .returns("Error contacting user service", CandlepinException::getMessage);
-        assertSame(failure, result.getCause());
+        assertThat(result.getCause()).isSameAs(failure);
     }
 
     @Test
-    public void testCreateConsumerShouldFailOnMaxLengthOfName() {
+    void createConsumerShouldFailOnMaxLengthOfName() {
         Owner owner = this.createOwner();
 
         ConsumerType ctype = this.mockConsumerType(new ConsumerType(ConsumerTypeEnum.SYSTEM));
@@ -1324,31 +1306,30 @@ public class ConsumerResourceTest {
         when(up.canAccess(owner, SubResource.CONSUMERS, Access.CREATE)).thenReturn(true);
         when(this.principalProvider.get()).thenReturn(up);
 
-        BadRequestException ex = assertThrows(BadRequestException.class,
-            () -> consumerResource.createConsumer(consumerDto, null, owner.getKey(), null, false));
-        assertEquals(String.format("Name of the consumer should be shorter than %d characters.",
-            Consumer.CONSUMER_NAME_MAX_LENGTH + 1), ex.getMessage());
+        BadRequestException ex = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.createConsumer(consumerDto, null, owner.getKey(), null, false)).actual();
+        assertThat(ex.getMessage()).isEqualTo(String.format("Name of the consumer should be shorter than %d characters.",
+            Consumer.CONSUMER_NAME_MAX_LENGTH + 1));
     }
 
     @Test
-    public void testUserNoOwnerSetup() {
+    void userNoOwnerSetup() {
         Owner owner = this.createOwner();
         UserPrincipal up = mock(UserPrincipal.class);
         when(up.getOwnerKeys()).thenReturn(new ArrayList<>());
-        assertThrows(BadRequestException.class, () -> consumerResource.setupOwner(up, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.setupOwner(up, null));
     }
 
     @Test
-    public void testUserOneOwnerSetup() {
+    void userOneOwnerSetup() {
         Owner owner = this.createOwner();
         UserPrincipal up = mock(UserPrincipal.class);
         when(up.getOwnerKeys()).thenReturn(List.of(owner.getKey()));
         when(up.canAccess(eq(owner), any(SubResource.class), any(Access.class))).thenReturn(true);
-        assertEquals(owner, consumerResource.setupOwner(up, null));
+        assertThat(consumerResource.setupOwner(up, null)).isEqualTo(owner);
     }
 
     @Test
-    public void testUserManyOwnerNoPrimarySetup() {
+    void userManyOwnerNoPrimarySetup() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1356,11 +1337,11 @@ public class ConsumerResourceTest {
         when(up.getOwnerKeys()).thenReturn(List.of(owner1.getKey(), owner2.getKey(), owner3.getKey()));
         when(up.getPrimaryOwner()).thenReturn(null);
         when(up.canAccess(eq(owner2), any(SubResource.class), any(Access.class))).thenReturn(true);
-        assertThrows(BadRequestException.class, () -> consumerResource.setupOwner(up, null));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource.setupOwner(up, null));
     }
 
     @Test
-    public void testUserManyOwnerPrimarySetup() {
+    void userManyOwnerPrimarySetup() {
         Owner owner1 = this.createOwner();
         Owner owner2 = this.createOwner();
         Owner owner3 = this.createOwner();
@@ -1368,11 +1349,11 @@ public class ConsumerResourceTest {
         when(up.getOwnerKeys()).thenReturn(List.of(owner1.getKey(), owner2.getKey(), owner3.getKey()));
         when(up.getPrimaryOwner()).thenReturn(owner2);
         when(up.canAccess(eq(owner2), any(SubResource.class), any(Access.class))).thenReturn(true);
-        assertEquals(owner2, consumerResource.setupOwner(up, null));
+        assertThat(consumerResource.setupOwner(up, null)).isEqualTo(owner2);
     }
 
     @Test
-    public void testTrustedUserShouldCreateMissingOwner() {
+    void trustedUserShouldCreateMissingOwner() {
         TrustedUserPrincipal up = mock(TrustedUserPrincipal.class);
         String ownerKey = "new_owner";
         Map<String, Owner> owners = new HashMap<>();
@@ -1387,11 +1368,11 @@ public class ConsumerResourceTest {
 
         Owner newOwner = this.consumerResource.setupOwner(up, ownerKey);
 
-        assertEquals(ownerKey, newOwner.getKey());
+        assertThat(newOwner.getKey()).isEqualTo(ownerKey);
     }
 
     @Test
-    public void cloudConsumerPrincipalShouldNotCreateConsumerWithDifferentOwner() {
+    void cloudConsumerPrincipalShouldNotCreateConsumerWithDifferentOwner() {
         Owner owner = this.createOwner();
         Owner otherOwner = this.createOwner();
         CloudConsumerPrincipal principal = new CloudConsumerPrincipal(owner);
@@ -1400,12 +1381,12 @@ public class ConsumerResourceTest {
 
         this.mockConsumerCreation(principal, consumer);
 
-        assertThrows(ForbiddenException.class, () -> this.mockedConsumerResource.createConsumer(consumerDto, null,
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> this.mockedConsumerResource.createConsumer(consumerDto, null,
             otherOwner.getKey(), null, true));
     }
 
     @Test
-    public void cloudConsumerPrincipalShouldCreateConsumerWithClaimantOwner() {
+    void cloudConsumerPrincipalShouldCreateConsumerWithClaimantOwner() {
         Owner owner = this.createOwner();
         Owner claimantOwner = this.createOwner();
         owner.setClaimed(true).setClaimantOwner(claimantOwner.getKey());
@@ -1422,7 +1403,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void anonymousCloudConsumerPrincipalShouldNotCreateConsumerWithDifferentOwner() {
+    void anonymousCloudConsumerPrincipalShouldNotCreateConsumerWithDifferentOwner() {
         Owner owner = this.createOwner();
         Owner otherOwner = this.createOwner();
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer().setOwnerKey(owner.getKey());
@@ -1432,12 +1413,12 @@ public class ConsumerResourceTest {
 
         this.mockConsumerCreation(principal, consumerToCreate);
 
-        assertThrows(ForbiddenException.class, () -> this.mockedConsumerResource.createConsumer(consumerDto, null,
+        assertThatExceptionOfType(ForbiddenException.class).isThrownBy(() -> this.mockedConsumerResource.createConsumer(consumerDto, null,
             otherOwner.getKey(), null, true));
     }
 
     @Test
-    public void anonymousCloudConsumerPrincipalShouldCreateConsumerWithClaimantOwner() {
+    void anonymousCloudConsumerPrincipalShouldCreateConsumerWithClaimantOwner() {
         Owner owner = this.createOwner();
         Owner claimantOwner = this.createOwner();
         owner.setClaimed(true).setClaimantOwner(claimantOwner.getKey());
@@ -1462,7 +1443,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testGetComplianceStatusList() {
+    void getComplianceStatusList() {
         Owner owner = this.createOwner();
         Consumer c = this.createConsumer(owner);
         Consumer c2 = this.createConsumer(owner);
@@ -1480,25 +1461,25 @@ public class ConsumerResourceTest {
             .thenReturn(status);
 
         Map<String, ComplianceStatusDTO> results = consumerResource.getComplianceStatusList(uuids);
-        assertEquals(2, results.size());
-        assertTrue(results.containsKey(c.getUuid()));
-        assertTrue(results.containsKey(c2.getUuid()));
+        assertThat(results).hasSize(2);
+        assertThat(results).containsKey(c.getUuid());
+        assertThat(results).containsKey(c2.getUuid());
     }
 
     @Test
-    public void testConsumerExistsYes() {
+    void consumerExistsYes() {
         when(consumerCurator.doesConsumerExist(any(String.class))).thenReturn(true);
         consumerResource.consumerExists("uuid");
     }
 
     @Test
-    public void testConsumerExistsNo() {
+    void consumerExistsNo() {
         when(consumerCurator.doesConsumerExist(any(String.class))).thenReturn(false);
-        assertThrows(NotFoundException.class, () -> consumerResource.consumerExists("uuid"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.consumerExists("uuid"));
     }
 
     @Test
-    public void testcheckForGuestsMigrationSerialList() {
+    void testcheckForGuestsMigrationSerialList() {
         Consumer consumer = createConsumer(createOwner());
         List<EntitlementCertificate> certificates = createEntitlementCertificates();
 
@@ -1511,7 +1492,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testCheckForGuestsMigrationCertList() throws Exception {
+    void checkForGuestsMigrationCertList() throws Exception {
         Consumer consumer = createConsumer(createOwner());
         Owner owner = new Owner();
 
@@ -1533,7 +1514,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testNoDryBindWhenAutobindDisabledForOwner() {
+    void noDryBindWhenAutobindDisabledForOwner() {
         Owner owner = createOwner();
         owner.setContentAccessMode("entitlement");
         owner.setId(TestUtil.randomString());
@@ -1547,12 +1528,12 @@ public class ConsumerResourceTest {
             fail("Should have thrown a BadRequestException.");
         }
         catch (BadRequestException e) {
-            assertEquals("Organization \"" + owner.getKey() + "\" has auto-attach disabled.", e.getMessage());
+            assertThat(e.getMessage()).isEqualTo("Organization \"" + owner.getKey() + "\" has auto-attach disabled.");
         }
     }
 
     @Test
-    public void testAsyncExport() {
+    void asyncExport() {
         Owner owner = this.createOwner();
         owner.setId(TestUtil.randomString());
         when(ownerCurator.findOwnerById(owner.getId())).thenReturn(owner);
@@ -1569,7 +1550,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void deleteConsumerThrowsGoneExceptionIfConsumerDoesNotExistOnInitialLookup() {
+    void deleteConsumerThrowsGoneExceptionIfConsumerDoesNotExistOnInitialLookup() {
         String targetConsumerUuid = "my-test-consumer";
         when(consumerCurator.findByUuid(targetConsumerUuid)).thenReturn(null);
 
@@ -1577,11 +1558,11 @@ public class ConsumerResourceTest {
         when(uap.canAccess(any(Object.class), any(SubResource.class), any(Access.class)))
             .thenReturn(Boolean.TRUE);
 
-        assertThrows(GoneException.class, () -> consumerResource.deleteConsumer(targetConsumerUuid));
+        assertThatExceptionOfType(GoneException.class).isThrownBy(() -> consumerResource.deleteConsumer(targetConsumerUuid));
     }
 
     @Test
-    public void deleteConsumerThrowsGoneExceptionWhenLockAquisitionFailsDueToConsumerAlreadyDeleted() {
+    void deleteConsumerThrowsGoneExceptionWhenLockAquisitionFailsDueToConsumerAlreadyDeleted() {
         Consumer consumer = createConsumer();
         when(consumerCurator.findByUuid(consumer.getUuid())).thenReturn(consumer);
         when(consumerCurator.lock(consumer)).thenThrow(OptimisticLockException.class);
@@ -1592,11 +1573,11 @@ public class ConsumerResourceTest {
         when(uap.canAccess(any(Object.class), any(SubResource.class), any(Access.class)))
             .thenReturn(Boolean.TRUE);
 
-        assertThrows(GoneException.class, () -> consumerResource.deleteConsumer(consumer.getUuid()));
+        assertThatExceptionOfType(GoneException.class).isThrownBy(() -> consumerResource.deleteConsumer(consumer.getUuid()));
     }
 
     @Test
-    public void deleteConsumerReThrowsOLEWhenLockAquisitionFailsWithoutConsumerHavingBeenDeleted() {
+    void deleteConsumerReThrowsOLEWhenLockAquisitionFailsWithoutConsumerHavingBeenDeleted() {
         Consumer consumer = createConsumer();
         when(consumerCurator.findByUuid(consumer.getUuid())).thenReturn(consumer);
         when(consumerCurator.lock(consumer)).thenThrow(OptimisticLockException.class);
@@ -1606,12 +1587,11 @@ public class ConsumerResourceTest {
         when(uap.canAccess(any(Object.class), any(SubResource.class), any(Access.class)))
             .thenReturn(Boolean.TRUE);
 
-        assertThrows(OptimisticLockException.class,
-            () -> consumerResource.deleteConsumer(consumer.getUuid()));
+        assertThatExceptionOfType(OptimisticLockException.class).isThrownBy(() -> consumerResource.deleteConsumer(consumer.getUuid()));
     }
 
     @Test
-    public void testExportCertificatesWithExistingSerialIdForEntitlementCertificate() throws Exception {
+    void exportCertificatesWithExistingSerialIdForEntitlementCertificate() throws Exception {
         Consumer consumer = createConsumer();
         Owner owner = new Owner();
 
@@ -1641,18 +1621,18 @@ public class ConsumerResourceTest {
 
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
 
-        assertEquals(1, actualCerts.size());
+        assertThat(actualCerts).hasSize(1);
         CertificateDTO actualCertificate = actualCerts.get(0);
-        assertEquals(expectedCertificate.getId(), actualCertificate.getId());
-        assertEquals(expectedCertificate.getKey(), actualCertificate.getKey());
-        assertEquals(expectedCertificate.getCert(), actualCertificate.getCert());
-        assertEquals(Util.toDateTime(expectedCertificate.getCreated()), actualCertificate.getCreated());
-        assertEquals(Util.toDateTime(expectedCertificate.getUpdated()), actualCertificate.getUpdated());
-        assertEquals(expectedCertificate.getSerial().getId(), actualCertificate.getSerial().getId());
+        assertThat(actualCertificate.getId()).isEqualTo(expectedCertificate.getId());
+        assertThat(actualCertificate.getKey()).isEqualTo(expectedCertificate.getKey());
+        assertThat(actualCertificate.getCert()).isEqualTo(expectedCertificate.getCert());
+        assertThat(actualCertificate.getCreated()).isEqualTo(Util.toDateTime(expectedCertificate.getCreated()));
+        assertThat(actualCertificate.getUpdated()).isEqualTo(Util.toDateTime(expectedCertificate.getUpdated()));
+        assertThat(actualCertificate.getSerial().getId()).isEqualTo(expectedCertificate.getSerial().getId());
     }
 
     @Test
-    public void testExportCertificatesWithExistingSerialIdForSimpleContentAccessCert()
+    void exportCertificatesWithExistingSerialIdForSimpleContentAccessCert()
         throws Exception {
 
         Consumer consumer = createConsumer();
@@ -1685,19 +1665,19 @@ public class ConsumerResourceTest {
             .isInstanceOf(Stream.class);
 
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(1, actualCerts.size());
+        assertThat(actualCerts).hasSize(1);
 
         CertificateDTO actualCertificate = actualCerts.get(0);
-        assertEquals(expectedCertificate.getId(), actualCertificate.getId());
-        assertEquals(expectedCertificate.getKey(), actualCertificate.getKey());
-        assertEquals(expectedCertificate.getCert(), actualCertificate.getCert());
-        assertEquals(Util.toDateTime(expectedCertificate.getCreated()), actualCertificate.getCreated());
-        assertEquals(Util.toDateTime(expectedCertificate.getUpdated()), actualCertificate.getUpdated());
-        assertEquals(expectedCertificate.getSerial().getId(), actualCertificate.getSerial().getId());
+        assertThat(actualCertificate.getId()).isEqualTo(expectedCertificate.getId());
+        assertThat(actualCertificate.getKey()).isEqualTo(expectedCertificate.getKey());
+        assertThat(actualCertificate.getCert()).isEqualTo(expectedCertificate.getCert());
+        assertThat(actualCertificate.getCreated()).isEqualTo(Util.toDateTime(expectedCertificate.getCreated()));
+        assertThat(actualCertificate.getUpdated()).isEqualTo(Util.toDateTime(expectedCertificate.getUpdated()));
+        assertThat(actualCertificate.getSerial().getId()).isEqualTo(expectedCertificate.getSerial().getId());
     }
 
     @Test
-    public void testExportCertificatesWithConcurrentContentPayloadCreationException()
+    void exportCertificatesWithConcurrentContentPayloadCreationException()
         throws Exception {
 
         Consumer consumer = createConsumer();
@@ -1723,9 +1703,8 @@ public class ConsumerResourceTest {
             .generate(consumer);
 
         String consumerId = consumer.getId();
-        TooManyRequestsException exception = assertThrows(TooManyRequestsException.class, () -> {
-            consumerResource.exportCertificates(consumerId, "18084729");
-        });
+        TooManyRequestsException exception = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() ->
+            consumerResource.exportCertificates(consumerId, "18084729")).actual();
 
         assertThat(exception)
             .returns(CONTENT_PAYLOAD_CREATION_EXCEPTION_RETRY_AFTER_TIME,
@@ -1733,7 +1712,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testExportCertificatesWithExistingAnonymousCloudConsumer() throws Exception {
+    void exportCertificatesWithExistingAnonymousCloudConsumer() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         consumer.setUuid("uuid");
         consumer.setProductIds(List.of("product-id"));
@@ -1757,18 +1736,18 @@ public class ConsumerResourceTest {
 
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
 
-        assertEquals(1, actualCerts.size());
+        assertThat(actualCerts).hasSize(1);
         CertificateDTO actualCert = actualCerts.get(0);
-        assertEquals(expectedCert.getId(), actualCert.getId());
-        assertEquals(expectedCert.getKey(), actualCert.getKey());
-        assertEquals(expectedCert.getCert(), actualCert.getCert());
-        assertEquals(expectedCert.getCreated(), Date.from(actualCert.getCreated().toInstant()));
-        assertEquals(expectedCert.getUpdated(), Date.from(actualCert.getUpdated().toInstant()));
-        assertEquals(expectedCert.getSerial().getId(), actualCert.getSerial().getId());
+        assertThat(actualCert.getId()).isEqualTo(expectedCert.getId());
+        assertThat(actualCert.getKey()).isEqualTo(expectedCert.getKey());
+        assertThat(actualCert.getCert()).isEqualTo(expectedCert.getCert());
+        assertThat(Date.from(actualCert.getCreated().toInstant())).isEqualTo(expectedCert.getCreated());
+        assertThat(Date.from(actualCert.getUpdated().toInstant())).isEqualTo(expectedCert.getUpdated());
+        assertThat(actualCert.getSerial().getId()).isEqualTo(expectedCert.getSerial().getId());
     }
 
     @Test
-    public void testExportCertificatesWithFilteringIncludesExistingAnonymousCloudConsumer() throws Exception {
+    void exportCertificatesWithFilteringIncludesExistingAnonymousCloudConsumer() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         consumer.setUuid("uuid");
         consumer.setProductIds(List.of("product-id"));
@@ -1804,7 +1783,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testExportCertificatesWithFilteringIncludesExistingAnonymousCloudConsumerOnMismatch()
+    void exportCertificatesWithFilteringIncludesExistingAnonymousCloudConsumerOnMismatch()
         throws Exception {
 
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
@@ -1832,12 +1811,11 @@ public class ConsumerResourceTest {
 
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
         assertThat(actualCerts)
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void testExportCertificatesWithAnonymousConsumerAndUnableToGetCertificate()
+    void exportCertificatesWithAnonymousConsumerAndUnableToGetCertificate()
         throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         consumer.setUuid("uuid");
@@ -1848,12 +1826,12 @@ public class ConsumerResourceTest {
         doThrow(new RuntimeException()).when(this.anonymousCertificateGenerator)
             .generate(any(AnonymousCloudConsumer.class));
 
-        assertThrows(IseException.class, () -> consumerResource
+        assertThatExceptionOfType(IseException.class).isThrownBy(() -> consumerResource
             .exportCertificates(consumer.getUuid(), null));
     }
 
     @Test
-    public void testWrapsTranslatedProductFailureAsInternalServerError() throws Exception {
+    void wrapsTranslatedProductFailureAsInternalServerError() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer().setUuid("uuid");
         ResteasyContext.pushContext(Principal.class, new AnonymousCloudConsumerPrincipal(consumer));
         MockHttpRequest mockReq = MockHttpRequest.create("GET", "http://localhost/candlepin/fake")
@@ -1864,8 +1842,7 @@ public class ConsumerResourceTest {
 
         try (TestLogCapture logs = new TestLogCapture(ConsumerResource.class)) {
             String consumerUuid = consumer.getUuid();
-            IseException result = assertThrows(IseException.class,
-                () -> this.consumerResource.exportCertificates(consumerUuid, null));
+            IseException result = assertThatExceptionOfType(IseException.class).isThrownBy(() -> this.consumerResource.exportCertificates(consumerUuid, null)).actual();
             assertThat(result)
                 .returns(Response.Status.INTERNAL_SERVER_ERROR, IseException::httpReturnCode)
                 .returns(this.i18n.tr("Unable to retrieve or create anonymous content " +
@@ -1880,7 +1857,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testExportCertificatesWithAnonymousConsumer() throws Exception {
+    void exportCertificatesWithAnonymousConsumer() throws Exception {
         AnonymousCloudConsumer consumer = new AnonymousCloudConsumer();
         consumer.setUuid("uuid");
         consumer.setProductIds(List.of("product-id"));
@@ -1891,12 +1868,12 @@ public class ConsumerResourceTest {
         ResteasyContext.pushContext(HttpRequest.class, mockReq);
         ResteasyContext.pushContext(HttpServletResponse.class, mock(HttpServletResponse.class));
 
-        assertThrows(BadRequestException.class, () -> consumerResource
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> consumerResource
             .exportCertificates(consumer.getUuid(), "1234L"));
     }
 
     @Test
-    public void testExportCertificatesWithConsumer() throws Exception {
+    void exportCertificatesWithConsumer() throws Exception {
         Consumer consumer = createConsumer();
         Owner owner = new Owner();
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, owner);
@@ -1921,11 +1898,11 @@ public class ConsumerResourceTest {
             .extracting(Response::getEntity)
             .isInstanceOf(File.class);
 
-        assertEquals(tmpArchive, response.getEntity());
+        assertThat(response.getEntity()).isEqualTo(tmpArchive);
     }
 
     @Test
-    public void testExportCertificatesInZipFormatWithConcurrentContentPayloadCreationException()
+    void exportCertificatesInZipFormatWithConcurrentContentPayloadCreationException()
         throws Exception {
 
         Consumer consumer = createConsumer();
@@ -1940,8 +1917,7 @@ public class ConsumerResourceTest {
         ResteasyContext.pushContext(HttpRequest.class, mockReq);
         ResteasyContext.pushContext(HttpServletResponse.class, mock(HttpServletResponse.class));
 
-        TooManyRequestsException exception = assertThrows(TooManyRequestsException.class,
-            () -> consumerResource.exportCertificates(consumer.getUuid(), Long.toString(serial)));
+        TooManyRequestsException exception = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() -> consumerResource.exportCertificates(consumer.getUuid(), Long.toString(serial))).actual();
 
         assertThat(exception)
             .returns(CONTENT_PAYLOAD_CREATION_EXCEPTION_RETRY_AFTER_TIME,
@@ -1949,7 +1925,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testExportCertificatesWithUnknownSerialId() throws Exception {
+    void exportCertificatesWithUnknownSerialId() throws Exception {
         Consumer consumer = createConsumer();
 
         ConsumerPrincipal principal = new ConsumerPrincipal(consumer, new Owner());
@@ -1973,20 +1949,19 @@ public class ConsumerResourceTest {
             .isInstanceOf(Stream.class);
 
         List<CertificateDTO> actualCerts = ((Stream<CertificateDTO>) response.getEntity()).toList();
-        assertEquals(0, actualCerts.size());
+        assertThat(actualCerts).hasSize(0);
     }
 
     @Test
-    public void shouldThrowWhenConsumerNotFound() {
+    void shouldThrowWhenConsumerNotFound() {
         when(consumerCurator.verifyAndLookupConsumer(anyString()))
             .thenThrow(NotFoundException.class);
 
-        Assertions.assertThrows(NotFoundException.class,
-            () -> consumerResource.getContentAccessForConsumer("test_uuid"));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> consumerResource.getContentAccessForConsumer("test_uuid"));
     }
 
     @Test
-    public void usesDefaultWhenNoCAAvailable() {
+    void usesDefaultWhenNoCAAvailable() {
         String expectedMode = ContentAccessMode.getDefault().toDatabaseValue();
         List<String> expectedModeList = List.of(
             ContentAccessMode.ORG_ENVIRONMENT.toDatabaseValue());
@@ -1997,12 +1972,12 @@ public class ConsumerResourceTest {
         ContentAccessDTO contentAccess = consumerResource
             .getContentAccessForConsumer("test_consumer_uuid");
 
-        assertEquals(expectedMode, contentAccess.getContentAccessMode());
-        assertEquals(expectedModeList, contentAccess.getContentAccessModeList());
+        assertThat(contentAccess.getContentAccessMode()).isEqualTo(expectedMode);
+        assertThat(contentAccess.getContentAccessModeList()).containsExactlyElementsOf(expectedModeList);
     }
 
     @Test
-    public void usesConsumersCAModeWhenAvailable() {
+    void usesConsumersCAModeWhenAvailable() {
         String expectedMode = "consumer-ca-mode";
         Consumer consumer = createConsumer(createOwner());
         consumer.setContentAccessMode(expectedMode);
@@ -2012,11 +1987,11 @@ public class ConsumerResourceTest {
         ContentAccessDTO contentAccess = consumerResource
             .getContentAccessForConsumer("test-uuid");
 
-        assertEquals(expectedMode, contentAccess.getContentAccessMode());
+        assertThat(contentAccess.getContentAccessMode()).isEqualTo(expectedMode);
     }
 
     @Test
-    public void usesOwnersCAModeWhenConsumersCAModeNotAvailable() {
+    void usesOwnersCAModeWhenConsumersCAModeNotAvailable() {
         String expectedMode = "owner-ca-mode";
         Consumer consumer = createConsumer(createOwner());
         consumer.setContentAccessMode(null);
@@ -2027,11 +2002,11 @@ public class ConsumerResourceTest {
         ContentAccessDTO contentAccess = consumerResource
             .getContentAccessForConsumer("test-uuid");
 
-        assertEquals(expectedMode, contentAccess.getContentAccessMode());
+        assertThat(contentAccess.getContentAccessMode()).isEqualTo(expectedMode);
     }
 
     @Test
-    public void usesOwnersCAModeListWhenAvailable() {
+    void usesOwnersCAModeListWhenAvailable() {
         String expectedMode = "owner-ca-mode-list";
         List<String> expectedModeList = Collections.singletonList(expectedMode);
         Consumer consumer = createConsumer(createOwner());
@@ -2042,11 +2017,11 @@ public class ConsumerResourceTest {
         ContentAccessDTO contentAccess = consumerResource
             .getContentAccessForConsumer("test-uuid");
 
-        assertEquals(expectedModeList, contentAccess.getContentAccessModeList());
+        assertThat(contentAccess.getContentAccessModeList()).containsExactlyElementsOf(expectedModeList);
     }
 
     @Test
-    public void testGetContentAccessBodyWithEntitlementOwner() {
+    void getContentAccessBodyWithEntitlementOwner() {
         Owner owner = createOwner()
             .setContentAccessMode(ContentAccessMode.ENTITLEMENT.name());
         doReturn(owner)
@@ -2061,13 +2036,12 @@ public class ConsumerResourceTest {
         String now = new SimpleDateFormat(SINCE_DATE_FORMAT)
             .format(new Date());
 
-        assertThrows(BadRequestException.class, () -> {
-            consumerResource.getContentAccessBody("test-uuid", now);
-        });
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            consumerResource.getContentAccessBody("test-uuid", now));
     }
 
     @Test
-    public void testGetContentAccessBodyWithNullX509Cert() throws Exception {
+    void getContentAccessBodyWithNullX509Cert() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2087,13 +2061,12 @@ public class ConsumerResourceTest {
         String now = new SimpleDateFormat(SINCE_DATE_FORMAT)
             .format(new Date());
 
-        assertThrows(BadRequestException.class, () -> {
-            consumerResource.getContentAccessBody("test-uuid", now);
-        });
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            consumerResource.getContentAccessBody("test-uuid", now));
     }
 
     @Test
-    public void testGetContentAccessBodyWithNullContentAccessPayload() throws Exception {
+    void getContentAccessBodyWithNullContentAccessPayload() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2119,13 +2092,12 @@ public class ConsumerResourceTest {
         String now = new SimpleDateFormat(SINCE_DATE_FORMAT)
             .format(new Date());
 
-        assertThrows(BadRequestException.class, () -> {
-            consumerResource.getContentAccessBody("test-uuid", now);
-        });
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            consumerResource.getContentAccessBody("test-uuid", now));
     }
 
     @Test
-    public void testGetContentAccessBodyWithConcurrentContentPayloadCreationException() throws Exception {
+    void getContentAccessBodyWithConcurrentContentPayloadCreationException() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2146,8 +2118,7 @@ public class ConsumerResourceTest {
         String now = new SimpleDateFormat(SINCE_DATE_FORMAT)
             .format(new Date());
 
-        TooManyRequestsException exception = assertThrows(TooManyRequestsException.class,
-            () -> consumerResource.getContentAccessBody("test-uuid", now));
+        TooManyRequestsException exception = assertThatExceptionOfType(TooManyRequestsException.class).isThrownBy(() -> consumerResource.getContentAccessBody("test-uuid", now)).actual();
 
         assertThat(exception)
             .returns(CONTENT_PAYLOAD_CREATION_EXCEPTION_RETRY_AFTER_TIME,
@@ -2155,7 +2126,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void contentAccessNotModified() throws Exception {
+    void contentAccessNotModified() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2189,11 +2160,11 @@ public class ConsumerResourceTest {
         Response contentAccess = consumerResource
             .getContentAccessBody("test-uuid", now);
 
-        assertEquals("Not modified since date supplied.", contentAccess.getEntity());
+        assertThat(contentAccess.getEntity()).isEqualTo("Not modified since date supplied.");
     }
 
     @Test
-    public void testGetContentAccessBodyWithNullCertAndContentPayloadUpdatedDates() throws Exception {
+    void getContentAccessBodyWithNullCertAndContentPayloadUpdatedDates() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2223,11 +2194,11 @@ public class ConsumerResourceTest {
         Response contentAccess = consumerResource
             .getContentAccessBody("test-uuid", since);
 
-        assertEquals("Not modified since date supplied.", contentAccess.getEntity());
+        assertThat(contentAccess.getEntity()).isEqualTo("Not modified since date supplied.");
     }
 
     @Test
-    public void testGetContentAccessBodyWithCertLastContentUpdateEqualToSinceDate() throws Exception {
+    void getContentAccessBodyWithCertLastContentUpdateEqualToSinceDate() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2266,11 +2237,11 @@ public class ConsumerResourceTest {
         Response contentAccess = consumerResource
             .getContentAccessBody("test-uuid", since);
 
-        assertEquals("Not modified since date supplied.", contentAccess.getEntity());
+        assertThat(contentAccess.getEntity()).isEqualTo("Not modified since date supplied.");
     }
 
     @Test
-    public void testGetContentAccessBodyWithNullSinceDate() throws Exception {
+    void getContentAccessBodyWithNullSinceDate() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2298,14 +2269,13 @@ public class ConsumerResourceTest {
         ContentAccessListing listing = (ContentAccessListing) actual.getEntity();
         Map<Long, List<String>> contentListing = listing.getContentListing();
         assertThat(contentListing)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(expectedCertificate.getSerial().getId(),
                 List.of(expectedCertificate.getCert(), payload.getPayload()));
     }
 
     @Test
-    public void testGetContentAccessBodyWithDifferentUpdateDates() throws Exception {
+    void getContentAccessBodyWithDifferentUpdateDates() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2341,14 +2311,13 @@ public class ConsumerResourceTest {
 
         Map<Long, List<String>> contentListing = listing.getContentListing();
         assertThat(contentListing)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(expectedCertificate.getSerial().getId(),
                 List.of(expectedCertificate.getCert(), payload.getPayload()));
     }
 
     @Test
-    public void testGetContentAccessBodyWithNullCertComponents() throws Exception {
+    void getContentAccessBodyWithNullCertComponents() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2364,13 +2333,12 @@ public class ConsumerResourceTest {
         String now = new SimpleDateFormat(SINCE_DATE_FORMAT)
             .format(new Date());
 
-        assertThrows(BadRequestException.class, () -> {
-            consumerResource.getContentAccessBody("test-uuid", now);
-        });
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
+            consumerResource.getContentAccessBody("test-uuid", now));
     }
 
     @Test
-    public void contentAccessGetModified() throws Exception {
+    void contentAccessGetModified() throws Exception {
         Owner owner = createOwner();
         doReturn(owner)
             .when(ownerCurator)
@@ -2399,14 +2367,13 @@ public class ConsumerResourceTest {
         ContentAccessListing listing = (ContentAccessListing) actual.getEntity();
         Map<Long, List<String>> contentListing = listing.getContentListing();
         assertThat(contentListing)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(expectedCertificate.getSerial().getId(),
                 List.of(expectedCertificate.getCert(), payload.getPayload()));
     }
 
     @Test
-    public void contentAccessIfModifiedSinceLocale() throws Exception {
+    void contentAccessIfModifiedSinceLocale() throws Exception {
         Locale.setDefault(Locale.FRANCE);
         Owner owner = createOwner();
         doReturn(owner)
@@ -2435,43 +2402,42 @@ public class ConsumerResourceTest {
         ContentAccessListing listing = (ContentAccessListing) contentAccess.getEntity();
         Map<Long, List<String>> contentListing = listing.getContentListing();
         assertThat(contentListing)
-            .isNotNull()
             .hasSize(1)
             .containsEntry(expectedCertificate.getSerial().getId(),
                 List.of(expectedCertificate.getCert(), payload.getPayload()));
     }
 
     @Test
-    public void testSearchConsumersRequiresNonNullSearchCriteria() {
-        assertThrows(BadRequestException.class, () ->
+    void searchConsumersRequiresNonNullSearchCriteria() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             consumerResource.searchConsumers(null, null, null, null, null, null, null, null, null, null,
                 null, null, null));
     }
 
     @Test
-    public void testSearchConsumersRequiresOwnerAndEnvironmentToBeNonEmpty() {
-        assertThrows(BadRequestException.class, () ->
+    void searchConsumersRequiresOwnerAndEnvironmentToBeNonEmpty() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             consumerResource.searchConsumers(null, null, null, null, null, null, null, null, "env", null,
                 null, null, null));
     }
 
     @Test
-    public void testSearchConsumersRequiresOwnerAndEnvironmentToBeEmpty() {
-        assertThrows(BadRequestException.class, () ->
+    void searchConsumersRequiresOwnerAndEnvironmentToBeEmpty() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             consumerResource.searchConsumers(null, null, null, null, null, null, null, null, "", null, null,
                 null, null));
     }
 
     @Test
     @SuppressWarnings("checkstyle:indentation")
-    public void testSearchConsumersRequiresNonEmptySearchCriteria() {
-        assertThrows(BadRequestException.class, () ->
+    void searchConsumersRequiresNonEmptySearchCriteria() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() ->
             consumerResource.searchConsumers("", Collections.emptySet(), "", Collections.emptyList(),
                 Collections.emptyList(), null, null, Collections.emptyList(), null, null, null, null, null));
     }
 
     @Test
-    public void testSearchConsumersDoesNotRequirePagingForSmallResultSets() {
+    void searchConsumersDoesNotRequirePagingForSmallResultSets() {
         ResteasyContext.pushContext(PageRequest.class, null);
         List<Consumer> expected = Stream.generate(this::createConsumer)
             .limit(5)
@@ -2483,21 +2449,21 @@ public class ConsumerResourceTest {
         Stream<ConsumerDTOArrayElement> result = this.consumerResource.searchConsumers("username", null, null,
             null, null, null, null, null, null, null, null, null, null);
 
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
     }
 
     @Test
-    public void testSearchConsumersRequiresPagingForLargeResultSets() {
+    void searchConsumersRequiresPagingForLargeResultSets() {
         ResteasyContext.pushContext(PageRequest.class, null);
         doReturn(12000L).when(this.consumerCurator).getConsumerCount(any(ConsumerQueryArguments.class));
 
-        assertThrows(BadRequestException.class, () -> this.consumerResource.searchConsumers("username", null,
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.consumerResource.searchConsumers("username", null,
             null, null, null, null, null, null, null, null, null, null, null));
     }
 
     @Test
-    public void testFindConsumersByOwner() {
+    void findConsumersByOwner() {
         Owner owner = this.createOwner("test_owner");
 
         List<Consumer> expected = Stream.generate(this::createConsumer)
@@ -2514,24 +2480,24 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertSame(owner, builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isSameAs(owner);
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testFindConsumersByUsername() {
+    void findConsumersByUsername() {
         String username = "test_user";
 
         List<Consumer> expected = Stream.generate(this::createConsumer)
@@ -2548,24 +2514,24 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getOwner());
-        assertEquals(username, builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isNull();
+        assertThat(builder.getUsername()).isEqualTo(username);
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testFindConsumersByUuid() {
+    void findConsumersByUuid() {
         List<String> uuids = Arrays.asList("uuid-1", "uuid-2", "uuid-3");
 
         List<Consumer> expected = Stream.generate(this::createConsumer)
@@ -2582,24 +2548,24 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getOwner());
-        assertNull(builder.getUsername());
-        assertEquals(uuids, builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isNull();
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isEqualTo(uuids);
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testFindConsumersByType() {
+    void findConsumersByType() {
         List<ConsumerType> types = Stream.generate(this::buildConsumerType)
             .limit(3)
             .collect(Collectors.toList());
@@ -2637,26 +2603,26 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isNull();
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
         // We need an order-agnostic check here, and Hamcrest's matcher is busted, so we have to
         // do this one manually.
-        assertTrue(Util.collectionsAreEqual(types, builder.getTypes()));
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(Util.collectionsAreEqual(types, builder.getTypes())).isTrue();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testFindConsumersByHypervisorId() {
+    void findConsumersByHypervisorId() {
         List<String> hids = Arrays.asList("hypervisor-1", "hypervisor-2", "hypervisor-3");
 
         List<Consumer> expected = Stream.generate(this::createConsumer)
@@ -2673,24 +2639,24 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertEquals(hids, builder.getHypervisorIds());
-        assertNull(builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isNull();
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isEqualTo(hids);
+        assertThat(builder.getFacts()).isNull();
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testFindConsumersByFact() {
+    void findConsumersByFact() {
         List<String> factsParam = List.of(
             "fact-1:value-1a",
             "fact-1:value-1b",
@@ -2716,24 +2682,24 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertEquals(factsMap, builder.getFacts());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isNull();
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).containsExactlyInAnyOrderEntriesOf(factsMap);
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testFindConsumersByLastCheckin() {
+    void findConsumersByLastCheckin() {
         OffsetDateTime input = OffsetDateTime.now();
         Date lastCheckin = Util.toDate(input);
 
@@ -2751,29 +2717,28 @@ public class ConsumerResourceTest {
         verify(this.consumerCurator, times(1)).findConsumers(captor.capture());
         ConsumerQueryArguments builder = captor.getValue();
 
-        assertNotNull(builder);
-        assertNull(builder.getOwner());
-        assertNull(builder.getUsername());
-        assertNull(builder.getUuids());
-        assertNull(builder.getTypes());
-        assertNull(builder.getHypervisorIds());
-        assertNull(builder.getFacts());
-        assertEquals(lastCheckin, builder.getCheckedInSince());
+        assertThat(builder).isNotNull();
+        assertThat(builder.getOwner()).isNull();
+        assertThat(builder.getUsername()).isNull();
+        assertThat(builder.getUuids()).isNull();
+        assertThat(builder.getTypes()).isNull();
+        assertThat(builder.getHypervisorIds()).isNull();
+        assertThat(builder.getFacts()).isNull();
+        assertThat(builder.getCheckedInSince()).isEqualTo(lastCheckin);
 
         // Verify the output passthrough is working properly
-        assertNotNull(result);
-        assertEquals(expected.size(), result.count());
+        assertThat(result).isNotNull();
+        assertThat(result.count()).isEqualTo(expected.size());
 
         // Impl note: the DTOs converted from mocks will have nothing in them, so there's no reason
         // to bother checking that we got the exact ones we're expecting.
     }
 
     @Test
-    public void testGetConsumerPackagesThrowsNotImplemented() {
+    void getConsumerPackagesThrowsNotImplemented() {
         String consumerUuid = "test-consumer-uuid";
 
-        NotImplementedException exception = assertThrows(NotImplementedException.class,
-            () -> consumerResource.getConsumerPackages(consumerUuid));
+        NotImplementedException exception = assertThatExceptionOfType(NotImplementedException.class).isThrownBy(() -> consumerResource.getConsumerPackages(consumerUuid)).actual();
 
         assertThat(exception.getMessage())
             .isEqualTo("Consumer package profile uploads are not implemented");
@@ -2795,13 +2760,13 @@ public class ConsumerResourceTest {
 
     @Nested
     @DisplayName("Consumer Content Overrides Tests")
-    public class ConsumerContentOverridesTests extends DatabaseTestFixture {
+    class ConsumerContentOverridesTests extends DatabaseTestFixture {
         private ConsumerResource buildResource() {
             return this.injector.getInstance(ConsumerResource.class);
         }
 
         @Test
-        public void testAddConsumerContentOverrides() {
+        void addConsumerContentOverrides() {
             Owner owner = this.createOwner(TestUtil.randomString());
             Consumer c1 = this.createConsumer(owner);
             Consumer c2 = this.createConsumer(owner);
@@ -2858,7 +2823,7 @@ public class ConsumerResourceTest {
     }
 
     @Test
-    public void testGetOwnerByConsumerUuidExcludesUpstreamConsumer() {
+    void getOwnerByConsumerUuidExcludesUpstreamConsumer() {
         Owner owner = createOwner();
         Consumer consumer = createConsumer(owner);
 
@@ -2874,12 +2839,12 @@ public class ConsumerResourceTest {
 
         OwnerDTO result = consumerResource.getOwnerByConsumerUuid(consumer.getUuid());
 
-        assertNotNull(result);
-        assertNull(result.getUpstreamConsumer());
+        assertThat(result).isNotNull();
+        assertThat(result.getUpstreamConsumer()).isNull();
     }
 
     @Test
-    public void testGetOwnerByConsumerUuidDoesNotModifyEntity() {
+    void getOwnerByConsumerUuidDoesNotModifyEntity() {
         Owner owner = createOwner();
         Consumer consumer = createConsumer(owner);
 
@@ -2896,13 +2861,13 @@ public class ConsumerResourceTest {
         consumerResource.getOwnerByConsumerUuid(consumer.getUuid());
 
         // Verify the entity was NOT modified (important for Hibernate dirty checking)
-        assertNotNull(owner.getUpstreamConsumer());
-        assertEquals("upstream-uuid", owner.getUpstreamConsumer().getUuid());
-        assertNotNull(owner.getUpstreamConsumer().getIdCert());
+        assertThat(owner.getUpstreamConsumer()).isNotNull();
+        assertThat(owner.getUpstreamConsumer().getUuid()).isEqualTo("upstream-uuid");
+        assertThat(owner.getUpstreamConsumer().getIdCert()).isNotNull();
     }
 
     @Test
-    public void testGetOwnerByConsumerUuidWithNoUpstreamConsumer() {
+    void getOwnerByConsumerUuidWithNoUpstreamConsumer() {
         Owner owner = createOwner();
         Consumer consumer = createConsumer(owner);
 
@@ -2910,13 +2875,13 @@ public class ConsumerResourceTest {
 
         OwnerDTO result = consumerResource.getOwnerByConsumerUuid(consumer.getUuid());
 
-        assertNotNull(result);
-        assertNull(result.getUpstreamConsumer());
-        assertEquals(owner.getKey(), result.getKey());
+        assertThat(result).isNotNull();
+        assertThat(result.getUpstreamConsumer()).isNull();
+        assertThat(result.getKey()).isEqualTo(owner.getKey());
     }
 
     @Test
-    public void testGetComplianceStatusReturnsStaticResponse() {
+    void getComplianceStatusReturnsStaticResponse() {
         String consumerUuid = TestUtil.randomString();
 
         ComplianceStatusDTO actual = this.consumerResource.getComplianceStatus(consumerUuid, null);
@@ -2927,12 +2892,12 @@ public class ConsumerResourceTest {
             .returns(null, ComplianceStatusDTO::getDate)
             .returns(true, ComplianceStatusDTO::getCompliant)
             .returns(null, ComplianceStatusDTO::getCompliantUntil)
-            .satisfies(status -> assertTrue(status.getPartiallyCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getProductComplianceDateRanges().isEmpty()))
-            .satisfies(status -> assertTrue(status.getReasons().isEmpty()))
-            .satisfies(status -> assertTrue(status.getCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getNonCompliantProducts().isEmpty()))
-            .satisfies(status -> assertTrue(status.getPartialStacks().isEmpty()));
+            .satisfies(status -> assertThat(status.getPartiallyCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getProductComplianceDateRanges()).isEmpty())
+            .satisfies(status -> assertThat(status.getReasons()).isEmpty())
+            .satisfies(status -> assertThat(status.getCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getNonCompliantProducts()).isEmpty())
+            .satisfies(status -> assertThat(status.getPartialStacks()).isEmpty());
     }
 
     private static Stream<Arguments> expectedSubscriptionFailures() {
@@ -2948,7 +2913,7 @@ public class ConsumerResourceTest {
 
     @ParameterizedTest
     @MethodSource("expectedSubscriptionFailures")
-    public void testLogsExpectedSubscriptionFailureWithoutStackTrace(SubscriptionServiceException failure,
+    void logsExpectedSubscriptionFailureWithoutStackTrace(SubscriptionServiceException failure,
         String message) {
 
         Owner owner = createNonSCAOwner();
@@ -2959,9 +2924,8 @@ public class ConsumerResourceTest {
 
         try (TestLogCapture logs = new TestLogCapture(ConsumerResource.class)) {
             List<String> product = List.of("product");
-            CandlepinException result = assertThrows(CandlepinException.class,
-                () -> consumerResource.bind("fakeConsumer", null, product, null, null, null,
-                    false, null, null));
+            CandlepinException result = assertThatExceptionOfType(CandlepinException.class).isThrownBy(() -> consumerResource.bind("fakeConsumer", null, product, null, null, null,
+                false, null, null)).actual();
             assertThat(result)
                 .returns(Response.Status.EXPECTATION_FAILED, CandlepinException::httpReturnCode)
                 .returns(message, CandlepinException::getMessage);

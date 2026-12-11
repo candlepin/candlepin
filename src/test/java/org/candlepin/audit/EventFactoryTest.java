@@ -15,9 +15,7 @@
 package org.candlepin.audit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -62,7 +60,7 @@ import java.util.stream.Stream;
 // should be updated to use actual objects instead of this mess of mocking out
 // select accessors and hoping for the best.
 
-public class EventFactoryTest {
+class EventFactoryTest {
     private ConsumerTypeCurator mockConsumerTypeCurator;
     private EnvironmentCurator mockEnvironmentCurator;
     private OwnerCurator mockOwnerCurator;
@@ -73,7 +71,7 @@ public class EventFactoryTest {
     private EventFactory eventFactory;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         principalProvider = mock(PrincipalProvider.class);
         Principal principal = mock(Principal.class);
         when(principalProvider.get()).thenReturn(principal);
@@ -89,7 +87,7 @@ public class EventFactoryTest {
     }
 
     @Test
-    public void testGuestIdCreation() {
+    void guestIdCreation() {
         // this test is testing bz 786730, to ensure
         // the virt-who error does not occur
         Consumer consumer = mock(Consumer.class);
@@ -102,11 +100,11 @@ public class EventFactoryTest {
         when(consumer.getId()).thenReturn("consumer-id");
 
         Event event = eventFactory.guestIdCreated(guestId);
-        assertNotNull(event.getEntityId());
+        assertThat(event.getEntityId()).isNotNull();
     }
 
     @Test
-    public void testComplianceCreatedSetsEventData() {
+    void complianceCreatedSetsEventData() {
         Consumer consumer = mock(Consumer.class);
         ComplianceStatus status = mock(ComplianceStatus.class);
 
@@ -151,7 +149,7 @@ public class EventFactoryTest {
     }
 
     @Test
-    public void testSyspurposeComplianceCreatedSetsEventData() {
+    void syspurposeComplianceCreatedSetsEventData() {
         Consumer consumer = mock(Consumer.class);
         SystemPurposeComplianceStatus status = mock(SystemPurposeComplianceStatus.class);
 
@@ -205,7 +203,7 @@ public class EventFactoryTest {
     }
 
     @Test
-    public void testOwnerContentAccessModeChanged() {
+    void ownerContentAccessModeChanged() {
         Owner owner = mock(Owner.class);
 
         when(owner.getName()).thenReturn("owner-name");
@@ -213,15 +211,15 @@ public class EventFactoryTest {
         when(owner.getContentAccessMode()).thenReturn("org_environment");
 
         Event event = eventFactory.ownerContentAccessModeChanged(owner);
-        assertEquals(Target.OWNER_CONTENT_ACCESS_MODE, event.getTarget());
-        assertEquals(Type.MODIFIED, event.getType());
-        assertEquals(owner.getName(), event.getTargetName());
-        assertEquals(owner.getOwnerKey(), event.getOwnerKey());
-        assertEquals(Map.of("contentAccessMode", "org_environment"), event.getEventData());
+        assertThat(event.getTarget()).isEqualTo(Target.OWNER_CONTENT_ACCESS_MODE);
+        assertThat(event.getType()).isEqualTo(Type.MODIFIED);
+        assertThat(event.getTargetName()).isEqualTo(owner.getName());
+        assertThat(event.getOwnerKey()).isEqualTo(owner.getOwnerKey());
+        assertThat(event.getEventData()).containsExactlyInAnyOrderEntriesOf(Map.of("contentAccessMode", "org_environment"));
     }
 
     @Test
-    public void testBulkConsumerDeletionEventGeneration() {
+    void bulkConsumerDeletionEventGeneration() {
         boolean anonymous = true;
         Owner owner = new Owner()
             .setKey(TestUtil.randomString())
@@ -245,36 +243,33 @@ public class EventFactoryTest {
             .returns(anonymous, Event::isOwnerAnonymous);
 
         Map<String, Object> eventData = event.getEventData();
-        assertNotNull(eventData);
+        assertThat(eventData).isNotNull();
 
         List<String> eventConsumerUuids = (List<String>) eventData.get("consumerUuids");
         assertThat(eventConsumerUuids)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(consumerUuids);
     }
 
     @Test
-    public void testBulkConsumerDeletionRequiresOwner() {
+    void bulkConsumerDeletionRequiresOwner() {
         List<Consumer> consumers = Stream.generate(Consumer::new)
             .map(consumer -> consumer.setUuid(Util.generateUUID()))
             .limit(5)
             .toList();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerDeletion((Owner) null, consumers));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerDeletion((Owner) null, consumers));
     }
 
     @Test
-    public void testBulkConsumerDeletionRequiresConsumers() {
+    void bulkConsumerDeletionRequiresConsumers() {
         Owner owner = new Owner()
             .setKey(TestUtil.randomString());
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerDeletion(owner, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerDeletion(owner, null));
     }
 
     @Test
-    public void testBulkConsumerDeletionEventGenerationByIds() {
+    void bulkConsumerDeletionEventGenerationByIds() {
         String ownerKey = TestUtil.randomString();
         boolean anonymous = false;
         List<String> consumerUuids = Stream.generate(Util::generateUUID)
@@ -290,34 +285,31 @@ public class EventFactoryTest {
             .returns(anonymous, Event::isOwnerAnonymous);
 
         Map<String, Object> eventData = event.getEventData();
-        assertNotNull(eventData);
+        assertThat(eventData).isNotNull();
 
         List<String> eventConsumerUuids = (List<String>) eventData.get("consumerUuids");
         assertThat(eventConsumerUuids)
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(consumerUuids);
     }
 
     @Test
-    public void testBulkConsumerDeletionByIdRequiresOwnerKey() {
+    void bulkConsumerDeletionByIdRequiresOwnerKey() {
         List<String> consumerUuids = Stream.generate(Util::generateUUID)
             .limit(5)
             .toList();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerDeletion((String) null, false, consumerUuids));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerDeletion((String) null, false, consumerUuids));
     }
 
     @Test
-    public void testBulkConsumerDeletionByIdRequiresConsumerUuids() {
+    void bulkConsumerDeletionByIdRequiresConsumerUuids() {
         String ownerKey = TestUtil.randomString();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerDeletion(ownerKey, false, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerDeletion(ownerKey, false, null));
     }
 
     @Test
-    public void testBulkConsumerModifiedEventGeneration() {
+    void bulkConsumerModifiedEventGeneration() {
         boolean anonymous = false;
         Owner owner = new Owner()
             .setKey(TestUtil.randomString())
@@ -337,84 +329,76 @@ public class EventFactoryTest {
             .returns(anonymous, Event::isOwnerAnonymous);
 
         Map<String, Object> eventData = event.getEventData();
-        assertNotNull(eventData);
+        assertThat(eventData).isNotNull();
 
         List<String> eventConsumerUuids = (List<String>) eventData.get("consumerUuids");
         assertThat(eventConsumerUuids)
-            .isNotNull()
             .containsExactlyElementsOf(consumerUuids);
     }
 
     @Test
-    public void testBulkConsumerModifiedRequiresOwner() {
+    void bulkConsumerModifiedRequiresOwner() {
         List<String> consumerUuids = Stream.generate(Util::generateUUID)
             .limit(2)
             .toList();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerModified((Owner) null, consumerUuids));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerModified((Owner) null, consumerUuids));
     }
 
     @Test
-    public void testBulkConsumerModifiedRequiresConsumerUuidsOwnerOverload() {
+    void bulkConsumerModifiedRequiresConsumerUuidsOwnerOverload() {
         Owner owner = new Owner()
             .setKey(TestUtil.randomString())
             .setAnonymous(false);
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerModified(owner, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerModified(owner, null));
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerModified(owner, Collections.emptyList()));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerModified(owner, Collections.emptyList()));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testBulkConsumerModifiedRequiresOwnerKey(String ownerKey) {
+    void bulkConsumerModifiedRequiresOwnerKey(String ownerKey) {
         List<String> consumerUuids = Stream.generate(Util::generateUUID)
             .limit(2)
             .toList();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerModified(ownerKey, false, consumerUuids));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerModified(ownerKey, false, consumerUuids));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testBulkConsumerModifiedRequiresConsumerUuids(List<String> consumerUuids) {
+    void bulkConsumerModifiedRequiresConsumerUuids(List<String> consumerUuids) {
         String ownerKey = TestUtil.randomString();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerModified(ownerKey, false, consumerUuids));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerModified(ownerKey, false, consumerUuids));
     }
 
     @Test
-    public void testBulkConsumerMigrationWithNullSourceOwner() {
+    void bulkConsumerMigrationWithNullSourceOwner() {
         Owner owner2 = new Owner()
             .setKey("key-2")
             .setAnonymous(false);
 
         List<String> uuids = List.of("uuid");
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerMigration(uuids, null, owner2));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerMigration(uuids, null, owner2));
     }
 
     @Test
-    public void testBulkConsumerMigrationWithNullDestinationOwner() {
+    void bulkConsumerMigrationWithNullDestinationOwner() {
         Owner owner1 = new Owner()
             .setKey("key-1")
             .setAnonymous(true);
 
         List<String> uuids = List.of("uuid");
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerMigration(uuids, owner1, null));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerMigration(uuids, owner1, null));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testBulkConsumerMigrationWithInvalidConsumerUuids(List<String> consumerUuids) {
+    void bulkConsumerMigrationWithInvalidConsumerUuids(List<String> consumerUuids) {
         Owner owner1 = new Owner()
             .setKey("key-1")
             .setAnonymous(true);
@@ -423,33 +407,29 @@ public class EventFactoryTest {
             .setKey("key-2")
             .setAnonymous(false);
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerMigration(consumerUuids, owner1, owner2));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerMigration(consumerUuids, owner1, owner2));
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerMigration(consumerUuids, "key", false, "key", false));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerMigration(consumerUuids, "key", false, "key", false));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testBulkConsumerMigrationWithInvalidSourceOwnerKey(String key) {
+    void bulkConsumerMigrationWithInvalidSourceOwnerKey(String key) {
         List<String> uuids = List.of("uuid");
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerMigration(uuids, key, false, "key", false));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerMigration(uuids, key, false, "key", false));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testBulkConsumerMigrationWithInvalidDestinationOwnerKey(String key) {
+    void bulkConsumerMigrationWithInvalidDestinationOwnerKey(String key) {
         List<String> uuids = List.of("uuid");
 
-        assertThrows(IllegalArgumentException.class,
-            () -> this.eventFactory.bulkConsumerMigration(uuids, "key", false, key, false));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> this.eventFactory.bulkConsumerMigration(uuids, "key", false, key, false));
     }
 
     @Test
-    public void testBulkConsumerMigration() {
+    void bulkConsumerMigration() {
         String sourceOwnerKey = "source-owner-key";
         boolean sourceOwnerIsAnonymous = true;
         String destinationOwnerKey = "destination-owner-key";

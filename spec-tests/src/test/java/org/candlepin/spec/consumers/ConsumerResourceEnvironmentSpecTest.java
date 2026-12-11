@@ -17,7 +17,6 @@ package org.candlepin.spec.consumers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertConflict;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertNotFound;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
 import org.candlepin.dto.api.client.v1.EnvironmentDTO;
@@ -39,19 +38,19 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 @SpecTest
-public class ConsumerResourceEnvironmentSpecTest {
+class ConsumerResourceEnvironmentSpecTest {
 
     private ApiClient adminClient;
     private OwnerDTO owner;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         adminClient = ApiClients.admin();
         owner = adminClient.owners().createOwner(Owners.random());
     }
 
     @Test
-    public void shouldNotLetConsumerUpdateEnvironmentWithIncorrectEnvName() {
+    void shouldNotLetConsumerUpdateEnvironmentWithIncorrectEnvName() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
@@ -63,13 +62,13 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldLetConsumerUpdateEnvironmentWithValidEnvNameOnly() {
+    void shouldLetConsumerUpdateEnvironmentWithValidEnvNameOnly() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         EnvironmentDTO env = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
-        assertNull(consumer.getEnvironment());
+        assertThat(consumer.getEnvironment()).isNull();
 
         consumerClient.consumers().updateConsumer(consumer.getUuid(), new ConsumerDTO()
             .environments(List.of(new EnvironmentDTO().name(env.getName()))));
@@ -80,13 +79,13 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldLetConsumerUpdateEnvironmentWithValidEnvIdOnly() {
+    void shouldLetConsumerUpdateEnvironmentWithValidEnvIdOnly() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         EnvironmentDTO env = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
-        assertNull(consumer.getEnvironment());
+        assertThat(consumer.getEnvironment()).isNull();
 
         consumerClient.consumers().updateConsumer(consumer.getUuid(), new ConsumerDTO()
             .environments(List.of(new EnvironmentDTO().id(env.getId()))));
@@ -97,20 +96,20 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldLetNotConsumerUpdateEnvironmentWithIncorrectEnvId() {
+    void shouldLetNotConsumerUpdateEnvironmentWithIncorrectEnvId() {
         UserDTO user = createUserTypeAllAccess(adminClient, owner);
         ApiClient userClient = ApiClients.basic(user);
         ConsumerDTO consumer = userClient.consumers().createConsumer(Consumers.random(owner));
         ApiClient consumerClient = ApiClients.ssl(consumer);
         adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
-        assertNull(consumer.getEnvironment());
+        assertThat(consumer.getEnvironment()).isNull();
 
         assertNotFound(() -> consumerClient.consumers().updateConsumer(consumer.getUuid(), new ConsumerDTO()
             .environments(List.of(new EnvironmentDTO().id(StringUtil.random("invalid-"))))));
     }
 
     @Test
-    public void shouldCreateConsumerWithMultipleEnvironments() {
+    void shouldCreateConsumerWithMultipleEnvironments() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         EnvironmentDTO env1 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
@@ -123,7 +122,7 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldNotCreateConsumerWithNullEnvironmentInEnvironmentsList() {
+    void shouldNotCreateConsumerWithNullEnvironmentInEnvironmentsList() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         EnvironmentDTO env1 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
         assertNotFound(() -> userClient.consumers().createConsumer(Consumers.random(owner)
@@ -131,7 +130,7 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldUpdateConsumerWithRePrioritizedEnvironments() {
+    void shouldUpdateConsumerWithRePrioritizedEnvironments() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         EnvironmentDTO env1 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
@@ -155,7 +154,7 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldPreserveOtherEnvironmentPrioritiesOnAConsumerWhenAnEnvironmentIsRemoved() {
+    void shouldPreserveOtherEnvironmentPrioritiesOnAConsumerWhenAnEnvironmentIsRemoved() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         EnvironmentDTO env1 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
@@ -181,7 +180,7 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldReturnExceptionWhenEnvironmentIsSpecifiedMoreThanOnce() {
+    void shouldReturnExceptionWhenEnvironmentIsSpecifiedMoreThanOnce() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         EnvironmentDTO env1 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
@@ -199,7 +198,7 @@ public class ConsumerResourceEnvironmentSpecTest {
     }
 
     @Test
-    public void shouldAllowRemovingAllEnvironmentsFromConsumer() {
+    void shouldAllowRemovingAllEnvironmentsFromConsumer() {
         ApiClient userClient = ApiClients.basic(UserUtil.createUser(adminClient, owner));
         EnvironmentDTO env1 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());
         EnvironmentDTO env2 = adminClient.owners().createEnvironment(owner.getKey(), Environments.random());

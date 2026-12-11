@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -27,11 +26,10 @@ import org.candlepin.util.Util;
 import java.util.Date;
 
 
-
 /**
  * Test suite for the ImportRecordTranslator class
  */
-public class ImportRecordTranslatorTest extends
+class ImportRecordTranslatorTest extends
     AbstractTranslatorTest<ImportRecord, ImportRecordDTO, ImportRecordTranslator> {
 
     protected ImportRecordTranslator translator = new ImportRecordTranslator();
@@ -77,27 +75,27 @@ public class ImportRecordTranslatorTest extends
     @Override
     protected void verifyOutput(ImportRecord source, ImportRecordDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getStatusMessage(), dest.getStatusMessage());
-            assertEquals(source.getFileName(), dest.getFileName());
-            assertEquals(source.getGeneratedBy(), dest.getGeneratedBy());
-            assertEquals(source.getGeneratedDate(),  Util.toDate(dest.getGeneratedDate()));
-            assertEquals(source.getCreated(), Util.toDate(dest.getCreated()));
-            assertEquals(source.getUpdated(), Util.toDate(dest.getUpdated()));
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getStatusMessage()).isEqualTo(source.getStatusMessage());
+            assertThat(dest.getFileName()).isEqualTo(source.getFileName());
+            assertThat(dest.getGeneratedBy()).isEqualTo(source.getGeneratedBy());
+            assertThat(Util.toDate(dest.getGeneratedDate())).isEqualTo(source.getGeneratedDate());
+            assertThat(Util.toDate(dest.getCreated())).isEqualTo(source.getCreated());
+            assertThat(Util.toDate(dest.getUpdated())).isEqualTo(source.getUpdated());
 
             ImportRecord.Status status = source.getStatus();
-            assertEquals(status != null ? status.toString() : null, dest.getStatus());
+            assertThat(dest.getStatus()).isEqualTo(status != null ? status.toString() : null);
 
             if (childrenGenerated) {
                 this.iucTranslatorTest.verifyOutput(
                     source.getUpstreamConsumer(), dest.getUpstreamConsumer(), true);
             }
             else {
-                assertNull(dest.getUpstreamConsumer());
+                assertThat(dest.getUpstreamConsumer()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

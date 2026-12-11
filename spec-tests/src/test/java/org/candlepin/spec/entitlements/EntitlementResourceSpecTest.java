@@ -17,8 +17,6 @@ package org.candlepin.spec.entitlements;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertBadRequest;
 import static org.candlepin.spec.bootstrap.assertions.StatusCodeAssertions.assertForbidden;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.candlepin.dto.api.client.v1.AsyncJobStatusDTO;
 import org.candlepin.dto.api.client.v1.AttributeDTO;
@@ -90,7 +88,7 @@ class EntitlementResourceSpecTest {
     }
 
     @Test
-    public void shouldNotCalculateAttributes() {
+    void shouldNotCalculateAttributes() {
         ownerClient.createPool(owner.getKey(), Pools.random(monitoring));
         ownerClient.createPool(owner.getKey(), Pools.random(virtual));
         consumerClient.bindProduct(consumer.getUuid(), virtual.getId());
@@ -105,7 +103,7 @@ class EntitlementResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowEntCertRegenOnProductId() {
+    void shouldAllowEntCertRegenOnProductId() {
         ownerClient.createPool(owner.getKey(), Pools.random(monitoring));
         ownerClient.createPool(owner.getKey(), Pools.random(virtual));
         consumerClient.bindProduct(consumer.getUuid(), monitoring.getId());
@@ -113,14 +111,14 @@ class EntitlementResourceSpecTest {
         AsyncJobStatusDTO job = entitlementsApi.regenerateEntitlementCertificatesForProduct(
             monitoring.getId(), false);
         job = jobsClient.waitForJob(job);
-        assertEquals("FINISHED", job.getState());
+        assertThat(job.getState()).isEqualTo("FINISHED");
 
         CertificateDTO newCert = consumerClient.fetchCertificates(consumer.getUuid()).get(0);
-        assertNotEquals(oldCert.getSerial(), newCert.getSerial());
+        assertThat(newCert.getSerial()).isNotEqualTo(oldCert.getSerial());
     }
 
     @Test
-    public void shouldAllowsListCertsBySerialNumbers() {
+    void shouldAllowsListCertsBySerialNumbers() {
         ownerClient.createPool(owner.getKey(), Pools.random(monitoring));
         ownerClient.createPool(owner.getKey(), Pools.random(virtual));
         consumerClient.bindProduct(consumer.getUuid(), monitoring.getId());
@@ -130,7 +128,7 @@ class EntitlementResourceSpecTest {
     }
 
     @Test
-    public void shouldAllowConsumerToChangeQuantity() {
+    void shouldAllowConsumerToChangeQuantity() {
         ProductDTO product = ownerProductApi.createProduct(owner.getKey(), Products.random()
             .attributes(List.of(new AttributeDTO().name("multi-entitlement").value("yes"))));
         PoolDTO pool = ownerClient.createPool(owner.getKey(), Pools.random(product));
@@ -138,31 +136,31 @@ class EntitlementResourceSpecTest {
         JsonNode ent = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 3).get(0);
         String entCertSer = ent.get("certificates").get(0).get("serial").get("id").asText();
         JsonNode ent2 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 2).get(0);
-        assertEquals(2, ent2.get("quantity").asInt());
+        assertThat(ent2.get("quantity").asInt()).isEqualTo(2);
         PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).get(0);
-        assertEquals(5, thePool.getConsumed());
+        assertThat(thePool.getConsumed()).isEqualTo(5);
 
         // change it higher
         client.entitlements().updateEntitlement(ent.get("id").asText(), new EntitlementDTO().quantity(5));
         EntitlementDTO adjustedEnt = client.entitlements().getEntitlement(ent.get("id").asText());
         String adjustedCertSer1 = adjustedEnt.getCertificates().iterator().next().getId();
         PoolDTO adjustedPool = ownerClient.listOwnerPools(owner.getKey()).get(0);
-        assertEquals(5, adjustedEnt.getQuantity());
-        assertEquals(7, adjustedPool.getConsumed());
-        assertNotEquals(entCertSer, adjustedCertSer1);
+        assertThat(adjustedEnt.getQuantity()).isEqualTo(5);
+        assertThat(adjustedPool.getConsumed()).isEqualTo(7);
+        assertThat(adjustedCertSer1).isNotEqualTo(entCertSer);
 
         // change it lower
         client.entitlements().updateEntitlement(ent.get("id").asText(), new EntitlementDTO().quantity(2));
         adjustedEnt = client.entitlements().getEntitlement(ent.get("id").asText());
         String adjustedCertSer2 = adjustedEnt.getCertificates().iterator().next().getId();
         adjustedPool = ownerClient.listOwnerPools(owner.getKey()).get(0);
-        assertEquals(2, adjustedEnt.getQuantity());
-        assertEquals(4, adjustedPool.getConsumed());
-        assertNotEquals(adjustedCertSer1, adjustedCertSer2);
+        assertThat(adjustedEnt.getQuantity()).isEqualTo(2);
+        assertThat(adjustedPool.getConsumed()).isEqualTo(4);
+        assertThat(adjustedCertSer2).isNotEqualTo(adjustedCertSer1);
     }
 
     @Test
-    public void shouldNotAllowConsumerToChangeToExcessQuantity() {
+    void shouldNotAllowConsumerToChangeToExcessQuantity() {
         ProductDTO product = Products.random()
             .attributes(List.of(new AttributeDTO().name("multi-entitlement").value("yes")));
         product = ownerProductApi.createProduct(owner.getKey(), product);
@@ -171,10 +169,10 @@ class EntitlementResourceSpecTest {
 
         JsonNode ent1 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 3).get(0);
         JsonNode ent2 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 2).get(0);
-        assertEquals(3, ent1.get("quantity").asInt());
-        assertEquals(2, ent2.get("quantity").asInt());
+        assertThat(ent1.get("quantity").asInt()).isEqualTo(3);
+        assertThat(ent2.get("quantity").asInt()).isEqualTo(2);
         PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).get(0);
-        assertEquals(5, thePool.getConsumed());
+        assertThat(thePool.getConsumed()).isEqualTo(5);
 
         assertForbidden(() ->
             client.entitlements().updateEntitlement(ent1.get("id").asText(),
@@ -185,14 +183,14 @@ class EntitlementResourceSpecTest {
     }
 
     @Test
-    public void shouldNotAllowConsumerToChangeQuantityNonMulti() {
+    void shouldNotAllowConsumerToChangeQuantityNonMulti() {
         ProductDTO product = ownerProductApi.createProduct(owner.getKey(), Products.random());
         PoolDTO pool = ownerClient.createPool(owner.getKey(), Pools.random(product));
 
         JsonNode ent1 = consumerClient.bindPool(consumer.getUuid(), pool.getId(), 1).get(0);
-        assertEquals(1, ent1.get("quantity").asInt());
+        assertThat(ent1.get("quantity").asInt()).isOne();
         PoolDTO thePool = ownerClient.listOwnerPools(owner.getKey()).get(0);
-        assertEquals(1, thePool.getConsumed());
+        assertThat(thePool.getConsumed()).isOne();
 
         assertForbidden(() -> client.entitlements()
             .updateEntitlement(ent1.get("id").asText(), new EntitlementDTO().quantity(2)));

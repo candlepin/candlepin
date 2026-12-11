@@ -14,7 +14,7 @@
  */
 package org.candlepin.policy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerType;
@@ -44,18 +44,18 @@ import java.util.List;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class CriteriaRulesTest extends DatabaseTestFixture {
+class CriteriaRulesTest extends DatabaseTestFixture {
 
     private Owner owner;
     private Consumer consumer;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         owner = this.createOwner();
     }
 
     @Test
-    public void virtOnlyPoolAttributeFiltering() {
+    void virtOnlyPoolAttributeFiltering() {
         consumer = this.createConsumer(owner);
         Product targetProduct = this.createProduct();
 
@@ -71,8 +71,8 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
 
-        assertEquals(1, results.size());
-        assertEquals(physicalPool.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(physicalPool.getId());
 
         // Make the consumer a guest and try again:
         consumer.setFact("virt.is_guest", "true");
@@ -81,12 +81,12 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
         results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
 
-        assertEquals(2, results.size());
+        assertThat(results).hasSize(2);
     }
 
     // Virt only can also be on the product:
     @Test
-    public void virtOnlyProductAttributeFiltering() {
+    void virtOnlyProductAttributeFiltering() {
         consumer = this.createConsumer(owner);
 
         Product targetProduct = TestUtil.createProduct();
@@ -102,18 +102,18 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
 
-        assertEquals(0, results.size());
+        assertThat(results).hasSize(0);
         // Make the consumer a guest and try again:
         consumer.setFact("virt.is_guest", "true");
         qualifer.setConsumer(consumer);
         results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
 
-        assertEquals(2, results.size());
+        assertThat(results).hasSize(2);
     }
 
     @Test
-    public void requiresHostPoolAttributeFiltering() {
+    void requiresHostPoolAttributeFiltering() {
         consumer = this.createConsumer(owner);
 
         Consumer host = createConsumer(owner);
@@ -140,7 +140,7 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
 
-        assertEquals(0, results.size());
+        assertThat(results).hasSize(0);
 
         // Make the consumer a guest and try again:
         consumer.setFact("virt.is_guest", "true");
@@ -148,16 +148,16 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
         consumerCurator.update(consumer);
 
         qualifer.setConsumer(consumer);
-        assertEquals(host.getUuid(), consumerCurator.getHost("GUESTUUID", owner.getId()).getUuid());
+        assertThat(consumerCurator.getHost("GUESTUUID", owner.getId()).getUuid()).isEqualTo(host.getUuid());
         results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
 
-        assertEquals(1, results.size());
-        assertEquals(virtPool.getId(), results.get(0).getId());
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getId()).isEqualTo(virtPool.getId());
     }
 
     @Test
-    public void manifestConsumerVirtOnlyNoRequiresHost() {
+    void manifestConsumerVirtOnlyNoRequiresHost() {
         // create a manifest consumer
         ConsumerType type = new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN);
         consumerTypeCurator.create(type);
@@ -186,11 +186,11 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
 
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
-        assertEquals(0, results.size());
+        assertThat(results).hasSize(0);
     }
 
     @Test
-    public void manifestConsumerVirtOnly() {
+    void manifestConsumerVirtOnly() {
         // create a manifest consumer
         ConsumerType type = new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN);
         consumerTypeCurator.create(type);
@@ -218,6 +218,6 @@ public class CriteriaRulesTest extends DatabaseTestFixture {
 
         List<Pool> results = poolCurator.listAvailableEntitlementPools(qualifer)
             .getPageData();
-        assertEquals(1, results.size());
+        assertThat(results).hasSize(1);
     }
 }

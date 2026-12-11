@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -27,7 +26,7 @@ import org.candlepin.model.ContentOverride;
 /**
  * Test suite for the ContentOverrideTranslator class
  */
-public class ContentOverrideTranslatorTest extends
+class ContentOverrideTranslatorTest extends
     AbstractTranslatorTest<ContentOverride, ContentOverrideDTO, ContentOverrideTranslator> {
 
     @Override
@@ -63,12 +62,12 @@ public class ContentOverrideTranslatorTest extends
     @Override
     protected void verifyOutput(ContentOverride source, ContentOverrideDTO dto, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getContentLabel(), dto.getContentLabel());
-            assertEquals(source.getName(), dto.getName());
-            assertEquals(source.getValue(), dto.getValue());
+            assertThat(dto.getContentLabel()).isEqualTo(source.getContentLabel());
+            assertThat(dto.getName()).isEqualTo(source.getName());
+            assertThat(dto.getValue()).isEqualTo(source.getValue());
         }
         else {
-            assertNull(dto);
+            assertThat(dto).isNull();
         }
     }
 }

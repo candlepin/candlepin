@@ -15,7 +15,7 @@
 package org.candlepin.pki;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -114,143 +114,129 @@ public abstract class OidUtilTest {
 
     @ParameterizedTest
     @MethodSource("keyNameToOidSource")
-    public void testKeyAlgorithmNameToOidTranslation(String algorithmName, String expected) {
+    public void keyAlgorithmNameToOidTranslation(String algorithmName, String expected) {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getKeyAlgorithmOid(algorithmName))
-            .isNotNull()
-            .isPresent()
-            .hasValue(expected);
+            .isNotNull().hasValue(expected);
     }
 
     @ParameterizedTest
     @MethodSource("keyOidSource")
-    public void testKeyAlgorithmOidToOidTranslation(String algorithmOid) {
+    public void keyAlgorithmOidToOidTranslation(String algorithmOid) {
         // This test validates that algorithm "names" that are OIDs map to themselves.
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getKeyAlgorithmOid(algorithmOid))
-            .isNotNull()
-            .isPresent()
-            .hasValue(algorithmOid);
+            .isNotNull().hasValue(algorithmOid);
     }
 
     @Test
-    public void testGetKeyAlgorithmOidReturnsEmptyOnUnknownAlgorithm() {
+    public void getKeyAlgorithmOidReturnsEmptyOnUnknownAlgorithm() {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getKeyAlgorithmOid("unknown_algorithm"))
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetKeyAlgorithmOidRejectsNullAndEmptyInputs(String input) {
+    public void getKeyAlgorithmOidRejectsNullAndEmptyInputs(String input) {
         OidUtil oidUtil = this.buildOidUtil();
 
-        assertThrows(IllegalArgumentException.class, () -> oidUtil.getKeyAlgorithmOid(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> oidUtil.getKeyAlgorithmOid(input));
     }
 
     @ParameterizedTest
     @MethodSource("keyOidToNameSource")
-    public void testKeyAlgorithmOidToNameTranslation(String algorithmOid, Set<String> accepted) {
+    public void keyAlgorithmOidToNameTranslation(String algorithmOid, Set<String> accepted) {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getKeyAlgorithmName(algorithmOid))
-            .isNotNull()
             .isPresent()
             .hasValueSatisfying(value -> accepted.contains(value));
     }
 
     @Test
-    public void testGetKeyAlgorithmNameReturnsEmptyOnUnknownAlgorithm() {
+    public void getKeyAlgorithmNameReturnsEmptyOnUnknownAlgorithm() {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getKeyAlgorithmName("1.2.3.4.5.6.7.8.9"))
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetKeyAlgorithmNameRejectsNullAndEmptyInputs(String input) {
+    public void getKeyAlgorithmNameRejectsNullAndEmptyInputs(String input) {
         OidUtil oidUtil = this.buildOidUtil();
 
-        assertThrows(IllegalArgumentException.class, () -> oidUtil.getKeyAlgorithmName(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> oidUtil.getKeyAlgorithmName(input));
     }
 
     @ParameterizedTest
     @MethodSource("signatureNameToOidSource")
-    public void testSignatureAlgorithmNameToOidTranslation(String algorithmName, String expected) {
+    public void signatureAlgorithmNameToOidTranslation(String algorithmName, String expected) {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getSignatureAlgorithmOid(algorithmName))
-            .isNotNull()
-            .isPresent()
-            .hasValue(expected);
+            .isNotNull().hasValue(expected);
     }
 
     @ParameterizedTest
     @MethodSource("signatureOidSource")
-    public void testSignatureAlgorithmOidToOidTranslation(String algorithmOid) {
+    public void signatureAlgorithmOidToOidTranslation(String algorithmOid) {
         // This test validates that algorithm "names" that are OIDs map to themselves.
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getSignatureAlgorithmOid(algorithmOid))
-            .isNotNull()
-            .isPresent()
-            .hasValue(algorithmOid);
+            .isNotNull().hasValue(algorithmOid);
     }
 
     @Test
-    public void testGetSignatureAlgorithmOidReturnsEmptyOnUnknownAlgorithm() {
+    public void getSignatureAlgorithmOidReturnsEmptyOnUnknownAlgorithm() {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getSignatureAlgorithmOid("unknown_algorithm"))
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetSignatureAlgorithmOidRejectsNullAndEmptyInputs(String input) {
+    public void getSignatureAlgorithmOidRejectsNullAndEmptyInputs(String input) {
         OidUtil oidUtil = this.buildOidUtil();
 
-        assertThrows(IllegalArgumentException.class, () -> oidUtil.getSignatureAlgorithmOid(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> oidUtil.getSignatureAlgorithmOid(input));
     }
 
     @ParameterizedTest
     @MethodSource("signatureOidToNameSource")
-    public void testSignatureAlgorithmOidToNameTranslation(String algorithmOid, Set<String> accepted) {
+    public void signatureAlgorithmOidToNameTranslation(String algorithmOid, Set<String> accepted) {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getSignatureAlgorithmName(algorithmOid))
-            .isNotNull()
             .isPresent()
             .hasValueSatisfying(value -> accepted.contains(value));
     }
 
     @Test
-    public void testGetSignatureAlgorithmNameReturnsEmptyOnUnknownAlgorithm() {
+    public void getSignatureAlgorithmNameReturnsEmptyOnUnknownAlgorithm() {
         OidUtil oidUtil = this.buildOidUtil();
 
         assertThat(oidUtil.getSignatureAlgorithmName("1.2.3.4.5.6.7.8.9"))
-            .isNotNull()
             .isEmpty();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetSignatureAlgorithmNameRejectsNullAndEmptyInputs(String input) {
+    public void getSignatureAlgorithmNameRejectsNullAndEmptyInputs(String input) {
         OidUtil oidUtil = this.buildOidUtil();
 
-        assertThrows(IllegalArgumentException.class, () -> oidUtil.getSignatureAlgorithmName(input));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> oidUtil.getSignatureAlgorithmName(input));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "1.2.3", "1.2.4", "1.2.5", "11.22.33.44.55" })
-    public void testIsAlgorithmSupported(String algorithmOid) {
+    public void isAlgorithmSupported(String algorithmOid) {
         OidUtil oidUtil = this.buildOidUtil();
 
         Set<String> supportedAlgorithmOids = Set.of("1.2.3", "1.2.4", "1.2.5", "11.22.33.44.55");
@@ -260,7 +246,7 @@ public abstract class OidUtilTest {
     }
 
     @Test
-    public void testAlgorithmIsNotSupported() {
+    public void algorithmIsNotSupported() {
         OidUtil oidUtil = this.buildOidUtil();
 
         Set<String> supportedAlgorithmOids = Set.of("1.2.3", "1.2.4", "1.2.5");
@@ -272,7 +258,7 @@ public abstract class OidUtilTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "1.2.3.4", "1.2.3.", "1.2", "1.2." })
-    public void testIsAlgorithmSupportedDoesNotSupportOidHierarchies(String algorithmOid) {
+    public void isAlgorithmSupportedDoesNotSupportOidHierarchies(String algorithmOid) {
         // Impl note: at the time of writing, no OID families or hierarchies are supported. If/when that
         // changes, this test will no longer be valid and will need to be removed and replaced with a test
         // that verifies support for known algorithm families or supported hierarchies
@@ -285,13 +271,13 @@ public abstract class OidUtilTest {
     }
 
     @Test
-    public void testIsAlgorithmSupportedRequiresNonNullAlgorithmOidCollection() {
+    public void isAlgorithmSupportedRequiresNonNullAlgorithmOidCollection() {
         OidUtil oidUtil = this.buildOidUtil();
-        assertThrows(IllegalArgumentException.class, () -> oidUtil.isAlgorithmSupported(null, "1.2.3"));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> oidUtil.isAlgorithmSupported(null, "1.2.3"));
     }
 
     @Test
-    public void testIsAlgorithmSupportedAllowsEmptyAlgorithmOidCollection() {
+    public void isAlgorithmSupportedAllowsEmptyAlgorithmOidCollection() {
         // If an empty collection of algorithm OIDs is provided, this method should still function, but it
         // should return false.
 
@@ -302,21 +288,21 @@ public abstract class OidUtilTest {
     }
 
     @Test
-    public void testIsAlgorithmSupportedRequiresNonNullTestAlgorithmOid() {
+    public void isAlgorithmSupportedRequiresNonNullTestAlgorithmOid() {
         OidUtil oidUtil = this.buildOidUtil();
         Set<String> supportedAlgorithmOids = Set.of("1.2.3", "1.2.4", "1.2.5");
 
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             oidUtil.isAlgorithmSupported(supportedAlgorithmOids, null));
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "", " ", "\t" })
-    public void testIsAlgorithmSupportedRejectsEmptyTestAlgorithmOid(String algorithmOid) {
+    public void isAlgorithmSupportedRejectsEmptyTestAlgorithmOid(String algorithmOid) {
         OidUtil oidUtil = this.buildOidUtil();
         Set<String> supportedAlgorithmOids = Set.of("1.2.3", "1.2.4", "1.2.5");
 
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() ->
             oidUtil.isAlgorithmSupported(supportedAlgorithmOids, algorithmOid));
     }
 

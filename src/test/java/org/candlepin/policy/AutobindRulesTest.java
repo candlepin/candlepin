@@ -14,12 +14,9 @@
  */
 package org.candlepin.policy;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import static org.candlepin.model.SourceSubscription.PRIMARY_POOL_SUB_KEY;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
@@ -123,7 +120,7 @@ public class AutobindRulesTest {
     private Map<String, String> activeGuestAttrs;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.config = TestConfig.defaults();
         this.config.setProperty(ConfigProperties.PRODUCT_CACHE_MAX, "100");
 
@@ -165,7 +162,7 @@ public class AutobindRulesTest {
     }
 
     @Test
-    public void testFindBestWithSingleProductSinglePoolReturnsProvidedPool() {
+    void findBestWithSingleProductSinglePoolReturnsProvidedPool() {
         Product product = TestUtil.createProduct(productId, "A test product");
         Pool pool = TestUtil.createPool(owner, product)
             .setId("DEAD-BEEF");
@@ -176,11 +173,11 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
     }
 
     @Test
-    public void singleProductSinglePoolShouldFindBestWithCorrectQuantity() {
+    void singleProductSinglePoolShouldFindBestWithCorrectQuantity() {
         Product product = TestUtil.createProduct(productId, "A test product");
         product.setAttribute("stacking_id", productId);
         product.setAttribute("multi-entitlement", "yes");
@@ -201,45 +198,45 @@ public class AutobindRulesTest {
         final List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(productId), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertEquals(6, bestPools.get(0).getQuantity().intValue());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getQuantity().intValue()).isEqualTo(6);
     }
 
     @Test
-    public void testSelectBestPoolsFiltersTooMuchContent() {
+    void selectBestPoolsFiltersTooMuchContent() {
         Pool pool = createV3OnlyPool();
 
         List<Pool> pools = Arrays.asList(pool);
 
         List<PoolQuantity> poolQs = autobindRules.selectBestPools(consumer, Set.of(productId), pools,
             compliance, null, new HashSet<>(), false);
-        assertEquals(0, poolQs.size());
+        assertThat(poolQs).hasSize(0);
 
         // Try again with explicitly setting the consumer to cert v1:
         consumer.setFact("system.certificate_version", "1.0");
         poolQs = autobindRules.selectBestPools(consumer, Set.of(productId), pools, compliance, null,
             new HashSet<>(), false);
-        assertEquals(0, poolQs.size());
+        assertThat(poolQs).hasSize(0);
     }
 
     @Test
-    public void testSelectBestPoolsTooMuchContentV2Client() {
+    void selectBestPoolsTooMuchContentV2Client() {
         Pool pool = createV3OnlyPool();
         List<Pool> pools = Arrays.asList(pool);
 
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer, Set.of(productId),
             pools, compliance, null, new HashSet<>(), false);
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
 
         // Shouldn't throw an exception as we do for certv1 clients.
         consumer.setFact("system.certificate_version", "2.5");
         List<PoolQuantity> bestPoolsV2 = autobindRules.selectBestPools(consumer, Set.of(productId),
             pools, compliance, null, new HashSet<>(), false);
-        assertEquals(0, bestPoolsV2.size());
+        assertThat(bestPoolsV2).hasSize(0);
     }
 
     @Test
-    public void testSelectBestPoolsDoesNotFilterTooMuchContentForHypervisor() {
+    void selectBestPoolsDoesNotFilterTooMuchContentForHypervisor() {
         Pool pool = createV3OnlyPool();
 
         List<Pool> pools = Arrays.asList(pool);
@@ -260,11 +257,11 @@ public class AutobindRulesTest {
 
         List<PoolQuantity> results = autobindRules.selectBestPools(consumer, Set.of(productId),
             pools, compliance, null, new HashSet<>(), false);
-        assertEquals(1, results.size());
+        assertThat(results).hasSize(1);
     }
 
     @Test
-    public void testSelectBestPoolsLotsOfContentV3Client() {
+    void selectBestPoolsLotsOfContentV3Client() {
         Pool pool = createV3OnlyPool();
         when(this.v3CapabilityCheck.isCertV3Capable(any(Consumer.class))).thenReturn(true);
 
@@ -274,7 +271,7 @@ public class AutobindRulesTest {
         consumer.setFact("system.certificate_version", "3.5");
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer, Set.of(productId),
             pools, compliance, null, new HashSet<>(), false);
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
     }
 
     /*
@@ -306,7 +303,7 @@ public class AutobindRulesTest {
     }
 
     @Test
-    public void testFindBestWithConsumerSockets() {
+    void findBestWithConsumerSockets() {
         consumer.setFact("cpu.cpu_socket(s)", "4");
 
         Product product = TestUtil.createProduct(productId, "A test product");
@@ -321,15 +318,15 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool, 1));
     }
 
     /*
      * Make sure the attribute with the minimum number of pools is chosen
      */
     @Test
-    public void testFindBestWithMultiAttrsStacked() {
+    void findBestWithMultiAttrsStacked() {
         consumer.setFact("cpu.cpu_socket(s)", "4");
         consumer.setFact("memory.memtotal", "16000000");
         consumer.setFact("cpu.core(s)_per_socket", "4");
@@ -368,16 +365,16 @@ public class AutobindRulesTest {
             Set.of(provided.getId()), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
-        assertEquals(pool2, bestPools.get(0).getPool());
-        assertEquals(3, bestPools.get(0).getQuantity());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getPool()).isEqualTo(pool2);
+        assertThat(bestPools.get(0).getQuantity()).isEqualTo(3);
     }
 
     /*
      * Make sure the attribute with the minimum number of pools is chosen
      */
     @Test
-    public void testFindBestWithMultiAttrsStackedVirt() {
+    void findBestWithMultiAttrsStackedVirt() {
         consumer.setFact("cpu.cpu_socket(s)", "4");
         consumer.setFact("memory.memtotal", "16000000");
         consumer.setFact("cpu.core(s)_per_socket", "4");
@@ -412,17 +409,17 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(provided.getId()), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(2, bestPools.size());
+        assertThat(bestPools).hasSize(2);
         // higher quantity from this pool, as it is virt_only
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 5)));
-        assertTrue(bestPools.contains(new PoolQuantity(pool3, 3)));
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 5));
+        assertThat(bestPools).contains(new PoolQuantity(pool3, 3));
     }
 
     /*
      * This test assumes that the consumer does not have any existing entitlements.
      */
     @Test
-    public void selectBestPoolsDoesNotFilterPoolsBySLAWhenConsumerHasSLASet() {
+    void selectBestPoolsDoesNotFilterPoolsBySLAWhenConsumerHasSLASet() {
         // Create Premium SLA prod
         String slaPremiumProdId = "premium-sla-product";
         Product slaPremiumProduct = TestUtil.createProduct(slaPremiumProdId, "Product with SLA Premium");
@@ -456,18 +453,18 @@ public class AutobindRulesTest {
             Set.of(productId, slaPremiumProdId, slaStandardProdId),
             pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(3, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(slaPremiumPool, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(slaStandardPool, 1)));
+        assertThat(bestPools).hasSize(3);
+        assertThat(bestPools).contains(new PoolQuantity(slaPremiumPool, 1));
+        assertThat(bestPools).contains(new PoolQuantity(slaStandardPool, 1));
         // Also, check pool with no sla is not filtered (as always)
-        assertTrue(bestPools.contains(new PoolQuantity(noSLAPool, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(noSLAPool, 1));
     }
 
     /*
      * This test assumes that the consumer does not have any existing entitlements.
      */
     @Test
-    public void selectBestPoolsDoesNotFilterPoolsBySLAWhenOrgHasDefaultSLASet() {
+    void selectBestPoolsDoesNotFilterPoolsBySLAWhenOrgHasDefaultSLASet() {
         // Create Premium SLA prod
         String slaPremiumProdId = "premium-sla-product";
         Product slaPremiumProduct = TestUtil.createProduct(slaPremiumProdId, "Product with SLA Permium");
@@ -506,18 +503,18 @@ public class AutobindRulesTest {
             Set.of(productId, slaPremiumProdId, slaStandardProdId),
             pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(3, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(slaPremiumPool, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(slaStandardPool, 1)));
+        assertThat(bestPools).hasSize(3);
+        assertThat(bestPools).contains(new PoolQuantity(slaPremiumPool, 1));
+        assertThat(bestPools).contains(new PoolQuantity(slaStandardPool, 1));
         // Also, check pool with no sla is not filtered (as always)
-        assertTrue(bestPools.contains(new PoolQuantity(noSLAPool, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(noSLAPool, 1));
     }
 
     /*
      * This test assumes that the consumer does not have any existing entitlements.
      */
     @Test
-    public void selectBestPoolsDoesNotFilterPoolsBySLAWhenSLAOverrideIsSet() {
+    void selectBestPoolsDoesNotFilterPoolsBySLAWhenSLAOverrideIsSet() {
         // Create Premium SLA prod
         String slaPremiumProdId = "premium-sla-product";
         Product slaPremiumProduct = TestUtil.createProduct(slaPremiumProdId, "Product with SLA Permium");
@@ -556,16 +553,16 @@ public class AutobindRulesTest {
             Set.of(productId, slaPremiumProdId, slaStandardProdId),
             pools, compliance, slaOverride, new HashSet<>(), false);
 
-        assertEquals(3, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(slaPremiumPool, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(slaStandardPool, 1)));
+        assertThat(bestPools).hasSize(3);
+        assertThat(bestPools).contains(new PoolQuantity(slaPremiumPool, 1));
+        assertThat(bestPools).contains(new PoolQuantity(slaStandardPool, 1));
         // Also, check pool with no sla is not filtered (as always)
-        assertTrue(bestPools.contains(new PoolQuantity(noSLAPool, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(noSLAPool, 1));
     }
 
     @Test
     @SuppressWarnings("checkstyle:LineLength")
-    public void selectBestPoolsDoesNotFilterPoolsByConsumerEntitlementInsteadPrioritizePoolsMatchingConsumerSLA() {
+    void selectBestPoolsDoesNotFilterPoolsByConsumerEntitlementInsteadPrioritizePoolsMatchingConsumerSLA() {
         // Create Premium SLA prod
         Product slaPremiumProduct = TestUtil.createProduct(productId, "Product with SLA Permium");
         slaPremiumProduct.setAttribute(Product.Attributes.SUPPORT_LEVEL, "Premium");
@@ -607,13 +604,13 @@ public class AutobindRulesTest {
             new HashSet<>(), false);
 
         // Pool will get prioritized by SLA matching Consumer SLA preference.
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
 
         // The Premium SLA pool will get more priority as it matches consumer SLA preference.
-        assertTrue(bestPools.contains(new PoolQuantity(slaPremiumPool, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(slaPremiumPool, 1));
 
         // Pool with no SLA will get filtered out (De-Prioritized).
-        assertFalse(bestPools.contains(new PoolQuantity(noSLAPool, 1)));
+        assertThat(bestPools).doesNotContain(new PoolQuantity(noSLAPool, 1));
     }
 
     /*
@@ -630,7 +627,7 @@ public class AutobindRulesTest {
      * be chosen, not any extra pools.
      */
     @Test
-    public void testSelectBestPoolsShouldNotSelectExtraPoolWhenBothProvidedAndMarketingProductIsRequired() {
+    void selectBestPoolsShouldNotSelectExtraPoolWhenBothProvidedAndMarketingProductIsRequired() {
         Product requiredEngProduct = new Product();
         requiredEngProduct.setId("requiredEngProduct");
 
@@ -677,8 +674,8 @@ public class AutobindRulesTest {
         // Only pool1 should be attached, because it covers both the marketing product (requiredMktProduct)
         // which is needed by the activation key, and the engineering product (requiredEngProduct) which is
         // needed by the consumer:
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 1));
     }
 
     private Product createSysPurposeProduct(String id, String roles, String addons, String supportLevel,
@@ -714,7 +711,7 @@ public class AutobindRulesTest {
     }
 
     @Test
-    public void testSysPurposePoolPriorityCompliantRoleNonCompliantAddon() throws NoSuchMethodException {
+    void sysPurposePoolPriorityCompliantRoleNonCompliantAddon() throws Exception {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
         Product product82 = new Product();
@@ -768,14 +765,14 @@ public class AutobindRulesTest {
         Double p3Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool p2 should have a higher priority than pool p1
-        assertTrue(p2Priority > p1Priority);
+        assertThat(p2Priority).isGreaterThan(p1Priority);
 
         // Pool p1 should have a higher priority than pool p3
-        assertTrue(p1Priority > p3Priority);
+        assertThat(p1Priority).isGreaterThan(p3Priority);
     }
 
     @Test
-    public void testSysPurposePoolPriorityNonCompliantRoleAndAddon() throws NoSuchMethodException {
+    void sysPurposePoolPriorityNonCompliantRoleAndAddon() throws Exception {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
         Product product82 = new Product();
@@ -823,15 +820,15 @@ public class AutobindRulesTest {
         Double p3Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool p1 should have a higher priority than pool p2
-        assertTrue(p1Priority > p2Priority);
+        assertThat(p1Priority).isGreaterThan(p2Priority);
 
         // Pool p2 should have a higher priority than pool p3
-        assertTrue(p2Priority > p3Priority);
+        assertThat(p2Priority).isGreaterThan(p3Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase1RoleMatch() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase1RoleMatch() throws Exception {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
         Product product89 = new Product();
@@ -873,12 +870,12 @@ public class AutobindRulesTest {
         Double MCT1650Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool MCT1650 should have a higher priority than pool RH00009
-        assertTrue(MCT1650Priority > RH00009Priority);
+        assertThat(MCT1650Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase2RoleMatch() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase2RoleMatch() throws Exception {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
         Product product89 = new Product();
@@ -920,7 +917,7 @@ public class AutobindRulesTest {
         Double MCT1650Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00009 should have a higher priority than pool MCT1650
-        assertTrue(RH00009Priority > MCT1650Priority);
+        assertThat(RH00009Priority).isGreaterThan(MCT1650Priority);
     }
 
     /*
@@ -929,7 +926,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase3MismatchedRoles() {
+    void sysPurposePoolPriorityUseCase3MismatchedRoles() {
         Product product69 = new Product();
         product69.setId("compliant-69");
         Product product89 = new Product();
@@ -971,14 +968,14 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
-        assertFalse(bestPools.contains(new PoolQuantity(RH00009, 0)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
+        assertThat(bestPools).doesNotContain(new PoolQuantity(RH00009, 0));
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase4RHELVariants() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase4RHELVariants() throws Exception {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
         Product product89 = new Product();
@@ -1028,15 +1025,15 @@ public class AutobindRulesTest {
         Double MCT0352Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool MCT0352 should have a higher priority than pool RH00009
-        assertTrue(MCT0352Priority > RH00009Priority);
+        assertThat(MCT0352Priority).isGreaterThan(RH00009Priority);
 
         // Pool RH00009 should have equal priority with pool MCT1650
-        assertEquals(RH00009Priority, MCT1650Priority);
+        assertThat(MCT1650Priority).isEqualTo(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase5RHELServerEUS() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase5RHELServerEUS() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         Set<String> addons = new HashSet<>();
@@ -1081,15 +1078,15 @@ public class AutobindRulesTest {
         Double RH00030Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00030 should have a higher priority than pool RH00009
-        assertTrue(RH00030Priority > RH00009Priority);
+        assertThat(RH00030Priority).isGreaterThan(RH00009Priority);
 
         // Pool RH00009 should have a higher priority than pool MCT1650
-        assertTrue(RH00009Priority > MCT1650Priority);
+        assertThat(RH00009Priority).isGreaterThan(MCT1650Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase6RHELServerEUSELS() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase6RHELServerEUSELS() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         Set<String> addons = new HashSet<>();
@@ -1136,19 +1133,19 @@ public class AutobindRulesTest {
         Double RH00030Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00030 should have a higher priority than pool RH00009
-        assertTrue(RH00030Priority > RH00009Priority);
+        assertThat(RH00030Priority).isGreaterThan(RH00009Priority);
 
         // Pool MCT1963 should have a higher priority than pool RH00009
-        assertTrue(MCT1963Priority > RH00009Priority);
+        assertThat(MCT1963Priority).isGreaterThan(RH00009Priority);
 
         // Check that both pools would have the same priority
         // Pool MCT1963 should have equal priority with pool MCT1650
-        assertEquals(MCT1963Priority, RH00030Priority);
+        assertThat(RH00030Priority).isEqualTo(MCT1963Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase7ComputeNodeAndEUS() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase7ComputeNodeAndEUS() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         Set<String> addons = new HashSet<>();
@@ -1195,15 +1192,15 @@ public class AutobindRulesTest {
         Double RH00030Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00030 should have a higher priority than pool RH00741
-        assertTrue(RH00030Priority > RH00741Priority);
+        assertThat(RH00030Priority).isGreaterThan(RH00741Priority);
 
         // Pool RH00741 should have a higher priority than pool RH00009
-        assertTrue(RH00741Priority > RH00009Priority);
+        assertThat(RH00741Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase8CombinationOfRoleAndAddons() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase8CombinationOfRoleAndAddons() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Workstation");
         Set<String> addons = new HashSet<>();
@@ -1249,15 +1246,15 @@ public class AutobindRulesTest {
         Double RH00030Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00030 should have a higher priority than pool MCT0352
-        assertTrue(RH00030Priority > MCT0352Priority);
+        assertThat(RH00030Priority).isGreaterThan(MCT0352Priority);
 
         // Pool MCT0352 should have a higher priority than pool RH00009
-        assertTrue(MCT0352Priority > RH00009Priority);
+        assertThat(MCT0352Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase9PremiumSLADevelopmentUsage() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase9PremiumSLADevelopmentUsage() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setServiceLevel("Premium");
@@ -1289,12 +1286,12 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase10RoleMatchesSLABreaksTheTie() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase10RoleMatchesSLABreaksTheTie() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setServiceLevel("Premium");
@@ -1325,7 +1322,7 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
     }
 
     /*
@@ -1334,8 +1331,8 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase11RoleMatchesSLAGivenNoProductSLA()
-        throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase11RoleMatchesSLAGivenNoProductSLA()
+        throws Exception {
 
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
@@ -1368,7 +1365,7 @@ public class AutobindRulesTest {
         Double I_RH00009Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00009 should have a higher priority than pool I_RH00009
-        assertTrue(RH00009Priority > I_RH00009Priority);
+        assertThat(RH00009Priority).isGreaterThan(I_RH00009Priority);
     }
 
     /*
@@ -1377,7 +1374,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase17UsageMismatch() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase17UsageMismatch() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setUsage("Typo");
@@ -1415,16 +1412,16 @@ public class AutobindRulesTest {
         Double MCT1650Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
 
         // Pool RH00009 should have a higher priority than pool MCT1650
-        assertTrue(RH00009Priority > MCT1650Priority);
+        assertThat(RH00009Priority).isGreaterThan(MCT1650Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCase19OnlyRoleAndSLAareSpecified()
-        throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCase19OnlyRoleAndSLAareSpecified()
+        throws Exception {
 
         // Consumer specified syspurpose attributes:
         consumer.setRole("Satellite");
@@ -1463,16 +1460,16 @@ public class AutobindRulesTest {
         Double MCT1650Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool MCT1650 should have a higher priority than pool I_RH00009
-        assertTrue(MCT1650Priority > I_RH00009Priority);
+        assertThat(MCT1650Priority).isGreaterThan(I_RH00009Priority);
 
         // Pool I_RH00009 should have a higher priority than pool RH00009
-        assertTrue(I_RH00009Priority > RH00009Priority);
+        assertThat(I_RH00009Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseSLAOrUsageMatchDoesNotOverpowerRole()
-        throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseSLAOrUsageMatchDoesNotOverpowerRole()
+        throws Exception {
 
         Product product69 = new Product();
         product69.setId("non-compliant-69");
@@ -1517,12 +1514,12 @@ public class AutobindRulesTest {
         Double MCT_HAPriority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00009 should have a higher priority than pool MCT_HA
-        assertTrue(RH00009Priority > MCT_HAPriority);
+        assertThat(RH00009Priority).isGreaterThan(MCT_HAPriority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseSLABeatsUsage() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseSLABeatsUsage() throws Exception {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
 
@@ -1565,7 +1562,7 @@ public class AutobindRulesTest {
         Double RH0000DPriority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH0000W should have a higher priority than pool RH0000D
-        assertTrue(RH0000WPriority > RH0000DPriority);
+        assertThat(RH0000WPriority).isGreaterThan(RH0000DPriority);
     }
 
     /*
@@ -1574,8 +1571,8 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseRoleMismatchOutweighsABunchOfOtherMismatches()
-        throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseRoleMismatchOutweighsABunchOfOtherMismatches()
+        throws Exception {
 
         Product product69 = new Product();
         product69.setId("non-compliant-69");
@@ -1621,7 +1618,7 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00009 should have a higher priority than pool RH00008
-        assertTrue(RH00009Priority > RH00008Priority);
+        assertThat(RH00009Priority).isGreaterThan(RH00008Priority);
     }
 
     /*
@@ -1630,7 +1627,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityShouldNotBeNegative() throws NoSuchMethodException {
+    void sysPurposePoolPriorityShouldNotBeNegative() throws Exception {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1669,12 +1666,12 @@ public class AutobindRulesTest {
         Double poolPriority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // A pool should never have a negative priority, even with all attributes mismatched.
-        assertTrue(poolPriority >= 0);
+        assertThat(poolPriority).isNotNegative();
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseSLAOrUsageMatchDoesNotOverpowerRoleDuringAutoAttach() {
+    void sysPurposePoolPriorityUseCaseSLAOrUsageMatchDoesNotOverpowerRoleDuringAutoAttach() {
         Product product69 = new Product();
         product69.setId("non-compliant-69");
 
@@ -1711,8 +1708,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertEquals(RH00009.getId(), bestPools.get(0).getPool().getId());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getPool().getId()).isEqualTo(RH00009.getId());
     }
 
     /*
@@ -1722,7 +1719,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolWithMismatchedRole() {
+    void selectBestPoolsShouldSelectPoolWithMismatchedRole() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1750,7 +1747,7 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
     }
 
     /*
@@ -1760,7 +1757,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolWithMismatchedAddon() {
+    void selectBestPoolsShouldSelectPoolWithMismatchedAddon() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1788,7 +1785,7 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
     }
 
     /*
@@ -1797,7 +1794,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolWhenAtLeastOneRoleMatches() {
+    void selectBestPoolsShouldSelectPoolWhenAtLeastOneRoleMatches() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1825,8 +1822,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -1835,7 +1832,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolWhenAtLeastOneAddonMatches() {
+    void selectBestPoolsShouldSelectPoolWhenAtLeastOneAddonMatches() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1863,8 +1860,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -1874,7 +1871,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolThatProvidesNoAddons() {
+    void selectBestPoolsShouldSelectPoolThatProvidesNoAddons() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1902,8 +1899,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -1913,7 +1910,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolThatProvidesNoRoles() {
+    void selectBestPoolsShouldSelectPoolThatProvidesNoRoles() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1941,8 +1938,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -1952,7 +1949,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldNotCheckPoolAddonCoverageWhenConsumerHasNoAddons() {
+    void selectBestPoolsShouldNotCheckPoolAddonCoverageWhenConsumerHasNoAddons() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -1980,8 +1977,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -1991,7 +1988,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldNotCheckPoolRoleCoverageWhenConsumerHasNoRole() {
+    void selectBestPoolsShouldNotCheckPoolRoleCoverageWhenConsumerHasNoRole() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2019,8 +2016,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2029,7 +2026,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectBothPoolsInStackWhenOneOfThemProvidesTheSpecifiedRole() {
+    void selectBestPoolsShouldSelectBothPoolsInStackWhenOneOfThemProvidesTheSpecifiedRole() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2073,9 +2070,9 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(2, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(MCT80, 1)));
+        assertThat(bestPools).hasSize(2);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
+        assertThat(bestPools).contains(new PoolQuantity(MCT80, 1));
     }
 
     /*
@@ -2084,7 +2081,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectBothPoolsInStackWhenOneOfThemProvidesTheSpecifiedAddon() {
+    void selectBestPoolsShouldSelectBothPoolsInStackWhenOneOfThemProvidesTheSpecifiedAddon() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2128,9 +2125,9 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(2, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(MCT80, 1)));
+        assertThat(bestPools).hasSize(2);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
+        assertThat(bestPools).contains(new PoolQuantity(MCT80, 1));
     }
 
     /*
@@ -2139,7 +2136,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectBothPoolsInStackWhenEachOfThemProvidesAnUnsatisfiedAddon() {
+    void selectBestPoolsShouldSelectBothPoolsInStackWhenEachOfThemProvidesAnUnsatisfiedAddon() {
         // Consumer specified syspurpose attributes:
         Set<String> addons = new HashSet<>();
         addons.add("First Addon");
@@ -2177,9 +2174,9 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(2, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(MCT80, 1)));
+        assertThat(bestPools).hasSize(2);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
+        assertThat(bestPools).contains(new PoolQuantity(MCT80, 1));
     }
 
     /*
@@ -2189,7 +2186,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectBothPoolsInStackWhenOneProvidesAddonAndTheOtherRole() {
+    void selectBestPoolsShouldSelectBothPoolsInStackWhenOneProvidesAddonAndTheOtherRole() {
         // Consumer specified syspurpose attributes:
         consumer.setAddOns(Set.of("My Addon"));
         consumer.setRole("My Role");
@@ -2222,9 +2219,9 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(2, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(MCT80, 1)));
+        assertThat(bestPools).hasSize(2);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
+        assertThat(bestPools).contains(new PoolQuantity(MCT80, 1));
     }
 
     /*
@@ -2235,7 +2232,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolWithMatchingRoleEvenIfItCoversNoProducts() {
+    void selectBestPoolsShouldSelectPoolWithMatchingRoleEvenIfItCoversNoProducts() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2262,8 +2259,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2274,7 +2271,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldSelectPoolWithMatchingAddonEvenIfItCoversNoProducts() {
+    void selectBestPoolsShouldSelectPoolWithMatchingAddonEvenIfItCoversNoProducts() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2303,8 +2300,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2314,7 +2311,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldNOTSelectPoolWithMatchingUsageWhenItCoversNoProducts() {
+    void selectBestPoolsShouldNOTSelectPoolWithMatchingUsageWhenItCoversNoProducts() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2341,7 +2338,7 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
     }
 
     /*
@@ -2351,7 +2348,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldNOTSelectPoolWithMatchingSLAWhenItCoversNoProducts() {
+    void selectBestPoolsShouldNOTSelectPoolWithMatchingSLAWhenItCoversNoProducts() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2378,7 +2375,7 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
     }
 
     /*
@@ -2389,7 +2386,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectAllNonStackedPoolsThatProvideRoleAddonOrProductButNotUsageOrSLA() {
+    void shouldSelectAllNonStackedPoolsThatProvideRoleAddonOrProductButNotUsageOrSLA() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2464,10 +2461,10 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(3, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(poolWithInstalledProductOnly, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(poolWithRoleOnly, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(poolWithAddonOnly, 1)));
+        assertThat(bestPools).hasSize(3);
+        assertThat(bestPools).contains(new PoolQuantity(poolWithInstalledProductOnly, 1));
+        assertThat(bestPools).contains(new PoolQuantity(poolWithRoleOnly, 1));
+        assertThat(bestPools).contains(new PoolQuantity(poolWithAddonOnly, 1));
     }
 
     /*
@@ -2478,7 +2475,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectAllNonStackedPoolsThatProvideRoleAddonOrProductButNotUsageOrSLA2() {
+    void shouldSelectAllNonStackedPoolsThatProvideRoleAddonOrProductButNotUsageOrSLA2() {
         Product product69 = new Product();
         product69.setId("compliant-69");
         Product product100 = new Product();
@@ -2564,10 +2561,10 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(3, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(poolWithInstalledProductOnly, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(poolWithRoleOnly, 1)));
-        assertTrue(bestPools.contains(new PoolQuantity(poolWithAddonOnly, 1)));
+        assertThat(bestPools).hasSize(3);
+        assertThat(bestPools).contains(new PoolQuantity(poolWithInstalledProductOnly, 1));
+        assertThat(bestPools).contains(new PoolQuantity(poolWithRoleOnly, 1));
+        assertThat(bestPools).contains(new PoolQuantity(poolWithAddonOnly, 1));
     }
 
     /*
@@ -2577,7 +2574,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectPoolWhenSLAMatchesButOtherSysPurposeAttributesAndSocketsRamCoresMismatch() {
+    void shouldSelectPoolWhenSLAMatchesButOtherSysPurposeAttributesAndSocketsRamCoresMismatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2618,8 +2615,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2629,7 +2626,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectPoolWhenRoleMatchesButOtherSysPurposeAttributesAndSocketsRamCoresMismatch() {
+    void shouldSelectPoolWhenRoleMatchesButOtherSysPurposeAttributesAndSocketsRamCoresMismatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2670,8 +2667,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2681,7 +2678,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectPoolWhenAddonsMatchButOtherSysPurposeAttributesAndSocketsRamCoresMismatch() {
+    void shouldSelectPoolWhenAddonsMatchButOtherSysPurposeAttributesAndSocketsRamCoresMismatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2722,8 +2719,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2733,7 +2730,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectPoolWhenSLAMatchesButOtherSysPurposeAttributesAndVcpuRamMismatch() {
+    void shouldSelectPoolWhenSLAMatchesButOtherSysPurposeAttributesAndVcpuRamMismatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2772,8 +2769,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2787,7 +2784,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsRoleNullRuleShouldNotOverpowerUsageMatch() {
+    void selectBestPoolsRoleNullRuleShouldNotOverpowerUsageMatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2826,8 +2823,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -2836,7 +2833,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldRemoveIdenticalPoolsFromStackThatProvidesProductAndRole() {
+    void selectBestPoolsShouldRemoveIdenticalPoolsFromStackThatProvidesProductAndRole() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2877,8 +2874,8 @@ public class AutobindRulesTest {
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
         // Only one of the pools should have been attached.
-        assertEquals(1, bestPools.size());
-        assertEquals(1, (int) bestPools.get(0).getQuantity());
+        assertThat(bestPools).hasSize(1);
+        assertThat((int) bestPools.get(0).getQuantity()).isOne();
     }
 
     /*
@@ -2888,7 +2885,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldRemoveIdenticalPoolsFromStackThatProvidesProductAndAddons() {
+    void selectBestPoolsShouldRemoveIdenticalPoolsFromStackThatProvidesProductAndAddons() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -2931,8 +2928,8 @@ public class AutobindRulesTest {
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
         // Only one of the pools should have been attached.
-        assertEquals(1, bestPools.size());
-        assertEquals(1, (int) bestPools.get(0).getQuantity());
+        assertThat(bestPools).hasSize(1);
+        assertThat((int) bestPools.get(0).getQuantity()).isOne();
     }
 
     /*
@@ -2942,7 +2939,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldRemovePoolsFromStackThatProvideUnnecessaryAddon() {
+    void selectBestPoolsShouldRemovePoolsFromStackThatProvideUnnecessaryAddon() {
         // Consumer specified syspurpose attributes:
         Set<String> addons = new HashSet<>();
         addons.add("my_addon1");
@@ -2976,8 +2973,8 @@ public class AutobindRulesTest {
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
         // Only one of the pools should have been attached.
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool2, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool2, 1));
     }
 
     /*
@@ -2987,7 +2984,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldRemovePoolsFromStackThatProvideUnnecessaryRole() {
+    void selectBestPoolsShouldRemovePoolsFromStackThatProvideUnnecessaryRole() {
         // Consumer specified syspurpose attributes:
         consumer.setRole("my_role");
 
@@ -3018,8 +3015,8 @@ public class AutobindRulesTest {
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
         // Only one of the pools should have been attached.
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool2, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool2, 1));
     }
 
     /*
@@ -3029,7 +3026,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsUsageMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
+    void selectBestPoolsUsageMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -3067,8 +3064,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 1));
     }
 
     /*
@@ -3078,7 +3075,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsSLAMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
+    void selectBestPoolsSLAMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -3116,8 +3113,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 1));
     }
 
     /*
@@ -3127,7 +3124,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsAddonMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
+    void selectBestPoolsAddonMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -3165,8 +3162,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 1));
     }
 
     /*
@@ -3176,7 +3173,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsRoleMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
+    void selectBestPoolsRoleMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -3215,8 +3212,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 1));
     }
 
     /*
@@ -3224,7 +3221,7 @@ public class AutobindRulesTest {
      * having attributes that will not support the consumer, should not cause an error.
      */
     @Test
-    public void testSelectBestPoolsShouldNotFailWhenAllPoolsFromStackGroupAreRemoved() {
+    void selectBestPoolsShouldNotFailWhenAllPoolsFromStackGroupAreRemoved() {
         List<Pool> pools = createInstanceBasedPool();
 
         // Create consumer with 12 sockets:
@@ -3253,7 +3250,7 @@ public class AutobindRulesTest {
 
         // pool1 should be removed from candidate pools during the 'validate' step,
         // so no pools should be found for the consumer.
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
     }
 
     /*
@@ -3261,7 +3258,7 @@ public class AutobindRulesTest {
      * attributes are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesRoleValueCaseInsensitively() {
+    void selectBestPoolsMatchesRoleValueCaseInsensitively() {
         // Consumer specified syspurpose attributes:
         consumer.setRole("rHeL sErVeR");
 
@@ -3277,8 +3274,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(p1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(p1, 1));
     }
 
     /*
@@ -3286,7 +3283,7 @@ public class AutobindRulesTest {
      * attributes are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesAddonValueCaseInsensitively() {
+    void selectBestPoolsMatchesAddonValueCaseInsensitively() {
         // Consumer specified syspurpose attributes:
         Set<String> addons = new HashSet<>();
         addons.add("rHeL EuS");
@@ -3304,8 +3301,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(p1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(p1, 1));
     }
 
     /*
@@ -3313,7 +3310,7 @@ public class AutobindRulesTest {
      * attributes are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesUsageValueCaseInsensitively() {
+    void selectBestPoolsMatchesUsageValueCaseInsensitively() {
         Product product69 = new Product();
         product69.setId("prod-69");
 
@@ -3345,11 +3342,11 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("prod-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
 
         // We expect p2 to be attached because of the usage match (even if case-insensitive,
         // and despite having an SLA that the consumer did not specify).
-        assertTrue(bestPools.contains(new PoolQuantity(p2, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(p2, 1));
     }
 
     /*
@@ -3357,7 +3354,7 @@ public class AutobindRulesTest {
      * are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesSLAValueCaseInsensitively() {
+    void selectBestPoolsMatchesSLAValueCaseInsensitively() {
         Product product69 = new Product();
         product69.setId("prod-69");
 
@@ -3389,11 +3386,11 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("prod-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
 
         // We expect p2 to be attached because of the SLA match (even if case-insensitive,
         // and despite having a usage that the consumer did not specify).
-        assertTrue(bestPools.contains(new PoolQuantity(p2, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(p2, 1));
     }
 
     /*
@@ -3401,7 +3398,7 @@ public class AutobindRulesTest {
      * has, and what a consumer's compliant role value is, are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesCompliantRoleValueCaseInsensitively() {
+    void selectBestPoolsMatchesCompliantRoleValueCaseInsensitively() {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL SERVER");
 
@@ -3427,7 +3424,7 @@ public class AutobindRulesTest {
 
         // We expect no pool to be attached since the specified role that is provided by p1 is already
         // compliant (even though it is a case-insensitive match).
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
     }
 
     /*
@@ -3435,7 +3432,7 @@ public class AutobindRulesTest {
      * has, and what a consumer's compliant addon value is, are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesCompliantAddonValueCaseInsensitively() {
+    void selectBestPoolsMatchesCompliantAddonValueCaseInsensitively() {
         // Consumer specified syspurpose attributes:
         Set<String> addons = new HashSet<>();
         addons.add("RHEL EUS");
@@ -3463,11 +3460,11 @@ public class AutobindRulesTest {
 
         // We expect no pool to be attached since the specified addon that is provided by p1 is already
         // compliant (even though it is a case-insensitive match).
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
     }
 
     @Test
-    public void testFindBestWillNotCompleteAPartialStackFromAnotherId() {
+    void findBestWillNotCompleteAPartialStackFromAnotherId() {
         consumer.setFact("cpu.cpu_socket(s)", "8");
         String productId1 = "A";
         String productId2 = "B";
@@ -3500,7 +3497,7 @@ public class AutobindRulesTest {
         List<PoolQuantity> result = autobindRules.selectBestPools(consumer,
             Set.of(productId2, productId3),
             pools, compliance, null, new HashSet<>(), false);
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         // We can make sure the partial stack wasn't completed
         for (PoolQuantity pq : result) {
             if (pq.getPool().getId().equals(pool1.getId())) {
@@ -3521,17 +3518,17 @@ public class AutobindRulesTest {
     }
 
     @Test
-    public void testSelectBestPoolNoPools() {
+    void selectBestPoolNoPools() {
         // There are no pools for the product in this case:
         List<PoolQuantity> result = autobindRules.selectBestPools(consumer, Set.of(HIGHEST_QUANTITY_PRODUCT),
             new LinkedList<>(), compliance, null, new HashSet<>(), false);
 
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
     }
 
     @Test
-    public void testSelectBestPoolDefaultRule() {
+    void selectBestPoolDefaultRule() {
         consumer.setFact("cpu.cpu_socket(s)", "32");
         Product product = TestUtil.createProduct("a-product", "A product for testing");
 
@@ -3545,9 +3542,9 @@ public class AutobindRulesTest {
         List<PoolQuantity> result = autobindRules.selectBestPools(consumer, Set.of(product.getId()),
             availablePools, compliance, null, new HashSet<>(), false);
 
-        assertNotNull(result);
+        assertThat(result).isNotNull();
         for (PoolQuantity pq : result) {
-            assertEquals(1, pq.getQuantity());
+            assertThat(pq.getQuantity()).isOne();
         }
     }
 
@@ -3611,30 +3608,30 @@ public class AutobindRulesTest {
      * Host has no actual need for the pool otherwise
      */
     @Test
-    public void autobindHostToDerivedPoolForGuest() {
+    void autobindHostToDerivedPoolForGuest() {
         String engProdId = "928";
         List<Pool> pools = createDerivedPool(engProdId);
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(engProdId), pools, compliance, null, new HashSet<>(),
             true);
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
     }
 
     @Test
-    public void instanceAutobindForPhysicalNoSocketFact() {
+    void instanceAutobindForPhysicalNoSocketFact() {
         List<Pool> pools = createInstanceBasedPool();
 
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(2, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(2);
     }
 
     @Test
-    public void instanceAutobindForPhysical8Socket() {
+    void instanceAutobindForPhysical8Socket() {
         List<Pool> pools = createInstanceBasedPool();
         setupConsumer("8", false);
 
@@ -3642,35 +3639,35 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(8, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(8);
     }
 
     @Test
-    public void instanceAutobindForPhysical8SocketNotEnoughUneven() {
+    void instanceAutobindForPhysical8SocketNotEnoughUneven() {
         List<Pool> pools = createInstanceBasedPool();
         pools.get(0).setQuantity(7L); // Only 7 available
         setupConsumer("8", false);
 
-        assertEquals(0, autobindRules.selectBestPools(consumer,
+        assertThat(autobindRules.selectBestPools(consumer,
             Set.of(productId), pools, compliance, null, new HashSet<>(),
-            false).size());
+            false)).hasSize(0);
     }
 
     @Test
-    public void instanceAutobindForPhysical8SocketNotEnoughEven() {
+    void instanceAutobindForPhysical8SocketNotEnoughEven() {
         List<Pool> pools = createInstanceBasedPool();
         pools.get(0).setQuantity(4L); // Only 4 available
         setupConsumer("8", false);
 
-        assertEquals(0, autobindRules.selectBestPools(consumer,
+        assertThat(autobindRules.selectBestPools(consumer,
             Set.of(productId), pools, compliance, null, new HashSet<>(),
-            false).size());
+            false)).hasSize(0);
     }
 
     @Test
-    public void instanceAutobindForPhysical8SocketCompletePartialStack() {
+    void instanceAutobindForPhysical8SocketCompletePartialStack() {
         List<Pool> pools = createInstanceBasedPool();
         setupConsumer("8", false);
 
@@ -3684,9 +3681,9 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(4, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(4);
     }
 
     // Simple utility to simulate a pre-existing entitlement for a pool.
@@ -3697,7 +3694,7 @@ public class AutobindRulesTest {
     }
 
     @Test
-    public void instanceAutobindForVirt8Vcpu() {
+    void instanceAutobindForVirt8Vcpu() {
         List<Pool> pools = createInstanceBasedPool();
         setupConsumer("8", true);
 
@@ -3705,9 +3702,9 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(1, q.getQuantity());
+        assertThat(q.getQuantity()).isOne();
     }
 
     private void setupConsumer(String socketFact, boolean isVirt) {
@@ -3745,7 +3742,7 @@ public class AutobindRulesTest {
     }
 
     @Test
-    public void hostRestrictedAutobindForVirt8Vcpu() {
+    void hostRestrictedAutobindForVirt8Vcpu() {
         List<Pool> pools = createHostRestrictedVirtLimitPool();
         setupConsumer("8", true);
 
@@ -3753,9 +3750,9 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(1, q.getQuantity());
+        assertThat(q.getQuantity()).isOne();
     }
 
     // Simulating the subpool you would get after a physical system binds:
@@ -3789,7 +3786,7 @@ public class AutobindRulesTest {
 
     // Testing an edge case, stacking ID defined, but no attributes specified to enforce:
     @Test
-    public void unenforcedStackedAutobindForPhysical8Socket() {
+    void unenforcedStackedAutobindForPhysical8Socket() {
         List<Pool> pools = createStackedPoolEnforcingNothing();
         setupConsumer("8", false);
 
@@ -3797,13 +3794,13 @@ public class AutobindRulesTest {
             Set.of(productId), pools, compliance, null, new HashSet<>(),
             false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(1, q.getQuantity());
+        assertThat(q.getQuantity()).isOne();
     }
 
     @Test
-    public void unlimitedPoolIsPickedUp() {
+    void unlimitedPoolIsPickedUp() {
         Product product = TestUtil.createProduct(productId, "my-prod");
         product.setAttribute(Product.Attributes.SOCKETS, "2");
         Pool pool = TestUtil.createPool(owner, product, -1);
@@ -3814,13 +3811,13 @@ public class AutobindRulesTest {
 
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(product.getId()), pools, compliance, null, new HashSet<>(), false);
-        assertEquals(1, bestPools.size());
-        assertEquals(1, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID", bestPools.get(0).getPool().getId());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getQuantity()).isOne();
+        assertThat(bestPools.get(0).getPool().getId()).isEqualTo("POOL-ID");
     }
 
     @Test
-    public void unlimitedStackedPoolIsPickedUp() {
+    void unlimitedStackedPoolIsPickedUp() {
         consumer.setFact("cpu.cpu_socket(s)", "8");
         Product product = mockStackingProduct(productId, "my-prod", "stackid", "2");
         Pool pool = TestUtil.createPool(owner, product, -1);
@@ -3831,9 +3828,9 @@ public class AutobindRulesTest {
 
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(product.getId()), pools, compliance, null, new HashSet<>(), false);
-        assertEquals(1, bestPools.size());
-        assertEquals(4, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID", bestPools.get(0).getPool().getId());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getQuantity()).isEqualTo(4);
+        assertThat(bestPools.get(0).getPool().getId()).isEqualTo("POOL-ID");
     }
 
     /*
@@ -3841,7 +3838,7 @@ public class AutobindRulesTest {
      * but that'd be a nice feature in the future.
      */
     @Test
-    public void guestLimitAutobindNeitherAttached() {
+    void guestLimitAutobindNeitherAttached() {
         consumer.setFact("cpu.cpu_socket(s)", "8");
         for (int i = 0; i < 5; i++) {
             consumer.addGuestId(new GuestId("" + i, consumer, activeGuestAttrs));
@@ -3862,8 +3859,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> output = autobindRules.selectBestPools(consumer, Set.of(server.getId()), pools,
             compliance, null, new HashSet<>(), false);
 
-        assertNotNull(output);
-        assertTrue(output.isEmpty());
+        assertThat(output).isNotNull();
+        assertThat(output).isEmpty();
     }
 
     /*
@@ -3871,7 +3868,7 @@ public class AutobindRulesTest {
      * to cover the server subscription
      */
     @Test
-    public void guestLimitAutobindServerAttached() {
+    void guestLimitAutobindServerAttached() {
         consumer.setFact("cpu.cpu_socket(s)", "8");
         for (int i = 0; i < 5; i++) {
             consumer.addGuestId(new GuestId("" + i, consumer, activeGuestAttrs));
@@ -3900,9 +3897,9 @@ public class AutobindRulesTest {
 
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(server.getId()), pools, compliance, null, new HashSet<>(), false);
-        assertEquals(1, bestPools.size());
-        assertEquals(4, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID1", bestPools.get(0).getPool().getId());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getQuantity()).isEqualTo(4);
+        assertThat(bestPools.get(0).getPool().getId()).isEqualTo("POOL-ID1");
     }
 
     /*
@@ -3910,7 +3907,7 @@ public class AutobindRulesTest {
      * to cover the server subscription
      */
     @Test
-    public void guestLimitAutobindServerAttachedNonStackable() {
+    void guestLimitAutobindServerAttachedNonStackable() {
         consumer.setFact("cpu.cpu_socket(s)", "2");
         for (int i = 0; i < 5; i++) {
             consumer.addGuestId(new GuestId("" + i, consumer, activeGuestAttrs));
@@ -3939,33 +3936,33 @@ public class AutobindRulesTest {
 
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(server.getId()), pools, compliance, null, new HashSet<>(), false);
-        assertEquals(1, bestPools.size());
-        assertEquals(1, bestPools.get(0).getQuantity());
-        assertEquals("POOL-ID1", bestPools.get(0).getPool().getId());
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools.get(0).getQuantity()).isOne();
+        assertThat(bestPools.get(0).getPool().getId()).isEqualTo("POOL-ID1");
     }
 
     @Test
-    public void testPoolQuantityCompare() {
+    void poolQuantityCompare() {
         Product prod = mockProduct(productId, "some prod", "2");
         Pool pool1 = TestUtil.createPool(owner, prod, 10);
         pool1.setId("1234");
         PoolQuantity pq1 = new PoolQuantity(pool1, 5);
         PoolQuantity pq2 = new PoolQuantity(pool1, 7);
-        assertEquals(-1, pq1.compareTo(pq2));
+        assertThat(pq1.compareTo(pq2)).isEqualTo(-1);
     }
 
     @Test
-    public void testPoolQuantityCompareEqual() {
+    void poolQuantityCompareEqual() {
         Product prod = mockProduct(productId, "some prod", "2");
         Pool pool1 = TestUtil.createPool(owner, prod, 10);
         pool1.setId("1234");
         PoolQuantity pq1 = new PoolQuantity(pool1, 5);
         PoolQuantity pq2 = new PoolQuantity(pool1, 5);
-        assertEquals(0, pq1.compareTo(pq2));
+        assertThat(pq1).isEqualByComparingTo(pq2);
     }
 
     @Test
-    public void testPoolQuantityCompareDiffPool() {
+    void poolQuantityCompareDiffPool() {
         Product prod = mockProduct(productId, "some prod", "2");
         Pool pool1 = TestUtil.createPool(owner, prod, 10);
         pool1.setId("1234");
@@ -3973,12 +3970,12 @@ public class AutobindRulesTest {
         pool2.setId("4321");
         PoolQuantity pq1 = new PoolQuantity(pool1, 5);
         PoolQuantity pq2 = new PoolQuantity(pool2, 5);
-        assertTrue(pq1.compareTo(pq2) != 0);
-        assertEquals(pq1.compareTo(pq2), -pq2.compareTo(pq1));
+        assertThat(pq1.compareTo(pq2)).isNotEqualTo(0);
+        assertThat(-pq2.compareTo(pq1)).isEqualTo(pq1.compareTo(pq2));
     }
 
     @Test
-    public void testPoolQuantityCompareNullPool() {
+    void poolQuantityCompareNullPool() {
         Product prod = mockProduct(productId, "some prod", "2");
         Pool pool1 = TestUtil.createPool(owner, prod, 10);
         pool1.setId("1234");
@@ -3986,12 +3983,12 @@ public class AutobindRulesTest {
         pool2.setId(null);
         PoolQuantity pq1 = new PoolQuantity(pool1, 5);
         PoolQuantity pq2 = new PoolQuantity(pool2, 5);
-        assertTrue(pq1.compareTo(pq2) != 0);
-        assertEquals(pq1.compareTo(pq2), -pq2.compareTo(pq1));
+        assertThat(pq1.compareTo(pq2)).isNotEqualTo(0);
+        assertThat(-pq2.compareTo(pq1)).isEqualTo(pq1.compareTo(pq2));
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitStack() {
+    void autobindForPhysicalSocketPicksBestFitStack() {
         List<Pool> pools = createSocketPool(1, 100, "1");
         pools.addAll(createSocketPool(2, 100, "1"));
 
@@ -4002,13 +3999,13 @@ public class AutobindRulesTest {
             false);
 
         // Should always pick the 2 socket subscriptions because less are required
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(16, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(16);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitOvercoverageStack() {
+    void autobindForPhysicalSocketPicksBestFitOvercoverageStack() {
         List<Pool> pools = createSocketPool(2, 100, "1");
         pools.addAll(createSocketPool(32, 100, "1"));
 
@@ -4019,13 +4016,13 @@ public class AutobindRulesTest {
             false);
 
         // Should always pick the 2 socket subscriptions because there is no over-coverage
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(4, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(4);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitBalanceStack() {
+    void autobindForPhysicalSocketPicksBestFitBalanceStack() {
         List<Pool> pools = createSocketPool(3, 100, "1");
         pools.addAll(createSocketPool(5, 100, "1"));
 
@@ -4037,13 +4034,13 @@ public class AutobindRulesTest {
 
         // Should always pick the 3 socket subscription, becuase 3*3 gives 1 socket over-coverage,
         // and 2*5 provides 2 extra sockets. using 1 quantity is worth .5 sockets
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(3, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(3);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitBalanceQuantityStack() {
+    void autobindForPhysicalSocketPicksBestFitBalanceQuantityStack() {
         List<Pool> pools = createSocketPool(1, 100, "1");
         pools.addAll(createSocketPool(5, 100, "1"));
 
@@ -4056,13 +4053,13 @@ public class AutobindRulesTest {
         // Should always pick the 2 5 socket subscriptions over 9 1 socket subscriptions
         // although we're slightly overconsuming, it's better than wasting subs that may be
         // used elsewhere
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(2, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(2);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFit() {
+    void autobindForPhysicalSocketPicksBestFit() {
         List<Pool> pools = createSocketPool(1, 100, "1");
         pools.addAll(createSocketPool(2, 100, "2"));
 
@@ -4073,13 +4070,13 @@ public class AutobindRulesTest {
             false);
 
         // Should always pick the 2 socket subscriptions because less are required
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(16, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(16);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitOvercoverage() {
+    void autobindForPhysicalSocketPicksBestFitOvercoverage() {
         List<Pool> pools = createSocketPool(2, 100, "1");
         pools.addAll(createSocketPool(32, 100, "2"));
 
@@ -4090,13 +4087,13 @@ public class AutobindRulesTest {
             false);
 
         // Should always pick the 2 socket subscriptions because there is no over-coverage
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(4, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(4);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitBalance() {
+    void autobindForPhysicalSocketPicksBestFitBalance() {
         List<Pool> pools = createSocketPool(3, 100, "1");
         pools.addAll(createSocketPool(5, 100, "2"));
 
@@ -4108,13 +4105,13 @@ public class AutobindRulesTest {
 
         // Should always pick the 3 socket subscription, becuase 3*3 gives 1 socket over-coverage,
         // and 2*5 provides 2 extra sockets. using 1 quantity is worth .5 sockets
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(3, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(3);
     }
 
     @Test
-    public void autobindForPhysicalSocketPicksBestFitBalanceQuantity() {
+    void autobindForPhysicalSocketPicksBestFitBalanceQuantity() {
         List<Pool> pools = createSocketPool(1, 100, "1");
         pools.addAll(createSocketPool(5, 100, "2"));
 
@@ -4127,9 +4124,9 @@ public class AutobindRulesTest {
         // Should always pick the 2 5 socket subscriptions over 9 1 socket subscriptions
         // although we're slightly overconsuming, it's better than wasting subs that may be
         // used elsewhere
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         PoolQuantity q = bestPools.get(0);
-        assertEquals(2, q.getQuantity());
+        assertThat(q.getQuantity()).isEqualTo(2);
     }
 
     /*
@@ -4137,7 +4134,7 @@ public class AutobindRulesTest {
      * attributes are compared irrespective of the white-spaces in roles.
      */
     @Test
-    public void selectBestPoolsMatchesRoleValueWithWhiteSpaces() {
+    void selectBestPoolsMatchesRoleValueWithWhiteSpaces() {
         // Consumer specified syspurpose role attribute:
         consumer.setRole("JBoss");
 
@@ -4152,8 +4149,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of(), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(p1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(p1, 1));
     }
 
     /*
@@ -4161,7 +4158,7 @@ public class AutobindRulesTest {
      * attributes are compared irrespective of the white-spaces in addons.
      */
     @Test
-    public void selectBestPoolsMatchesAddonsValueWithWhiteSpaces() {
+    void selectBestPoolsMatchesAddonsValueWithWhiteSpaces() {
         // Consumer specified syspurpose attributes:
         Set<String> addons = new HashSet<>();
         addons.add("RHEL ELS");
@@ -4177,8 +4174,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer, Set.of(), pools, compliance,
             null, Set.of(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(p1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(p1, 1));
     }
 
     /*
@@ -4187,7 +4184,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseServiceTypeMismatch() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseServiceTypeMismatch() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setServiceType("typo");
@@ -4228,15 +4225,15 @@ public class AutobindRulesTest {
         System.out.println("MCT1650Priority Priority : " + MCT1650Priority);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
 
         // Pool RH00009 should have a higher priority than pool MCT1650
-        assertTrue(RH00009Priority > MCT1650Priority);
+        assertThat(RH00009Priority).isGreaterThan(MCT1650Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseSLABeatsServiceType() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseSLABeatsServiceType() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setServiceLevel("Premium");
@@ -4268,12 +4265,12 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseUsageBeatsServiceType() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseUsageBeatsServiceType() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setUsage("Development");
@@ -4305,12 +4302,12 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseRoleBeatsServiceType() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseRoleBeatsServiceType() throws Exception {
         // Consumer specified syspurpose attributes:
         consumer.setRole("RHEL Server");
         consumer.setServiceType("L1");
@@ -4341,12 +4338,12 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
     }
 
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSysPurposePoolPriorityUseCaseAddonsBeatsServiceType() throws NoSuchMethodException {
+    void sysPurposePoolPriorityUseCaseAddonsBeatsServiceType() throws Exception {
         // Consumer specified syspurpose attributes:
         Set<String> addons = new HashSet<>();
         addons.add("Smart Management");
@@ -4379,7 +4376,7 @@ public class AutobindRulesTest {
         Double RH00008Priority = jsRules.invokeMethod("get_pool_priority_test", args);
 
         // Pool RH00008 should have a higher priority than pool RH00009
-        assertTrue(RH00008Priority > RH00009Priority);
+        assertThat(RH00008Priority).isGreaterThan(RH00009Priority);
     }
 
     /*
@@ -4387,7 +4384,7 @@ public class AutobindRulesTest {
      * attributes are compared case insensitively.
      */
     @Test
-    public void selectBestPoolsMatchesServiceTypeValueCaseInsensitively() {
+    void selectBestPoolsMatchesServiceTypeValueCaseInsensitively() {
         Product product69 = new Product();
         product69.setId("prod-69");
 
@@ -4419,10 +4416,10 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("prod-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
 
         // We expect p2 to be attached because of the service type match (even if case-insensitive).
-        assertTrue(bestPools.contains(new PoolQuantity(p2, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(p2, 1));
     }
 
     /*
@@ -4436,7 +4433,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsRoleNullRuleShouldNotOverpowerServiceTypeMatch() {
+    void selectBestPoolsRoleNullRuleShouldNotOverpowerServiceTypeMatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -4473,8 +4470,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 
     /*
@@ -4484,7 +4481,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsServiceTypeMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
+    void selectBestPoolsServiceTypeMatchShouldOverrideAllOtherSyspurposeMismatchesCombined() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -4525,8 +4522,8 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
-        assertTrue(bestPools.contains(new PoolQuantity(pool1, 1)));
+        assertThat(bestPools).hasSize(1);
+        assertThat(bestPools).contains(new PoolQuantity(pool1, 1));
     }
 
     /*
@@ -4536,7 +4533,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testSelectBestPoolsShouldNOTSelectPoolWithMatchingServiceTypeWhenItCoversNoProducts() {
+    void selectBestPoolsShouldNOTSelectPoolWithMatchingServiceTypeWhenItCoversNoProducts() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -4561,7 +4558,7 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(0, bestPools.size());
+        assertThat(bestPools).hasSize(0);
     }
 
     /*
@@ -4571,7 +4568,7 @@ public class AutobindRulesTest {
      */
     @SuppressWarnings("checkstyle:localvariablename")
     @Test
-    public void testShouldSelectPoolWhenUsageMatchesButServiceTypeSocketsRamCoresMismatch() {
+    void shouldSelectPoolWhenUsageMatchesButServiceTypeSocketsRamCoresMismatch() {
         Product product69 = new Product();
         product69.setId("compliant-69");
 
@@ -4623,10 +4620,10 @@ public class AutobindRulesTest {
         List<PoolQuantity> bestPools = autobindRules.selectBestPools(consumer,
             Set.of("compliant-69"), pools, compliance, null, new HashSet<>(), false);
 
-        assertEquals(1, bestPools.size());
+        assertThat(bestPools).hasSize(1);
         // We expect MCT1650 to be attached, because the fact that it covers the usage attribute, which is
         // more important than the service_type attribute, should be enough to prioritize it over
         // genericPool, even if other mismatches of attributes of lower importance are in play.
-        assertTrue(bestPools.contains(new PoolQuantity(MCT1650, 1)));
+        assertThat(bestPools).contains(new PoolQuantity(MCT1650, 1));
     }
 }

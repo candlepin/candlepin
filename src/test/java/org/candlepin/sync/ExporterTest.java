@@ -15,12 +15,7 @@
 package org.candlepin.sync;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -120,7 +115,7 @@ import java.util.zip.ZipInputStream;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class ExporterTest {
+class ExporterTest {
     private static Stream<Arguments> schemeSource() {
         return CryptoUtil.SUPPORTED_SCHEMES.values()
             .stream()
@@ -167,7 +162,7 @@ public class ExporterTest {
     private SchemeFileExporter schemeFileExporter;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.config = TestConfig.defaults();
         this.cryptoManager = CryptoUtil.getCryptoManager(this.config);
         this.mapper = ObjectMapperFactory.getSyncObjectMapper(this.config);
@@ -226,7 +221,7 @@ public class ExporterTest {
     }
 
     @Test
-    public void exportProducts() throws Exception {
+    void exportProducts() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Entitlement ent = mock(Entitlement.class);
@@ -298,7 +293,7 @@ public class ExporterTest {
         File export = exporter.getFullExport(consumer, null, null);
 
         // VERIFY
-        assertNotNull(export);
+        assertThat(export).isNotNull();
         verifyContent(export, "export/products/12345.json", new VerifyProduct("12345.json", prod12345));
         verifyContent(export, "export/products/MKT-prod.json", new VerifyProduct("MKT-prod.json", mktProd));
 
@@ -310,13 +305,13 @@ public class ExporterTest {
         verifySignatureFile(export, null);
 
         FileUtils.deleteDirectory(export.getParentFile());
-        assertTrue(new File("/tmp/consumer_export.zip").delete());
-        assertTrue(new File("/tmp/12345.json").delete());
-        assertTrue(new File("/tmp/332211.json").delete());
+        assertThat(new File("/tmp/consumer_export.zip").delete()).isTrue();
+        assertThat(new File("/tmp/12345.json").delete()).isTrue();
+        assertThat(new File("/tmp/332211.json").delete()).isTrue();
     }
 
     @Test
-    public void doNotExportDirtyEntitlements() throws Exception {
+    void doNotExportDirtyEntitlements() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Entitlement ent = mock(Entitlement.class);
@@ -343,11 +338,11 @@ public class ExporterTest {
         when(consumerTypeCurator.listAll()).thenReturn(List.of(new ConsumerType("system")));
 
         Exporter exporter = this.buildExporter();
-        assertThrows(ExportCreationException.class, () -> exporter.getFullExport(consumer, null, null));
+        assertThatExceptionOfType(ExportCreationException.class).isThrownBy(() -> exporter.getFullExport(consumer, null, null));
     }
 
     @Test
-    public void exportMetadata() throws Exception {
+    void exportMetadata() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Instant start = Instant.now().minusSeconds(1L);
@@ -380,20 +375,20 @@ public class ExporterTest {
         File export = exporter.getFullExport(consumer, null, null);
 
         // VERIFY
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         verifyContent(export, "export/meta.json", new VerifyMetadata(new Date(start.toEpochMilli())));
 
         verifySignatureFile(export, null);
 
         // cleanup the mess
         FileUtils.deleteDirectory(export.getParentFile());
-        assertTrue(new File("/tmp/consumer_export.zip").delete());
-        assertTrue(new File("/tmp/meta.json").delete());
+        assertThat(new File("/tmp/consumer_export.zip").delete()).isTrue();
+        assertThat(new File("/tmp/meta.json").delete()).isTrue();
     }
 
     @Test
-    public void exportIdentityCertificate() throws Exception {
+    void exportIdentityCertificate() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Rules mrules = mock(Rules.class);
@@ -426,15 +421,15 @@ public class ExporterTest {
         File export = exporter.getFullExport(consumer, null, null);
 
         // VERIFY
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         verifyContent(export, "export/upstream_consumer/10.pem", new VerifyIdentityCert("10.pem"));
 
         verifySignatureFile(export, null);
     }
 
     @Test
-    public void exportConsumer() throws Exception {
+    void exportConsumer() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
         config.setProperty(ConfigProperties.PREFIX_WEBURL, "localhost:8443/weburl");
 
@@ -494,7 +489,7 @@ public class ExporterTest {
     }
 
     @Test
-    public void testExportConsumerWithUnconfiguredSchemeUrls() throws Exception {
+    void exportConsumerWithUnconfiguredSchemeUrls() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
         this.config.setProperty(ConfigProperties.PREFIX_WEBURL, "localhost:8443/weburl");
 
@@ -552,7 +547,7 @@ public class ExporterTest {
     }
 
     @Test
-    public void exportDistributorVersions() throws Exception {
+    void exportDistributorVersions() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
         config.setProperty(ConfigProperties.PREFIX_WEBURL, "localhost:8443/weburl");
 
@@ -613,7 +608,7 @@ public class ExporterTest {
     }
 
     @Test
-    public void testGetEntitlementExport() throws Exception {
+    void getEntitlementExport() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         ConsumerType ctype = new ConsumerType(ConsumerTypeEnum.CANDLEPIN);
@@ -658,20 +653,20 @@ public class ExporterTest {
         File export = exporter.getEntitlementExport(consumer, null);
 
         // Verify
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
 
         // Check consumer export has entitlement cert.
-        assertTrue(verifyHasEntry(export, "export/entitlement_certificates/123456.pem"));
+        assertThat(verifyHasEntry(export, "export/entitlement_certificates/123456.pem")).isTrue();
 
         // Check consumer export has content access cert.
-        assertTrue(verifyHasEntry(export, "export/content_access_certificates/654321.pem"));
+        assertThat(verifyHasEntry(export, "export/content_access_certificates/654321.pem")).isTrue();
 
         verifySignatureFile(export, null);
     }
 
     @Test
-    public void testGetEntitlementExportWithUnknownSerialId() throws Exception {
+    void getEntitlementExportWithUnknownSerialId() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         ConsumerType ctype = new ConsumerType(ConsumerTypeEnum.CANDLEPIN);
@@ -717,20 +712,20 @@ public class ExporterTest {
         File export = exporter.getEntitlementExport(consumer, serials);
 
         // Verify
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
 
         // Check consumer export does not have entitlement cert.
-        assertFalse(verifyHasEntry(export, "export/entitlement_certificates/123456.pem"));
+        assertThat(verifyHasEntry(export, "export/entitlement_certificates/123456.pem")).isFalse();
 
         // Check consumer export does not have content access cert.
-        assertFalse(verifyHasEntry(export, "export/content_access_certificates/654321.pem"));
+        assertThat(verifyHasEntry(export, "export/content_access_certificates/654321.pem")).isFalse();
 
         verifySignatureFile(export, null);
     }
 
     @Test
-    public void testGetEntitlementExportWithValidEntitlementCertSerial() throws Exception {
+    void getEntitlementExportWithValidEntitlementCertSerial() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         ConsumerType ctype = new ConsumerType(ConsumerTypeEnum.CANDLEPIN);
@@ -777,20 +772,20 @@ public class ExporterTest {
         File export = exporter.getEntitlementExport(consumer, serials);
 
         // Verify
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
 
         // Check consumer export has entitlement cert.
-        assertTrue(verifyHasEntry(export, "export/entitlement_certificates/123456.pem"));
+        assertThat(verifyHasEntry(export, "export/entitlement_certificates/123456.pem")).isTrue();
 
         // Check consumer export does not have content access cert.
-        assertFalse(verifyHasEntry(export, "export/content_access_certificates/654321.pem"));
+        assertThat(verifyHasEntry(export, "export/content_access_certificates/654321.pem")).isFalse();
 
         verifySignatureFile(export, null);
     }
 
     @Test
-    public void testGetEntitlementExportWithValidContentAccessCertSerial() throws Exception {
+    void getEntitlementExportWithValidContentAccessCertSerial() throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         ConsumerType ctype = new ConsumerType(ConsumerTypeEnum.CANDLEPIN);
@@ -837,20 +832,20 @@ public class ExporterTest {
         File export = exporter.getEntitlementExport(consumer, serials);
 
         // Verify
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
 
         // Check consumer export does not have entitlement cert.
-        assertFalse(verifyHasEntry(export, "export/entitlement_certificates/123456.pem"));
+        assertThat(verifyHasEntry(export, "export/entitlement_certificates/123456.pem")).isFalse();
 
         // Check consumer export has content access cert.
-        assertTrue(verifyHasEntry(export, "export/content_access_certificates/654321.pem"));
+        assertThat(verifyHasEntry(export, "export/content_access_certificates/654321.pem")).isTrue();
 
         verifySignatureFile(export, null);
     }
 
     @Test
-    public void testGetFullExportWithUnknownScheme() throws KeyException {
+    void getFullExportWithUnknownScheme() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         IdentityCertificate idcert = new IdentityCertificate();
@@ -876,13 +871,13 @@ public class ExporterTest {
 
         Exporter exporter = this.buildExporter();
 
-        assertThrows(CryptoCapabilitiesException.class, () -> exporter.getFullExport(consumer,
+        assertThatExceptionOfType(CryptoCapabilitiesException.class).isThrownBy(() -> exporter.getFullExport(consumer,
             TestUtil.randomString(), TestUtil.randomString()));
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetFullExportWithSupportedSchemes(Scheme scheme) throws Exception {
+    void getFullExportWithSupportedSchemes(Scheme scheme) throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         IdentityCertificate idcert = new IdentityCertificate();
@@ -909,13 +904,13 @@ public class ExporterTest {
         Exporter exporter = this.buildExporter();
         File export = exporter.getFullExport(consumer, TestUtil.randomString(), TestUtil.randomString());
 
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         verifySignatureFile(export, scheme);
     }
 
     @Test
-    public void testGetEntitlementExportWithUnknownScheme() throws KeyException {
+    void getEntitlementExportWithUnknownScheme() throws Exception {
         this.config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Consumer consumer = CryptoUtil.configureConsumerWithNoSelectableScheme(new Consumer()
@@ -928,14 +923,13 @@ public class ExporterTest {
 
         Exporter exporter = this.buildExporter();
 
-        ExportCreationException ex = assertThrows(ExportCreationException.class,
-            () -> exporter.getEntitlementExport(consumer, null));
-        assertInstanceOf(CryptoCapabilitiesException.class, ex.getCause());
+        ExportCreationException ex = assertThatExceptionOfType(ExportCreationException.class).isThrownBy(() -> exporter.getEntitlementExport(consumer, null)).actual();
+        assertThat(ex.getCause()).isInstanceOf(CryptoCapabilitiesException.class);
     }
 
     @ParameterizedTest
     @MethodSource("schemeSource")
-    public void testGetEntitlementExportWithSupportedSchemes(Scheme scheme) throws Exception {
+    void getEntitlementExportWithSupportedSchemes(Scheme scheme) throws Exception {
         config.setProperty(ConfigProperties.SYNC_WORK_DIR, "/tmp/");
 
         Consumer consumer = CryptoUtil.configureConsumerForSchemes(new Consumer()
@@ -949,8 +943,8 @@ public class ExporterTest {
         Exporter exporter = this.buildExporter();
         File export = exporter.getEntitlementExport(consumer, null);
 
-        assertNotNull(export);
-        assertTrue(export.exists());
+        assertThat(export)
+                .exists();
         verifySignatureFile(export, scheme);
     }
 
@@ -1065,7 +1059,7 @@ public class ExporterTest {
 
         try (ZipFile zipFile = new ZipFile(export)) {
             ZipEntry consumerExportEntry = zipFile.getEntry("consumer_export.zip");
-            assertNotNull(consumerExportEntry, "consumer_export.zip not found");
+            assertThat(consumerExportEntry).as("consumer_export.zip not found").isNotNull();
 
             File tempZip = File.createTempFile("temp", ".zip");
             tempZip.deleteOnExit();
@@ -1076,7 +1070,7 @@ public class ExporterTest {
 
             try (ZipFile archiveZip = new ZipFile(tempZip)) {
                 ZipEntry schemeEntry = archiveZip.getEntry("export/" + SchemeFile.FILENAME);
-                assertNotNull(schemeEntry, "scheme file not found");
+                assertThat(schemeEntry).as("scheme file not found").isNotNull();
 
                 SchemeFile actual = this.mapper
                     .readValue(archiveZip.getInputStream(schemeEntry), SchemeFile.class);
@@ -1123,9 +1117,9 @@ public class ExporterTest {
 
             Map<String, String> vmap = VersionUtil.getVersionMap();
 
-            assertNotNull(m);
-            assertEquals(vmap.get("version") + '-' + vmap.get("release"), m.getVersion());
-            assertTrue(start.before(m.getCreated()));
+            assertThat(m).isNotNull();
+            assertThat(m.getVersion()).isEqualTo(vmap.get("version") + '-' + vmap.get("release"));
+            assertThat(start.before(m.getCreated())).isTrue();
         }
     }
 
@@ -1154,11 +1148,11 @@ public class ExporterTest {
 
             ProductDTO prod = mapper.readValue(new FileInputStream("/tmp/" + filename), ProductDTO.class);
 
-            assertEquals(originalProduct.getId(), prod.getId());
-            assertEquals(originalProduct.getName(), prod.getName());
-            assertEquals(originalProduct.getMultiplier(), prod.getMultiplier());
-            assertEquals(originalProduct.getCreated(), prod.getCreated());
-            assertEquals(originalProduct.getUpdated(), prod.getUpdated());
+            assertThat(prod.getId()).isEqualTo(originalProduct.getId());
+            assertThat(prod.getName()).isEqualTo(originalProduct.getName());
+            assertThat(prod.getMultiplier()).isEqualTo(originalProduct.getMultiplier());
+            assertThat(prod.getCreated()).isEqualTo(originalProduct.getCreated());
+            assertThat(prod.getUpdated()).isEqualTo(originalProduct.getUpdated());
         }
     }
 
@@ -1179,7 +1173,7 @@ public class ExporterTest {
             os.close();
 
             BufferedReader br = new BufferedReader(new FileReader("/tmp/" + filename));
-            assertEquals("hpj-08ha-w4gpoknpon*)&^%#euh0876puhapodifbvj094", br.readLine());
+            assertThat(br.readLine()).isEqualTo("hpj-08ha-w4gpoknpon*)&^%#euh0876puhapodifbvj094");
             br.close();
         }
     }
@@ -1220,16 +1214,16 @@ public class ExporterTest {
 
             ConsumerDTO c = mapper.readValue(new FileInputStream("/tmp/" + filename), ConsumerDTO.class);
 
-            assertEquals(this.apiUrl, c.getUrlApi());
-            assertEquals(this.cdnUrl, c.getUrlCdn());
-            assertEquals("localhost:8443/weburl", c.getUrlWeb());
-            assertEquals("8auuid", c.getUuid());
-            assertEquals("consumer_name", c.getName());
-            assertEquals("access_mode", c.getContentAccessMode());
+            assertThat(c.getUrlApi()).isEqualTo(this.apiUrl);
+            assertThat(c.getUrlCdn()).isEqualTo(this.cdnUrl);
+            assertThat(c.getUrlWeb()).isEqualTo("localhost:8443/weburl");
+            assertThat(c.getUuid()).isEqualTo("8auuid");
+            assertThat(c.getName()).isEqualTo("consumer_name");
+            assertThat(c.getContentAccessMode()).isEqualTo("access_mode");
 
             ConsumerType type = new ConsumerType(ConsumerTypeEnum.CANDLEPIN);
-            assertEquals(type.getLabel(), c.getType().getLabel());
-            assertEquals(type.isManifest(), c.getType().isManifest());
+            assertThat(c.getType().getLabel()).isEqualTo(type.getLabel());
+            assertThat(c.getType().isManifest()).isEqualTo(type.isManifest());
         }
     }
 
@@ -1257,9 +1251,9 @@ public class ExporterTest {
             DistributorVersion dv = mapper.readValue(
                 new FileInputStream("/tmp/" + filename),
                 DistributorVersion.class);
-            assertNotNull(dv);
-            assertEquals("test-dist-ver", dv.getName());
-            assertEquals(3, dv.getCapabilities().size());
+            assertThat(dv).isNotNull();
+            assertThat(dv.getName()).isEqualTo("test-dist-ver");
+            assertThat(dv.getCapabilities()).hasSize(3);
         }
     }
 }

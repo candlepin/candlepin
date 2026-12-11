@@ -15,7 +15,6 @@
 package org.candlepin.spec.pools;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.candlepin.dto.api.client.v1.AttributeDTO;
 import org.candlepin.dto.api.client.v1.ConsumerDTO;
@@ -48,7 +47,7 @@ import java.util.Map;
 
 
 @SpecTest
-public class PoolUnlimitedPrimarySpecTest {
+class PoolUnlimitedPrimarySpecTest {
 
     private static ApiClient client;
     private OwnerDTO owner;
@@ -74,7 +73,7 @@ public class PoolUnlimitedPrimarySpecTest {
     private PoolDTO poolVirtProductMuliplier;
 
     @BeforeAll
-    public static void beforeAll() throws ApiException {
+    static void beforeAll() throws ApiException {
         client = ApiClients.admin();
         ownerApi = client.owners();
         ownerProductApi = client.ownerProducts();
@@ -82,7 +81,7 @@ public class PoolUnlimitedPrimarySpecTest {
     }
 
     @Test
-    public void shouldHaveCreatedCorrectPools() throws Exception {
+    void shouldHaveCreatedCorrectPools() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(true, true, true, true, true, true);
         assertThat(client.pools().listPoolsByOwnerAndProduct(owner.getId(), productUnlimitedVirt.getId()))
@@ -102,17 +101,17 @@ public class PoolUnlimitedPrimarySpecTest {
     }
 
     @Test
-    public void shouldAllowSystemToConsumerUnlimitedQuantityPool() throws Exception {
+    void shouldAllowSystemToConsumerUnlimitedQuantityPool() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(true, false, false, false, false, false);
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), poolNoVirt.getId(), 300);
         List<EntitlementDTO> ents = physicalClient.consumers().listEntitlements(physicalSystem.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(300, ents.get(0).getQuantity());
+        assertThat(ents.get(0).getQuantity()).isEqualTo(300);
     }
 
     @Test
-    public void shouldNotShowEffectFromProductMultiplierToUnlimitedPrimaryPoolQuantity() throws Exception {
+    void shouldNotShowEffectFromProductMultiplierToUnlimitedPrimaryPoolQuantity() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(false, false, false, false, false, true);
         List<PoolDTO> pools = ownerApi.listOwnerPools(owner.getKey());
@@ -120,7 +119,7 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolVirtProductMuliplier.getId()))
             .toList().get(0);
-        assertEquals(-1L, primaryPool.getQuantity());
+        assertThat(primaryPool.getQuantity()).isEqualTo(-1L);
 
         // consume primary pool with physical client in any quantity
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), primaryPool.getId(), 1000);
@@ -128,17 +127,17 @@ public class PoolUnlimitedPrimarySpecTest {
         primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolVirtProductMuliplier.getId()))
             .toList().get(0);
-        assertEquals(-1L, primaryPool.getQuantity());
+        assertThat(primaryPool.getQuantity()).isEqualTo(-1L);
 
         PoolDTO subPool = pools.stream()
             .filter(x -> x.getSubscriptionId().equals(poolVirtProductMuliplier.getSubscriptionId()) &&
                 ("UNMAPPED_GUEST".equals(x.getType()) || "BONUS".equals(x.getType())))
             .toList().get(0);
-        assertEquals(-1L, subPool.getQuantity());
+        assertThat(subPool.getQuantity()).isEqualTo(-1L);
     }
 
     @Test
-    public void shouldNotShowEffectFromInstanceMultiplierToUnlimitedPrimaryPoolQuantity() throws Exception {
+    void shouldNotShowEffectFromInstanceMultiplierToUnlimitedPrimaryPoolQuantity() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(false, false, false, false, true, false);
         List<PoolDTO> pools = ownerApi.listOwnerPools(owner.getKey());
@@ -147,7 +146,7 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
             .toList().get(0);
-        assertEquals(-1L, primaryPool.getQuantity());
+        assertThat(primaryPool.getQuantity()).isEqualTo(-1L);
 
         // consume primary pool with physical client in any quantity
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), primaryPool.getId(), 60);
@@ -155,18 +154,18 @@ public class PoolUnlimitedPrimarySpecTest {
         primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
             .toList().get(0);
-        assertEquals(-1L, primaryPool.getQuantity());
+        assertThat(primaryPool.getQuantity()).isEqualTo(-1L);
 
         final String subId = poolVirtInstanceMuliplier.getSubscriptionId();
         PoolDTO subPool = pools.stream()
             .filter(x -> x.getSubscriptionId().equals(subId) &&
                 ("UNMAPPED_GUEST".equals(x.getType()) || "BONUS".equals(x.getType())))
             .toList().get(0);
-        assertEquals(-1L, subPool.getQuantity());
+        assertThat(subPool.getQuantity()).isEqualTo(-1L);
     }
 
     @Test
-    public void shouldAlwaysHaveUnlimitedPrimaryPoolQuantityEqualtoNegOne() {
+    void shouldAlwaysHaveUnlimitedPrimaryPoolQuantityEqualtoNegOne() {
         setupConsumersAndClients();
         ProductDTO product = Products.randomSKU()
             .addAttributesItem(new AttributeDTO().name("virt_limit").value("4"))
@@ -186,19 +185,19 @@ public class PoolUnlimitedPrimarySpecTest {
         PoolDTO primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
             .toList().get(0);
-        assertEquals(-1L, primaryPool.getQuantity());
+        assertThat(primaryPool.getQuantity()).isEqualTo(-1L);
 
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), primaryPool.getId(), 1000);
         pools = ownerApi.listOwnerPools(owner.getKey());
         primaryPool = pools.stream()
             .filter(x -> x.getId().equals(poolId))
             .toList().get(0);
-        assertEquals(-1L, primaryPool.getQuantity());
+        assertThat(primaryPool.getQuantity()).isEqualTo(-1L);
     }
 
     @Test
     @OnlyInStandalone
-    public void shouldAllowSystemToConsumeLimitedVirtQuantityPool() throws Exception {
+    void shouldAllowSystemToConsumeLimitedVirtQuantityPool() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(false, false, true, false, false, false);
         List<PoolDTO> pools = client.pools().listPoolsByOwnerAndProduct(owner.getId(), productVirt.getId());
@@ -209,12 +208,12 @@ public class PoolUnlimitedPrimarySpecTest {
         guestUnmappedClient.consumers().bindPool(guestUnmapped.getUuid(), guestPool.getId(), 4000);
         List<EntitlementDTO> ents = guestUnmappedClient.consumers().listEntitlements(guestUnmapped.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(4000, ents.get(0).getQuantity());
+        assertThat(ents.get(0).getQuantity()).isEqualTo(4000);
     }
 
     @Test
     @OnlyInStandalone
-    public void shouldAllowMappedGuestToConsumeUnlimitedVirtQuantityPool() throws Exception {
+    void shouldAllowMappedGuestToConsumeUnlimitedVirtQuantityPool() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(false, true, false, false, false, false);
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), poolUnlimitedVirt.getId(), 300);
@@ -228,12 +227,12 @@ public class PoolUnlimitedPrimarySpecTest {
         guestClient.consumers().bindPool(guest.getUuid(), guestPool.getId(), 5000);
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(5000, ents.get(0).getQuantity());
+        assertThat(ents.get(0).getQuantity()).isEqualTo(5000);
     }
 
     @Test
     @OnlyInStandalone
-    public void shouldAllowMappedGuestToConsumeLimitedHostDependentPool() throws Exception {
+    void shouldAllowMappedGuestToConsumeLimitedHostDependentPool() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(false, false, false, true, false, false);
         physicalClient.consumers().bindPool(physicalSystem.getUuid(), poolVirtHostDep.getId(), 300);
@@ -247,12 +246,12 @@ public class PoolUnlimitedPrimarySpecTest {
         guestClient.consumers().bindPool(guest.getUuid(), guestPool.getId(), 4);
         List<EntitlementDTO> ents = guestClient.consumers().listEntitlements(guest.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(4, ents.get(0).getQuantity());
+        assertThat(ents.get(0).getQuantity()).isEqualTo(4);
     }
 
     @Test
     @OnlyInStandalone
-    public void shouldAllowUnmappedGuestToConsumeUnlimitedQuantityPool() throws Exception {
+    void shouldAllowUnmappedGuestToConsumeUnlimitedQuantityPool() throws Exception {
         setupConsumersAndClients();
         setupProductsAndPools(false, true, false, false, false, false);
         List<PoolDTO> pools = client.pools().listPoolsByOwnerAndProduct(owner.getId(),
@@ -265,7 +264,7 @@ public class PoolUnlimitedPrimarySpecTest {
         guestUnmappedClient.consumers().bindPool(guestUnmapped.getUuid(), guestPool.getId(), 600);
         List<EntitlementDTO> ents = guestUnmappedClient.consumers().listEntitlements(guestUnmapped.getUuid());
         assertThat(ents).hasSize(1);
-        assertEquals(600, ents.get(0).getQuantity());
+        assertThat(ents.get(0).getQuantity()).isEqualTo(600);
     }
 
     private PoolDTO createUnlimitedPool(ProductDTO product) throws ApiException {

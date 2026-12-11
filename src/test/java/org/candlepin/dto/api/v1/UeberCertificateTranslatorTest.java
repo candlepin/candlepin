@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -28,7 +27,7 @@ import java.util.Date;
 /**
  * Test suite for the UeberCertificateTranslator class
  */
-public class UeberCertificateTranslatorTest extends
+class UeberCertificateTranslatorTest extends
     AbstractTranslatorTest<UeberCertificate, UeberCertificateDTO, UeberCertificateTranslator> {
 
     protected UeberCertificateTranslator translator = new UeberCertificateTranslator();
@@ -79,11 +78,11 @@ public class UeberCertificateTranslatorTest extends
         boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getKey(), dest.getKey());
-            assertEquals(source.getCert(), dest.getCert());
-            assertEquals(Util.toDateTime(source.getCreated()), dest.getCreated());
-            assertEquals(Util.toDateTime(source.getUpdated()), dest.getUpdated());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getKey()).isEqualTo(source.getKey());
+            assertThat(dest.getCert()).isEqualTo(source.getCert());
+            assertThat(dest.getCreated()).isEqualTo(Util.toDateTime(source.getCreated()));
+            assertThat(dest.getUpdated()).isEqualTo(Util.toDateTime(source.getUpdated()));
 
             if (childrenGenerated) {
                 this.certSerialTranslatorTest.verifyOutput(source.getSerial(),
@@ -92,12 +91,12 @@ public class UeberCertificateTranslatorTest extends
                     dest.getOwner(), true);
             }
             else {
-                assertNull(dest.getSerial());
-                assertNull(dest.getOwner());
+                assertThat(dest.getSerial()).isNull();
+                assertThat(dest.getOwner()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

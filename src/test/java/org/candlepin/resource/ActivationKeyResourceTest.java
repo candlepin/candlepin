@@ -15,10 +15,7 @@
 package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -68,8 +65,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 
-
-public class ActivationKeyResourceTest extends DatabaseTestFixture {
+class ActivationKeyResourceTest extends DatabaseTestFixture {
 
     private static int poolid = 0;
 
@@ -85,7 +81,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     private Owner owner;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         activationKeyResource = injector.getInstance(ActivationKeyResource.class);
         activationKeyRules = injector.getInstance(ActivationKeyRules.class);
 
@@ -113,7 +109,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
 
 
     @Test
-    public void testCreateReadDelete() {
+    void createReadDelete() {
         ActivationKey key = new ActivationKey();
         key.setOwner(owner);
         key.setName("dd");
@@ -121,22 +117,21 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         key.setReleaseVer(new Release("release1"));
         activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
         ActivationKeyDTO output = activationKeyResource.getActivationKey(key.getId());
-        assertNotNull(output);
+        assertThat(output).isNotNull();
 
         activationKeyResource.deleteActivationKey(key.getId());
-        assertThrows(BadRequestException.class, () -> activationKeyResource.getActivationKey(key.getId()));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.getActivationKey(key.getId()));
     }
 
     @Test
-    public void testInvalidTokenIdOnDelete() {
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.deleteActivationKey("JarJarBinks"));
+    void invalidTokenIdOnDelete() {
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.deleteActivationKey("JarJarBinks"));
     }
 
     @Test
-    public void testAddingRemovingPools() {
+    void addingRemovingPools() {
         Owner nonSCAOwner = createNonSCAOwner("test_owner");
         ActivationKey key = new ActivationKey();
         Product product = this.createProduct();
@@ -144,15 +139,15 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         key.setOwner(nonSCAOwner);
         key.setName("dd");
         key = activationKeyCurator.create(key);
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
         activationKeyResource.addPoolToKey(key.getId(), pool.getId(), 1L);
-        assertEquals(1, key.getPools().size());
+        assertThat(key.getPools()).hasSize(1);
         activationKeyResource.removePoolFromKey(key.getId(), pool.getId());
-        assertEquals(0, key.getPools().size());
+        assertThat(key.getPools()).hasSize(0);
     }
 
     @Test
-    public void testReadingPools() {
+    void readingPools() {
         Owner nonSCAOwner = createNonSCAOwner("test_owner");
         ActivationKey key = new ActivationKey();
         Product product = this.createProduct();
@@ -162,18 +157,17 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         key.setName("dd");
         key = activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
 
         activationKeyResource.addPoolToKey(key.getId(), pool.getId(), 1L);
-        assertEquals(1, key.getPools().size());
+        assertThat(key.getPools()).hasSize(1);
 
         ActivationKey finalKey = key;
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.addPoolToKey(finalKey.getId(), pool.getId(), 1L));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.addPoolToKey(finalKey.getId(), pool.getId(), 1L));
     }
 
     @Test
-    public void testActivationKeyWithNonMultiPool() {
+    void activationKeyWithNonMultiPool() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
         p.getProduct().setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "no");
@@ -182,11 +176,11 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         doReturn(p).when(this.mockPoolService).get("testPool");
 
         ActivationKeyResource akr = this.buildActivationKeyResource();
-        assertThrows(BadRequestException.class, () -> akr.addPoolToKey("testKey", "testPool", 2L));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> akr.addPoolToKey("testKey", "testPool", 2L));
     }
 
     @Test
-    public void testActivationKeyWithNegPoolQuantity() {
+    void activationKeyWithNegPoolQuantity() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
         p.setQuantity(10L);
@@ -195,11 +189,11 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         doReturn(p).when(this.mockPoolService).get("testPool");
 
         ActivationKeyResource akr = this.buildActivationKeyResource();
-        assertThrows(BadRequestException.class, () -> akr.addPoolToKey("testKey", "testPool", -3L));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> akr.addPoolToKey("testKey", "testPool", -3L));
     }
 
     @Test
-    public void testActivationKeyWithLargePoolQuantity() {
+    void activationKeyWithLargePoolQuantity() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
         p.getProduct().setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "yes");
@@ -213,7 +207,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testActivationKeyWithUnlimitedPool() {
+    void activationKeyWithUnlimitedPool() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
         p.getProduct().setAttribute(Pool.Attributes.MULTI_ENTITLEMENT, "yes");
@@ -227,7 +221,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testActivationKeyWithPersonConsumerType() {
+    void activationKeyWithPersonConsumerType() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
         p.getProduct().setAttribute(Pool.Attributes.REQUIRES_CONSUMER_TYPE, "person");
@@ -237,11 +231,11 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         doReturn(p).when(this.mockPoolService).get("testPool");
 
         ActivationKeyResource akr = this.buildActivationKeyResource();
-        assertThrows(BadRequestException.class, () -> akr.addPoolToKey("testKey", "testPool", 1L));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> akr.addPoolToKey("testKey", "testPool", 1L));
     }
 
     @Test
-    public void testActivationKeyWithNonPersonConsumerType() {
+    void activationKeyWithNonPersonConsumerType() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
         p.getProduct().setAttribute(Pool.Attributes.REQUIRES_CONSUMER_TYPE, "candlepin");
@@ -252,11 +246,11 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         doReturn(p).when(this.mockPoolService).get("testPool");
 
         ActivationKeyResource akr = this.buildActivationKeyResource();
-        assertNotNull(akr.addPoolToKey("testKey", "testPool", 1L));
+        assertThat(akr.addPoolToKey("testKey", "testPool", 1L)).isNotNull();
     }
 
     @Test
-    public void testActivationKeyWithSameHostReqPools() {
+    void activationKeyWithSameHostReqPools() {
         ActivationKey ak = genActivationKey();
         Pool p1 = genPool();
         p1.setAttribute(Pool.Attributes.REQUIRES_HOST, "host1");
@@ -270,14 +264,14 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         ActivationKeyResource akr = this.buildActivationKeyResource();
 
         akr.addPoolToKey("testKey", "testPool1", 1L);
-        assertEquals(1, ak.getPools().size());
+        assertThat(ak.getPools()).hasSize(1);
 
         akr.addPoolToKey("testKey", "testPool2", 1L);
-        assertEquals(2, ak.getPools().size());
+        assertThat(ak.getPools()).hasSize(2);
     }
 
     @Test
-    public void testActivationKeyWithDiffHostReqPools() {
+    void activationKeyWithDiffHostReqPools() {
         ActivationKey ak = genActivationKey();
         Pool p1 = genPool();
         p1.setAttribute(Pool.Attributes.REQUIRES_HOST, "host1");
@@ -293,7 +287,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testActivationKeyHostReqPoolThenNonHostReq() {
+    void activationKeyHostReqPoolThenNonHostReq() {
         ActivationKey ak = genActivationKey();
         Pool p1 = genPool();
         p1.setAttribute(Pool.Attributes.REQUIRES_HOST, "host1");
@@ -307,14 +301,14 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         ActivationKeyResource akr = this.buildActivationKeyResource();
 
         akr.addPoolToKey("testKey", "testPool1", 1L);
-        assertEquals(1, ak.getPools().size());
+        assertThat(ak.getPools()).hasSize(1);
         ak.addPool(p1, 1L);
         akr.addPoolToKey("testKey", "testPool2", 1L);
-        assertEquals(3, ak.getPools().size());
+        assertThat(ak.getPools()).hasSize(3);
     }
 
     @Test
-    public void testActivationKeyWithNullQuantity() {
+    void activationKeyWithNullQuantity() {
         ActivationKey ak = genActivationKey();
         Pool p = genPool();
 
@@ -326,7 +320,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testUpdateTooLongRelease() {
+    void updateTooLongRelease() {
         ActivationKey key = new ActivationKey();
         NestedOwnerDTO ownerDto = new NestedOwnerDTO();
         key.setOwner(owner);
@@ -341,12 +335,11 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
             .serviceLevel("level1")
             .releaseVer(new ReleaseVerDTO().releaseVer(TestUtil.getStringOfSize(256)));
 
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.updateActivationKey(key.getId(), update));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.updateActivationKey(key.getId(), update));
     }
 
     @Test
-    public void testAddingRemovingProductIDs() {
+    void addingRemovingProductIDs() {
         ActivationKey key = new ActivationKey();
         Owner owner = createOwner();
         Product product = this.createProduct();
@@ -355,15 +348,15 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         key.setName("dd");
         key = activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
         activationKeyResource.addProductIdToKey(key.getId(), product.getId());
-        assertEquals(1, key.getProductIds().size());
+        assertThat(key.getProductIds()).hasSize(1);
         activationKeyResource.removeProductIdFromKey(key.getId(), product.getId());
-        assertEquals(0, key.getProductIds().size());
+        assertThat(key.getProductIds()).isEmpty();
     }
 
     @Test
-    public void testReaddingProductIDs() {
+    void readdingProductIDs() {
         ActivationKey key = new ActivationKey();
         Owner owner = createOwner();
         Product product = this.createProduct();
@@ -372,72 +365,68 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
         key.setName("dd");
         key = activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
 
         activationKeyResource.addProductIdToKey(key.getId(), product.getId());
-        assertEquals(1, key.getProductIds().size());
+        assertThat(key.getProductIds()).hasSize(1);
 
         ActivationKey finalKey = key;
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.addProductIdToKey(finalKey.getId(), product.getId()));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.addProductIdToKey(finalKey.getId(), product.getId()));
     }
 
     @Test
-    public void testValidationUpdateWithNullProduct() {
+    void validationUpdateWithNullProduct() {
         ActivationKey key = new ActivationKey();
         key.setOwner(owner);
         key.setName("dd");
         activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
 
         ActivationKeyDTO update = new ActivationKeyDTO();
         Set<ActivationKeyProductDTO> products = new HashSet<>();
         products.add(null);
         update.products(products);
 
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.updateActivationKey(key.getId(), update));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.updateActivationKey(key.getId(), update));
     }
 
     @Test
-    public void testValidationUpdateWithNullPool() {
+    void validationUpdateWithNullPool() {
         ActivationKey key = new ActivationKey();
         key.setOwner(owner);
         key.setName("dd");
         activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
 
         ActivationKeyDTO update = new ActivationKeyDTO();
         Set<ActivationKeyPoolDTO> pools = new HashSet<>();
         pools.add(null);
         update.pools(pools);
 
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.updateActivationKey(key.getId(), update));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.updateActivationKey(key.getId(), update));
     }
 
     @Test
-    public void testValidationUpdateWithNullContentOverride() {
+    void validationUpdateWithNullContentOverride() {
         ActivationKey key = new ActivationKey();
         key.setOwner(owner);
         key.setName("dd");
         activationKeyCurator.create(key);
 
-        assertNotNull(key.getId());
+        assertThat(key.getId()).isNotNull();
 
         ActivationKeyDTO update = new ActivationKeyDTO();
         Set<ContentOverrideDTO> contentOverrideDTOS = new HashSet<>();
         contentOverrideDTOS.add(null);
         update.contentOverrides(contentOverrideDTOS);
 
-        assertThrows(BadRequestException.class,
-            () -> activationKeyResource.updateActivationKey(key.getId(), update));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> activationKeyResource.updateActivationKey(key.getId(), update));
     }
 
     @Test
-    public void testNotNullFieldsUpdate() {
+    void notNullFieldsUpdate() {
         ActivationKey toUpdate = spy(createActivationKey(owner));
         when(this.mockActivationKeyCurator.secureGet(toUpdate.getId())).thenReturn(toUpdate);
         String ownerId = owner.getId();
@@ -465,7 +454,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAddActivationKeyContentOverrides() {
+    void addActivationKeyContentOverrides() {
         Owner owner = this.createOwner(TestUtil.randomString());
         ActivationKey key1 = this.createActivationKey(owner);
         ActivationKey key2 = this.createActivationKey(owner);
@@ -521,7 +510,7 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testAddPoolToKeyFailsInSCAMode() {
+    void addPoolToKeyFailsInSCAMode() {
         Owner owner = new Owner()
             .setId("test-id")
             .setKey("test-org")
@@ -538,10 +527,9 @@ public class ActivationKeyResourceTest extends DatabaseTestFixture {
 
         ActivationKeyResource resource = this.buildActivationKeyResource();
 
-        BadRequestException exception = assertThrows(BadRequestException.class,
-            () -> resource.addPoolToKey(key.getId(), pool.getId(), 1L));
+        BadRequestException exception = assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.addPoolToKey(key.getId(), pool.getId(), 1L)).actual();
 
-        assertTrue(exception.getMessage().contains("simple content access"));
+        assertThat(exception.getMessage()).contains("simple content access");
     }
 
     private Pool genPool() {

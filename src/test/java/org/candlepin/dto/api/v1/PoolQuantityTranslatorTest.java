@@ -14,8 +14,7 @@
  */
 package org.candlepin.dto.api.v1;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.dto.AbstractTranslatorTest;
 import org.candlepin.dto.ModelTranslator;
@@ -26,7 +25,7 @@ import org.candlepin.model.PoolQuantity;
 /**
  * Test suite for the CertificateTranslator class
  */
-public class PoolQuantityTranslatorTest extends
+class PoolQuantityTranslatorTest extends
     AbstractTranslatorTest<PoolQuantity, PoolQuantityDTO, PoolQuantityTranslator> {
 
     protected PoolQuantityTranslator translator = new PoolQuantityTranslator();
@@ -59,17 +58,17 @@ public class PoolQuantityTranslatorTest extends
     @Override
     protected void verifyOutput(PoolQuantity source, PoolQuantityDTO dest, boolean childrenGenerated) {
         if (source != null) {
-            assertEquals(source.getQuantity(), dest.getQuantity());
+            assertThat(dest.getQuantity()).isEqualTo(source.getQuantity());
 
             if (childrenGenerated) {
                 this.poolTranslatorTest.verifyOutput(source.getPool(), dest.getPool(), true);
             }
             else {
-                assertNull(dest.getPool());
+                assertThat(dest.getPool()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 }

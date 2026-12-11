@@ -15,33 +15,32 @@
 package org.candlepin.auth;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class ExternalSystemPrincipalTest {
+class ExternalSystemPrincipalTest {
 
     private ExternalSystemPrincipal principal;
 
     @BeforeEach
-    public void init() {
+    void init() {
         principal = new ExternalSystemPrincipal();
     }
 
     @Test
-    public void name() {
-        assertEquals("External System", principal.getPrincipalName());
+    void name() {
+        assertThat(principal.getPrincipalName()).isEqualTo("External System");
     }
 
     @Test
-    public void type() {
-        assertEquals("system", principal.getType());
+    void type() {
+        assertThat(principal.getType()).isEqualTo("system");
     }
 
     @Test
-    public void fullAccess() {
-        assertTrue(principal.hasFullAccess());
+    void fullAccess() {
+        assertThat(principal.hasFullAccess()).isTrue();
     }
 }

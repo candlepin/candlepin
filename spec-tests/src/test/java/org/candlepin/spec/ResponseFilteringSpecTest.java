@@ -45,14 +45,14 @@ public class ResponseFilteringSpecTest {
     private static ConsumerDTO consumer;
 
     @BeforeAll
-    public static void beforeAll() {
+    static void beforeAll() {
         admin = ApiClients.admin();
         owner = admin.owners().createOwner(Owners.random());
         consumer = admin.consumers().createConsumer(Consumers.random(owner));
     }
 
     @Test
-    public void shouldAllowSingleExclude() {
+    void shouldAllowSingleExclude() {
         JsonNode consumerFull = findConsumerRequest(consumer).execute().deserialize();
         JsonNode consumerFiltered = findConsumerRequest(consumer)
             .addQueryParam("exclude", "href")
@@ -64,7 +64,7 @@ public class ResponseFilteringSpecTest {
     }
 
     @Test
-    public void shouldAllowMultipleExcludes() {
+    void shouldAllowMultipleExcludes() {
         JsonNode consumerFull = findConsumerRequest(consumer).execute().deserialize();
         JsonNode consumerFiltered = findConsumerRequest(consumer)
             .addQueryParam("exclude", "href")
@@ -78,7 +78,7 @@ public class ResponseFilteringSpecTest {
     }
 
     @Test
-    public void shouldAllowSingleInclude() {
+    void shouldAllowSingleInclude() {
         JsonNode consumerFiltered = findConsumerRequest(consumer)
             .addQueryParam("include", "href")
             .execute()
@@ -89,7 +89,7 @@ public class ResponseFilteringSpecTest {
     }
 
     @Test
-    public void shouldAllowMultipleIncludes() {
+    void shouldAllowMultipleIncludes() {
         JsonNode consumerFiltered = findConsumerRequest(consumer)
             .addQueryParam("include", "href")
             .addQueryParam("include", "facts")
@@ -102,7 +102,7 @@ public class ResponseFilteringSpecTest {
     }
 
     @Test
-    public void shouldAllowFiltersOnEncapsulatedObjects() {
+    void shouldAllowFiltersOnEncapsulatedObjects() {
         JsonNode consumerFiltered = findConsumerRequest(consumer)
             .addQueryParam("include", "id")
             .addQueryParam("include", "owner.id")
@@ -117,7 +117,7 @@ public class ResponseFilteringSpecTest {
     }
 
     @Test
-    public void shouldAllowFiltersOnEncapsulatedLists() {
+    void shouldAllowFiltersOnEncapsulatedLists() {
         admin.consumers().createConsumer(Consumers.random(owner));
         admin.consumers().createConsumer(Consumers.random(owner));
         JsonNode consumers = Request.from(admin)
@@ -142,7 +142,7 @@ public class ResponseFilteringSpecTest {
 
     @ParameterizedTest
     @MethodSource("contentTypes")
-    public void shouldGetValidResponseOnInvalidContentTypes(String contentType, int expectedResponse) {
+    void shouldGetValidResponseOnInvalidContentTypes(String contentType, int expectedResponse) {
         Response response = Request.from(admin)
             .addHeader("Content-Type", contentType)
             .setPath("/consumers/" + consumer.getUuid())

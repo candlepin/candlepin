@@ -14,8 +14,8 @@
  */
 package org.candlepin.controller.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -27,8 +27,7 @@ import org.junit.jupiter.api.Test;
 import java.util.function.Supplier;
 
 
-
-public class ExpectedExceptionRetryWrapperTest {
+class ExpectedExceptionRetryWrapperTest {
 
     /**
      * Internal exception to avoid confusing generic runtime exceptions with our targeted, expected
@@ -104,18 +103,18 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testNegativeRetriesValuesDisallowed() {
-        assertThrows(IllegalArgumentException.class, () -> new ExpectedExceptionRetryWrapper().retries(-5));
+    void negativeRetriesValuesDisallowed() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new ExpectedExceptionRetryWrapper().retries(-5));
     }
 
     @Test
-    public void testAddExceptionRequiresNonNull() {
-        assertThrows(IllegalArgumentException.class, () -> new ExpectedExceptionRetryWrapper()
+    void addExceptionRequiresNonNull() {
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new ExpectedExceptionRetryWrapper()
             .addException(null));
     }
 
     @Test
-    public void testAddExceptionPermitsReaddingSameExceptions() {
+    void addExceptionPermitsReaddingSameExceptions() {
         new ExpectedExceptionRetryWrapper()
             .addException(TestExecutionException.class)
             .addException(TestExecutionException.class);
@@ -124,7 +123,7 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testExecuteSucceedsWithoutRetries() {
+    void executeSucceedsWithoutRetries() {
         String expected = "success";
         Exception exception = new TestExecutionException();
 
@@ -137,30 +136,29 @@ public class ExpectedExceptionRetryWrapperTest {
             .execute(supplier);
 
         verify(supplier, times(1)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecuteWontRetryWithoutRetries() {
+    void executeWontRetryWithoutRetries() {
         String expected = "success";
         Exception exception = new TestExecutionException();
 
         Supplier<String> supplier = mock(Supplier.class);
         doThrow(exception).doReturn(expected).doThrow(new TestFailureException()).when(supplier).get();
 
-        Exception actual = assertThrows(exception.getClass(), () -> {
+        Exception actual = assertThatExceptionOfType(exception.getClass()).isThrownBy(() ->
             new ExpectedExceptionRetryWrapper()
                 .addException(exception.getClass())
                 .retries(0)
-                .execute(supplier);
-        });
+                .execute(supplier)).actual();
 
         verify(supplier, times(1)).get();
-        assertEquals(exception, actual);
+        assertThat(actual).isEqualTo(exception);
     }
 
     @Test
-    public void testExecuteReturnsUponSuccess() {
+    void executeReturnsUponSuccess() {
         String expected = "success";
         Exception exception = new TestExecutionException();
 
@@ -173,11 +171,11 @@ public class ExpectedExceptionRetryWrapperTest {
             .execute(supplier);
 
         verify(supplier, times(1)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecuteRetriesOnExpectedException() {
+    void executeRetriesOnExpectedException() {
         String expected = "success";
         Exception exception = new TestExecutionException();
 
@@ -190,11 +188,11 @@ public class ExpectedExceptionRetryWrapperTest {
             .execute(supplier);
 
         verify(supplier, times(2)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecuteRetriesOnMultipleExpectedExceptions() {
+    void executeRetriesOnMultipleExpectedExceptions() {
         String expected = "success";
         Exception exception1 = new TestExecutionException();
         Exception exception2 = new TestExecutionAltException();
@@ -210,11 +208,11 @@ public class ExpectedExceptionRetryWrapperTest {
             .execute(supplier);
 
         verify(supplier, times(3)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecuteRetriesOnNestedExpectedException() {
+    void executeRetriesOnNestedExpectedException() {
         String expected = "success";
         Exception exception = new TestExecutionAltException("outer exception", new TestExecutionException());
 
@@ -227,48 +225,46 @@ public class ExpectedExceptionRetryWrapperTest {
             .execute(supplier);
 
         verify(supplier, times(2)).get();
-        assertEquals(expected, output);
+        assertThat(output).isEqualTo(expected);
     }
 
     @Test
-    public void testExecuteLimitsRetriesOnExpectedException() {
+    void executeLimitsRetriesOnExpectedException() {
         String expected = "success";
         Exception exception = new TestExecutionException();
 
         Supplier<String> supplier = mock(Supplier.class);
         doThrow(exception).doThrow(exception).doThrow(exception).doReturn(expected).when(supplier).get();
 
-        Exception actual = assertThrows(exception.getClass(), () -> {
+        Exception actual = assertThatExceptionOfType(exception.getClass()).isThrownBy(() ->
             new ExpectedExceptionRetryWrapper()
                 .addException(exception.getClass())
                 .retries(2)
-                .execute(supplier);
-        });
+                .execute(supplier)).actual();
 
         verify(supplier, times(3)).get();
-        assertEquals(exception, actual);
+        assertThat(actual).isEqualTo(exception);
     }
 
     @Test
-    public void testRetryOmittedForNonExpectedExceptions() {
+    void retryOmittedForNonExpectedExceptions() {
         Exception exception = new TestFailureException("fail");
 
         Supplier<String> supplier = mock(Supplier.class);
         doThrow(exception).when(supplier).get();
 
-        Exception actual = assertThrows(TestFailureException.class, () -> {
+        Exception actual = assertThatExceptionOfType(TestFailureException.class).isThrownBy(() ->
             new ExpectedExceptionRetryWrapper()
                 .addException(TestExecutionException.class)
                 .retries(3)
-                .execute(supplier);
-        });
+                .execute(supplier)).actual();
 
         verify(supplier, times(1)).get();
-        assertEquals(exception, actual);
+        assertThat(actual).isEqualTo(exception);
     }
 
     @Test
-    public void testRunnableExecuteSucceedsWithoutRetries() {
+    void runnableExecuteSucceedsWithoutRetries() {
         Exception exception = new TestExecutionException();
         Runnable runnable = mock(Runnable.class);
 
@@ -281,25 +277,24 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testRunnableExecuteWontRetryWithoutRetries() {
+    void runnableExecuteWontRetryWithoutRetries() {
         Exception exception = new TestExecutionException();
 
         Runnable runnable = mock(Runnable.class);
         doThrow(exception).doNothing().doThrow(new TestFailureException()).when(runnable).run();
 
-        Exception actual = assertThrows(exception.getClass(), () -> {
+        Exception actual = assertThatExceptionOfType(exception.getClass()).isThrownBy(() ->
             new ExpectedExceptionRetryWrapper()
                 .addException(exception.getClass())
                 .retries(0)
-                .execute(runnable);
-        });
+                .execute(runnable)).actual();
 
         verify(runnable, times(1)).run();
-        assertEquals(exception, actual);
+        assertThat(actual).isEqualTo(exception);
     }
 
     @Test
-    public void testRunnableExecuteReturnsUponSuccess() {
+    void runnableExecuteReturnsUponSuccess() {
         Exception exception = new TestExecutionException();
         Runnable runnable = mock(Runnable.class);
 
@@ -312,7 +307,7 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testRunnableExecuteRetriesOnExpectedException() {
+    void runnableExecuteRetriesOnExpectedException() {
         Exception exception = new TestExecutionException();
 
         Runnable runnable = mock(Runnable.class);
@@ -327,7 +322,7 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testRunnableExecuteRetriesOnMultipleExpectedExceptions() {
+    void runnableExecuteRetriesOnMultipleExpectedExceptions() {
         Exception exception1 = new TestExecutionException();
         Exception exception2 = new TestExecutionAltException();
 
@@ -345,7 +340,7 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testRunnableExecuteRetriesOnNestedExpectedException() {
+    void runnableExecuteRetriesOnNestedExpectedException() {
         Exception exception = new TestExecutionAltException("outer exception", new TestExecutionException());
 
         Runnable runnable = mock(Runnable.class);
@@ -360,37 +355,35 @@ public class ExpectedExceptionRetryWrapperTest {
     }
 
     @Test
-    public void testRunnableExecuteLimitsRetriesOnExpectedException() {
+    void runnableExecuteLimitsRetriesOnExpectedException() {
         Exception exception = new TestExecutionException();
 
         Runnable runnable = mock(Runnable.class);
         doThrow(exception).doThrow(exception).doThrow(exception).doNothing().when(runnable).run();
 
-        assertThrows(exception.getClass(), () -> {
+        assertThatExceptionOfType(exception.getClass()).isThrownBy(() ->
             new ExpectedExceptionRetryWrapper()
                 .addException(exception.getClass())
                 .retries(2)
-                .execute(runnable);
-        });
+                .execute(runnable));
 
         verify(runnable, times(3)).run();
     }
 
     @Test
-    public void testRunnableRetryOmittedForNonExpectedExceptions() {
+    void runnableRetryOmittedForNonExpectedExceptions() {
         Exception exception = new TestFailureException("fail");
 
         Runnable runnable = mock(Runnable.class);
         doThrow(exception).when(runnable).run();
 
-        Exception actual = assertThrows(TestFailureException.class, () -> {
+        Exception actual = assertThatExceptionOfType(TestFailureException.class).isThrownBy(() ->
             new ExpectedExceptionRetryWrapper()
                 .addException(TestExecutionException.class)
                 .retries(3)
-                .execute(runnable);
-        });
+                .execute(runnable)).actual();
 
         verify(runnable, times(1)).run();
-        assertEquals(exception, actual);
+        assertThat(actual).isEqualTo(exception);
     }
 }

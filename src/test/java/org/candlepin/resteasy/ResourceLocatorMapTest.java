@@ -14,10 +14,8 @@
  */
 package org.candlepin.resteasy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import org.candlepin.resource.OwnerResource;
 
@@ -38,10 +36,10 @@ import jakarta.ws.rs.Produces;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ResourceLocatorMapTest {
+class ResourceLocatorMapTest {
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         ResteasyContext.clearContextData();
     }
 
@@ -50,17 +48,13 @@ public class ResourceLocatorMapTest {
      *  Creating it as test data is an unneeded extra step
      */
     @Test
-    public void testIsAnnotationPresentInInterface() {
+    void isAnnotationPresentInInterface() {
         Method m = null;
-        try {
+        assertDoesNotThrow(() -> {
             m = OwnerResource.class.getMethod("getUpstreamConsumers", String.class);
-        }
-        catch (NoSuchMethodException nsme) {
-            // no method? just fail the test
-            fail("test tries to use non-existent method");
-        }
-        assertFalse(ResourceLocatorMap.isAnnotationPresentInInterface(m, Consumes.class));
-        assertTrue(ResourceLocatorMap.isAnnotationPresentInInterface(m, Produces.class));
+        }, "test tries to use non-existent method");
+        assertThat(ResourceLocatorMap.isAnnotationPresentInInterface(m, Consumes.class)).isFalse();
+        assertThat(ResourceLocatorMap.isAnnotationPresentInInterface(m, Produces.class)).isTrue();
     }
 
     /**
@@ -68,18 +62,14 @@ public class ResourceLocatorMapTest {
      *  Creating it as test data is an unneeded extra step
      */
     @Test
-    public void testGetConsumesMediaTypesFromMethod() {
+    void getConsumesMediaTypesFromMethod() {
         Method m = null;
-        try {
+        assertDoesNotThrow(() -> {
             m = OwnerResource.class.getMethod("importManifestAsync",
                 String.class, List.class, MultipartInput.class);
-        }
-        catch (NoSuchMethodException nsme) {
-            // no method? just fail the test
-            fail("test tries to use non-existent method");
-        }
+        }, "test tries to use non-existent method");
         List<String> expected = new ArrayList<>();
         expected.addAll(Arrays.asList("multipart/form-data"));
-        assertEquals(ResourceLocatorMap.getConsumesMediaTypesFromMethod(m), expected);
+        assertThat(expected).containsExactlyElementsOf(ResourceLocatorMap.getConsumesMediaTypesFromMethod(m));
     }
 }

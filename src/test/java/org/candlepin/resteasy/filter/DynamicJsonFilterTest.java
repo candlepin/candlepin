@@ -14,10 +14,7 @@
  */
 package org.candlepin.resteasy.filter;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import org.candlepin.jackson.DynamicFilterData;
@@ -41,7 +38,7 @@ import jakarta.ws.rs.container.ContainerRequestContext;
  * DynamicJsonFilterTest
  */
 @ExtendWith(MockitoExtension.class)
-public class DynamicJsonFilterTest {
+class DynamicJsonFilterTest {
 
     @Mock private MockHttpRequest mockReq;
     @Mock private ContainerRequestContext mockRequestContext;
@@ -49,18 +46,18 @@ public class DynamicJsonFilterTest {
     private DynamicJsonFilter interceptor;
 
     @BeforeEach
-    public void init() {
+    void init() {
         this.interceptor = new DynamicJsonFilter();
         ResteasyContext.popContextData(DynamicFilterData.class);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         ResteasyContext.clearContextData();
     }
 
     @Test
-    public void testNoFilters() throws Exception {
+    void noFilters() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status"),
             new URI("http://localhost"));
@@ -69,11 +66,11 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNull(filterData);
+        assertThat(filterData).isNull();
     }
 
     @Test
-    public void testSimpleBlocklist() throws Exception {
+    void simpleBlocklist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?exclude=a2"),
             new URI("http://localhost"));
@@ -82,31 +79,31 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
-        assertFalse(filterData.isAttributeExcluded("a1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c2"));
-        assertTrue(filterData.isAttributeExcluded("a2"));
-        assertTrue(filterData.isAttributeExcluded("a2.c1"));
-        assertTrue(filterData.isAttributeExcluded("a2.c2"));
-        assertFalse(filterData.isAttributeExcluded("a3"));
-        assertFalse(filterData.isAttributeExcluded("a3.c1"));
-        assertFalse(filterData.isAttributeExcluded("a3.c2"));
+        assertThat(filterData.isAttributeExcluded("a1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c2")).isFalse();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3", "c2")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c2"))).isFalse();
     }
 
     @Test
-    public void testSimpleMultiBlocklist() throws Exception {
+    void simpleMultiBlocklist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?exclude=a2&exclude=a3"),
             new URI("http://localhost"));
@@ -115,31 +112,31 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
-        assertFalse(filterData.isAttributeExcluded("a1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c2"));
-        assertTrue(filterData.isAttributeExcluded("a2"));
-        assertTrue(filterData.isAttributeExcluded("a2.c1"));
-        assertTrue(filterData.isAttributeExcluded("a2.c2"));
-        assertTrue(filterData.isAttributeExcluded("a3"));
-        assertTrue(filterData.isAttributeExcluded("a3.c1"));
-        assertTrue(filterData.isAttributeExcluded("a3.c2"));
+        assertThat(filterData.isAttributeExcluded("a1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3.c2")).isTrue();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3", "c2")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c2"))).isTrue();
     }
 
     @Test
-    public void testNestedAttributeBlocklist() throws Exception {
+    void nestedAttributeBlocklist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?exclude=a2&exclude=a3.c1"),
             new URI("http://localhost"));
@@ -148,31 +145,31 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
-        assertFalse(filterData.isAttributeExcluded("a1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c2"));
-        assertTrue(filterData.isAttributeExcluded("a2"));
-        assertTrue(filterData.isAttributeExcluded("a2.c1"));
-        assertTrue(filterData.isAttributeExcluded("a2.c2"));
-        assertFalse(filterData.isAttributeExcluded("a3"));
-        assertTrue(filterData.isAttributeExcluded("a3.c1"));
-        assertFalse(filterData.isAttributeExcluded("a3.c2"));
+        assertThat(filterData.isAttributeExcluded("a1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3.c2")).isFalse();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3", "c2")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c2"))).isFalse();
     }
 
     @Test
-    public void testSimpleAllowlist() throws Exception {
+    void simpleAllowlist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?include=a2"),
             new URI("http://localhost"));
@@ -181,31 +178,31 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
-        assertTrue(filterData.isAttributeExcluded("a1"));
-        assertTrue(filterData.isAttributeExcluded("a1.c1"));
-        assertTrue(filterData.isAttributeExcluded("a1.c2"));
-        assertFalse(filterData.isAttributeExcluded("a2"));
-        assertFalse(filterData.isAttributeExcluded("a2.c1"));
-        assertFalse(filterData.isAttributeExcluded("a2.c2"));
-        assertTrue(filterData.isAttributeExcluded("a3"));
-        assertTrue(filterData.isAttributeExcluded("a3.c1"));
-        assertTrue(filterData.isAttributeExcluded("a3.c2"));
+        assertThat(filterData.isAttributeExcluded("a1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a1.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a1.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2.c2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3.c2")).isTrue();
 
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a1", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a1", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a2", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a2", "c2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3", "c2")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c2"))).isTrue();
     }
 
     @Test
-    public void testSimpleMultiAllowlist() throws Exception {
+    void simpleMultiAllowlist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?include=a1&include=a3"),
             new URI("http://localhost"));
@@ -214,31 +211,31 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
-        assertFalse(filterData.isAttributeExcluded("a1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c1"));
-        assertFalse(filterData.isAttributeExcluded("a1.c2"));
-        assertTrue(filterData.isAttributeExcluded("a2"));
-        assertTrue(filterData.isAttributeExcluded("a2.c1"));
-        assertTrue(filterData.isAttributeExcluded("a2.c2"));
-        assertFalse(filterData.isAttributeExcluded("a3"));
-        assertFalse(filterData.isAttributeExcluded("a3.c1"));
-        assertFalse(filterData.isAttributeExcluded("a3.c2"));
+        assertThat(filterData.isAttributeExcluded("a1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a1.c2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c2")).isFalse();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a1", "c2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a2", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3", "c2")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c2"))).isFalse();
     }
 
     @Test
-    public void testNestedAttributeAllowlist() throws Exception {
+    void nestedAttributeAllowlist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?include=a2&include=a3.c1"),
             new URI("http://localhost"));
@@ -247,31 +244,31 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
-        assertTrue(filterData.isAttributeExcluded("a1"));
-        assertTrue(filterData.isAttributeExcluded("a1.c1"));
-        assertTrue(filterData.isAttributeExcluded("a1.c2"));
-        assertFalse(filterData.isAttributeExcluded("a2"));
-        assertFalse(filterData.isAttributeExcluded("a2.c1"));
-        assertFalse(filterData.isAttributeExcluded("a2.c2"));
-        assertFalse(filterData.isAttributeExcluded("a3"));
-        assertFalse(filterData.isAttributeExcluded("a3.c1"));
-        assertTrue(filterData.isAttributeExcluded("a3.c2"));
+        assertThat(filterData.isAttributeExcluded("a1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a1.c1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a1.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a2.c2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a3.c2")).isTrue();
 
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a1", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a1", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a2", "c1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a2", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a3", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a3", "c2")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a1", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a2", "c2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a3", "c2"))).isTrue();
     }
 
     @Test
-    public void testIncludesWithExcludes() throws Exception {
+    void includesWithExcludes() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?include=a.b1&exclude=a.b1.c2&exclude=a.b2&include=a.b2.d2"),
             new URI("http://localhost"));
@@ -280,33 +277,33 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
         // a: { b1: { c1, c2, c3 }, b2: { d1, d2, d3 } }
 
-        assertFalse(filterData.isAttributeExcluded("a"));
-        assertFalse(filterData.isAttributeExcluded("a.b1"));
-        assertFalse(filterData.isAttributeExcluded("a.b1.c1"));
-        assertTrue(filterData.isAttributeExcluded("a.b1.c2"));
-        assertFalse(filterData.isAttributeExcluded("a.b1.c3"));
-        assertFalse(filterData.isAttributeExcluded("a.b2"));
-        assertTrue(filterData.isAttributeExcluded("a.b2.d1"));
-        assertFalse(filterData.isAttributeExcluded("a.b2.d2"));
-        assertTrue(filterData.isAttributeExcluded("a.b2.d3"));
+        assertThat(filterData.isAttributeExcluded("a")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a.b1.c3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2.d1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a.b2.d2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2.d3")).isTrue();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c3")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d3")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d3"))).isTrue();
     }
 
     @Test
-    public void testIncludesWithExcludesUsingAllowlist() throws Exception {
+    void includesWithExcludesUsingAllowlist() throws Exception {
         mockReq = MockHttpRequest.create("GET",
             new URI("/candlepin/status?include=a.b1&exclude=a.b1.c2&include=a.b2.d2&filtermode=allowlist"),
             new URI("http://localhost"));
@@ -315,28 +312,28 @@ public class DynamicJsonFilterTest {
         interceptor.filter(mockRequestContext);
 
         DynamicFilterData filterData = ResteasyContext.getContextData(DynamicFilterData.class);
-        assertNotNull(filterData);
+        assertThat(filterData).isNotNull();
 
         // a: { b1: { c1, c2, c3 }, b2: { d1, d2, d3 } }
 
-        assertFalse(filterData.isAttributeExcluded("a"));
-        assertFalse(filterData.isAttributeExcluded("a.b1"));
-        assertFalse(filterData.isAttributeExcluded("a.b1.c1"));
-        assertTrue(filterData.isAttributeExcluded("a.b1.c2"));
-        assertFalse(filterData.isAttributeExcluded("a.b1.c3"));
-        assertFalse(filterData.isAttributeExcluded("a.b2"));
-        assertTrue(filterData.isAttributeExcluded("a.b2.d1"));
-        assertFalse(filterData.isAttributeExcluded("a.b2.d2"));
-        assertTrue(filterData.isAttributeExcluded("a.b2.d3"));
+        assertThat(filterData.isAttributeExcluded("a")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1.c1")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b1.c2")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a.b1.c3")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2.d1")).isTrue();
+        assertThat(filterData.isAttributeExcluded("a.b2.d2")).isFalse();
+        assertThat(filterData.isAttributeExcluded("a.b2.d3")).isTrue();
 
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c1")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c2")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c3")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d1")));
-        assertFalse(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d2")));
-        assertTrue(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d3")));
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c1"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c2"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b1", "c3"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d1"))).isTrue();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d2"))).isFalse();
+        assertThat(filterData.isAttributeExcluded(Arrays.asList("a", "b2", "d3"))).isTrue();
     }
 }

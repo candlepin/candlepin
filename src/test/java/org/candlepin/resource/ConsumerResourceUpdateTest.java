@@ -16,14 +16,8 @@ package org.candlepin.resource;
 
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.InstanceOfAssertFactories.collection;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -261,7 +255,7 @@ public class ConsumerResourceUpdateTest {
     private Configuration config;
 
     @BeforeEach
-    public void init() throws Exception {
+    void init() throws Exception {
         this.config = TestConfig.defaults();
 
         this.i18n = I18nFactory.getI18n(getClass(), Locale.US, I18nFactory.FALLBACK);
@@ -368,7 +362,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void nothingChanged() {
+    void nothingChanged() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), consumer);
         verify(sink, never()).queueEvent(any());
@@ -425,49 +419,49 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void allowNameWithUnderscore() {
+    void allowNameWithUnderscore() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("test_user"));
     }
 
     @Test
-    public void allowNameWithCamelCase() {
+    void allowNameWithCamelCase() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("ConsumerTest32953"));
     }
 
     @Test
-    public void allowNameThatStartsWithUnderscore() {
+    void allowNameThatStartsWithUnderscore() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("__init__"));
     }
 
     @Test
-    public void allowNameThatStartsWithDash() {
+    void allowNameThatStartsWithDash() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("-dash"));
     }
 
     @Test
-    public void allowNameThatContainsNumbers() {
+    void allowNameThatContainsNumbers() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("testmachine99"));
     }
 
     @Test
-    public void allowNameThatStartsWithNumbers() {
+    void allowNameThatStartsWithNumbers() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("001test7"));
     }
 
     @Test
-    public void allowNameThatContainsPeriods() {
+    void allowNameThatContainsPeriods() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("test-system.resource.net"));
     }
 
     @Test
-    public void allowNameThatContainsUserServiceChars() {
+    void allowNameThatContainsUserServiceChars() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         this.resource.updateConsumer(consumer.getUuid(),
             new ConsumerDTO().name("{bob}'s_b!g_#boi.`?uestlove!x"));
@@ -475,45 +469,39 @@ public class ConsumerResourceUpdateTest {
 
     // These should receive an error with the default consumer name pattern
     @Test
-    public void disallowNameThatContainsMultibyteKorean() {
+    void disallowNameThatContainsMultibyteKorean() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("서브스크립션")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("서브스크립션")));
     }
 
     @Test
-    public void disallowNameThatContainsMultibyteOriya() {
+    void disallowNameThatContainsMultibyteOriya() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("ପରିବେଶ")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("ପରିବେଶ")));
     }
 
     @Test
-    public void disallowEmptyConsumerName() {
+    void disallowEmptyConsumerName() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("")));
     }
 
     @Test
-    public void disallowNameThatContainsWhitespace() {
+    void disallowNameThatContainsWhitespace() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("abc123 456")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("abc123 456")));
     }
 
     @Test
-    public void disallowNameThatStartsWithBadCharacter() {
+    void disallowNameThatStartsWithBadCharacter() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("<foo")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("<foo")));
     }
 
     @Test
-    public void disallowNameThatContainsBadCharacter() {
+    void disallowNameThatContainsBadCharacter() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("bar$%camp")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("bar$%camp")));
     }
 
     /*
@@ -521,14 +509,13 @@ public class ConsumerResourceUpdateTest {
      * regardless of the regex config.
      */
     @Test
-    public void disallowNameThatStartsWithPound() {
+    void disallowNameThatStartsWithPound() {
         ConsumerDTO consumer = getFakeConsumerDTO();
-        assertThrows(BadRequestException.class,
-            () -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("#pound")));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> this.resource.updateConsumer(consumer.getUuid(), new ConsumerDTO().name("#pound")));
     }
 
     @Test
-    public void testUpdatesOnContentTagChanges() {
+    void updatesOnContentTagChanges() {
         HashSet<String> originalTags = new HashSet<>(Arrays.asList("hello", "world"));
         HashSet<String> changedTags = new HashSet<>(Arrays.asList("x", "y"));
 
@@ -543,11 +530,11 @@ public class ConsumerResourceUpdateTest {
         verify(consumerCurator, times(1)).update(consumerCaptor.capture());
         Consumer mergedConsumer = consumerCaptor.getValue();
 
-        assertEquals(changedTags, mergedConsumer.getContentTags());
+        assertThat(mergedConsumer.getContentTags()).hasSameElementsAs(changedTags);
     }
 
     @Test
-    public void nullReleaseVer() {
+    void nullReleaseVer() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         consumer.setReleaseVer(null);
 
@@ -576,32 +563,31 @@ public class ConsumerResourceUpdateTest {
         if (verify) {
             verify(sink).queueEvent(any());
         }
-        assertEquals(incoming.getReleaseVer().getReleaseVer(),
-            mergedConsumer.getReleaseVer().getReleaseVer());
+        assertThat(mergedConsumer.getReleaseVer().getReleaseVer()).isEqualTo(incoming.getReleaseVer().getReleaseVer());
     }
 
     @Test
-    public void releaseVerChanged() {
+    void releaseVerChanged() {
         compareConsumerRelease("6.2", "6.2.1", true);
     }
 
     @Test
-    public void releaseVerChangedEmpty() {
+    void releaseVerChangedEmpty() {
         compareConsumerRelease("", "6.2.1", true);
     }
 
     @Test
-    public void releaseVerChangedNull() {
+    void releaseVerChangedNull() {
         compareConsumerRelease(null, "6.2.1", true);
     }
 
     @Test
-    public void releaseVerNothingChangedEmpty() {
+    void releaseVerNothingChangedEmpty() {
         compareConsumerRelease("", "", false);
     }
 
     @Test
-    public void installedPackagesChanged() {
+    void installedPackagesChanged() {
         Product productA = TestUtil.createProduct("Product A");
         Product productB = TestUtil.createProduct("Product B");
         Product productC = TestUtil.createProduct("Product C");
@@ -627,7 +613,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void setStatusOnUpdate() {
+    void setStatusOnUpdate() {
         Product productA = TestUtil.createProduct("Product A");
         Product productB = TestUtil.createProduct("Product B");
         Product productC = TestUtil.createProduct("Product C");
@@ -655,7 +641,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void testInstalledPackageSetEquality() {
+    void installedPackageSetEquality() {
         Consumer consumerA = new Consumer();
         Consumer consumerB = new Consumer();
         Consumer consumerC = new Consumer();
@@ -703,13 +689,13 @@ public class ConsumerResourceUpdateTest {
             .setProductId(productD.getId())
             .setProductName(productD.getName()));
 
-        assertEquals(consumerA.getInstalledProducts(), consumerB.getInstalledProducts());
-        assertNotEquals(consumerC.getInstalledProducts(), consumerA.getInstalledProducts());
-        assertNotEquals(consumerD.getInstalledProducts(), consumerA.getInstalledProducts());
+        assertThat(consumerB.getInstalledProducts()).isEqualTo(consumerA.getInstalledProducts());
+        assertThat(consumerA.getInstalledProducts()).isNotEqualTo(consumerC.getInstalledProducts());
+        assertThat(consumerA.getInstalledProducts()).isNotEqualTo(consumerD.getInstalledProducts());
     }
 
     @Test
-    public void testGuestListEquality() {
+    void guestListEquality() {
         Consumer a = new Consumer();
         a.addGuestId(new GuestId("Guest A"));
         a.addGuestId(new GuestId("Guest B"));
@@ -729,13 +715,13 @@ public class ConsumerResourceUpdateTest {
         d.addGuestId(new GuestId("Guest B"));
         d.addGuestId(new GuestId("Guest D"));
 
-        assertEquals(a.getGuestIds(), b.getGuestIds());
-        assertNotEquals(c.getGuestIds(), a.getGuestIds());
-        assertNotEquals(d.getGuestIds(), a.getGuestIds());
+        assertThat(b.getGuestIds()).isEqualTo(a.getGuestIds());
+        assertThat(a.getGuestIds()).isNotEqualTo(c.getGuestIds());
+        assertThat(a.getGuestIds()).isNotEqualTo(d.getGuestIds());
     }
 
     @Test
-    public void testUpdateConsumerUpdatesGuestIds() {
+    void updateConsumerUpdatesGuestIds() {
         String uuid = "TEST_CONSUMER";
         String[] existingGuests = new String[] { "Guest 1", "Guest 2", "Guest 3" };
         Consumer existing = createConsumerWithGuests(createOwner(), existingGuests);
@@ -753,15 +739,15 @@ public class ConsumerResourceUpdateTest {
             .thenReturn(new VirtConsumerMap());
         this.resource.updateConsumer(existing.getUuid(), updated);
 
-        assertEquals(1, existing.getGuestIds().size());
+        assertThat(existing.getGuestIds()).hasSize(1);
         GuestId actualGID = existing.getGuestIds().iterator().next();
-        assertNotNull(actualGID);
-        assertEquals(actualGID.getGuestId(), expectedGuestId.getGuestId());
-        assertEquals(actualGID.getAttributes(), expectedGuestId.getAttributes());
+        assertThat(actualGID).isNotNull();
+        assertThat(expectedGuestId.getGuestId()).isEqualTo(actualGID.getGuestId());
+        assertThat(expectedGuestId.getAttributes()).containsExactlyInAnyOrderEntriesOf(actualGID.getAttributes());
     }
 
     @Test
-    public void testUpdateConsumerDoesNotChangeGuestsWhenGuestIdsNotIncludedInRequest() {
+    void updateConsumerDoesNotChangeGuestsWhenGuestIdsNotIncludedInRequest() {
         String uuid = "TEST_CONSUMER";
         String[] guests = new String[] { "Guest 1", "Guest 2" };
         Consumer existing = createConsumerWithGuests(createOwner(), guests);
@@ -771,11 +757,11 @@ public class ConsumerResourceUpdateTest {
 
         ConsumerDTO updated = new ConsumerDTO();
         this.resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(guests.length, existing.getGuestIds().size());
+        assertThat(existing.getGuestIds()).hasSize(guests.length);
     }
 
     @Test
-    public void testUpdateConsumerClearsGuestListWhenRequestGuestListIsEmptyButNotNull() {
+    void updateConsumerClearsGuestListWhenRequestGuestListIsEmptyButNotNull() {
         String uuid = "TEST_CONSUMER";
         String[] guests = new String[] { "Guest 1", "Guest 2" };
         Consumer existing = createConsumerWithGuests(createOwner(), guests);
@@ -786,11 +772,11 @@ public class ConsumerResourceUpdateTest {
         ConsumerDTO updated = new ConsumerDTO();
         updated.setGuestIds(new ArrayList<>());
         this.resource.updateConsumer(existing.getUuid(), updated);
-        assertTrue(existing.getGuestIds().isEmpty());
+        assertThat(existing.getGuestIds()).isEmpty();
     }
 
     @Test
-    public void ensureEventIsNotFiredWhenNoChangeWasMadeToConsumerGuestIds() {
+    void ensureEventIsNotFiredWhenNoChangeWasMadeToConsumerGuestIds() {
         String uuid = "TEST_CONSUMER";
         Consumer existing = createConsumerWithGuests(createOwner(), "Guest 1", "Guest 2");
         existing.setUuid(uuid);
@@ -808,7 +794,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void ensureEventIsNotFiredWhenGuestIDCaseChanges() {
+    void ensureEventIsNotFiredWhenGuestIDCaseChanges() {
         String uuid = "TEST_CONSUMER";
         Consumer existing = createConsumerWithGuests(createOwner(), "aaa123", "bbb123");
         existing.setUuid(uuid);
@@ -829,7 +815,7 @@ public class ConsumerResourceUpdateTest {
     // ignored out per mkhusid, see 768872 comment #41
     @Disabled
     @Test
-    public void ensureNewGuestIsHealedIfItWasMigratedFromAnotherHost() throws Exception {
+    void ensureNewGuestIsHealedIfItWasMigratedFromAnotherHost() throws Exception {
         String uuid = "TEST_CONSUMER";
         Owner owner = createOwner();
         Consumer existingHost = createConsumerWithGuests(owner, "Guest 1", "Guest 2");
@@ -865,7 +851,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void ensureExistingGuestHasEntitlementIsRemovedIfAlreadyAssocWithDiffHost() {
+    void ensureExistingGuestHasEntitlementIsRemovedIfAlreadyAssocWithDiffHost() {
         // the guest in this test does not have any installed products, we
         // expect them to get their entitlements stripped on migration
         String uuid = "TEST_CONSUMER";
@@ -897,7 +883,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void ensureGuestEntitlementsUntouchedWhenGuestIsNewWithNoOtherHost() {
+    void ensureGuestEntitlementsUntouchedWhenGuestIsNewWithNoOtherHost() {
         String uuid = "TEST_CONSUMER";
         Consumer host = createConsumerWithGuests(createOwner());
         host.setUuid(uuid);
@@ -925,7 +911,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void ensureGuestEntitlementsUntouchedWhenGuestExistsWithNoOtherHost() {
+    void ensureGuestEntitlementsUntouchedWhenGuestExistsWithNoOtherHost() {
         String uuid = "TEST_CONSUMER";
         Consumer host = createConsumerWithGuests(createOwner(), "Guest 1");
         host.setUuid(uuid);
@@ -950,7 +936,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void ensureGuestEntitlementsAreNotRevokedWhenGuestIsRemovedFromHost() {
+    void ensureGuestEntitlementsAreNotRevokedWhenGuestIsRemovedFromHost() {
         String uuid = "TEST_CONSUMER";
         Consumer host = createConsumerWithGuests(createOwner(), "Guest 1", "Guest 2");
         host.setUuid(uuid);
@@ -983,7 +969,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void ensureGuestEntitlementsAreNotRemovedWhenGuestsAndHostAreTheSame() {
+    void ensureGuestEntitlementsAreNotRemovedWhenGuestsAndHostAreTheSame() {
         String uuid = "TEST_CONSUMER";
         Consumer host = createConsumerWithGuests(createOwner(), "Guest 1");
         host.setUuid(uuid);
@@ -1010,7 +996,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void guestEntitlementsNotRemovedIfEntitlementIsVirtOnlyButRequiresHostNotSet() {
+    void guestEntitlementsNotRemovedIfEntitlementIsVirtOnlyButRequiresHostNotSet() {
         String uuid = "TEST_CONSUMER";
         Consumer host = createConsumerWithGuests(createOwner(), "Guest 1", "Guest 2");
         host.setUuid(uuid);
@@ -1038,7 +1024,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void multipleUpdatesCanOccur() {
+    void multipleUpdatesCanOccur() {
         String uuid = "A Consumer";
         String expectedFactName = "FACT1";
         String expectedFactValue = "F1";
@@ -1062,29 +1048,29 @@ public class ConsumerResourceUpdateTest {
             .thenReturn(new VirtConsumerMap());
         this.resource.updateConsumer(existing.getUuid(), updated);
 
-        assertEquals(1, existing.getFacts().size());
-        assertEquals(expectedFactValue, existing.getFact(expectedFactName));
+        assertThat(existing.getFacts()).hasSize(1);
+        assertThat(existing.getFact(expectedFactName)).isEqualTo(expectedFactValue);
 
-        assertEquals(1, existing.getInstalledProducts().size());
+        assertThat(existing.getInstalledProducts()).hasSize(1);
         ConsumerInstalledProduct actualCIP = existing.getInstalledProducts().iterator().next();
-        assertNotNull(actualCIP);
-        assertEquals(actualCIP.getProductId(), expectedInstalledProduct.getProductId());
-        assertEquals(actualCIP.getProductName(), expectedInstalledProduct.getProductName());
-        assertEquals(actualCIP.getVersion(), expectedInstalledProduct.getVersion());
-        assertEquals(actualCIP.getArch(), expectedInstalledProduct.getArch());
-        assertEquals(actualCIP.getStatus(), expectedInstalledProduct.getStatus());
-        assertEquals(Util.toDateTime(actualCIP.getStartDate()), expectedInstalledProduct.getStartDate());
-        assertEquals(Util.toDateTime(actualCIP.getEndDate()), expectedInstalledProduct.getEndDate());
+        assertThat(actualCIP).isNotNull();
+        assertThat(expectedInstalledProduct.getProductId()).isEqualTo(actualCIP.getProductId());
+        assertThat(expectedInstalledProduct.getProductName()).isEqualTo(actualCIP.getProductName());
+        assertThat(expectedInstalledProduct.getVersion()).isEqualTo(actualCIP.getVersion());
+        assertThat(expectedInstalledProduct.getArch()).isEqualTo(actualCIP.getArch());
+        assertThat(expectedInstalledProduct.getStatus()).isEqualTo(actualCIP.getStatus());
+        assertThat(expectedInstalledProduct.getStartDate()).isEqualTo(Util.toDateTime(actualCIP.getStartDate()));
+        assertThat(expectedInstalledProduct.getEndDate()).isEqualTo(Util.toDateTime(actualCIP.getEndDate()));
 
-        assertEquals(1, existing.getGuestIds().size());
+        assertThat(existing.getGuestIds()).hasSize(1);
         GuestId actualGID = existing.getGuestIds().iterator().next();
-        assertNotNull(actualGID);
-        assertEquals(actualGID.getGuestId(), expectedGuestId.getGuestId());
-        assertEquals(actualGID.getAttributes(), expectedGuestId.getAttributes());
+        assertThat(actualGID).isNotNull();
+        assertThat(expectedGuestId.getGuestId()).isEqualTo(actualGID.getGuestId());
+        assertThat(expectedGuestId.getAttributes()).containsExactlyInAnyOrderEntriesOf(actualGID.getAttributes());
     }
 
     @Test
-    public void canUpdateConsumerEnvironment() {
+    void canUpdateConsumerEnvironment() {
         Environment changedEnvironment = new Environment("42", "environment", null);
 
         Consumer existing = getFakeConsumer();
@@ -1107,7 +1093,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void throwsAnExceptionWhenEnvironmentNotFound() {
+    void throwsAnExceptionWhenEnvironmentNotFound() {
         String uuid = "A Consumer";
         EnvironmentDTO changedEnvironment = new EnvironmentDTO()
             .id("42")
@@ -1123,12 +1109,11 @@ public class ConsumerResourceUpdateTest {
         when(consumerCurator.verifyAndLookupConsumer(existing.getUuid())).thenReturn(existing);
         when(environmentCurator.get(changedEnvironment.getId())).thenReturn(null);
 
-        assertThrows(NotFoundException.class,
-            () -> resource.updateConsumer(existing.getUuid(), updated));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.updateConsumer(existing.getUuid(), updated));
     }
 
     @Test
-    public void canUpdateName() {
+    void canUpdateName() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         ConsumerDTO updated = new ConsumerDTO();
         updated.setName("newname");
@@ -1138,11 +1123,11 @@ public class ConsumerResourceUpdateTest {
         verify(consumerCurator, times(1)).update(consumerCaptor.capture());
 
         Consumer mergedConsumer = consumerCaptor.getValue();
-        assertEquals(updated.getName(), mergedConsumer.getName());
+        assertThat(mergedConsumer.getName()).isEqualTo(updated.getName());
     }
 
     @Test
-    public void updatedNameRegeneratesIdCert() {
+    void updatedNameRegeneratesIdCert() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         ConsumerDTO updated = new ConsumerDTO();
         updated.setName("newname");
@@ -1152,12 +1137,12 @@ public class ConsumerResourceUpdateTest {
         verify(consumerCurator, times(1)).update(consumerCaptor.capture());
         Consumer mergedConsumer = consumerCaptor.getValue();
 
-        assertEquals(updated.getName(), mergedConsumer.getName());
-        assertNotNull(mergedConsumer.getIdCert());
+        assertThat(mergedConsumer.getName()).isEqualTo(updated.getName());
+        assertThat(mergedConsumer.getIdCert()).isNotNull();
     }
 
     @Test
-    public void sameNameDoesntRegenIdCert() {
+    void sameNameDoesntRegenIdCert() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         consumer.setName("oldname");
         ConsumerDTO updated = new ConsumerDTO();
@@ -1165,34 +1150,33 @@ public class ConsumerResourceUpdateTest {
 
         resource.updateConsumer(consumer.getUuid(), updated);
 
-        assertEquals(updated.getName(), consumer.getName());
-        assertNull(consumer.getIdCert());
+        assertThat(consumer.getName()).isEqualTo(updated.getName());
+        assertThat(consumer.getIdCert()).isNull();
     }
 
     @Test
-    public void updatingToNullNameIgnoresName() {
+    void updatingToNullNameIgnoresName() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         consumer.setName("old name");
         ConsumerDTO updated = new ConsumerDTO();
         updated.setName(null);
 
         resource.updateConsumer(consumer.getUuid(), updated);
-        assertEquals("old name", consumer.getName());
+        assertThat(consumer.getName()).isEqualTo("old name");
     }
 
     @Test
-    public void updatingToInvalidCharacterNameNotAllowed() {
+    void updatingToInvalidCharacterNameNotAllowed() {
         ConsumerDTO consumer = getFakeConsumerDTO();
         consumer.setName("old name");
         ConsumerDTO updated = new ConsumerDTO();
         updated.setName("#a name");
 
-        assertThrows(BadRequestException.class,
-            () -> resource.updateConsumer(consumer.getUuid(), updated));
+        assertThatExceptionOfType(BadRequestException.class).isThrownBy(() -> resource.updateConsumer(consumer.getUuid(), updated));
     }
 
     @Test
-    public void consumerCapabilityUpdate() {
+    void consumerCapabilityUpdate() {
         ConsumerType ct = new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN);
         this.mockConsumerType(ct);
 
@@ -1206,24 +1190,24 @@ public class ConsumerResourceUpdateTest {
         caps.add(ccc);
         c.setCapabilities(caps);
         c.setType(ct);
-        assertEquals(3, c.getCapabilities().size());
+        assertThat(c.getCapabilities()).hasSize(3);
 
         // no capability list in update object does not change existing
         // also shows that setCapabilites can accept null and not error
         ConsumerDTO updated = new ConsumerDTO();
         updated.setCapabilities(null);
         resource.updateConsumer(c.getUuid(), updated);
-        assertEquals(3, c.getCapabilities().size());
+        assertThat(c.getCapabilities()).hasSize(3);
 
         // empty capability list in update object does change existing
         updated = new ConsumerDTO();
         updated.setCapabilities(new HashSet<>());
         resource.updateConsumer(c.getUuid(), updated);
-        assertEquals(0, c.getCapabilities().size());
+        assertThat(c.getCapabilities()).hasSize(0);
     }
 
     @Test
-    public void consumerChangeDetection() {
+    void consumerChangeDetection() {
         ConsumerCapability cca = new ConsumerCapability("capability_a");
         ConsumerCapability ccb = new ConsumerCapability("capability_b");
         ConsumerCapability ccc = new ConsumerCapability("capability_c");
@@ -1239,43 +1223,43 @@ public class ConsumerResourceUpdateTest {
             .uuid(existing.getUuid());
 
         update.setCapabilities(Set.of(ccaDto, ccbDto, cccDto));
-        assertFalse(resource.performConsumerUpdates(update, existing, testMigration));
+        assertThat(resource.performConsumerUpdates(update, existing, testMigration)).isFalse();
 
         update.setCapabilities(Set.of(ccbDto));
-        assertTrue(resource.performConsumerUpdates(update, existing, testMigration));
+        assertThat(resource.performConsumerUpdates(update, existing, testMigration)).isTrue();
 
         update.setCapabilities(null);
-        assertFalse(resource.performConsumerUpdates(update, existing, testMigration));
+        assertThat(resource.performConsumerUpdates(update, existing, testMigration)).isFalse();
 
         verifyNoInteractions(this.complianceRules);
         verifyNoInteractions(this.systemPurposeComplianceRules);
     }
 
     @Test
-    public void shouldDetectComplianceChange() {
+    void shouldDetectComplianceChange() {
         Consumer consumer = getFakeConsumer();
         ConsumerDTO updated = this.translator.translate(consumer, ConsumerDTO.class);
         updated.setFacts(Map.ofEntries(
             Map.entry(ComplianceFacts.CPU_SOCKETS.getFactKey(), "changed")));
 
-        assertTrue(resource.performConsumerUpdates(updated, consumer, testMigration));
+        assertThat(resource.performConsumerUpdates(updated, consumer, testMigration)).isTrue();
         verify(this.complianceRules)
             .getStatus(any(Consumer.class), nullable(Date.class), anyBoolean(), anyBoolean());
     }
 
     @Test
-    public void shouldDetectSysPurposeChange() {
+    void shouldDetectSysPurposeChange() {
         Consumer consumer = getFakeConsumer();
         ConsumerDTO updated = this.translator.translate(consumer, ConsumerDTO.class);
         updated.usage("Changed");
 
-        assertTrue(resource.performConsumerUpdates(updated, consumer, testMigration));
+        assertThat(resource.performConsumerUpdates(updated, consumer, testMigration)).isTrue();
         verify(this.systemPurposeComplianceRules)
             .getStatus(any(Consumer.class), anyCollection(), isNull(), anyBoolean());
     }
 
     @Test
-    public void consumerLastCheckin() {
+    void consumerLastCheckin() {
         ConsumerType ct = new ConsumerType(ConsumerType.ConsumerTypeEnum.CANDLEPIN);
         this.mockConsumerType(ct);
 
@@ -1315,7 +1299,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void canUpdateConsumerEnvironmentWithPriorities() {
+    void canUpdateConsumerEnvironmentWithPriorities() {
         Environment changedEnvironment = new Environment("42", "environment", null);
 
         Consumer existing = getFakeConsumer();
@@ -1333,11 +1317,11 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(changedEnvironment.getId())).thenReturn(true);
 
         resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(1, existing.getEnvironmentIds().size());
+        assertThat(existing.getEnvironmentIds()).hasSize(1);
     }
 
     @Test
-    public void canUpdateConsumerNotImpactedWithNullEnvironments() {
+    void canUpdateConsumerNotImpactedWithNullEnvironments() {
         Environment env1 = new Environment("1", "environment-1", null);
         Environment env2 = new Environment("2", "environment-2", null);
 
@@ -1356,11 +1340,11 @@ public class ConsumerResourceUpdateTest {
         when(ownerCurator.findOwnerById(owner.getId())).thenReturn(owner);
 
         resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(2, existing.getEnvironmentIds().size());
+        assertThat(existing.getEnvironmentIds()).hasSize(2);
     }
 
     @Test
-    public void testUpdateConsumerCanRemoveAllEnvironmentsWithEmptyList() {
+    void updateConsumerCanRemoveAllEnvironmentsWithEmptyList() {
         Owner owner = this.mockOwner("owner-1");
         Environment env1 = this.mockEnvironment(owner, "1", "environment-1");
         Environment env2 = this.mockEnvironment(owner, "2", "environment-2");
@@ -1376,12 +1360,11 @@ public class ConsumerResourceUpdateTest {
         resource.updateConsumer(consumer.getUuid(), update);
 
         assertThat(consumer.getEnvironmentIds())
-            .isNotNull()
             .isEmpty();
     }
 
     @Test
-    public void canUpdateConsumerEnvironmentWithUpdatedPriorities() {
+    void canUpdateConsumerEnvironmentWithUpdatedPriorities() {
         Owner owner = this.mockOwner("owner-1");
         Environment env1 = this.mockEnvironment(owner, "1", "environment-1");
         Environment env2 = this.mockEnvironment(owner, "2", "environment-2");
@@ -1402,12 +1385,11 @@ public class ConsumerResourceUpdateTest {
         resource.updateConsumer(consumer.getUuid(), update);
 
         assertThat(consumer.getEnvironmentIds())
-            .isNotNull()
             .containsExactly(env2.getId(), env1.getId());
     }
 
     @Test
-    public void canUpdateConsumerEnvironmentWithNewEnvironments() {
+    void canUpdateConsumerEnvironmentWithNewEnvironments() {
         Environment env1 = new Environment("1", "environment-1", null);
         Environment env2 = new Environment("2", "environment-2", null);
 
@@ -1437,12 +1419,12 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(env4.getId())).thenReturn(true);
 
         resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(existing.getEnvironmentIds().get(0), env4.getId());
-        assertEquals(existing.getEnvironmentIds().get(1), env3.getId());
+        assertThat(env4.getId()).isEqualTo(existing.getEnvironmentIds().get(0));
+        assertThat(env3.getId()).isEqualTo(existing.getEnvironmentIds().get(1));
     }
 
     @Test
-    public void throwsExceptionWhenSameEnvironmentIsAddedToConsumer() {
+    void throwsExceptionWhenSameEnvironmentIsAddedToConsumer() {
         Environment env1 = new Environment("1", "environment-1", null);
         Environment env2 = new Environment("2", "environment-2", null);
 
@@ -1468,12 +1450,11 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(env1.getId())).thenReturn(true);
         when(environmentCurator.exists(env2.getId())).thenReturn(true);
 
-        assertThrows(ConflictException.class,
-            () -> resource.updateConsumer(existing.getUuid(), updated));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> resource.updateConsumer(existing.getUuid(), updated));
     }
 
     @Test
-    public void throwsExceptionWhenNullEntryAddedToMultipleEnvList() {
+    void throwsExceptionWhenNullEntryAddedToMultipleEnvList() {
         Environment env1 = new Environment("1", "environment-1", null);
         Environment env2 = new Environment("2", "environment-2", null);
 
@@ -1499,12 +1480,11 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(env1.getId())).thenReturn(true);
         when(environmentCurator.exists(env2.getId())).thenReturn(true);
 
-        assertThrows(NotFoundException.class,
-            () -> resource.updateConsumer(existing.getUuid(), updated));
+        assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> resource.updateConsumer(existing.getUuid(), updated));
     }
 
     @Test
-    public void shouldPreserveEnvPriorityOnConsumerWhenAnEnvironmentIsRemoved() {
+    void shouldPreserveEnvPriorityOnConsumerWhenAnEnvironmentIsRemoved() {
         Environment env1 = new Environment("1", "environment-1", null);
         Environment env2 = new Environment("2", "environment-2", null);
         Environment env3 = new Environment("3", "environment-3", null);
@@ -1549,11 +1529,11 @@ public class ConsumerResourceUpdateTest {
         when(environmentCurator.exists(env111.getId())).thenReturn(true);
 
         resource.updateConsumer(existing.getUuid(), updated);
-        assertEquals(existing.getEnvironmentIds().get(0), env1.getId());
-        assertEquals(existing.getEnvironmentIds().get(1), env3.getId());
-        assertEquals(existing.getEnvironmentIds().get(2), env4.getId());
-        assertEquals(existing.getEnvironmentIds().get(3), env11.getId());
-        assertEquals(existing.getEnvironmentIds().get(4), env111.getId());
+        assertThat(env1.getId()).isEqualTo(existing.getEnvironmentIds().get(0));
+        assertThat(env3.getId()).isEqualTo(existing.getEnvironmentIds().get(1));
+        assertThat(env4.getId()).isEqualTo(existing.getEnvironmentIds().get(2));
+        assertThat(env11.getId()).isEqualTo(existing.getEnvironmentIds().get(3));
+        assertThat(env111.getId()).isEqualTo(existing.getEnvironmentIds().get(4));
     }
 
     public static Stream<Arguments> cloudFactsSource() {
@@ -1570,7 +1550,7 @@ public class ConsumerResourceUpdateTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldSetCloudDataWhenCloudFactIsAdded(List<String> facts) {
+    void shouldSetCloudDataWhenCloudFactIsAdded(List<String> facts) {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);
@@ -1593,7 +1573,7 @@ public class ConsumerResourceUpdateTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldUpdateExistingCloudDataWhenCloudFactIsUpdated(List<String> facts) {
+    void shouldUpdateExistingCloudDataWhenCloudFactIsUpdated(List<String> facts) {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);
@@ -1622,7 +1602,7 @@ public class ConsumerResourceUpdateTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldRemoveAllCloudDataWhenAllCloudFactsAreRemoved(List<String> facts) {
+    void shouldRemoveAllCloudDataWhenAllCloudFactsAreRemoved(List<String> facts) {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);
@@ -1641,12 +1621,12 @@ public class ConsumerResourceUpdateTest {
 
         resource.updateConsumer(uuid, dto);
 
-        assertNull(toUpdate.getConsumerCloudData());
+        assertThat(toUpdate.getConsumerCloudData()).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldNotUpdateCloudDataWhenCloudFactIsUnchanged(List<String> facts) {
+    void shouldNotUpdateCloudDataWhenCloudFactIsUnchanged(List<String> facts) {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);
@@ -1674,7 +1654,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void shouldRemovePartialCloudDataWhenSomeCloudFactsAreRemoved() {
+    void shouldRemovePartialCloudDataWhenSomeCloudFactsAreRemoved() {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);
@@ -1709,7 +1689,7 @@ public class ConsumerResourceUpdateTest {
     }
 
     @Test
-    public void shouldAddToExistingCloudDataWhenCloudFactIsAdded() {
+    void shouldAddToExistingCloudDataWhenCloudFactIsAdded() {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);
@@ -1745,7 +1725,7 @@ public class ConsumerResourceUpdateTest {
 
     @ParameterizedTest
     @MethodSource("cloudFactsSource")
-    public void shouldNotUpdateCloudDataWhenNonCloudFactIsUpdated(List<String> facts) {
+    void shouldNotUpdateCloudDataWhenNonCloudFactIsUpdated(List<String> facts) {
         String uuid = "uuid-123";
         Consumer toUpdate = new Consumer();
         toUpdate.setUuid(uuid);

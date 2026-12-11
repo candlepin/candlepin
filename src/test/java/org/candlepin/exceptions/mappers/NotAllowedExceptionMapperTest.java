@@ -14,11 +14,11 @@
  */
 package org.candlepin.exceptions.mappers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotAllowedException;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.ws.rs.core.Response;
 
 /**
@@ -28,12 +28,12 @@ public class NotAllowedExceptionMapperTest extends
     TestExceptionMapperBase {
 
     @Test
-    public void handleMethodNotAllowed() {
+    void handleMethodNotAllowed() {
         NotAllowedException mnae = new NotAllowedException("Not Allowed");
         NotAllowedExceptionMapper mnaem =
             injector.getInstance(NotAllowedExceptionMapper.class);
         Response r = mnaem.toResponse(mnae);
-        assertEquals(405, r.getStatus());
+        assertThat(r.getStatus()).isEqualTo(405);
         verifyMessage(r, rtmsg(".+ Not Allowed.*"));
     }
 

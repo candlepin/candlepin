@@ -16,13 +16,8 @@ package org.candlepin.model;
 
 import static java.lang.Thread.sleep;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.candlepin.auth.Access;
 import org.candlepin.auth.UserPrincipal;
@@ -51,17 +46,16 @@ import jakarta.persistence.RollbackException;
 import jakarta.validation.ConstraintViolationException;
 
 
-
-public class OwnerCuratorTest extends DatabaseTestFixture {
+class OwnerCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testGetByKeySecureWithInvalidKey(String key) {
-        assertNull(this.ownerCurator.getByKeySecure(key));
+    void getByKeySecureWithInvalidKey(String key) {
+        assertThat(this.ownerCurator.getByKeySecure(key)).isNull();
     }
 
     @Test
-    public void testGetByKeySecure() {
+    void getByKeySecure() {
         Owner expected = this.createOwner();
         Owner owner2 = this.createOwner();
 
@@ -78,18 +72,18 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
             .isEqualTo(expected);
 
         // Verify that the user cannot access an owner that they do not have permissions for.
-        assertNull(this.ownerCurator.getByKeySecure(owner2.getKey()));
+        assertThat(this.ownerCurator.getByKeySecure(owner2.getKey())).isNull();
     }
 
     @Test
-    public void testGetByKeySecureWithUnknownOwner() {
+    void getByKeySecureWithUnknownOwner() {
         this.createOwner();
 
-        assertNull(this.ownerCurator.getByKeySecure(TestUtil.randomString()));
+        assertThat(this.ownerCurator.getByKeySecure(TestUtil.randomString())).isNull();
     }
 
     @Test
-    public void basicImport() {
+    void basicImport() {
         Owner owner = new Owner()
             .setKey("testing")
             .setDisplayName("testing");
@@ -97,11 +91,11 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
         this.ownerCurator.replicate(owner);
 
-        assertEquals("testing", this.ownerCurator.get("testing-primary-key").getKey());
+        assertThat(this.ownerCurator.get("testing-primary-key").getKey()).isEqualTo("testing");
     }
 
     @Test
-    public void primaryKeyCollision() {
+    void primaryKeyCollision() {
         Owner owner = new Owner()
             .setKey("dude")
             .setDisplayName("dude");
@@ -113,11 +107,11 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
         newOwner.setId(owner.getId());
 
         this.ownerCurator.replicate(newOwner);
-        assertThrows(RollbackException.class, () -> this.commitTransaction());
+        assertThatExceptionOfType(RollbackException.class).isThrownBy(() -> this.commitTransaction());
     }
 
     @Test
-    public void upstreamUuidConstraint() {
+    void upstreamUuidConstraint() {
         UpstreamConsumer uc = new UpstreamConsumer("sameuuid");
 
         Owner owner1 = new Owner()
@@ -129,7 +123,7 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
             .setDisplayName("owner2");
         owner2.setUpstreamConsumer(uc);
 
-        assertThrows(ConstraintViolationException.class, () -> ownerCurator.create(owner1));
+        assertThatExceptionOfType(ConstraintViolationException.class).isThrownBy(() -> ownerCurator.create(owner1));
     }
 
     private void createAndConsumePool(Owner o, Product p) {
@@ -144,12 +138,12 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void getByUpstreamUuidWithInvalidUuid(String uuid) {
-        assertNull(ownerCurator.getByUpstreamUuid(uuid));
+    void getByUpstreamUuidWithInvalidUuid(String uuid) {
+        assertThat(ownerCurator.getByUpstreamUuid(uuid)).isNull();
     }
 
     @Test
-    public void getByUpstreamUuid() {
+    void getByUpstreamUuid() {
         Owner owner = new Owner()
             .setKey("owner1")
             .setDisplayName("owner1");
@@ -163,15 +157,15 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
         Owner found = ownerCurator.getByUpstreamUuid("someuuid");
 
-        assertNotNull(found);
-        assertEquals(owner.getId(), found.getId());
+        assertThat(found).isNotNull();
+        assertThat(found.getId()).isEqualTo(owner.getId());
 
         // Test with a non-existing upstream uuid
-        assertNull(ownerCurator.getByUpstreamUuid(TestUtil.randomString()));
+        assertThat(ownerCurator.getByUpstreamUuid(TestUtil.randomString())).isNull();
     }
 
     @Test
-    public void getConsumerUuids() {
+    void getConsumerUuids() {
         ConsumerType type = new ConsumerType(ConsumerTypeEnum.SYSTEM);
         consumerTypeCurator.create(type);
 
@@ -208,10 +202,11 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
         consumerCurator.create(c3);
 
         List<String> result = ownerCurator.getConsumerUuids(owner);
-        assertEquals(2, result.size());
-        assertTrue(result.contains(c1.getUuid()));
-        assertTrue(result.contains(c2.getUuid()));
-        assertFalse(result.contains(c3.getUuid()));
+        assertThat(result)
+                .hasSize(2)
+                .contains(c1.getUuid())
+                .contains(c2.getUuid())
+                .doesNotContain(c3.getUuid());
     }
 
     private List<Owner> setupDBForLookupOwnersForProductTests() {
@@ -277,7 +272,7 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testGetOwnersWithProducts() {
+    void getOwnersWithProducts() {
         List<Owner> owners = this.setupDBForLookupOwnersForProductTests();
         Owner owner1 = owners.get(0);
         Owner owner2 = owners.get(1);
@@ -285,26 +280,26 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
         Set<Owner> uniqueOwners = null;
 
         uniqueOwners = this.ownerCurator.getOwnersWithProducts(List.of("sku1"));
-        assertTrue(CollectionUtils.isEqualCollection(Set.of(owner1), uniqueOwners));
+        assertThat(CollectionUtils.isEqualCollection(Set.of(owner1), uniqueOwners)).isTrue();
 
         uniqueOwners = this.ownerCurator.getOwnersWithProducts(List.of("sku2d"));
-        assertTrue(CollectionUtils.isEqualCollection(Set.of(owner2), uniqueOwners));
+        assertThat(CollectionUtils.isEqualCollection(Set.of(owner2), uniqueOwners)).isTrue();
 
         uniqueOwners = this.ownerCurator.getOwnersWithProducts(List.of("provided1"));
-        assertTrue(CollectionUtils.isEqualCollection(Set.of(owner1, owner2, owner3), uniqueOwners));
+        assertThat(CollectionUtils.isEqualCollection(Set.of(owner1, owner2, owner3), uniqueOwners)).isTrue();
 
         uniqueOwners = this.ownerCurator.getOwnersWithProducts(List.of("provided3"));
-        assertTrue(CollectionUtils.isEqualCollection(Set.of(owner2, owner3), uniqueOwners));
+        assertThat(CollectionUtils.isEqualCollection(Set.of(owner2, owner3), uniqueOwners)).isTrue();
 
         uniqueOwners = this.ownerCurator.getOwnersWithProducts(List.of("sku1", "sku3"));
-        assertTrue(CollectionUtils.isEqualCollection(Set.of(owner1, owner3), uniqueOwners));
+        assertThat(CollectionUtils.isEqualCollection(Set.of(owner1, owner3), uniqueOwners)).isTrue();
 
         uniqueOwners = this.ownerCurator.getOwnersWithProducts(List.of("nope"));
-        assertEquals(0, uniqueOwners.size());
+        assertThat(uniqueOwners).hasSize(0);
     }
 
     @Test
-    public void testLockAndLoadByKey() {
+    void lockAndLoadByKey() {
         String ownerKey = "test_key";
 
         Owner owner = this.createOwner(ownerKey);
@@ -313,12 +308,12 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
         Owner actual = this.ownerCurator.lockAndLoadByKey(ownerKey);
 
-        assertNotNull(actual);
-        assertEquals(ownerKey, actual.getKey());
+        assertThat(actual).isNotNull();
+        assertThat(actual.getKey()).isEqualTo(ownerKey);
     }
 
     @Test
-    public void testLockAndLoadByKeyDoesntLoadBadKey() {
+    void lockAndLoadByKeyDoesntLoadBadKey() {
         String ownerKey = "test_key";
 
         Owner owner = this.createOwner(ownerKey);
@@ -327,11 +322,11 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
         Owner actual = this.ownerCurator.lockAndLoadByKey(ownerKey + "-bad");
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void testLockAndLoadByKeyDoesntLoadNullKey() {
+    void lockAndLoadByKeyDoesntLoadNullKey() {
         String ownerKey = "test_key";
 
         Owner owner = this.createOwner(ownerKey);
@@ -340,11 +335,11 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
         Owner actual = this.ownerCurator.lockAndLoadByKey(null);
 
-        assertNull(actual);
+        assertThat(actual).isNull();
     }
 
     @Test
-    public void fetchesOwnerContentAccess() {
+    void fetchesOwnerContentAccess() {
         String expectedContentAccessMode = "org_environment";
         String expectedContentAccessModeList = "org_environment";
         Owner owner = this.createOwner("test_key");
@@ -353,32 +348,31 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
 
         OwnerContentAccess actual = this.ownerCurator.getOwnerContentAccess(owner.getKey());
 
-        assertEquals(expectedContentAccessMode, actual.getContentAccessMode());
-        assertEquals(expectedContentAccessModeList, actual.getContentAccessModeList());
+        assertThat(actual.getContentAccessMode()).isEqualTo(expectedContentAccessMode);
+        assertThat(actual.getContentAccessModeList()).isEqualTo(expectedContentAccessModeList);
     }
 
     @Test
-    public void throwsWhenOwnerMissing() {
+    void throwsWhenOwnerMissing() {
         String unknownOwnerKey = "test_key";
 
-        assertThrows(OwnerNotFoundException.class,
-            () -> this.ownerCurator.getOwnerContentAccess(unknownOwnerKey));
+        assertThatExceptionOfType(OwnerNotFoundException.class).isThrownBy(() -> this.ownerCurator.getOwnerContentAccess(unknownOwnerKey));
     }
 
     @Test
     void ownerDoesNotExist() {
-        assertFalse(this.ownerCurator.existsByKey("test_key"));
+        assertThat(this.ownerCurator.existsByKey("test_key")).isFalse();
     }
 
     @Test
     void ownerExists() {
         Owner owner = this.createOwner("test_key");
 
-        assertTrue(this.ownerCurator.existsByKey(owner.getKey()));
+        assertThat(this.ownerCurator.existsByKey(owner.getKey())).isTrue();
     }
 
     @Test
-    public void testSetLastContentUpdateForOwnersWithProducts() {
+    void setLastContentUpdateForOwnersWithProducts() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -396,16 +390,17 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
         List<String> input = List.of(prod1.getUuid(), prod2.getUuid());
 
         int count = this.ownerCurator.setLastContentUpdateForOwnersWithProducts(input);
-        assertEquals(2, count);
+        assertThat(count).isEqualTo(2);
 
         this.ownerCurator.refresh(owner1, owner2, owner3);
-        assertTrue(now.isBefore(owner1.getLastContentUpdate().toInstant()));
-        assertTrue(now.isBefore(owner2.getLastContentUpdate().toInstant()));
-        assertFalse(now.isBefore(owner3.getLastContentUpdate().toInstant()));
+        assertThat(now)
+                .isBefore(owner1.getLastContentUpdate().toInstant())
+                .isBefore(owner2.getLastContentUpdate().toInstant())
+                .isAfterOrEqualTo(owner3.getLastContentUpdate().toInstant());
     }
 
     @Test
-    public void testSetLastContentUpdateForOwnersWithProductsNoMatch() {
+    void setLastContentUpdateForOwnersWithProductsNoMatch() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -424,17 +419,18 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
         List<String> input = List.of(prod4.getUuid(), "invalid_uuid");
 
         int count = this.ownerCurator.setLastContentUpdateForOwnersWithProducts(input);
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.ownerCurator.refresh(owner1, owner2, owner3);
-        assertFalse(now.isBefore(owner1.getLastContentUpdate().toInstant()));
-        assertFalse(now.isBefore(owner2.getLastContentUpdate().toInstant()));
-        assertFalse(now.isBefore(owner3.getLastContentUpdate().toInstant()));
+        assertThat(now)
+                .isAfterOrEqualTo(owner1.getLastContentUpdate().toInstant())
+                .isAfterOrEqualTo(owner2.getLastContentUpdate().toInstant())
+                .isAfterOrEqualTo(owner3.getLastContentUpdate().toInstant());
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    public void testSetLastContentUpdateForOwnersWithProductsHandlesNullAndEmptyInputs(List<String> input) {
+    void setLastContentUpdateForOwnersWithProductsHandlesNullAndEmptyInputs(List<String> input) {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -450,27 +446,28 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
         Instant now = Instant.now();
 
         int count = this.ownerCurator.setLastContentUpdateForOwnersWithProducts(input);
-        assertEquals(0, count);
+        assertThat(count).isZero();
 
         this.ownerCurator.refresh(owner1, owner2, owner3);
-        assertFalse(now.isBefore(owner1.getLastContentUpdate().toInstant()));
-        assertFalse(now.isBefore(owner2.getLastContentUpdate().toInstant()));
-        assertFalse(now.isBefore(owner3.getLastContentUpdate().toInstant()));
+        assertThat(now)
+                .isAfterOrEqualTo(owner1.getLastContentUpdate().toInstant())
+                .isAfterOrEqualTo(owner2.getLastContentUpdate().toInstant())
+                .isAfterOrEqualTo(owner3.getLastContentUpdate().toInstant());
     }
 
     @Test
-    public void testListAll() {
+    void listAll() {
         this.createOwner("test_owner-1");
         this.createOwner("test_owner-2");
         this.createOwner("test_owner-3");
 
         OwnerQueryArguments args = new OwnerQueryArguments()
             .setOffset(0);
-        assertEquals(3, ownerCurator.listAll(args).size());
+        assertThat(ownerCurator.listAll(args)).hasSize(3);
     }
 
     @Test
-    public void testListAllWithKeys() {
+    void listAllWithKeys() {
         Owner owner1 = this.createOwner("test_owner-1");
         Owner owner2 = this.createOwner("test_owner-2");
         Owner owner3 = this.createOwner("test_owner-3");
@@ -482,7 +479,7 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
     }
 
     @Test
-    public void testListAllWithKeysOrdered() throws InterruptedException {
+    void listAllWithKeysOrdered() throws Exception {
         Owner owner1 = this.createOwner("test_owner-1");
         // ensure timestamp uniqueness
         sleep(1000);
@@ -494,11 +491,11 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
             .setOffset(0)
             .setKeys(List.of("test_owner-1", "test_owner-3"))
             .addOrder("created", true);
-        assertEquals(owner3, ownerCurator.listAll(args).get(0));
+        assertThat(ownerCurator.listAll(args).get(0)).isEqualTo(owner3);
     }
 
     @Test
-    public void testListAllPaged() {
+    void listAllPaged() {
         IntStream.range(0, 10).forEach(element -> {
             createOwner("test_owner-" + element);
         });
@@ -507,19 +504,19 @@ public class OwnerCuratorTest extends DatabaseTestFixture {
             .setOffset(5)
             .setLimit(5);
         List<Owner> page = ownerCurator.listAll(args);
-        assertEquals(5, page.size());
-        assertEquals("test_owner-5", page.get(0).getKey());
-        assertEquals("test_owner-9", page.get(4).getKey());
+        assertThat(page).hasSize(5);
+        assertThat(page.get(0).getKey()).isEqualTo("test_owner-5");
+        assertThat(page.get(4).getKey()).isEqualTo("test_owner-9");
     }
 
     @Test
-    public void testGetOwnerCount() {
+    void getOwnerCount() {
         IntStream.range(0, 10).forEach(element -> {
             createOwner("test_owner-" + element);
         });
 
         OwnerQueryArguments args = new OwnerQueryArguments();
         Long result = ownerCurator.getOwnerCount(args);
-        assertEquals(10L, result);
+        assertThat(result).isEqualTo(10L);
     }
 }

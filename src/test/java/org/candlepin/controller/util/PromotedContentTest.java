@@ -14,10 +14,7 @@
  */
 package org.candlepin.controller.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.candlepin.model.Consumer;
 import org.candlepin.model.ConsumerCapability;
@@ -47,7 +44,7 @@ class PromotedContentTest {
 
         String environmentId = promotedContent.environmentIdOf(null);
 
-        assertNull(environmentId);
+        assertThat(environmentId).isNull();
     }
 
     @Test
@@ -59,7 +56,7 @@ class PromotedContentTest {
 
         String environmentId = promotedContent.environmentIdOf(pc);
 
-        assertNull(environmentId);
+        assertThat(environmentId).isNull();
     }
 
     @Test
@@ -73,7 +70,7 @@ class PromotedContentTest {
 
         String environmentId = promotedContent.environmentIdOf(pc);
 
-        assertEquals(environment.getId(), environmentId);
+        assertThat(environmentId).isEqualTo(environment.getId());
     }
 
     @Test
@@ -90,8 +87,8 @@ class PromotedContentTest {
             .with(environment1)
             .with(environment2);
 
-        assertEquals(environment1.getId(), promotedContent.environmentIdOf(pc1));
-        assertEquals(environment1.getId(), promotedContent.environmentIdOf(pc2));
+        assertThat(promotedContent.environmentIdOf(pc1)).isEqualTo(environment1.getId());
+        assertThat(promotedContent.environmentIdOf(pc2)).isEqualTo(environment1.getId());
     }
 
     @Test
@@ -100,7 +97,7 @@ class PromotedContentTest {
 
         boolean isPromoted = promotedContent.contains(null);
 
-        assertFalse(isPromoted);
+        assertThat(isPromoted).isFalse();
     }
 
     @Test
@@ -112,7 +109,7 @@ class PromotedContentTest {
 
         boolean isPromoted = promotedContent.contains(pc);
 
-        assertFalse(isPromoted);
+        assertThat(isPromoted).isFalse();
     }
 
     @Test
@@ -126,7 +123,7 @@ class PromotedContentTest {
 
         boolean isPromoted = promotedContent.contains(pc);
 
-        assertTrue(isPromoted);
+        assertThat(isPromoted).isTrue();
     }
 
     @Test
@@ -135,7 +132,7 @@ class PromotedContentTest {
 
         boolean isEnabled = promotedContent.isEnabled(null);
 
-        assertFalse(isEnabled);
+        assertThat(isEnabled).isFalse();
     }
 
     @Test
@@ -147,7 +144,7 @@ class PromotedContentTest {
 
         boolean isEnabled = promotedContent.isEnabled(pc);
 
-        assertFalse(isEnabled);
+        assertThat(isEnabled).isFalse();
     }
 
     @Test
@@ -161,15 +158,15 @@ class PromotedContentTest {
 
         boolean isEnabled = promotedContent.isEnabled(pc);
 
-        assertTrue(isEnabled);
+        assertThat(isEnabled).isTrue();
     }
 
     @Test
-    public void shouldBuildContentPath() {
+    void shouldBuildContentPath() {
         PromotedContent promotedContent = createPromotedContent();
         ProductContent pc = createContent("some/path");
 
-        assertEquals("/some/path", promotedContent.getPath(pc));
+        assertThat(promotedContent.getPath(pc)).isEqualTo("/some/path");
     }
 
     private Environment createEnvironment(Content content) {

@@ -15,10 +15,6 @@
 package org.candlepin.dto.api.v1;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -61,7 +57,7 @@ import java.util.stream.Collectors;
 /**
  * Test suite for the ConsumerTranslator class
  */
-public class ConsumerTranslatorTest extends
+class ConsumerTranslatorTest extends
     AbstractTranslatorTest<Consumer, ConsumerDTO, ConsumerTranslator> {
 
     protected ConsumerTypeCurator mockConsumerTypeCurator;
@@ -221,24 +217,24 @@ public class ConsumerTranslatorTest extends
     protected void verifyOutput(Consumer source, ConsumerDTO dest, boolean childrenGenerated) {
 
         if (source != null) {
-            assertEquals(source.getId(), dest.getId());
-            assertEquals(source.getUuid(), dest.getUuid());
-            assertEquals(source.getName(), dest.getName());
-            assertEquals(source.getUsername(), dest.getUsername());
-            assertEquals(source.getEntitlementStatus(), dest.getEntitlementStatus());
-            assertEquals(source.getServiceLevel(), dest.getServiceLevel());
-            assertEquals(source.getRole(), dest.getRole());
-            assertEquals(source.getUsage(), dest.getUsage());
-            assertEquals(source.getAddOns(), dest.getAddOns());
-            assertEquals(source.getSystemPurposeStatus(), dest.getSystemPurposeStatus());
-            assertEquals(source.getServiceType(), dest.getServiceType());
-            assertEquals(source.getEntitlementCount(), (long) dest.getEntitlementCount());
-            assertEquals(source.getFacts(), dest.getFacts());
-            assertEquals(source.getLastCheckin(), Util.toDate(dest.getLastCheckin()));
-            assertEquals(source.getContentTags(), dest.getContentTags());
-            assertEquals(source.isAutoheal(), dest.getAutoheal());
-            assertEquals(source.getAnnotations(), dest.getAnnotations());
-            assertEquals(source.getContentAccessMode(), dest.getContentAccessMode());
+            assertThat(dest.getId()).isEqualTo(source.getId());
+            assertThat(dest.getUuid()).isEqualTo(source.getUuid());
+            assertThat(dest.getName()).isEqualTo(source.getName());
+            assertThat(dest.getUsername()).isEqualTo(source.getUsername());
+            assertThat(dest.getEntitlementStatus()).isEqualTo(source.getEntitlementStatus());
+            assertThat(dest.getServiceLevel()).isEqualTo(source.getServiceLevel());
+            assertThat(dest.getRole()).isEqualTo(source.getRole());
+            assertThat(dest.getUsage()).isEqualTo(source.getUsage());
+            assertThat(dest.getAddOns()).hasSameElementsAs(source.getAddOns());
+            assertThat(dest.getSystemPurposeStatus()).isEqualTo(source.getSystemPurposeStatus());
+            assertThat(dest.getServiceType()).isEqualTo(source.getServiceType());
+            assertThat((long) dest.getEntitlementCount()).isEqualTo(source.getEntitlementCount());
+            assertThat(dest.getFacts()).containsExactlyInAnyOrderEntriesOf(source.getFacts());
+            assertThat(Util.toDate(dest.getLastCheckin())).isEqualTo(source.getLastCheckin());
+            assertThat(dest.getContentTags()).hasSameElementsAs(source.getContentTags());
+            assertThat(dest.getAutoheal()).isEqualTo(source.isAutoheal());
+            assertThat(dest.getAnnotations()).isEqualTo(source.getAnnotations());
+            assertThat(dest.getContentAccessMode()).isEqualTo(source.getContentAccessMode());
 
             if (childrenGenerated) {
                 ConsumerType ctype = this.mockConsumerTypeCurator.getConsumerType(source);
@@ -249,34 +245,34 @@ public class ConsumerTranslatorTest extends
 
                 if (srcEnvironments != null && destEnvironments != null) {
 
-                    assertEquals(srcEnvironments.size(), dest.getEnvironments().size());
+                    assertThat(dest.getEnvironments()).hasSize(srcEnvironments.size());
 
                     for (int i = 0; i < srcEnvironments.size(); i++) {
 
                         Environment srcEnvironment = srcEnvironments.get(i);
                         EnvironmentDTO destEnvironmentDTO = destEnvironments.get(i);
 
-                        assertNotNull(srcEnvironment);
-                        assertNotNull(destEnvironmentDTO);
+                        assertThat(srcEnvironment).isNotNull();
+                        assertThat(destEnvironmentDTO).isNotNull();
 
                         this.environmentTranslatorTest.verifyOutput(srcEnvironment, destEnvironmentDTO, true);
                     }
 
                     // Priority ordered environment names
-                    assertEquals(dest.getEnvironment().getName(), destEnvironments.stream()
+                    assertThat(destEnvironments.stream()
                         .map(EnvironmentDTO::getName)
-                        .collect(Collectors.joining(",")));
+                        .collect(Collectors.joining(","))).isEqualTo(dest.getEnvironment().getName());
                 }
                 else {
-                    assertNull(dest.getEnvironments());
+                    assertThat(dest.getEnvironments()).isNull();
                 }
 
-                assertEquals(source.getReleaseVer().getReleaseVer(), dest.getReleaseVer().getReleaseVer());
+                assertThat(dest.getReleaseVer().getReleaseVer()).isEqualTo(source.getReleaseVer().getReleaseVer());
                 String destOwnerId = null;
                 if (dest.getOwner() != null) {
                     destOwnerId = dest.getOwner().getId();
                 }
-                assertEquals(source.getOwnerId(), destOwnerId);
+                assertThat(destOwnerId).isEqualTo(source.getOwnerId());
                 this.hypervisorIdTranslatorTest.verifyOutput(source.getHypervisorId(), dest.getHypervisorId(),
                     childrenGenerated);
 
@@ -286,44 +282,42 @@ public class ConsumerTranslatorTest extends
                 if (source.getInstalledProducts() != null) {
                     for (ConsumerInstalledProduct cip : source.getInstalledProducts()) {
                         for (ConsumerInstalledProductDTO cipDTO : dest.getInstalledProducts()) {
-                            assertNotNull(cip);
-                            assertNotNull(cipDTO);
+                            assertThat(cip).isNotNull();
+                            assertThat(cipDTO).isNotNull();
                             this.cipTranslatorTest.verifyOutput(cip, cipDTO, childrenGenerated);
                         }
                     }
                 }
                 else {
-                    assertNull(dest.getInstalledProducts());
+                    assertThat(dest.getInstalledProducts()).isNull();
                 }
 
                 if (source.getCapabilities() != null) {
                     for (ConsumerCapability cc : source.getCapabilities()) {
                         boolean verified = false;
                         for (CapabilityDTO ccDTO : dest.getCapabilities()) {
-                            assertNotNull(cc);
-                            assertNotNull(ccDTO);
+                            assertThat(cc).isNotNull();
+                            assertThat(ccDTO).isNotNull();
                             if (cc.getName().contentEquals(ccDTO.getName())) {
                                 this.capabilityTranslatorTest.verifyOutput(cc, ccDTO, childrenGenerated);
                                 verified = true;
                             }
                         }
-                        assertTrue(verified);
+                        assertThat(verified).isTrue();
                     }
                 }
                 else {
-                    assertNull(dest.getCapabilities());
+                    assertThat(dest.getCapabilities()).isNull();
                 }
 
                 // crypto capabilities
                 CryptographicCapabilitiesDTO cryptoCapabilities = dest.getCryptographicCapabilities();
-                assertNotNull(cryptoCapabilities);
+                assertThat(cryptoCapabilities).isNotNull();
 
                 assertThat(cryptoCapabilities.getKeyAlgorithms())
-                    .isNotNull()
                     .containsExactlyInAnyOrderElementsOf(source.getSupportedKeyAlgorithmOids());
 
                 assertThat(cryptoCapabilities.getSignatureAlgorithms())
-                    .isNotNull()
                     .containsExactlyInAnyOrderElementsOf(source.getSupportedSignatureAlgorithmOids());
 
                 // activation keys
@@ -332,33 +326,33 @@ public class ConsumerTranslatorTest extends
                         for (ConsumerActivationKeyDTO keyDTO : dest.getActivationKeys()) {
 
                             if (key.getActivationKeyId().equals(keyDTO.getActivationKeyId())) {
-                                assertEquals(key.getActivationKeyName(), keyDTO.getActivationKeyName());
+                                assertThat(keyDTO.getActivationKeyName()).isEqualTo(key.getActivationKeyName());
                             }
                         }
                     }
                 }
                 else {
-                    assertNull(dest.getActivationKeys());
+                    assertThat(dest.getActivationKeys()).isNull();
                 }
 
-                assertEquals(0, dest.getGuestIds().size());
+                assertThat(dest.getGuestIds()).hasSize(0);
             }
             else {
-                assertNull(dest.getReleaseVer());
-                assertNull(dest.getOwner());
-                assertNull(dest.getEnvironments());
-                assertNull(dest.getHypervisorId());
-                assertNull(dest.getType());
-                assertNull(dest.getIdCert());
-                assertNull(dest.getInstalledProducts());
-                assertNull(dest.getCapabilities());
-                assertNull(dest.getGuestIds());
-                assertNull(dest.getActivationKeys());
-                assertNull(dest.getCryptographicCapabilities());
+                assertThat(dest.getReleaseVer()).isNull();
+                assertThat(dest.getOwner()).isNull();
+                assertThat(dest.getEnvironments()).isNull();
+                assertThat(dest.getHypervisorId()).isNull();
+                assertThat(dest.getType()).isNull();
+                assertThat(dest.getIdCert()).isNull();
+                assertThat(dest.getInstalledProducts()).isNull();
+                assertThat(dest.getCapabilities()).isNull();
+                assertThat(dest.getGuestIds()).isNull();
+                assertThat(dest.getActivationKeys()).isNull();
+                assertThat(dest.getCryptographicCapabilities()).isNull();
             }
         }
         else {
-            assertNull(dest);
+            assertThat(dest).isNull();
         }
     }
 
@@ -366,7 +360,7 @@ public class ConsumerTranslatorTest extends
     // don't have a direct 1:1 ruleset for population. These will require explicit testing to validate.
 
     @Test
-    public void testCryptoCapabilitiesAreOmittedWhenSupportedAlgorithmsAreAbsent() {
+    void cryptoCapabilitiesAreOmittedWhenSupportedAlgorithmsAreAbsent() {
         Consumer consumer = new Consumer()
             .setSupportedKeyAlgorithmOids(null)
             .setSupportedSignatureAlgorithmOids(null);
@@ -379,7 +373,7 @@ public class ConsumerTranslatorTest extends
     }
 
     @Test
-    public void testCryptoCapabilitiesArePopulatedWhenKeyAlgorithmsArePresent() {
+    void cryptoCapabilitiesArePopulatedWhenKeyAlgorithmsArePresent() {
         List<String> algorithmOids = List.of("1", "2", "3");
 
         Consumer consumer = new Consumer()
@@ -395,14 +389,13 @@ public class ConsumerTranslatorTest extends
         CryptographicCapabilitiesDTO capabilities = output.getCryptographicCapabilities();
 
         assertThat(capabilities.getKeyAlgorithms())
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(algorithmOids);
 
-        assertNull(capabilities.getSignatureAlgorithms());
+        assertThat(capabilities.getSignatureAlgorithms()).isNull();
     }
 
     @Test
-    public void testCryptoCapabilitiesArePopulatedWhenSignatureAlgorithmsArePresent() {
+    void cryptoCapabilitiesArePopulatedWhenSignatureAlgorithmsArePresent() {
         List<String> algorithmOids = List.of("1", "2", "3");
 
         Consumer consumer = new Consumer()
@@ -417,15 +410,14 @@ public class ConsumerTranslatorTest extends
 
         CryptographicCapabilitiesDTO capabilities = output.getCryptographicCapabilities();
 
-        assertNull(capabilities.getKeyAlgorithms());
+        assertThat(capabilities.getKeyAlgorithms()).isNull();
 
         assertThat(capabilities.getSignatureAlgorithms())
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(algorithmOids);
     }
 
     @Test
-    public void testCryptoCapabilitiesArePopulatedWhenAllAlgorithmSetsArePresent() {
+    void cryptoCapabilitiesArePopulatedWhenAllAlgorithmSetsArePresent() {
         List<String> keyAlgorithmOids = List.of("1", "2", "3");
         List<String> sigAlgorithmOids = List.of("4", "5", "6");
 
@@ -442,11 +434,9 @@ public class ConsumerTranslatorTest extends
         CryptographicCapabilitiesDTO capabilities = output.getCryptographicCapabilities();
 
         assertThat(capabilities.getKeyAlgorithms())
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(keyAlgorithmOids);
 
         assertThat(capabilities.getSignatureAlgorithms())
-            .isNotNull()
             .containsExactlyInAnyOrderElementsOf(sigAlgorithmOids);
     }
 }
