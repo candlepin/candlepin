@@ -36,6 +36,8 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.Reader;
 
+import jakarta.inject.Inject;
+
 
 /**
  * ConsumerImporter
@@ -48,6 +50,7 @@ public class ConsumerImporter {
     private I18n i18n;
     private CertificateSerialCurator serialCurator;
 
+    @Inject
     public ConsumerImporter(OwnerCurator curator, IdentityCertificateCurator idCertCurator, I18n i18n,
         CertificateSerialCurator serialCurator) {
 
@@ -85,10 +88,10 @@ public class ConsumerImporter {
 
         String upstreamUuid = owner.getUpstreamUuid();
         if (upstreamUuid != null && !upstreamUuid.equals(consumer.getUuid())) {
-            if (!forcedConflicts.isForced(Importer.Conflict.DISTRIBUTOR_CONFLICT)) {
+            if (!forcedConflicts.isForced(ImportController.Conflict.DISTRIBUTOR_CONFLICT)) {
                 throw new ImportConflictException(
                     i18n.tr("Owner has already imported from another subscription management application."),
-                    Importer.Conflict.DISTRIBUTOR_CONFLICT);
+                    ImportController.Conflict.DISTRIBUTOR_CONFLICT);
             }
             else {
                 log.warn("Forcing import from a new distributor for org: {}", owner.getKey());

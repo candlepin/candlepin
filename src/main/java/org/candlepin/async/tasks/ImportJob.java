@@ -31,7 +31,7 @@ import org.candlepin.model.Owner;
 import org.candlepin.model.OwnerCurator;
 import org.candlepin.sync.ConflictOverrides;
 import org.candlepin.sync.ImportConflictException;
-import org.candlepin.sync.Importer;
+import org.candlepin.sync.ImportController;
 import org.candlepin.sync.ImporterException;
 import org.candlepin.sync.file.ManifestFileService;
 
@@ -182,7 +182,7 @@ public class ImportJob implements AsyncJob {
 
             StringBuilder str = new StringBuilder(importConflictException.getLocalizedMessage());
             str.append(" The following conflicts were found: [ ");
-            Iterator<Importer.Conflict> conflicts = importConflictException.message().getConflicts().iterator();
+            Iterator<ImportController.Conflict> conflicts = importConflictException.message().getConflicts().iterator();
             while (conflicts.hasNext()) {
                 str.append(conflicts.next());
                 if (conflicts.hasNext()) {

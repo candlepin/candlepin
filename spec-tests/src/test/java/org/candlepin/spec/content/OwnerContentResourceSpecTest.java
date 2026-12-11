@@ -1132,7 +1132,7 @@ class OwnerContentResourceSpecTest {
                 if (CandlepinMode.isStandalone()) {
                     File manifest = new ExportGenerator()
                         .addSubscriptions(ownerSubs)
-                        .export();
+                        .exportV2();
 
                     job = this.adminClient.owners()
                         .importManifestAsync(ownerKey, List.of(), manifest);

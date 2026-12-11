@@ -26,17 +26,17 @@ import java.util.Set;
  */
 public class ConflictOverrides {
 
-    private Set<Importer.Conflict> conflictsToForce;
+    private Set<ImportController.Conflict> conflictsToForce;
 
     public ConflictOverrides() {
         this.conflictsToForce = new HashSet<>();
     }
 
-    public ConflictOverrides(Importer.Conflict ... conflicts) {
+    public ConflictOverrides(ImportController.Conflict ... conflicts) {
         this();
 
         if (conflicts != null) {
-            for (Importer.Conflict conflict : conflicts) {
+            for (ImportController.Conflict conflict : conflicts) {
                 this.conflictsToForce.add(conflict);
             }
         }
@@ -47,7 +47,7 @@ public class ConflictOverrides {
 
         if (conflictStrings != null) {
             for (String conflict : conflictStrings) {
-                conflictsToForce.add(Importer.Conflict.valueOf(conflict));
+                conflictsToForce.add(ImportController.Conflict.valueOf(conflict));
             }
         }
     }
@@ -56,7 +56,7 @@ public class ConflictOverrides {
         this(conflictStrings != null ? List.of(conflictStrings) : List.of());
     }
 
-    public boolean isForced(Importer.Conflict conflict) {
+    public boolean isForced(ImportController.Conflict conflict) {
         return this.conflictsToForce.contains(conflict);
     }
 
@@ -68,7 +68,7 @@ public class ConflictOverrides {
         String[] strings = new String[this.conflictsToForce.size()];
         int offset = -1;
 
-        for (Importer.Conflict conflict : this.conflictsToForce) {
+        for (ImportController.Conflict conflict : this.conflictsToForce) {
             strings[++offset] = conflict.name();
         }
 
