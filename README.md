@@ -1,19 +1,25 @@
-  
-<img align="left" width="100" height="100" src="https://raw.githubusercontent.com/candlepin/candlepinproject.org/main/images/logo-frontpage.png">
+## Creating the image
 
-# Candlepin - Subscription & Entitlement Management
-Candlepin is an open source subscription & entitlement engine which is designed to manage software subscriptions from both vendor's & customer's perspectives. It allows vendors to create a database of software they offer and then manage the database (such as changing policies, revoking rights for the software for specific customers). It enables customers to consume their rights for the software and also enables them to transparently manage the software portfolio they acquired from the vendor. 
-  
-Candlepin server exposes functionality over a REST API, and stores data in a backend SQL database. The source code is delivered under the GPL. See [LICENSE](LICENSE) for explicit version information.
+### 1. Build the WAR file
 
-  
-# Getting Started  
-  * [Documentation](https://www.candlepinproject.org/docs/candlepin/overview.html)
-  * [Candlepin REST APIs](https://www.candlepinproject.org/docs/candlepin/swaggerapi.html)
+```bash
+./gradlew war -Ptest_extensions=hostedtest,manifestgen
+```
 
-  
-# How to build Candlepin  
-The build instructions are available in the [contribution guide](CONTRIBUTING.md).
+### 2. Build the image
 
-# Issue tracker
-Candlepin issues are tracked at: https://issues.redhat.com/projects/CANDLEPIN/issues.
+Run the following command from the root directory in the Candlepinr repo.
+
+```bash
+podman build -f ./containers/release.Containerfile \
+	--target development \
+	--build-arg WAR_FILE=./build/libs/candlepin.war \
+	-t candlepin-broker-testing:1.0.0 \
+	.
+```
+
+# Run the docker-compose file
+
+```bash
+podman compose -f ./.github/containers/mariadb.docker-compose.yml up -d
+```
