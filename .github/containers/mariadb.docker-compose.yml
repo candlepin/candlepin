@@ -28,9 +28,9 @@ services:
       AMQ_USER: admin
       AMQ_PASSWORD: admin
     volumes:
-      - ./broker.xml:/var/lib/artemis-instance/etc-override/broker.xml
+      - ./broker.xml:/opt/amq/conf/broker.xml:z
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "61616"]
+      test: ["CMD-SHELL", "timeout 2 bash -c '</dev/tcp/localhost/61616'"]
       interval: 10s
       timeout: 5s
       retries: 5

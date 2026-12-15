@@ -8,6 +8,7 @@
 
         <acceptors>
             <acceptor name="in-vm">vm://0</acceptor>
+            <acceptor name="artemis">tcp://0.0.0.0:61616?protocols=CORE,AMQP,STOMP</acceptor>
         </acceptors>
 
         <security-enabled>false</security-enabled>
@@ -21,10 +22,10 @@
         <journal-pool-files>1</journal-pool-files>
         <create-bindings-dir>true</create-bindings-dir>
         <create-journal-dir>true</create-journal-dir>
-        <bindings-directory>/var/lib/candlepin/activemq-artemis/bindings</bindings-directory>
-        <journal-directory>/var/lib/candlepin/activemq-artemis/journal</journal-directory>
-        <large-messages-directory>/var/lib/candlepin/activemq-artemis/largemsgs</large-messages-directory>
-        <paging-directory>/var/lib/candlepin/activemq-artemis/paging</paging-directory>
+        <bindings-directory>/home/jboss/broker/data/bindings</bindings-directory>
+        <journal-directory>/home/jboss/broker/data/journal</journal-directory>
+        <large-messages-directory>/home/jboss/broker/data/largemsgs</large-messages-directory>
+        <paging-directory>/home/jboss/broker/data/paging</paging-directory>
 
         <!-- Use default thread pool max sizes as defined by Artemis. -->
         <!-- Uncomment to customize.                                  -->
