@@ -18,7 +18,7 @@ podman build -f ./containers/release.Containerfile \
 	.
 ```
 
-# Run the docker-compose file
+### 3. Run the docker-compose file
 
 ```bash
 podman compose -f ./.github/containers/mariadb.docker-compose.yml up -d

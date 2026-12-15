@@ -71,6 +71,6 @@ services:
       mariadb:
         condition: service_healthy
       broker:
-        condition: service_started
+        condition: service_healthy
 
 
