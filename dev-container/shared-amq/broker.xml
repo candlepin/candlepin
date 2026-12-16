@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<configuration xmlns="urn:activemq">
+  <core xmlns="urn:activemq:core">
+    <name>broker</name>
+    <persistence-enabled>true</persistence-enabled>
+    <journal-type>NIO</journal-type>
+    <paging-directory>/opt/amq/data/paging</paging-directory>
+    <bindings-directory>/opt/amq/data/bindings</bindings-directory>
+    <journal-directory>/opt/amq/data/journal</journal-directory>
+    <large-messages-directory>/opt/amq/data/large-messages</large-messages-directory>
+    <!-- Local development only. No broker ports are published on the host. -->
+    <security-enabled>false</security-enabled>
+    <acceptors>
+      <acceptor name="core">tcp://0.0.0.0:61617?protocols=CORE</acceptor>
+    </acceptors>
+    <addresses>
+      <address name="event.default">
+        <multicast>
+          <queue name="event.org.candlepin.audit.LoggingListener"/>
+          <queue name="event.org.candlepin.audit.ActivationListener"/>
+          <queue name="errata.event.default">
+            <filter string="EVENT_TYPE='MODIFIED' AND EVENT_TARGET='OWNER_CONTENT_ACCESS_MODE'"/>
+          </queue>
+        </multicast>
+      </address>
+      <address name="job">
+        <multicast>
+          <queue name="jobs"/>
+        </multicast>
+      </address>
+    </addresses>
+  </core>
+</configuration>

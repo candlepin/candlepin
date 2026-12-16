@@ -82,8 +82,10 @@ public class ActiveMQSessionFactory {
                 log.debug("Creating new ActiveMQ client session factory...");
 
                 this.sessionFactory = locator.createSessionFactory();
-                this.sessionFactory.getConnection().addCloseListener(this);
-
+                // This is commented out because of deadlock issues when the broker connection is
+                // disconnected and re-established.
+                // We are keeping this here until we can determine a long term solution.
+                // this.sessionFactory.getConnection().addCloseListener(this);
                 log.debug("Created new ActiveMQ client session factory: {}", this.sessionFactory);
             }
 
@@ -109,9 +111,12 @@ public class ActiveMQSessionFactory {
 
         @Override
         public void connectionClosed() {
-            if (this.sessionFactory != null) {
-                this.sessionFactory.close();
-            }
+            // This is commented out because of deadlock issues when the broker connection is
+            // disconnected and re-established.
+            // We are keeping this here until we can determine a long term solution.
+            // if (this.sessionFactory != null) {
+            //     this.sessionFactory.close();
+            // }
         }
     }
 

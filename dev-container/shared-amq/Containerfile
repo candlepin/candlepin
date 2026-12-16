@@ -1,0 +1,25 @@
+FROM docker.io/library/debian:bookworm-slim AS download
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /tmp
+RUN set -eu; \
+    base=https://archive.apache.org/dist/activemq/activemq-artemis/2.10.0; \
+    file=apache-artemis-2.10.0-bin.tar.gz; \
+    curl -fsSLO "$base/$file"; \
+    curl -fsSLO "$base/$file.sha512"; \
+    digest=$(grep -Eo '[[:xdigit:]]{128}' "$file.sha512"); \
+    printf '%s  %s\n' "$digest" "$file" | sha512sum -c -; \
+    mkdir /opt/artemis; \
+    tar -xzf "$file" --strip-components=1 -C /opt/artemis
+
+FROM docker.io/library/eclipse-temurin:8-jre-jammy
+COPY --from=download /opt/artemis /opt/artemis
+RUN useradd --uid 10001 --create-home artemis \
+    && install -d -o artemis -g artemis /opt/broker /opt/amq/data
+USER artemis
+RUN /opt/artemis/bin/artemis create /opt/broker --silent --no-web --nio \
+    --user localadmin --password localdevonly --allow-anonymous
+COPY broker.xml /opt/broker/etc/broker.xml
+WORKDIR /opt/broker
+EXPOSE 61617
+ENTRYPOINT ["/opt/broker/bin/artemis", "run"]
