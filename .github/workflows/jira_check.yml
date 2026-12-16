@@ -44,6 +44,6 @@ jobs:
         env:
           CANDLEPIN_JIRA_CLIENT_ID: ${{ secrets.CANDLEPIN_JIRA_CLIENT_ID }}
           CANDLEPIN_JIRA_CLIENT_SECRET: ${{ secrets.CANDLEPIN_JIRA_CLIENT_SECRET }}
-          CANDLEPIN_JIRA_CLOUD_ID: ${{ vars.CANDLEPIN_JIRA_CLOUD_ID }}
+          CANDLEPIN_JIRA_CLOUD_ID: "2b9e35e3-6bd3-4cec-b838-f4249ee02432"
           GITHUB_TOKEN_PSW: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
