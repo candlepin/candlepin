@@ -81,7 +81,7 @@ public class ArtemisSessionFactory implements CPMSessionFactory {
                 log.debug("Creating new Artemis client session factory...");
 
                 this.sessionFactory = this.locator.createSessionFactory();
-                this.sessionFactory.getConnection().addCloseListener(this);
+                //this.sessionFactory.getConnection().addCloseListener(this);
 
                 log.debug("Created new Artemis client session factory: {}", this.sessionFactory);
             }
@@ -117,9 +117,9 @@ public class ArtemisSessionFactory implements CPMSessionFactory {
 
         @Override
         public void connectionClosed() {
-            if (this.sessionFactory != null) {
-                this.sessionFactory.close();
-            }
+//            if (this.sessionFactory != null) {
+//                this.sessionFactory.close();
+//            }
         }
     }
 

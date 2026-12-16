@@ -94,7 +94,13 @@ This is a development image and not intended for production use."
 
 USER root
 
-ENV CATALINA_OPTS="$CATALINA_OPTS -Xdebug -Xrunjdwp:transport=dt_socket,address=*:8000,server=y,suspend=n"
+# The dev HTTPS connector serves ML-DSA as well as RSA certificates. Enable
+# ML-DSA in the runtime OpenSSL policy, as in the single-node spec image.
+RUN microdnf install -y crypto-policies-scripts && \
+    update-crypto-policies --set DEFAULT:PQ && \
+    microdnf clean all
+
+ENV CATALINA_OPTS="$CATALINA_OPTS -Xdebug -Xrunjdwp:transport=dt_socket,address=*:8000,server=y,suspend=n -Dlogback.configurationFile=/opt/tomcat/logback-override.xml"
 
 # Copy the generated candlepin.conf (run ./gradlew generateConfig before docker build)
 COPY build/candlepin.conf /etc/candlepin/candlepin.conf

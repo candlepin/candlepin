@@ -1,0 +1,92 @@
+name: candlepin-shared-amq
+
+x-candlepin: &candlepin
+  image: localhost/candlepin:shared-amq-dev
+  cpus: 2.9
+  environment: &candlepin-env
+    JPA_CONFIG_HIBERNATE_DIALECT: org.hibernate.dialect.MySQL5InnoDBDialect
+    JPA_CONFIG_HIBERNATE_CONNECTION_DRIVER_CLASS: org.mariadb.jdbc.Driver
+    JPA_CONFIG_HIBERNATE_CONNECTION_URL: jdbc:mariadb://mariadb/candlepin
+    JPA_CONFIG_HIBERNATE_CONNECTION_USERNAME: candlepin
+    JPA_CONFIG_HIBERNATE_CONNECTION_PASSWORD: candlepin
+    CANDLEPIN_AUTH_CLOUD_ENABLE: 'false'
+    CANDLEPIN_AUTH_TRUSTED_ENABLE: 'true'
+    CANDLEPIN_STANDALONE: 'true'
+    CANDLEPIN_AUDIT_HORNETQ_EMBEDDED: 'false'
+    CANDLEPIN_MESSAGING_ACTIVEMQ_EMBEDDED_ENABLED: 'false'
+    CANDLEPIN_AUDIT_HORNETQ_BROKER_URL: 'tcp://broker:61617?ha=true&retryInterval=1000&retryIntervalMultiplier=1.5&reconnectAttempts=1000&consumerWindowSize=0'
+  healthcheck:
+    test: [CMD, curl, -kfSs, https://localhost:8443/candlepin/status]
+    interval: 10s
+    timeout: 5s
+    start_period: 60s
+    retries: 18
+
+x-traffic: &traffic
+  <<: *candlepin
+  environment:
+    <<: *candlepin-env
+    CANDLEPIN_ASYNC_THREADS: '1'
+    CANDLEPIN_ASYNC_RECEIVE_FILTER: "job_key IN ('EntitlerJob', 'ExportJob', 'HypervisorUpdateJob', 'HypervisorHeartbeatUpdateJob', 'ManifestCleanerJob')"
+
+services:
+  mariadb:
+    image: docker.io/library/mariadb:10.11.18
+    ports:
+      - "127.0.0.1:${MARIADB_HOST_PORT:-3306}:3306"
+    command:
+      - --log-bin=mariadb-bin
+      - --binlog-format=ROW
+      - --log-bin-trust-function-creators=ON
+      - --transaction-isolation=READ-COMMITTED
+    environment:
+      MARIADB_USER: candlepin
+      MARIADB_PASSWORD: candlepin
+      MARIADB_DATABASE: candlepin
+      MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  broker:
+    image: localhost/candlepin-artemis:2.10.0
+    volumes:
+      - broker-data:/opt/amq/data
+    healthcheck:
+      test: [CMD, bash, -c, 'exec 3<>/dev/tcp/localhost/61617']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  traffic-1:
+    <<: *traffic
+    hostname: traffic-1
+    ports: ['127.0.0.1:8443:8443']
+    depends_on:
+      mariadb: {condition: service_healthy}
+      broker: {condition: service_healthy}
+
+  traffic-2:
+    <<: *traffic
+    hostname: traffic-2
+    ports: ['127.0.0.1:8444:8443']
+    # Let the first dev image finish schema management before the second boots.
+    depends_on:
+      traffic-1: {condition: service_healthy}
+
+  worker:
+    <<: *candlepin
+    hostname: worker
+    environment:
+      <<: *candlepin-env
+      CANDLEPIN_ASYNC_THREADS: '6'
+    depends_on:
+      traffic-1: {condition: service_healthy}
+
+volumes:
+  mariadb-data:
+  broker-data:
