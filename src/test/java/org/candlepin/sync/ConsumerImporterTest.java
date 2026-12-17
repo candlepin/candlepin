@@ -196,7 +196,7 @@ public class ConsumerImporterTest {
         catch (ImportConflictException e) {
             assertFalse(e.message().getConflicts().isEmpty());
             assertTrue(e.message().getConflicts().contains(
-                Importer.Conflict.DISTRIBUTOR_CONFLICT));
+                ImportController.Conflict.DISTRIBUTOR_CONFLICT));
         }
     }
 
@@ -215,7 +215,7 @@ public class ConsumerImporterTest {
         idCert.setSerial(new CertificateSerial());
 
         importer.store(owner, consumer,
-            new ConflictOverrides(Importer.Conflict.DISTRIBUTOR_CONFLICT), idCert);
+            new ConflictOverrides(ImportController.Conflict.DISTRIBUTOR_CONFLICT), idCert);
 
         // now verify that the owner has the upstream consumer set
         ArgumentCaptor<UpstreamConsumer> arg = ArgumentCaptor.forClass(UpstreamConsumer.class);

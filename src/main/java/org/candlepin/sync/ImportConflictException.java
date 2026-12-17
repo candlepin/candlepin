@@ -31,7 +31,7 @@ import jakarta.ws.rs.core.Response.Status;
  */
 public class ImportConflictException extends CandlepinException {
 
-    public ImportConflictException(String message, Importer.Conflict type) {
+    public ImportConflictException(String message, ImportController.Conflict type) {
         super(Status.CONFLICT, new ConflictExceptionMessage(message, type));
     }
 
@@ -56,7 +56,7 @@ public class ImportConflictException extends CandlepinException {
         List<ImportConflictException> conflictExceptions) {
 
         StringBuffer newMessage = new StringBuffer();
-        Set<Importer.Conflict> conflicts = new HashSet<>();
+        Set<ImportController.Conflict> conflicts = new HashSet<>();
         for (ImportConflictException e : conflictExceptions) {
             if (newMessage.length() > 0) {
                 newMessage.append("\n");

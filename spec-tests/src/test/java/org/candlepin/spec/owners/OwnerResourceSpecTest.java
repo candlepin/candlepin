@@ -1918,7 +1918,7 @@ public class OwnerResourceSpecTest {
 
         File manifest = new ExportGenerator()
             .addProduct(Products.random())
-            .export();
+            .exportV2();
 
         AsyncJobStatusDTO importJob = oauthClient.owners()
             .importManifestAsync(owner.getKey(), List.of(), manifest);
