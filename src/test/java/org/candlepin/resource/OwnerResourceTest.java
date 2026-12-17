@@ -1922,9 +1922,6 @@ public class OwnerResourceTest extends DatabaseTestFixture {
             .importManifestAsync(owner.getKey(), new ArrayList<>(), input);
         assertNotNull(dto);
         assertEquals(job.getJobName(), dto.getName());
-
-        verify(this.mockManifestManager, never()).importManifest(eq(owner), any(File.class),
-            any(String.class), any(ConflictOverrides.class));
     }
 
     @Test

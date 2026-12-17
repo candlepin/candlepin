@@ -41,7 +41,7 @@ import org.candlepin.sync.ExportCreationException;
 import org.candlepin.sync.ExportResult;
 import org.candlepin.sync.Exporter;
 import org.candlepin.sync.ExporterV2;
-import org.candlepin.sync.Importer;
+import org.candlepin.sync.ImportController;
 import org.candlepin.sync.ImporterException;
 import org.candlepin.sync.file.ManifestFile;
 import org.candlepin.sync.file.ManifestFileService;
@@ -70,7 +70,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * This class serves as a controller layer for manifest export and import and encapsulates
- * the {@link Importer} and {@link Exporter} functionality so that it isn't spread out
+ * the {@link ImportController} and {@link Exporter} functionality so that it isn't spread out
  * across multiple classes.
  *
  */
@@ -80,7 +80,7 @@ public class ManifestManager {
     private final ManifestFileService manifestFileService;
     private final Exporter exporter;
     private final ExporterV2 exporterV2;
-    private final Importer importer;
+    private final ImportController importer;
     private final EntitlementCurator entitlementCurator;
     private final PoolManager poolManager;
     private final ConsumerCurator consumerCurator;
@@ -92,7 +92,7 @@ public class ManifestManager {
     private final EventFactory eventFactory;
 
     @Inject
-    public ManifestManager(ManifestFileService manifestFileService, Exporter exporter, ExporterV2 exporterV2, Importer importer,
+    public ManifestManager(ManifestFileService manifestFileService, Exporter exporter, ExporterV2 exporterV2, ImportController importer,
         ConsumerCurator consumerCurator, ConsumerTypeCurator consumerTypeCurator,
         EntitlementCurator entitlementCurator, CdnCurator cdnCurator, PoolManager poolManager,
         PrincipalProvider principalProvider, I18n i18n, EventSink eventSink, EventFactory eventFactory) {
@@ -206,21 +206,6 @@ public class ManifestManager {
             .setStoredFileId(manifestRecordId.getId())
             .setUploadedFileName(uploadedFileName)
             .setConflictOverrides(overrides);
-    }
-
-    /**
-     * Imports the specified manifest archive into the specified {@link Owner}.
-     *
-     * @param owner            the target owner.
-     * @param archive          the archive to import
-     * @param uploadedFileName the name of the originally uploaded file.
-     * @param overrides        the {@link ConflictOverrides} to apply during the import process.
-     * @return the result of the import.
-     * @throws ImporterException if there is an issue importing the manifest.
-     */
-    public ImportRecord importManifest(Owner owner, File archive, String uploadedFileName,
-        ConflictOverrides overrides) throws ImporterException {
-        return importer.loadExport(owner, archive, overrides, uploadedFileName);
     }
 
     /**

@@ -58,8 +58,8 @@ import org.candlepin.sync.ConflictOverrides;
 import org.candlepin.sync.ExportResult;
 import org.candlepin.sync.Exporter;
 import org.candlepin.sync.ExporterV2;
-import org.candlepin.sync.Importer;
-import org.candlepin.sync.Importer.Conflict;
+import org.candlepin.sync.ImportController;
+import org.candlepin.sync.ImportController.Conflict;
 import org.candlepin.sync.file.ManifestFile;
 import org.candlepin.sync.file.ManifestFileService;
 import org.candlepin.sync.file.ManifestFileType;
@@ -94,7 +94,7 @@ public class ManifestManagerTest {
     @Mock private ManifestFileService fileService;
     @Mock private Exporter exporter;
     @Mock private ExporterV2 exporterV2;
-    @Mock private Importer importer;
+    @Mock private ImportController importer;
     @Mock private ConsumerCurator consumerCurator;
     @Mock private ConsumerTypeCurator consumerTypeCurator;
     @Mock private CdnCurator cdnCurator;
@@ -354,18 +354,6 @@ public class ManifestManagerTest {
 
         verify(fileService).store(eq(ManifestFileType.IMPORT), eq(file), eq(principal.getName()),
             eq(owner.getKey()));
-    }
-
-    @Test
-    public void testManifestImport() throws Exception {
-        Owner owner = TestUtil.createOwner();
-        File file = mock(File.class);
-        String filename = "manifest.zip";
-        ConflictOverrides overrides = new ConflictOverrides(Conflict.DISTRIBUTOR_CONFLICT);
-
-        manager.importManifest(owner, file, filename, overrides);
-        verify(importer).loadExport(eq(owner), eq(file), eq(overrides), eq(filename));
-        verifyNoMoreInteractions(fileService);
     }
 
     @Test

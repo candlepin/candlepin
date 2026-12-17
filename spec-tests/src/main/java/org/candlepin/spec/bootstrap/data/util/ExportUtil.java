@@ -33,6 +33,7 @@ public final class ExportUtil {
     public static final String EXPORT_NAME = "consumer_export.zip";
     public static final String SIGNATURE_FILENAME = "signature";
     public static final String SCHEME_FILENAME = "scheme.json";
+    public static final String META_JSON = "meta.json";
 
     private ExportUtil() {
         throw new UnsupportedOperationException();
