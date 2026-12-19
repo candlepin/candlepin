@@ -4,13 +4,14 @@
 # Didik Supriadi <didiksupriadi41@gmail.com>, 2021, 2022.
 # Arif Budiman <arifpedia@gmail.com>, 2026.
 # eko ikhyar <ikhyar.com@gmail.com>, 2026.
+# Christopher Snyder <csnyder@redhat.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 07:02+0000\n"
-"PO-Revision-Date: 2026-11-06 04:32+0000\n"
-"Last-Translator: Arif Budiman <arifpedia@gmail.com>\n"
+"PO-Revision-Date: 2026-12-17 21:18+0000\n"
+"Last-Translator: Christopher Snyder <csnyder@redhat.com>\n"
 "Language-Team: Indonesian <https://translate.fedoraproject.org/projects/"
 "candlepin/master/id/>\n"
 "Language: id\n"
@@ -18,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.11.1\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: src/main/java/org/candlepin/async/tasks/HealEntireOrgJob.java:86
 msgid "Healing attempted against non-existent org key \"{}\""
@@ -453,8 +454,7 @@ msgid ""
 msgstr ""
 "Terlalu banyak set konten untuk sertifikat {0}. Klien yang lebih baru "
 "mungkin tersedia untuk mengatasi masalah ini. Lihat basis pengetahuan "
-"[https://access.redhat.com/knowledge/node/129003](https://access.redhat.com/"
-"knowledge/node/129003) untuk informasi lebih lanjut."
+"https://access.redhat.com/knowledge/node/129003 untuk informasi lebih lanjut."
 
 #: src/main/java/org/candlepin/policy/SystemPurposeComplianceStatus.java:93
 #, java-format
@@ -543,8 +543,7 @@ msgid ""
 msgstr ""
 "Guest belum dilaporkan pada host mana pun dan menggunakan langganan guest "
 "sementara yang tidak dipetakan. Untuk informasi lebih lanjut, silakan lihat "
-"[https://access.redhat.com/solutions/1592573](https://access.redhat.com/"
-"solutions/1592573)"
+"https://access.redhat.com/solutions/1592573"
 
 #: src/main/java/org/candlepin/policy/js/compliance/StatusReasonMessageGenerator.java:71
 #, java-format

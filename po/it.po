@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 07:02+0000\n"
-"PO-Revision-Date: 2026-11-23 15:18+0000\n"
-"Last-Translator: Emanuele Petriglia <inbox@emanuelepetriglia.com>\n"
+"PO-Revision-Date: 2026-12-19 01:18+0000\n"
+"Last-Translator: John Sefler <jsefler@redhat.com>\n"
 "Language-Team: Italian <https://translate.fedoraproject.org/projects/"
 "candlepin/master/it/>\n"
 "Language: it\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: src/main/java/org/candlepin/async/tasks/HealEntireOrgJob.java:86
 msgid "Healing attempted against non-existent org key \"{}\""
@@ -1789,7 +1789,7 @@ msgstr "Non è stato trovato il proprietario con la chiave \"{0}\""
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:335
 msgid "Owner id is null or empty."
-msgstr "L''id del proprietario è nullo o vuoto."
+msgstr "L'id del proprietario è nullo o vuoto."
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:339
 #, java-format
@@ -1822,7 +1822,7 @@ msgstr "Unità non trovata: {0}"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:453
 msgid "Pool id is null or empty."
-msgstr "L''id del pool è nullo o vuoto."
+msgstr "L'id del pool è nullo o vuoto."
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:548
 #: src/main/java/org/candlepin/sync/ConsumerImporter.java:209
@@ -2395,7 +2395,7 @@ msgstr ""
 msgid ""
 "Owner has already imported from another subscription management application."
 msgstr ""
-"Il proprietario ha già eseguito l''importazione da un''altra applicazione di "
+"Il proprietario ha già eseguito l'importazione da un'altra applicazione di "
 "gestione della sottoscrizione."
 
 #: src/main/java/org/candlepin/sync/EntitlementImporter.java:89
