@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 07:02+0000\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
 "PO-Revision-Date: 2026-05-07 11:59+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.fedoraproject.org/projects/candlepin/"
@@ -287,35 +287,35 @@ msgstr "ບໍ່ສາມາດສ້າງໃບຢັ້ງຢືນທີ່
 msgid "Auto-attach is disabled for hypervisors of owner {0}"
 msgstr "ການຕິດຄັດອັດຕະໂນມັດຖືກປິດໄວ້ສຳລັບໄຮເປີໄວເຊີຂອງເຈົ້າຂອງ {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:256
+#: src/main/java/org/candlepin/controller/ManifestManager.java:249
 #, java-format
 msgid "The requested manifest file was not found: {0}"
 msgstr "ບໍ່ພົບໄຟລ໌ແມນິເຟສທີ່ຮ້ອງຂໍ: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:312
+#: src/main/java/org/candlepin/controller/ManifestManager.java:305
 #, java-format
 msgid "Unable to find specified manifest by id: {0}"
 msgstr "ບໍ່ສາມາດຊອກຫາແມນິເຟສທີ່ລະບຸດ້ວຍໄອດີ: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:318
+#: src/main/java/org/candlepin/controller/ManifestManager.java:311
 #, fuzzy, java-format
 #| msgid "Could not validate export against specifed consumer: {0}"
 msgid "Could not validate export against specified consumer: {0}"
 msgstr "ບໍ່ສາມາດກວດສອບການສົ່ງອອກທຽບກັບຜູ້ບໍລິໂພກທີ່ລະບຸ: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:343
+#: src/main/java/org/candlepin/controller/ManifestManager.java:336
 #, java-format
 msgid "Unable to download manifest: {0}"
 msgstr "ບໍ່ສາມາດດາວໂຫຼດແມນິເຟສ: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:354
+#: src/main/java/org/candlepin/controller/ManifestManager.java:347
 #, java-format
 msgid ""
 "Unit {0} cannot be exported. A manifest cannot be made for units of type "
 "\"{1}\"."
 msgstr "ໜ່ວຍ {0} ບໍ່ສາມາດສົ່ງອອກໄດ້. ບໍ່ສາມາດສ້າງແມນິເຟສສຳລັບໜ່ວຍປະເພດ \"{1}\"."
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:360
+#: src/main/java/org/candlepin/controller/ManifestManager.java:353
 #, java-format
 msgid "A CDN with label {0} does not exist on this system."
 msgstr "CDN ທີ່ມີປ້າຍຊື່ {0} ບໍ່ມີຢູ່ໃນລະບົບນີ້."
@@ -701,7 +701,7 @@ msgid "Activation key with ID \"{0}\" could not be found."
 msgstr "ບໍ່ພົບຄີການເປີດນຳໃຊ້ທີ່ມີໄອດີ \"{0}\"."
 
 #: src/main/java/org/candlepin/resource/ActivationKeyResource.java:156
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1100
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1103
 #, java-format
 msgid ""
 "The activation key name \"{0}\" must be alphanumeric or include the "
@@ -811,13 +811,13 @@ msgstr "ໄອດີບັນຊີຄລາວເປັນຄ່າຫວ່າ
 
 #: src/main/java/org/candlepin/resource/CloudRegistrationResource.java:310
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:2796
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3152
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3158
 #: src/main/java/org/candlepin/resource/EnvironmentResource.java:682
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:127
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:157
 #: src/main/java/org/candlepin/resource/JobResource.java:365
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:730
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1968
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:731
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1967
 #, java-format
 msgid "An unexpected exception occurred while scheduling job \"{0}\""
 msgstr "ເກີດຂໍ້ຍົກເວັ້ນທີ່ບໍ່ຄາດຄິດຂະນະກຳນົດເວລາວຽກ \"{0}\""
@@ -865,8 +865,8 @@ msgstr "ຕ້ອງລະບຸຢ່າງໜ້ອຍໜຶ່ງເງື່
 #: src/main/java/org/candlepin/resource/DeletedConsumerResource.java:89
 #: src/main/java/org/candlepin/resource/JobResource.java:200
 #: src/main/java/org/candlepin/resource/OwnerResource.java:827
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1245
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1902
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1248
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1901
 #, java-format
 msgid ""
 "This endpoint does not support returning more than {0} results at a time, "
@@ -964,7 +964,7 @@ msgstr "{0} ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ລົງ�
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:1569
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:171
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1438
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1441
 #, java-format
 msgid "owner with key: {0} was not found."
 msgstr "ບໍ່ພົບເຈົ້າຂອງດ້ວຍຄີ: {0}."
@@ -1115,6 +1115,7 @@ msgstr "ອົງກອນ \"{0}\" ໄດ້ປິດການຕິດຄັດ
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3014
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3053
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3071
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:191
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:209
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:239
@@ -1134,34 +1135,34 @@ msgstr "ບໍ່ພົບໃບຢັ້ງຢືນສິດທິທີ່ມ
 msgid "No entitlements for consumer \"{0}\" with pool id \"{1}\""
 msgstr "ບໍ່ມີສິດທິສຳລັບຜູ້ບໍລິໂພກ \"{0}\" ດ້ວຍໄອດີພູລ \"{1}\""
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3116
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3124
 msgid "Unable to create export archive"
 msgstr "ບໍ່ສາມາດສ້າງໄຟລ໌ເກັບມ້ຽນການສົ່ງອອກໄດ້"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3119
-#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:261
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3127
+#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:257
 #, java-format
 msgid "Unable to determine the signature scheme for consumer: {0}"
 msgstr "ບໍ່ສາມາດກຳນົດຮູບແບບລາຍເຊັນສຳລັບຜູ້ບໍລິໂພກ: {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3268
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3273
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3274
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3279
 #, java-format
 msgid "Problem regenerating ID cert for unit {0}"
 msgstr "ມີບັນຫາໃນການສ້າງໃບຢັ້ງຢືນໄອດີໃໝ່ສຳລັບໜ່ວຍ {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3276
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3282
 #: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:208
 #, java-format
 msgid "Unable to generate ID certificate for consumer: {0}"
 msgstr "ບໍ່ສາມາດສ້າງໃບຢັ້ງຢືນໄອດີສຳລັບຜູ້ບໍລິໂພກ: {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3312
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3318
 #, java-format
 msgid "The system with UUID {0} is not a virtual guest."
 msgstr "ລະບົບທີ່ມີ UUID {0} ບໍ່ແມ່ນແຂກສະເໝືອນ."
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3401
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3407
 #, java-format
 msgid "Deletion record for hypervisor \"{0}\" not found."
 msgstr "ບໍ່ພົບຂໍ້ມູນການລຶບສຳລັບໄຮເປີໄວເຊີ \"{0}\"."
@@ -1188,7 +1189,7 @@ msgstr "ບໍ່ພົບປະເພດໜ່ວຍທີ່ມີໄອດີ
 
 #: src/main/java/org/candlepin/resource/ContentResource.java:95
 #: src/main/java/org/candlepin/resource/OwnerContentResource.java:432
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:756
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:757
 #: src/main/java/org/candlepin/resource/ProductResource.java:131
 #, java-format
 msgid "Owner with key \"{0}\" was not found."
@@ -1539,12 +1540,12 @@ msgid ""
 msgstr "ຜະລິດຕະພັນ \"{0}\" ບໍ່ສາມາດລຶບໄດ້ໃນຂະນະທີ່ຖືກອ້າງອີງໂດຍຜະລິດຕະພັນອື່ນໜຶ່ງ ຫຼື ຫຼາຍລາຍການ"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:304
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1782
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1781
 msgid "Owner key is null or empty"
 msgstr "ຄີເຈົ້າຂອງເປັນຄ່າຫວ່າງ"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:309
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1793
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1792
 #, java-format
 msgid "Owner with key \"{0}\" was not found"
 msgstr "ບໍ່ພົບເຈົ້າຂອງດ້ວຍຄີ \"{0}\""
@@ -1585,7 +1586,7 @@ msgid "Pool id is null or empty."
 msgstr "ໄອດີພູລເປັນຄ່າຫວ່າງ."
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:548
-#: src/main/java/org/candlepin/sync/ConsumerImporter.java:209
+#: src/main/java/org/candlepin/sync/ConsumerImporter.java:210
 #, java-format
 msgid "Unable to find parent owner: {0}"
 msgstr "ບໍ່ສາມາດຊອກຫາເຈົ້າຂອງຫຼັກ (parent owner): {0}"
@@ -1602,90 +1603,90 @@ msgid ""
 "org: {0}"
 msgstr "ໂໝດການເຂົ້າເຖິງເນື້ອຫາບໍ່ມີຢູ່ໃນລາຍການໂໝດການເຂົ້າເຖິງເນື້ອຫາສຳລັບອົງກອນນີ້: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1096
 msgid "Must provide a name for activation key."
 msgstr "ຕ້ອງລະບຸຊື່ສຳລັບຄີການເປີດນຳໃຊ້."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1112
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1115
 #, java-format
 msgid "The activation key name \"{0}\" is already in use for owner {1}"
 msgstr "ຊື່ຄີການເປີດນຳໃຊ້ \"{0}\" ຖືກໃຊ້ໄປແລ້ວສຳລັບເຈົ້າຂອງ {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1121
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1124
 msgid ""
 "Activation keys cannot be created with pools while the org is operating in "
 "simple content access mode"
 msgstr "ບໍ່ສາມາດສ້າງຄີການເປີດນຳໃຊ້ພ້ອມກັບພູລໄດ້ໃນຂະນະທີ່ອົງກອນກຳລັງເຮັດວຽກໃນໂໝດການເຂົ້າເຖິງເນື້ອຫາແບບງ່າຍດາຍ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1176
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1179
 #, java-format
 msgid "{0} is not a valid log level"
 msgstr "{0} ບໍ່ແມ່ນລະດັບບັນທຶກ (log level) ທີ່ຖືກຕ້ອງ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1305
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1308
 #: src/main/java/org/candlepin/resource/PoolResource.java:132
 #, java-format
 msgid "Unit: {0} not found"
 msgstr "ບໍ່ພົບໜ່ວຍ: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1315
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1318
 #: src/main/java/org/candlepin/resource/PoolResource.java:220
 #, java-format
 msgid "User {0} cannot access consumer {1}"
 msgstr "ຜູ້ໃຊ້ {0} ບໍ່ສາມາດເຂົ້າເຖິງຜູ້ບໍລິໂພກ {1} ໄດ້"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1325
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1328
 #, java-format
 msgid "ActivationKey with id {0} could not be found."
 msgstr "ບໍ່ພົບຄີການເປີດນຳໃຊ້ທີ່ມີໄອດີ {0}."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1331
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1334
 msgid "The flags add_future and only_future cannot be used at the same time."
 msgstr "ບໍ່ສາມາດໃຊ້ແຟລັກ (flag) add_future ແລະ only_future ພ້ອມກັນໄດ້."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1336
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1339
 msgid ""
 "The flags add_future and only_future cannot be used with the parameter after."
 msgstr "ບໍ່ສາມາດໃຊ້ແຟລັກ add_future ແລະ only_future ຮ່ວມກັບພາຣາມິເຕີ after ໄດ້."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1479
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1482
 msgid "Pool product ID not specified"
 msgstr "ບໍ່ໄດ້ລະບຸໄອດີຜະລິດຕະພັນຂອງພູລ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1487
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1490
 msgid ""
 "Cannot create pools using products defined outside of the organization's "
 "namespace"
 msgstr "ບໍ່ສາມາດສ້າງພູລໂດຍໃຊ້ຜະລິດຕະພັນທີ່ກຳນົດໄວ້ນອກ namespace ຂອງອົງກອນໄດ້"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1517
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1516
 #, java-format
 msgid "Unable to find a pool with the ID \"{0}\""
 msgstr "ບໍ່ສາມາດຊອກຫາພູລທີ່ມີໄອດີ \"{0}\""
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1525
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1524
 #, java-format
 msgid "Pool \"{0}\" does not belong to the specified owner \"{1}\""
 msgstr "ພູລ \"{0}\" ບໍ່ໄດ້ເປັນຂອງເຈົ້າຂອງທີ່ລະບຸ \"{1}\""
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1532
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1531
 msgid "Cannot update bonus pools, as they are auto generated"
 msgstr "ບໍ່ສາມາດອັບເດດໂບນັດພູລໄດ້ ເນື່ອງຈາກພວກມັນຖືກສ້າງຂຶ້ນໂດຍອັດຕະໂນມັດ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1626
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1625
 msgid "Unknown conflict to force"
 msgstr "ພົບຂໍ້ຂັດແຍ່ງທີ່ບໍ່ຮູ້ຈັກໃນການບັງຄັບ (force)"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1654
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1653
 msgid "Error reading export archive"
 msgstr "ເກີດຂໍ້ຜິດພາດໃນການອ່ານໄຟລ໌ເກັບມ້ຽນການສົ່ງອອກ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1658
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1657
 msgid "Error storing uploaded archive for asynchronous processing"
 msgstr ""
 "ເກີດຂໍ້ຜິດພາດໃນການເກັບຮັກສາໄຟລ໌ເກັບມ້ຽນທີ່ອັບໂຫຼດສຳລັບການປະມວນຜົນແບບບໍ່ພ້ອມກັນ (asynchronous)"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1771
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1770
 #, fuzzy
 #| msgid ""
 #| "Unable to generate an ueber certificate compatible with the provided "
@@ -1695,87 +1696,87 @@ msgid ""
 "cryptographic capabilities"
 msgstr "ບໍ່ສາມາດສ້າງໃບຢັ້ງຢືນ ueber ທີ່ເຂົ້າກັນໄດ້ກັບຄວາມສາມາດໃນການເຂົ້າລະຫັດທີ່ໃຫ້ມາ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1813
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1812
 #, fuzzy, java-format
 #| msgid "Problem generating ueber cert for owner {0}"
 msgid "Problem generating uber cert for owner {0}"
 msgstr "ມີບັນຫາໃນການສ້າງໃບຢັ້ງຢືນ ueber ສຳລັບເຈົ້າຂອງ {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1825
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1824
 #, java-format
 msgid "uber certificate for owner {0} was not found. Please generate one."
 msgstr "ບໍ່ພົບໃບຢັ້ງຢືນ uber ສຳລັບເຈົ້າຂອງ {0}. ກະລຸນາສ້າງໃໝ່."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1912
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1911
 msgid "Claimant owner has to be present!"
 msgstr "ຕ້ອງມີເຈົ້າຂອງຜູ້ຮຽກຮ້ອງ (claimant owner)!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1917
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1916
 msgid "Origin owner has to be anonymous!"
 msgstr "ເຈົ້າຂອງຕົ້ນທາງຕ້ອງເປັນແບບບໍ່ລະບຸຕົວຕົນ!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1935
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1934
 msgid "Claimant owner does not exist in Candlepin or upstream!"
 msgstr "ເຈົ້າຂອງຜູ້ຮຽກຮ້ອງບໍ່ມີຢູ່ໃນ Candlepin ຫຼື ຕົ້ນທາງ (upstream)!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1940
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1939
 msgid "Claimant owner cannot be anonymous!"
 msgstr "ເຈົ້າຂອງຜູ້ຮຽກຮ້ອງບໍ່ສາມາດເປັນແບບບໍ່ລະບຸຕົວຕົນໄດ້!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1947
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1946
 msgid "Claimant owners don't match!"
 msgstr "ເຈົ້າຂອງຜູ້ຮຽກຮ້ອງບໍ່ກົງກັນ!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1977
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1976
 msgid "Owners must be created with a valid key"
 msgstr "ເຈົ້າຂອງຕ້ອງຖືກສ້າງຂຶ້ນດ້ວຍຄີທີ່ຖືກຕ້ອງ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1986
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1985
 msgid "The default service level cannot be specified during owner creation"
 msgstr "ບໍ່ສາມາດລະບຸລະດັບການບໍລິການເລີ່ມຕົ້ນໃນລະຫວ່າງການສ້າງເຈົ້າຂອງໄດ້"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2026
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2038
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2025
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2037
 #, java-format
 msgid "Could not create the Owner: {0}"
 msgstr "ບໍ່ສາມາດສ້າງເຈົ້າຂອງ: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2055
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2054
 msgid "No consumer UUIDs provided"
 msgstr "ບໍ່ມີການໃຫ້ UUIDs ຂອງຜູ້ບໍລິໂພກມາ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2060
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2059
 msgid "The provided environment ID list cannot be null"
 msgstr "ລາຍການໄອດີສະພາບແວດລ້ອມທີ່ໃຫ້ມາຕ້ອງບໍ່ເປັນຄ່າຫວ່າງ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2066
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2065
 #, java-format
 msgid "Number of consumer UUIDs exceeds the max size of {0}"
 msgstr "ຈຳນວນ UUIDs ຂອງຜູ້ບໍລິໂພກເກີນຂະໜາດສູງສຸດ {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2072
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2071
 #, java-format
 msgid "Number of environment IDs exceeds the max size of {0}"
 msgstr "ຈຳນວນໄອດີສະພາບແວດລ້ອມເກີນຂະໜາດສູງສຸດ {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2077
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2076
 msgid "Owner is not in SCA content access mode"
 msgstr "ເຈົ້າຂອງບໍ່ໄດ້ຢູ່ໃນໂໝດການເຂົ້າເຖິງເນື້ອຫາ SCA"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2084
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2083
 #, java-format
 msgid "Unknown consumer UUIDs: {0}"
 msgstr "UUIDs ຂອງຜູ້ບໍລິໂພກທີ່ບໍ່ຮູ້ຈັກ: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2092
 msgid "Environment IDs cannot be null"
 msgstr "ໄອດີສະພາບແວດລ້ອມຕ້ອງບໍ່ເປັນຄ່າຫວ່າງ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2097
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2096
 msgid "Request contains duplicate environment IDs"
 msgstr "ຄຳຮ້ອງຂໍມີໄອດີສະພາບແວດລ້ອມທີ່ຊ້ຳກັນ"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2102
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2101
 #, java-format
 msgid "Unknown environment IDs: {0}"
 msgstr "ໄອດີສະພາບແວດລ້ອມທີ່ບໍ່ຮູ້ຈັກ: {0}"
@@ -2190,6 +2191,10 @@ msgstr "ໄຟລ໌ເກັບມ້ຽນບໍ່ມີໄດເຣັກທ
 #, java-format
 msgid "Entry is outside of the target directory: {0}"
 msgstr "ລາຍການຢູ່ພາຍນອກໄດເຣັກທໍຣີເປົ້າໝາຍ: {0}"
+
+#: src/main/java/org/candlepin/sync/SyncUtils.java:47
+msgid "Unable to create the working directory for import or export."
+msgstr ""
 
 #: src/main/java/org/candlepin/util/ContentOverrideValidator.java:128
 #, java-format

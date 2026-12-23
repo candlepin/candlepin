@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 07:02+0000\n"
-"PO-Revision-Date: 2026-11-21 18:18+0000\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
+"PO-Revision-Date: 2026-12-23 14:18+0000\n"
 "Last-Translator: Rihards Prieditis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <https://translate.fedoraproject.org/projects/"
 "candlepin/master/lv/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 0 || n % 100 >= 11 && n % 100 <= "
 "19) ? 0 : ((n % 10 == 1 && n % 100 != 11) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.2\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: src/main/java/org/candlepin/async/tasks/HealEntireOrgJob.java:86
 msgid "Healing attempted against non-existent org key \"{}\""
@@ -292,27 +292,27 @@ msgstr ""
 msgid "Auto-attach is disabled for hypervisors of owner {0}"
 msgstr "Automātiskā pievienošana ir atspējota īpašnieka {0} hipervizoriem"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:256
+#: src/main/java/org/candlepin/controller/ManifestManager.java:249
 #, java-format
 msgid "The requested manifest file was not found: {0}"
-msgstr "Pieprasītais manifesta fails netika atrasts: {0}"
+msgstr "Pieprasītā manifesta datne netika atrasta: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:312
+#: src/main/java/org/candlepin/controller/ManifestManager.java:305
 #, java-format
 msgid "Unable to find specified manifest by id: {0}"
 msgstr "Nevar atrast norādīto manifestu pēc id: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:318
+#: src/main/java/org/candlepin/controller/ManifestManager.java:311
 #, java-format
 msgid "Could not validate export against specified consumer: {0}"
 msgstr "Nevarēja validēt eksportu pret norādīto patērētāju: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:343
+#: src/main/java/org/candlepin/controller/ManifestManager.java:336
 #, java-format
 msgid "Unable to download manifest: {0}"
 msgstr "Nevar lejupielādēt manifestu: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:354
+#: src/main/java/org/candlepin/controller/ManifestManager.java:347
 #, java-format
 msgid ""
 "Unit {0} cannot be exported. A manifest cannot be made for units of type "
@@ -320,7 +320,7 @@ msgid ""
 msgstr ""
 "Vienību {0} nevar eksportēt. Manifestu nevar izveidot tipa \"{1}\" vienībām."
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:360
+#: src/main/java/org/candlepin/controller/ManifestManager.java:353
 #, java-format
 msgid "A CDN with label {0} does not exist on this system."
 msgstr "CDN ar etiķeti {0} šajā sistēmā neeksistē."
@@ -413,7 +413,7 @@ msgstr "Vairākkārt piešķirams"
 
 #: src/main/java/org/candlepin/model/RulesCurator.java:116
 msgid "No rules file found in the database"
-msgstr "Datubāzē nav atrasts kārtulu fails"
+msgstr "Datubāzē nav atrasta kārtulu datne"
 
 #: src/main/java/org/candlepin/paging/PagingUtil.java:84
 #, java-format
@@ -654,8 +654,8 @@ msgstr "Krājums ir ierobežots nekartētiem virtuālajiem viesiem: \"{1}\""
 msgid ""
 "Pool is restricted to virtual guests in their first day of existence: \"{1}\""
 msgstr ""
-"Krājums ir ierobežots virtuālajiem viesiem to pirmajā pastāvēšanas dienā: \""
-"{1}\""
+"Krājums ir ierobežots virtuālajiem viesiem to pirmajā pastāvēšanas dienā: "
+"\"{1}\""
 
 #: src/main/java/org/candlepin/policy/js/entitlement/EntitlementRulesTranslator.java:183
 #, java-format
@@ -725,7 +725,7 @@ msgid "Activation key with ID \"{0}\" could not be found."
 msgstr "Aktivizācijas atslēgu ar ID \"{0}\" nevarēja atrast."
 
 #: src/main/java/org/candlepin/resource/ActivationKeyResource.java:156
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1100
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1103
 #, java-format
 msgid ""
 "The activation key name \"{0}\" must be alphanumeric or include the "
@@ -841,13 +841,13 @@ msgstr "Mākoņa konta ID ir null vai tukšs"
 
 #: src/main/java/org/candlepin/resource/CloudRegistrationResource.java:310
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:2796
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3152
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3158
 #: src/main/java/org/candlepin/resource/EnvironmentResource.java:682
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:127
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:157
 #: src/main/java/org/candlepin/resource/JobResource.java:365
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:730
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1968
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:731
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1967
 #, java-format
 msgid "An unexpected exception occurred while scheduling job \"{0}\""
 msgstr "Plānojot darbu \"{0}\", radās negaidīts izņēmums"
@@ -897,8 +897,8 @@ msgstr "Jānorāda vismaz viens meklēšanas kritērijs."
 #: src/main/java/org/candlepin/resource/DeletedConsumerResource.java:89
 #: src/main/java/org/candlepin/resource/JobResource.java:200
 #: src/main/java/org/candlepin/resource/OwnerResource.java:827
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1245
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1902
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1248
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1901
 #, java-format
 msgid ""
 "This endpoint does not support returning more than {0} results at a time, "
@@ -1000,7 +1000,7 @@ msgstr "{0} nav autorizēts reģistrēties organizācijā {1}"
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:1569
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:171
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1438
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1441
 #, java-format
 msgid "owner with key: {0} was not found."
 msgstr "īpašnieks ar atslēgu: {0} netika atrasts."
@@ -1156,6 +1156,7 @@ msgstr "Organizācijai \"{0}\" automātiskā pievienošana ir atspējota."
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3014
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3053
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3071
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:191
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:209
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:239
@@ -1175,34 +1176,34 @@ msgstr "Piešķīruma sertifikātu ar sērijas numuru \"{0}\" nevarēja atrast."
 msgid "No entitlements for consumer \"{0}\" with pool id \"{1}\""
 msgstr "Patērētājam \"{0}\" nav piešķīrumu ar krājuma id \"{1}\""
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3116
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3124
 msgid "Unable to create export archive"
 msgstr "Nevar izveidot eksporta arhīvu"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3119
-#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:261
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3127
+#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:257
 #, java-format
 msgid "Unable to determine the signature scheme for consumer: {0}"
 msgstr "Nevar noteikt paraksta shēmu patērētājam: {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3268
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3273
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3274
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3279
 #, java-format
 msgid "Problem regenerating ID cert for unit {0}"
 msgstr "Problēma, atkārtoti ģenerējot vienības {0} ID sertifikātu"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3276
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3282
 #: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:208
 #, java-format
 msgid "Unable to generate ID certificate for consumer: {0}"
 msgstr "Nevar ģenerēt ID sertifikātu patērētājam: {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3312
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3318
 #, java-format
 msgid "The system with UUID {0} is not a virtual guest."
 msgstr "Sistēma ar UUID {0} nav virtuāls viesis."
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3401
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3407
 #, java-format
 msgid "Deletion record for hypervisor \"{0}\" not found."
 msgstr "Hipervizora \"{0}\" dzēšanas ieraksts nav atrasts."
@@ -1229,7 +1230,7 @@ msgstr "Vienības tipu ar id {0} nevarēja atrast."
 
 #: src/main/java/org/candlepin/resource/ContentResource.java:95
 #: src/main/java/org/candlepin/resource/OwnerContentResource.java:432
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:756
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:757
 #: src/main/java/org/candlepin/resource/ProductResource.java:131
 #, java-format
 msgid "Owner with key \"{0}\" was not found."
@@ -1293,11 +1294,11 @@ msgstr "Piešķīrumu migrācija nav atļauta tipa \"{0}\" vienībām"
 
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:330
 msgid "Source and destination units must belong to the same organization"
-msgstr "Avota un mērķa vienībām jāpieder vienai organizācijai"
+msgstr "Avota un galamērķa vienībām jāpieder vienai organizācijai"
 
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:339
 msgid "The entitlement cannot be utilized by the destination unit: "
-msgstr "Mērķa vienība nevar izmantot piešķīrumu: "
+msgstr "Galamērķa vienība nevar izmantot piešķīrumu: "
 
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:359
 msgid ""
@@ -1338,7 +1339,7 @@ msgstr "vides apraksts nedrīkst pārsniegt {0} rakstzīmes"
 #: src/main/java/org/candlepin/resource/EnvironmentResource.java:250
 #, java-format
 msgid "environment content prefix cannot exceed {0} characters"
-msgstr "vides satura priedēklis nedrīkst pārsniegt {0} rakstzīmes"
+msgstr "vides satura prefikss nedrīkst pārsniegt {0} rakstzīmes"
 
 #: src/main/java/org/candlepin/resource/EnvironmentResource.java:413
 #, java-format
@@ -1441,7 +1442,8 @@ msgstr "Nezināmi darbu stāvokļi: {0}"
 #: src/main/java/org/candlepin/resource/JobResource.java:502
 #, java-format
 msgid "Invalid date range; start date occurs after the end date: {0} > {1}"
-msgstr "Nederīgs datumu diapazons; sākuma datums ir pēc beigu datuma: {0} > {1}"
+msgstr ""
+"Nederīgs datumu diapazons; sākuma datums ir pēc beigu datuma: {0} > {1}"
 
 #: src/main/java/org/candlepin/resource/OwnerContentResource.java:114
 msgid "content label cannot be null or empty"
@@ -1597,12 +1599,12 @@ msgstr ""
 "produkti"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:304
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1782
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1781
 msgid "Owner key is null or empty"
 msgstr "Īpašnieka atslēga ir null vai tukša"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:309
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1793
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1792
 #, java-format
 msgid "Owner with key \"{0}\" was not found"
 msgstr "Īpašnieks ar atslēgu \"{0}\" netika atrasts"
@@ -1643,7 +1645,7 @@ msgid "Pool id is null or empty."
 msgstr "Krājuma id ir null vai tukšs."
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:548
-#: src/main/java/org/candlepin/sync/ConsumerImporter.java:209
+#: src/main/java/org/candlepin/sync/ConsumerImporter.java:210
 #, java-format
 msgid "Unable to find parent owner: {0}"
 msgstr "Nevar atrast vecākīpašnieku: {0}"
@@ -1662,17 +1664,17 @@ msgstr ""
 "Satura piekļuves režīms nav šīs organizācijas satura piekļuves režīmu "
 "sarakstā: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1096
 msgid "Must provide a name for activation key."
 msgstr "Jānorāda aktivizācijas atslēgas nosaukums."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1112
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1115
 #, java-format
 msgid "The activation key name \"{0}\" is already in use for owner {1}"
 msgstr ""
 "Aktivizācijas atslēgas nosaukums \"{0}\" jau tiek izmantots īpašniekam {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1121
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1124
 msgid ""
 "Activation keys cannot be created with pools while the org is operating in "
 "simple content access mode"
@@ -1680,42 +1682,42 @@ msgstr ""
 "Aktivizācijas atslēgas nevar veidot ar krājumiem, kamēr organizācija "
 "darbojas vienkāršās satura piekļuves režīmā"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1176
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1179
 #, java-format
 msgid "{0} is not a valid log level"
 msgstr "{0} nav derīgs žurnāla līmenis"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1305
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1308
 #: src/main/java/org/candlepin/resource/PoolResource.java:132
 #, java-format
 msgid "Unit: {0} not found"
 msgstr "Vienība: {0} nav atrasta"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1315
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1318
 #: src/main/java/org/candlepin/resource/PoolResource.java:220
 #, java-format
 msgid "User {0} cannot access consumer {1}"
 msgstr "Lietotājs {0} nevar piekļūt patērētājam {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1325
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1328
 #, java-format
 msgid "ActivationKey with id {0} could not be found."
 msgstr "ActivationKey ar id {0} nevarēja atrast."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1331
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1334
 msgid "The flags add_future and only_future cannot be used at the same time."
 msgstr "Karogus add_future un only_future nevar izmantot vienlaikus."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1336
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1339
 msgid ""
 "The flags add_future and only_future cannot be used with the parameter after."
 msgstr "Karogus add_future un only_future nevar izmantot ar parametru after."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1479
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1482
 msgid "Pool product ID not specified"
 msgstr "Nav norādīts krājuma produkta ID"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1487
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1490
 msgid ""
 "Cannot create pools using products defined outside of the organization's "
 "namespace"
@@ -1723,33 +1725,33 @@ msgstr ""
 "Nevar izveidot krājumus, izmantojot produktus, kas definēti ārpus "
 "organizācijas nosaukumtelpas"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1517
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1516
 #, java-format
 msgid "Unable to find a pool with the ID \"{0}\""
 msgstr "Nevar atrast krājumu ar ID \"{0}\""
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1525
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1524
 #, java-format
 msgid "Pool \"{0}\" does not belong to the specified owner \"{1}\""
 msgstr "Krājums \"{0}\" nepieder norādītajam īpašniekam \"{1}\""
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1532
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1531
 msgid "Cannot update bonus pools, as they are auto generated"
 msgstr "Bonusa krājumus nevar atjaunināt, jo tie tiek ģenerēti automātiski"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1626
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1625
 msgid "Unknown conflict to force"
 msgstr "Nezināms konflikts, ko piespiest"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1654
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1653
 msgid "Error reading export archive"
 msgstr "Kļūda, nolasot eksporta arhīvu"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1658
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1657
 msgid "Error storing uploaded archive for asynchronous processing"
 msgstr "Kļūda, saglabājot augšupielādēto arhīvu asinhronai apstrādei"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1771
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1770
 msgid ""
 "Unable to generate an uber certificate compatible with the provided "
 "cryptographic capabilities"
@@ -1757,86 +1759,86 @@ msgstr ""
 "Nevar ģenerēt uber sertifikātu, kas saderīgs ar norādītajām "
 "kriptogrāfiskajām spējām"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1813
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1812
 #, java-format
 msgid "Problem generating uber cert for owner {0}"
 msgstr "Problēma, ģenerējot īpašnieka {0} uber sertifikātu"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1825
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1824
 #, java-format
 msgid "uber certificate for owner {0} was not found. Please generate one."
 msgstr "Īpašnieka {0} uber sertifikāts netika atrasts. Lūdzu, ģenerējiet to."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1912
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1911
 msgid "Claimant owner has to be present!"
 msgstr "Pieprasītājam īpašniekam jābūt norādītam!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1917
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1916
 msgid "Origin owner has to be anonymous!"
 msgstr "Izcelsmes īpašniekam jābūt anonīmam!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1935
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1934
 msgid "Claimant owner does not exist in Candlepin or upstream!"
 msgstr "Pieprasītājs īpašnieks neeksistē ne Candlepin, ne augštecē!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1940
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1939
 msgid "Claimant owner cannot be anonymous!"
 msgstr "Pieprasītājs īpašnieks nedrīkst būt anonīms!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1947
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1946
 msgid "Claimant owners don't match!"
 msgstr "Pieprasītāji īpašnieki nesakrīt!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1977
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1976
 msgid "Owners must be created with a valid key"
 msgstr "Īpašnieki jāveido ar derīgu atslēgu"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1986
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1985
 msgid "The default service level cannot be specified during owner creation"
 msgstr "Veidojot īpašnieku, nevar norādīt noklusējuma pakalpojuma līmeni"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2026
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2038
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2025
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2037
 #, java-format
 msgid "Could not create the Owner: {0}"
 msgstr "Nevarēja izveidot īpašnieku: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2055
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2054
 msgid "No consumer UUIDs provided"
 msgstr "Nav norādīti patērētāju UUID"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2060
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2059
 msgid "The provided environment ID list cannot be null"
 msgstr "Norādītais vides ID saraksts nedrīkst būt null"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2066
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2065
 #, java-format
 msgid "Number of consumer UUIDs exceeds the max size of {0}"
 msgstr "Patērētāju UUID skaits pārsniedz maksimālo izmēru {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2072
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2071
 #, java-format
 msgid "Number of environment IDs exceeds the max size of {0}"
 msgstr "Vides ID skaits pārsniedz maksimālo izmēru {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2077
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2076
 msgid "Owner is not in SCA content access mode"
 msgstr "Īpašnieks nav SCA satura piekļuves režīmā"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2084
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2083
 #, java-format
 msgid "Unknown consumer UUIDs: {0}"
 msgstr "Nezināmi patērētāju UUID: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2092
 msgid "Environment IDs cannot be null"
 msgstr "Vides ID nedrīkst būt null"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2097
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2096
 msgid "Request contains duplicate environment IDs"
 msgstr "Pieprasījumā ir dublēti vides ID"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2102
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2101
 #, java-format
 msgid "Unknown environment IDs: {0}"
 msgstr "Nezināmi vides ID: {0}"
@@ -1942,7 +1944,7 @@ msgstr "Piekļuves tips NONE netiek atbalstīts."
 
 #: src/main/java/org/candlepin/resource/RulesResource.java:69
 msgid "couldn''t read rules file"
-msgstr "nevarēja nolasīt kārtulu failu"
+msgstr "nevarēja nolasīt kārtulu datni"
 
 #: src/main/java/org/candlepin/resource/SubscriptionResource.java:92
 msgid ""
@@ -1951,7 +1953,7 @@ msgid ""
 "dell to redeem your service tag."
 msgstr ""
 "Abonementu aktivizēšana ar 'subscription-manager redeem' vairs netiek "
-"atbalstīta; lai izpirktu savu servisa tagu, lūdzu, apmeklējiet https://"
+"atbalstīta; lai izpirktu savu servisa birku, lūdzu, apmeklējiet https://"
 "access.redhat.com/subscriptions/activate/dell."
 
 #: src/main/java/org/candlepin/resource/SubscriptionResource.java:117
@@ -2006,24 +2008,24 @@ msgstr "Neizdevās parsēt parametru \"{0}\"; gaidītais formāts: atslēga:vēr
 #: src/main/java/org/candlepin/resource/util/SubscriptionServiceExceptionTranslator.java:58
 #, java-format
 msgid "No subscription was able to be activated with Dell service tag \"{0}\"."
-msgstr "Ar Dell servisa tagu \"{0}\" nevarēja aktivizēt nevienu abonementu."
+msgstr "Ar Dell servisa birku \"{0}\" nevarēja aktivizēt nevienu abonementu."
 
 #: src/main/java/org/candlepin/resource/util/SubscriptionServiceExceptionTranslator.java:61
 #, java-format
 msgid ""
 "The Dell service tag \"{0}\" has already been used to redeem a subscription."
-msgstr "Dell servisa tags \"{0}\" jau ir izmantots abonementa izpirkšanai."
+msgstr "Dell servisa birka \"{0}\" jau ir izmantota abonementa izpirkšanai."
 
 #: src/main/java/org/candlepin/resource/util/SubscriptionServiceExceptionTranslator.java:64
 #, java-format
 msgid "The Dell service tag \"{0}\" is expired."
-msgstr "Dell servisa taga \"{0}\" derīgums ir beidzies."
+msgstr "Dell servisa birkas \"{0}\" derīgums ir beidzies."
 
 #: src/main/java/org/candlepin/resource/util/SubscriptionServiceExceptionTranslator.java:66
 #, java-format
 msgid ""
 "The Dell service tag \"{0}\" could not be used to retrieve a subscription."
-msgstr "Dell servisa tagu \"{0}\" nevarēja izmantot abonementa izgūšanai."
+msgstr "Dell servisa birku \"{0}\" nevarēja izmantot abonementa izgūšanai."
 
 #: src/main/java/org/candlepin/resource/util/SubscriptionServiceExceptionTranslator.java:69
 #, java-format
@@ -2047,8 +2049,8 @@ msgid ""
 "see the terms."
 msgstr ""
 "Vispirms jāpieņem Red Hat noteikumi un nosacījumi. Lūdzu, apmeklējiet {0} . "
-"Lai redzētu noteikumus, iespējams, jāiziet no klientu portāla un jāpiesakās "
-"atkārtoti."
+"Lai redzētu noteikumus, iespējams, jāiziet no klientu portāla un "
+"jāpierakstās atkārtoti."
 
 #: src/main/java/org/candlepin/resource/util/UserServiceExceptionTranslator.java:93
 #, java-format
@@ -2063,8 +2065,8 @@ msgstr ""
 #, java-format
 msgid "Invalid username or password. To create a login, please visit {0}"
 msgstr ""
-"Nederīgs lietotājvārds vai parole. Lai izveidotu pieteikšanās kontu, lūdzu, "
-"apmeklējiet {0}"
+"Nederīgs lietotājvārds vai parole. Lai izveidotu pierakstīšanās kontu, "
+"lūdzu, apmeklējiet {0}"
 
 #: src/main/java/org/candlepin/resource/util/UserServiceExceptionTranslator.java:99
 #, java-format
@@ -2161,25 +2163,25 @@ msgstr "Nevar atrast produktu ar ID: {0}"
 
 #: src/main/java/org/candlepin/sync/Importer.java:227
 msgid "Uploaded manifest file does not exist."
-msgstr "Augšupielādētais manifesta fails neeksistē."
+msgstr "Augšupielādētā manifesta datne neeksistē."
 
 #: src/main/java/org/candlepin/sync/Importer.java:297
 #, java-format
 msgid "{0} file imported successfully."
-msgstr "Fails {0} veiksmīgi importēts."
+msgstr "Datne {0} veiksmīgi importēta."
 
 #: src/main/java/org/candlepin/sync/Importer.java:299
 #, java-format
 msgid "{0} file imported forcibly."
-msgstr "Fails {0} importēts piespiedu kārtā."
+msgstr "Datne {0} importēta piespiedu kārtā."
 
 #: src/main/java/org/candlepin/sync/Importer.java:304
 msgid "No active subscriptions found in the file."
-msgstr "Failā nav atrasts neviens aktīvs abonements."
+msgstr "Datnē nav atrasts neviens aktīvs abonements."
 
 #: src/main/java/org/candlepin/sync/Importer.java:309
 msgid "One or more inactive subscriptions found in the file."
-msgstr "Failā atrasts viens vai vairāki neaktīvi abonementi."
+msgstr "Datnē atrasts viens vai vairāki neaktīvi abonementi."
 
 #: src/main/java/org/candlepin/sync/Importer.java:379
 msgid "Wrong metadata type"
@@ -2203,7 +2205,7 @@ msgstr "Norādītajam manifestam eksportētajā patērētāja arhīvā nav satur
 
 #: src/main/java/org/candlepin/sync/Importer.java:485
 msgid "The archive does not contain the required consumer_export.zip file"
-msgstr "Arhīvā nav vajadzīgā faila consumer_export.zip"
+msgstr "Arhīvā nav vajadzīgās datnes consumer_export.zip"
 
 #: src/main/java/org/candlepin/sync/Importer.java:490
 msgid "Unable to read certificates to validate manifest"
@@ -2223,7 +2225,7 @@ msgstr "Nevar izvilkt eksporta arhīvu"
 #: src/main/java/org/candlepin/sync/Importer.java:907
 #, java-format
 msgid "The archive {0} is not a properly compressed file or is empty"
-msgstr "Arhīvs {0} nav pareizi saspiests fails vai ir tukšs"
+msgstr "Arhīvs {0} nav pareizi saspiesta datne vai ir tukšs"
 
 #: src/main/java/org/candlepin/sync/Importer.java:562
 msgid "Archive signed by an untrusted certificate"
@@ -2236,11 +2238,11 @@ msgstr "Arhīvs neizturēja paraksta pārbaudi"
 
 #: src/main/java/org/candlepin/sync/Importer.java:637
 msgid "The archive does not contain the required signature file"
-msgstr "Arhīvā nav vajadzīgā paraksta faila"
+msgstr "Arhīvā nav vajadzīgās paraksta datnes"
 
 #: src/main/java/org/candlepin/sync/Importer.java:666
 msgid "The archive does not contain the required meta.json file"
-msgstr "Arhīvā nav vajadzīgā faila meta.json"
+msgstr "Arhīvā nav vajadzīgās datnes meta.json"
 
 #: src/main/java/org/candlepin/sync/Importer.java:671
 msgid "The archive does not contain the required consumer_types directory"
@@ -2248,7 +2250,7 @@ msgstr "Arhīvā nav vajadzīgās direktorijas consumer_types"
 
 #: src/main/java/org/candlepin/sync/Importer.java:676
 msgid "The archive does not contain the required consumer.json file"
-msgstr "Arhīvā nav vajadzīgā faila consumer.json"
+msgstr "Arhīvā nav vajadzīgās datnes consumer.json"
 
 #: src/main/java/org/candlepin/sync/Importer.java:682
 msgid "The archive does not contain the required entitlements directory"
@@ -2258,6 +2260,10 @@ msgstr "Arhīvā nav vajadzīgās direktorijas entitlements"
 #, java-format
 msgid "Entry is outside of the target directory: {0}"
 msgstr "Ieraksts atrodas ārpus mērķa direktorijas: {0}"
+
+#: src/main/java/org/candlepin/sync/SyncUtils.java:47
+msgid "Unable to create the working directory for import or export."
+msgstr "Nevar izveidot darba direktoriju importam vai eksportam."
 
 #: src/main/java/org/candlepin/util/ContentOverrideValidator.java:128
 #, java-format
