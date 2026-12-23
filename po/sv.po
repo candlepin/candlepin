@@ -2,13 +2,14 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # Daniel Nylander <po@danielnylander.se>, 2026.
+# Luna Jernberg <droidbittin@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 07:02+0000\n"
-"PO-Revision-Date: 2026-11-29 19:10+0000\n"
-"Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
+"PO-Revision-Date: 2026-12-23 10:22+0000\n"
+"Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
 "Language-Team: Swedish <https://translate.fedoraproject.org/projects/"
 "candlepin/master/sv/>\n"
 "Language: sv\n"
@@ -16,11 +17,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: src/main/java/org/candlepin/async/tasks/HealEntireOrgJob.java:86
 msgid "Healing attempted against non-existent org key \"{}\""
-msgstr "Återställning försöktes för en organisationsnyckel som inte finns: ”{}”"
+msgstr ""
+"Återställning försöktes för en organisationsnyckel som inte finns: ”{}”"
 
 #: src/main/java/org/candlepin/async/tasks/HealEntireOrgJob.java:90
 #: src/main/java/org/candlepin/controller/Entitler.java:211
@@ -293,27 +295,27 @@ msgid "Auto-attach is disabled for hypervisors of owner {0}"
 msgstr ""
 "Automatisk koppling är inaktiverad för hypervisorer som tillhör ägaren {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:256
+#: src/main/java/org/candlepin/controller/ManifestManager.java:249
 #, java-format
 msgid "The requested manifest file was not found: {0}"
 msgstr "Den begärda manifestfilen hittades inte: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:312
+#: src/main/java/org/candlepin/controller/ManifestManager.java:305
 #, java-format
 msgid "Unable to find specified manifest by id: {0}"
 msgstr "Det gick inte att hitta manifestet med det angivna ID:t: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:318
+#: src/main/java/org/candlepin/controller/ManifestManager.java:311
 #, java-format
 msgid "Could not validate export against specified consumer: {0}"
 msgstr "Det gick inte att validera exporten mot den angivna klienten: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:343
+#: src/main/java/org/candlepin/controller/ManifestManager.java:336
 #, java-format
 msgid "Unable to download manifest: {0}"
 msgstr "Det gick inte att hämta manifestet: {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:354
+#: src/main/java/org/candlepin/controller/ManifestManager.java:347
 #, java-format
 msgid ""
 "Unit {0} cannot be exported. A manifest cannot be made for units of type "
@@ -322,7 +324,7 @@ msgstr ""
 "Enheten {0} kan inte exporteras. Det går inte att skapa ett manifest för "
 "enheter av typen ”{1}”."
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:360
+#: src/main/java/org/candlepin/controller/ManifestManager.java:353
 #, java-format
 msgid "A CDN with label {0} does not exist on this system."
 msgstr "Det finns inget CDN med etiketten {0} på det här systemet."
@@ -653,8 +655,8 @@ msgstr "Poolen är begränsad till omappade virtuella gäster: ”{1}”"
 msgid ""
 "Pool is restricted to virtual guests in their first day of existence: \"{1}\""
 msgstr ""
-"Poolen är begränsad till virtuella gäster under deras första levnadsdygn: ”"
-"{1}”"
+"Poolen är begränsad till virtuella gäster under deras första levnadsdygn: "
+"”{1}”"
 
 #: src/main/java/org/candlepin/policy/js/entitlement/EntitlementRulesTranslator.java:183
 #, java-format
@@ -711,8 +713,8 @@ msgstr ""
 msgid ""
 "Multi-entitlement not supported for pool connected with entitlement \"{1}\"."
 msgstr ""
-"Flera rättigheter stöds inte för poolen som är kopplad till rättigheten ”{1}"
-"”."
+"Flera rättigheter stöds inte för poolen som är kopplad till rättigheten "
+"”{1}”."
 
 #: src/main/java/org/candlepin/policy/js/entitlement/EntitlementRulesTranslator.java:215
 #, java-format
@@ -729,7 +731,7 @@ msgid "Activation key with ID \"{0}\" could not be found."
 msgstr "Aktiveringsnyckeln med ID:t ”{0}” kunde inte hittas."
 
 #: src/main/java/org/candlepin/resource/ActivationKeyResource.java:156
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1100
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1103
 #, java-format
 msgid ""
 "The activation key name \"{0}\" must be alphanumeric or include the "
@@ -849,13 +851,13 @@ msgstr "Molnkontots ID är null eller tomt"
 
 #: src/main/java/org/candlepin/resource/CloudRegistrationResource.java:310
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:2796
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3152
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3158
 #: src/main/java/org/candlepin/resource/EnvironmentResource.java:682
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:127
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:157
 #: src/main/java/org/candlepin/resource/JobResource.java:365
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:730
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1968
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:731
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1967
 #, java-format
 msgid "An unexpected exception occurred while scheduling job \"{0}\""
 msgstr "Ett oväntat undantag uppstod när jobbet ”{0}” skulle schemaläggas"
@@ -905,8 +907,8 @@ msgstr "Du måste ange minst ett sökkriterium."
 #: src/main/java/org/candlepin/resource/DeletedConsumerResource.java:89
 #: src/main/java/org/candlepin/resource/JobResource.java:200
 #: src/main/java/org/candlepin/resource/OwnerResource.java:827
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1245
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1902
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1248
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1901
 #, java-format
 msgid ""
 "This endpoint does not support returning more than {0} results at a time, "
@@ -1008,7 +1010,7 @@ msgstr "{0} saknar behörighet att registrera sig hos organisationen {1}"
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:1569
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:171
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1438
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1441
 #, java-format
 msgid "owner with key: {0} was not found."
 msgstr "Ägaren med nyckeln: {0} hittades inte."
@@ -1169,6 +1171,7 @@ msgstr "Automatisk koppling är inaktiverad för organisationen ”{0}”."
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3014
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3053
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3071
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:191
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:209
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:239
@@ -1188,36 +1191,36 @@ msgstr "Rättighetscertifikatet med serienumret ”{0}” kunde inte hittas."
 msgid "No entitlements for consumer \"{0}\" with pool id \"{1}\""
 msgstr "Inga rättigheter för klienten ”{0}” med pool-ID:t ”{1}”"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3116
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3124
 msgid "Unable to create export archive"
 msgstr "Det gick inte att skapa exportarkivet"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3119
-#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:261
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3127
+#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:257
 #, java-format
 msgid "Unable to determine the signature scheme for consumer: {0}"
 msgstr "Det gick inte att avgöra signaturschemat för klienten: {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3268
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3273
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3274
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3279
 #, java-format
 msgid "Problem regenerating ID cert for unit {0}"
 msgstr ""
 "Det uppstod ett problem när ID-certifikatet för enheten {0} skulle skapas på "
 "nytt"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3276
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3282
 #: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:208
 #, java-format
 msgid "Unable to generate ID certificate for consumer: {0}"
 msgstr "Det gick inte att skapa ett ID-certifikat för klienten: {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3312
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3318
 #, java-format
 msgid "The system with UUID {0} is not a virtual guest."
 msgstr "Systemet med UUID {0} är inte en virtuell gäst."
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3401
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3407
 #, java-format
 msgid "Deletion record for hypervisor \"{0}\" not found."
 msgstr "Borttagningsposten för hypervisorn ”{0}” hittades inte."
@@ -1244,7 +1247,7 @@ msgstr "Enhetstypen med ID {0} kunde inte hittas."
 
 #: src/main/java/org/candlepin/resource/ContentResource.java:95
 #: src/main/java/org/candlepin/resource/OwnerContentResource.java:432
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:756
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:757
 #: src/main/java/org/candlepin/resource/ProductResource.java:131
 #, java-format
 msgid "Owner with key \"{0}\" was not found."
@@ -1304,7 +1307,8 @@ msgstr "Det gick inte att hitta uppströmscertifikatet för rättigheten: {0}"
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:324
 #, java-format
 msgid "Entitlement migration is not permissible for units of type \"{0}\""
-msgstr "Det är inte tillåtet att migrera rättigheter för enheter av typen ”{0}”"
+msgstr ""
+"Det är inte tillåtet att migrera rättigheter för enheter av typen ”{0}”"
 
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:330
 msgid "Source and destination units must belong to the same organization"
@@ -1619,12 +1623,12 @@ msgstr ""
 "produkter"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:304
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1782
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1781
 msgid "Owner key is null or empty"
 msgstr "Ägarnyckeln är null eller tom"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:309
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1793
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1792
 #, java-format
 msgid "Owner with key \"{0}\" was not found"
 msgstr "Ägaren med nyckeln ”{0}” hittades inte"
@@ -1666,7 +1670,7 @@ msgid "Pool id is null or empty."
 msgstr "Poolens ID är null eller tomt."
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:548
-#: src/main/java/org/candlepin/sync/ConsumerImporter.java:209
+#: src/main/java/org/candlepin/sync/ConsumerImporter.java:210
 #, java-format
 msgid "Unable to find parent owner: {0}"
 msgstr "Det gick inte att hitta den överordnade ägaren: {0}"
@@ -1687,16 +1691,16 @@ msgstr ""
 "Läget för innehållsåtkomst finns inte i organisationens lista över lägen för "
 "innehållsåtkomst: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1096
 msgid "Must provide a name for activation key."
 msgstr "Du måste ange ett namn på aktiveringsnyckeln."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1112
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1115
 #, java-format
 msgid "The activation key name \"{0}\" is already in use for owner {1}"
 msgstr "Namnet på aktiveringsnyckeln ”{0}” används redan av ägaren {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1121
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1124
 msgid ""
 "Activation keys cannot be created with pools while the org is operating in "
 "simple content access mode"
@@ -1704,44 +1708,44 @@ msgstr ""
 "Det går inte att skapa aktiveringsnycklar med pooler medan organisationen "
 "använder enkel innehållsåtkomst"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1176
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1179
 #, java-format
 msgid "{0} is not a valid log level"
 msgstr "{0} är inte en giltig loggnivå"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1305
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1308
 #: src/main/java/org/candlepin/resource/PoolResource.java:132
 #, java-format
 msgid "Unit: {0} not found"
 msgstr "Enhet: {0} hittades inte"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1315
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1318
 #: src/main/java/org/candlepin/resource/PoolResource.java:220
 #, java-format
 msgid "User {0} cannot access consumer {1}"
 msgstr "Användaren {0} saknar åtkomst till klienten {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1325
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1328
 #, java-format
 msgid "ActivationKey with id {0} could not be found."
 msgstr "Aktiveringsnyckeln med ID {0} kunde inte hittas."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1331
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1334
 msgid "The flags add_future and only_future cannot be used at the same time."
 msgstr "Flaggorna add_future och only_future kan inte användas samtidigt."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1336
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1339
 msgid ""
 "The flags add_future and only_future cannot be used with the parameter after."
 msgstr ""
 "Flaggorna add_future och only_future kan inte användas tillsammans med "
 "parametern after."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1479
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1482
 msgid "Pool product ID not specified"
 msgstr "Poolens produkt-ID har inte angetts"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1487
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1490
 msgid ""
 "Cannot create pools using products defined outside of the organization's "
 "namespace"
@@ -1749,33 +1753,33 @@ msgstr ""
 "Det går inte att skapa pooler med produkter som har definierats utanför "
 "organisationens namnrymd"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1517
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1516
 #, java-format
 msgid "Unable to find a pool with the ID \"{0}\""
 msgstr "Det gick inte att hitta en pool med ID:t ”{0}”"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1525
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1524
 #, java-format
 msgid "Pool \"{0}\" does not belong to the specified owner \"{1}\""
 msgstr "Poolen ”{0}” tillhör inte den angivna ägaren ”{1}”"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1532
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1531
 msgid "Cannot update bonus pools, as they are auto generated"
 msgstr "Det går inte att uppdatera bonuspooler eftersom de skapas automatiskt"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1626
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1625
 msgid "Unknown conflict to force"
 msgstr "Okänd konflikt att tvinga igenom"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1654
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1653
 msgid "Error reading export archive"
 msgstr "Det gick inte att läsa exportarkivet"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1658
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1657
 msgid "Error storing uploaded archive for asynchronous processing"
 msgstr "Det gick inte att lagra det uppladdade arkivet för asynkron behandling"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1771
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1770
 msgid ""
 "Unable to generate an uber certificate compatible with the provided "
 "cryptographic capabilities"
@@ -1783,88 +1787,88 @@ msgstr ""
 "Det gick inte att skapa ett uber-certifikat som är kompatibelt med de "
 "angivna kryptografiska funktionerna"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1813
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1812
 #, java-format
 msgid "Problem generating uber cert for owner {0}"
 msgstr ""
 "Det uppstod ett problem när uber-certifikatet för ägaren {0} skulle skapas"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1825
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1824
 #, java-format
 msgid "uber certificate for owner {0} was not found. Please generate one."
 msgstr "Uber-certifikatet för ägaren {0} hittades inte. Skapa ett certifikat."
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1912
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1911
 msgid "Claimant owner has to be present!"
 msgstr "Den anspråkstagande ägaren måste finnas!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1917
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1916
 msgid "Origin owner has to be anonymous!"
 msgstr "Ursprungsägaren måste vara anonym!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1935
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1934
 msgid "Claimant owner does not exist in Candlepin or upstream!"
 msgstr ""
 "Den anspråkstagande ägaren finns inte i Candlepin eller i uppströmskällan!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1940
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1939
 msgid "Claimant owner cannot be anonymous!"
 msgstr "Den anspråkstagande ägaren får inte vara anonym!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1947
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1946
 msgid "Claimant owners don't match!"
 msgstr "De anspråkstagande ägarna stämmer inte överens!"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1977
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1976
 msgid "Owners must be created with a valid key"
 msgstr "Ägare måste skapas med en giltig nyckel"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1986
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1985
 msgid "The default service level cannot be specified during owner creation"
 msgstr "Standardtjänstenivån kan inte anges när ägaren skapas"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2026
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2038
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2025
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2037
 #, java-format
 msgid "Could not create the Owner: {0}"
 msgstr "Det gick inte att skapa ägaren: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2055
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2054
 msgid "No consumer UUIDs provided"
 msgstr "Inga klient-UUID:n angavs"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2060
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2059
 msgid "The provided environment ID list cannot be null"
 msgstr "Listan över miljö-ID:n får inte vara null"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2066
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2065
 #, java-format
 msgid "Number of consumer UUIDs exceeds the max size of {0}"
 msgstr "Antalet klient-UUID:n överskrider maxgränsen på {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2072
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2071
 #, java-format
 msgid "Number of environment IDs exceeds the max size of {0}"
 msgstr "Antalet miljö-ID:n överskrider maxgränsen på {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2077
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2076
 msgid "Owner is not in SCA content access mode"
 msgstr "Ägaren använder inte SCA-läget för innehållsåtkomst"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2084
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2083
 #, java-format
 msgid "Unknown consumer UUIDs: {0}"
 msgstr "Okända klient-UUID:n: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2092
 msgid "Environment IDs cannot be null"
 msgstr "Miljö-ID:n får inte vara null"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2097
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2096
 msgid "Request contains duplicate environment IDs"
 msgstr "Begäran innehåller dubblerade miljö-ID:n"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2102
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2101
 #, java-format
 msgid "Unknown environment IDs: {0}"
 msgstr "Okända miljö-ID:n: {0}"
@@ -2095,7 +2099,8 @@ msgstr ""
 #: src/main/java/org/candlepin/resource/util/UserServiceExceptionTranslator.java:96
 #, java-format
 msgid "Invalid username or password. To create a login, please visit {0}"
-msgstr "Ogiltigt användarnamn eller lösenord. Besök {0} för att skapa ett konto"
+msgstr ""
+"Ogiltigt användarnamn eller lösenord. Besök {0} för att skapa ett konto"
 
 #: src/main/java/org/candlepin/resource/util/UserServiceExceptionTranslator.java:99
 #, java-format
@@ -2236,7 +2241,8 @@ msgstr "Importen är identisk med befintliga data"
 
 #: src/main/java/org/candlepin/sync/Importer.java:460
 msgid "The provided manifest has no content in the exported consumer archive"
-msgstr "Det angivna manifestet saknar innehåll i klientarkivet som exporterades"
+msgstr ""
+"Det angivna manifestet saknar innehåll i klientarkivet som exporterades"
 
 #: src/main/java/org/candlepin/sync/Importer.java:485
 msgid "The archive does not contain the required consumer_export.zip file"
@@ -2295,6 +2301,10 @@ msgstr "Arkivet saknar den obligatoriska katalogen entitlements"
 #, java-format
 msgid "Entry is outside of the target directory: {0}"
 msgstr "Posten ligger utanför målkatalogen: {0}"
+
+#: src/main/java/org/candlepin/sync/SyncUtils.java:47
+msgid "Unable to create the working directory for import or export."
+msgstr "Kunde inte skapa arbetskatalog för import eller export."
 
 #: src/main/java/org/candlepin/util/ContentOverrideValidator.java:128
 #, java-format
@@ -2386,8 +2396,8 @@ msgstr "måste vara större än eller lika med {0}"
 msgid ""
 "numeric value out of bounds (<{integer} digits>.<{fraction} digits> expected)"
 msgstr ""
-"det numeriska värdet ligger utanför tillåtet intervall (förväntat format: <"
-"{integer} siffror>.<{fraction} siffror>)"
+"det numeriska värdet ligger utanför tillåtet intervall (förväntat format: "
+"<{integer} siffror>.<{fraction} siffror>)"
 
 #: src/main/java/org/candlepin/validation/CandlepinMessageInterpolator.java:56
 msgid "must be in the future"
