@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  TOMCAT_VERSION: 10.1.49
+  TOMCAT_VERSION: 10.1.62
   BUILD_CONTEXT: ${{ github.workspace }}
 
 jobs:

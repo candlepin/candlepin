@@ -8,7 +8,7 @@ RUN dnf -y --setopt install_weak_deps=False update && \
     dnf clean all
 
 # Prepare Tomcat
-ARG TOMCAT_VERSION=10.1.49
+ARG TOMCAT_VERSION=10.1.62
 COPY apache-tomcat-${TOMCAT_VERSION}.tar.gz /tmp/
 RUN tar xzf /tmp/apache-tomcat-${TOMCAT_VERSION}.tar.gz -C /tmp && \
     mkdir /opt/tomcat && \
