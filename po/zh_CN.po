@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 07:02+0000\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
 "PO-Revision-Date: 2026-06-24 14:17+0000\n"
 "Last-Translator: John Sefler <jsefler@redhat.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.fedoraproject.org/"
@@ -350,35 +350,35 @@ msgstr "无法从权利证书服务生成可用的证书"
 msgid "Auto-attach is disabled for hypervisors of owner {0}"
 msgstr "所有者管理程序禁用自动附加功能 {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:256
+#: src/main/java/org/candlepin/controller/ManifestManager.java:249
 #, java-format
 msgid "The requested manifest file was not found: {0}"
 msgstr "未找到请求的清单文件： {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:312
+#: src/main/java/org/candlepin/controller/ManifestManager.java:305
 #, java-format
 msgid "Unable to find specified manifest by id: {0}"
 msgstr "无法通过 id 查找指定的清单： {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:318
+#: src/main/java/org/candlepin/controller/ManifestManager.java:311
 #, fuzzy, java-format
 #| msgid "Could not validate export against specifed consumer: {0}"
 msgid "Could not validate export against specified consumer: {0}"
 msgstr "无法针对指定消费者验证导出： {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:343
+#: src/main/java/org/candlepin/controller/ManifestManager.java:336
 #, java-format
 msgid "Unable to download manifest: {0}"
 msgstr "无法下载清单： {0}"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:354
+#: src/main/java/org/candlepin/controller/ManifestManager.java:347
 #, java-format
 msgid ""
 "Unit {0} cannot be exported. A manifest cannot be made for units of type "
 "\"{1}\"."
 msgstr "无法导出 {0} 单元。无法为类型为\"{1}\"的单位进行清单。"
 
-#: src/main/java/org/candlepin/controller/ManifestManager.java:360
+#: src/main/java/org/candlepin/controller/ManifestManager.java:353
 #, java-format
 msgid "A CDN with label {0} does not exist on this system."
 msgstr "这个系统中不存在带有标签 {0} 的 CDN。"
@@ -768,7 +768,7 @@ msgid "Activation key with ID \"{0}\" could not be found."
 msgstr "无法找到 ID 为 \"{0}\" 的激活码。"
 
 #: src/main/java/org/candlepin/resource/ActivationKeyResource.java:156
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1100
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1103
 #, java-format
 msgid ""
 "The activation key name \"{0}\" must be alphanumeric or include the "
@@ -878,13 +878,13 @@ msgstr "云帐户 ID 为 null 或空"
 
 #: src/main/java/org/candlepin/resource/CloudRegistrationResource.java:310
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:2796
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3152
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3158
 #: src/main/java/org/candlepin/resource/EnvironmentResource.java:682
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:127
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:157
 #: src/main/java/org/candlepin/resource/JobResource.java:365
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:730
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1968
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:731
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1967
 #, java-format
 msgid "An unexpected exception occurred while scheduling job \"{0}\""
 msgstr "调度作业 \"{0}\" 时出现意外异常"
@@ -934,8 +934,8 @@ msgstr "必须至少指定一个搜索条件。"
 #: src/main/java/org/candlepin/resource/DeletedConsumerResource.java:89
 #: src/main/java/org/candlepin/resource/JobResource.java:200
 #: src/main/java/org/candlepin/resource/OwnerResource.java:827
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1245
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1902
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1248
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1901
 #, java-format
 msgid ""
 "This endpoint does not support returning more than {0} results at a time, "
@@ -1039,7 +1039,7 @@ msgstr "{0} 未授权使用机构注册 {1}"
 # keys
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:1569
 #: src/main/java/org/candlepin/resource/HypervisorResource.java:171
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1438
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1441
 #, java-format
 msgid "owner with key: {0} was not found."
 msgstr "未找到密钥的所有者： {0}。"
@@ -1196,6 +1196,7 @@ msgstr "机构 \"{0}\" 已禁用自动附加。"
 
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3014
 #: src/main/java/org/candlepin/resource/ConsumerResource.java:3053
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3071
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:191
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:209
 #: src/main/java/org/candlepin/resource/EntitlementResource.java:239
@@ -1217,34 +1218,34 @@ msgstr "没有对带有池 id \"{1}\" 的消费者 \"{0}\" 的权利"
 
 # translation auto-copied from project Candlepin, version master, document
 # keys
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3116
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3124
 msgid "Unable to create export archive"
 msgstr "无法创建导出归档"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3119
-#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:261
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3127
+#: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:257
 #, java-format
 msgid "Unable to determine the signature scheme for consumer: {0}"
 msgstr "无法确定该消费者的签名方案：{0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3268
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3273
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3274
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3279
 #, java-format
 msgid "Problem regenerating ID cert for unit {0}"
 msgstr "为单元重新生成 ID 证书的问题 {0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3276
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3282
 #: src/main/java/org/candlepin/testext/manifestgen/ManifestGeneratorResource.java:208
 #, java-format
 msgid "Unable to generate ID certificate for consumer: {0}"
 msgstr "无法为消费者生成 ID 证书：{0}"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3312
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3318
 #, java-format
 msgid "The system with UUID {0} is not a virtual guest."
 msgstr "UUID {0} 的系统不是虚拟客户机。"
 
-#: src/main/java/org/candlepin/resource/ConsumerResource.java:3401
+#: src/main/java/org/candlepin/resource/ConsumerResource.java:3407
 #, java-format
 msgid "Deletion record for hypervisor \"{0}\" not found."
 msgstr "未找到虚拟机监控程序 \"{0}\" 的删除记录。"
@@ -1271,7 +1272,7 @@ msgstr "无法找到 ID 为 {0} 的单元类型。"
 
 #: src/main/java/org/candlepin/resource/ContentResource.java:95
 #: src/main/java/org/candlepin/resource/OwnerContentResource.java:432
-#: src/main/java/org/candlepin/resource/OwnerProductResource.java:756
+#: src/main/java/org/candlepin/resource/OwnerProductResource.java:757
 #: src/main/java/org/candlepin/resource/ProductResource.java:131
 #, java-format
 msgid "Owner with key \"{0}\" was not found."
@@ -1628,12 +1629,12 @@ msgid ""
 msgstr "在被一个或多个产品引用时，无法删除产品 \"{0}\""
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:304
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1782
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1781
 msgid "Owner key is null or empty"
 msgstr "拥有者密钥为 null 或空"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:309
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1793
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1792
 #, java-format
 msgid "Owner with key \"{0}\" was not found"
 msgstr "未找到带有密钥 \"{0}\" 的拥有者"
@@ -1674,7 +1675,7 @@ msgid "Pool id is null or empty."
 msgstr "池 ID 为 null 或空。"
 
 #: src/main/java/org/candlepin/resource/OwnerResource.java:548
-#: src/main/java/org/candlepin/sync/ConsumerImporter.java:209
+#: src/main/java/org/candlepin/sync/ConsumerImporter.java:210
 #, java-format
 msgid "Unable to find parent owner: {0}"
 msgstr "无法找到父所有者： {0}"
@@ -1693,27 +1694,27 @@ msgstr "这个机构的内容访问模式没有包括内容访问模式： {0}"
 
 # translation auto-copied from project Candlepin, version master, document
 # keys, author xhuang
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1096
 msgid "Must provide a name for activation key."
 msgstr "必须为激活码提供名称。"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1112
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1115
 #, java-format
 msgid "The activation key name \"{0}\" is already in use for owner {1}"
 msgstr "激活码名称 \"{0}\" 已用于所有者 {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1121
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1124
 msgid ""
 "Activation keys cannot be created with pools while the org is operating in "
 "simple content access mode"
 msgstr "当机构以简单的内容访问模式运行时，无法使用池创建激活码"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1176
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1179
 #, java-format
 msgid "{0} is not a valid log level"
 msgstr "{0} 不是有效的日志级别"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1305
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1308
 #: src/main/java/org/candlepin/resource/PoolResource.java:132
 #, java-format
 msgid "Unit: {0} not found"
@@ -1721,65 +1722,65 @@ msgstr "单元： {0} 未找到"
 
 # translation auto-copied from project Candlepin, version master, document
 # keys
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1315
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1318
 #: src/main/java/org/candlepin/resource/PoolResource.java:220
 #, java-format
 msgid "User {0} cannot access consumer {1}"
 msgstr "用户 {0} 无法访问消费者 {1}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1325
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1328
 #, java-format
 msgid "ActivationKey with id {0} could not be found."
 msgstr "无法找到 ID 为 {0} 的激活码。"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1331
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1334
 msgid "The flags add_future and only_future cannot be used at the same time."
 msgstr "标志 add_future 和 only_future 无法同时使用。"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1336
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1339
 msgid ""
 "The flags add_future and only_future cannot be used with the parameter after."
 msgstr "标志 add_future 和 only_future 不能与后的参数一起使用。"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1479
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1482
 msgid "Pool product ID not specified"
 msgstr "未指定池产品 ID"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1487
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1490
 msgid ""
 "Cannot create pools using products defined outside of the organization's "
 "namespace"
 msgstr "无法使用机构命名空间外定义的产品创建池"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1517
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1516
 #, java-format
 msgid "Unable to find a pool with the ID \"{0}\""
 msgstr "无法找到 ID 为 \"{0}\" 的池"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1525
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1524
 #, java-format
 msgid "Pool \"{0}\" does not belong to the specified owner \"{1}\""
 msgstr "池 \"{0}\" 不属于指定的所有者 \"{1}\""
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1532
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1531
 msgid "Cannot update bonus pools, as they are auto generated"
 msgstr "无法更新 bonus 池，因为它们是自动生成的"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1626
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1625
 msgid "Unknown conflict to force"
 msgstr "强制的未知冲突"
 
 # translation auto-copied from project Candlepin, version master, document
 # keys
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1654
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1653
 msgid "Error reading export archive"
 msgstr "读取导出存档时出错"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1658
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1657
 msgid "Error storing uploaded archive for asynchronous processing"
 msgstr "为异步处理存储上传存档时出错"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1771
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1770
 #, fuzzy
 #| msgid ""
 #| "Unable to generate an ueber certificate compatible with the provided "
@@ -1791,89 +1792,89 @@ msgstr "无法生成与所提供加密能力兼容的 ueber 证书"
 
 # translation auto-copied from project Candlepin, version master, document
 # keys, author xhuang
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1813
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1812
 #, fuzzy, java-format
 #| msgid "Problem generating ueber cert for owner {0}"
 msgid "Problem generating uber cert for owner {0}"
 msgstr "为所有者生成 ueber 证书的问题 {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1825
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1824
 #, java-format
 msgid "uber certificate for owner {0} was not found. Please generate one."
 msgstr "未找到所有者 {0} 的 uber 证书。请生成一个。"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1912
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1911
 msgid "Claimant owner has to be present!"
 msgstr "必须存在 Claimant 所有者！"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1917
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1916
 msgid "Origin owner has to be anonymous!"
 msgstr "原始所有者必须是匿名的！"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1935
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1934
 msgid "Claimant owner does not exist in Candlepin or upstream!"
 msgstr "Claimant 的所有者不在 Candlepin 或 upstream 中！"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1940
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1939
 msgid "Claimant owner cannot be anonymous!"
 msgstr "Claimant 所有者不能是匿名的！"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1947
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1946
 msgid "Claimant owners don't match!"
 msgstr "Claimant 所有者不匹配！"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1977
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1976
 msgid "Owners must be created with a valid key"
 msgstr "必须使用有效密钥创建所有者"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:1986
+#: src/main/java/org/candlepin/resource/OwnerResource.java:1985
 msgid "The default service level cannot be specified during owner creation"
 msgstr "在所有者创建过程中无法指定默认服务级别"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2026
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2038
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2025
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2037
 #, java-format
 msgid "Could not create the Owner: {0}"
 msgstr "无法创建所有者： {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2055
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2054
 msgid "No consumer UUIDs provided"
 msgstr "没有提供消费者 UUID"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2060
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2059
 msgid "The provided environment ID list cannot be null"
 msgstr "提供的环境 ID 列表不能为空"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2066
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2065
 #, java-format
 msgid "Number of consumer UUIDs exceeds the max size of {0}"
 msgstr "消费者 UUID 的数量超过最大大小 {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2072
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2071
 #, java-format
 msgid "Number of environment IDs exceeds the max size of {0}"
 msgstr "环境 ID 的数量超过最大大小 {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2077
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2076
 msgid "Owner is not in SCA content access mode"
 msgstr "所有者不是 SCA 内容访问模式"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2084
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2083
 #, java-format
 msgid "Unknown consumer UUIDs: {0}"
 msgstr "未知的消费者 UUID: {0}"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2093
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2092
 msgid "Environment IDs cannot be null"
 msgstr "环境 ID 不能为空"
 
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2097
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2096
 msgid "Request contains duplicate environment IDs"
 msgstr "请求包含重复的环境 ID"
 
 # translation auto-copied from project Candlepin, version master, document
 # keys, author leahliu
-#: src/main/java/org/candlepin/resource/OwnerResource.java:2102
+#: src/main/java/org/candlepin/resource/OwnerResource.java:2101
 #, java-format
 msgid "Unknown environment IDs: {0}"
 msgstr "未知的环境 ID: {0}"
@@ -2314,6 +2315,10 @@ msgstr "归档不包含所需的授权目录"
 #, java-format
 msgid "Entry is outside of the target directory: {0}"
 msgstr "条目在目标目录之外: {0}"
+
+#: src/main/java/org/candlepin/sync/SyncUtils.java:47
+msgid "Unable to create the working directory for import or export."
+msgstr ""
 
 #: src/main/java/org/candlepin/util/ContentOverrideValidator.java:128
 #, java-format
